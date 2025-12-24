@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build:embeds": "esbuild src/mini-apps-entry-points/embed.tsx --bundle --outfile=public/embed.js --target=es2015 --format=iife && esbuild src/mini-apps-entry-points/support-flow-chat.tsx --bundle --outfile=public/support-flow-chat.js --target=es2015 --format=iife",
+		"build:embeds": "esbuild src/mini-apps-entry-points/embed.tsx --bundle --outfile=public/embed.js --target=es2015 --format=iife && esbuild src/mini-apps-entry-points/support-flow-chat.tsx --bundle --outfile=public/support-flow-chat.js --target=es2015 --format=iife && esbuild src/mini-apps-entry-points/web-chat-v2.tsx --bundle --outfile=public/web-chat-v2.js --target=es2015 --format=iife",
 		"build": "tsc -b && npm run build:embeds && vite build",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",

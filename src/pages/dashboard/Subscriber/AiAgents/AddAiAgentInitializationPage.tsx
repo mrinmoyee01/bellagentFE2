@@ -30,6 +30,7 @@ type WorkflowStep = Parameters<(typeof pagePaths)["aiAgent"]["workflow"]>[1];
 const TEMPLATE_WORKFLOW_STEPS: Record<string, WorkflowStep> = {
 	leadlens: 0,
 	"template-1-chatbot": 1,
+	"template-1-chatbot-v2": 4,
 	"template-5": 5,
 	"template-1-email": 2,
 	"template-3": 3,
