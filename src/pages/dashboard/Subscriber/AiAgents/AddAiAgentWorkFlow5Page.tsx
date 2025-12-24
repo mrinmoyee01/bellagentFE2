@@ -154,7 +154,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{ key: "name", type: "string", value: "John Doe" },
 		{ key: "email", type: "string", value: "john.doe@example.com" },
 		{ key: "phone", type: "string", value: "+1 987 654 3210" },
-		{ key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
+		// { key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
 	];
 
 	const dummyCrmData = [
@@ -162,7 +162,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			name: "John Doe",
 			email: "john.doe@example.com",
 			phone: "+1 987 654 3210",
-			summary: "Interested in AI automation for sales follow-up",
+			// summary: "Interested in AI automation for sales follow-up",
 		},
 	];
 
@@ -233,8 +233,8 @@ const AddAiAgentWorkFlow5Page = () => {
 				label: "Sync CRM",
 				subtitle: "Connect & map your CRM data",
 				onThreeDots: () => {
-					const { SET_UP_EMAIL_SLACK } = modalStatusRef.current;
-					if (SET_UP_EMAIL_SLACK) {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete the previous step before proceeding.");
@@ -253,8 +253,8 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () => {
-					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
-					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK && SYNC_CRM) {
 						setModal({
 							type: ALL_MODAL_TYPES.API_TESTER,
 							data: { request: apiTestDefaults },
@@ -317,7 +317,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 5
+							: step < 6
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -327,7 +327,9 @@ const AddAiAgentWorkFlow5Page = () => {
 
 		allAgentNodes.forEach((apiNode) => {
 			const nd = apiNode.config?.nodeData;
-			if (!nd) return;
+			const config = apiNode.config;
+
+			if (!nd || !config) return;
 
 			switch (apiNode.nodeCatalog.key) {
 				case "template_5_create_knowledge_base":
@@ -341,6 +343,12 @@ const AddAiAgentWorkFlow5Page = () => {
 				case "template_5_instruct_your_ai_agent":
 					// Normalize incoming payload so it satisfies the literal-union type
 					if (nd.formData) setFormDataNode3(toInitialData(nd.formData));
+					break;
+				case "template_5_sync_to_crm":
+					if (config?.selectedCRM) {
+						setSelectedCRM(config?.selectedCRM);
+					}
+
 					break;
 
 				default:
@@ -793,13 +801,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 4,
+							nodeOrder: 5,
 							isActive: true,
 							nodeCatalogKey: "template_5_api_tester",
 							config: {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.API_TESTER],
-									completedNodeId: 4,
+									completedNodeId: 5,
 								},
 							},
 						};
@@ -816,7 +824,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>
-								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "5" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
 					}}
@@ -844,7 +852,7 @@ const AddAiAgentWorkFlow5Page = () => {
 								agentId: id!,
 								nodeOrder: 4,
 								isActive: true,
-								nodeCatalogKey: "template_3_sync_to_crm",
+								nodeCatalogKey: "template_5_sync_to_crm",
 								config: {
 									active: undefined as any,
 									selectedCRM: "no-crm",
@@ -856,29 +864,26 @@ const AddAiAgentWorkFlow5Page = () => {
 									},
 								},
 							};
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_3_sync_to_crm");
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_sync_to_crm");
 							if (existing) {
 								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							} else {
 								await createAgentNode(nodePayload).unwrap();
 							}
 							await getAllNodes().unwrap();
+							if (!showSuccess) {
+								setShowSuccess(true);
+							}
 							setSelectedCRM("no-crm");
 
 							// ⭐ FIX: Mark Node #4 as Completed locally
-							setNodes((prev) =>
-								prev.map((n) =>
-									n.id === "4"
-										? {
-												...n,
-												data: { ...n.data, status: NODE_STATUS.COMPLETED },
-											}
-										: n
+							setNodes((nds) =>
+								nds.map((n) =>
+									n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 								)
 							);
 
 							setModal({});
-							navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 						} catch (err) {
 							console.error("Failed to proceed with No CRM:", err);
 						}
@@ -939,9 +944,12 @@ const AddAiAgentWorkFlow5Page = () => {
 						}
 
 						await getAllNodes().unwrap();
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
 
-						setNodes((prev) =>
-							prev.map((n) =>
+						setNodes((nds) =>
+							nds.map((n) =>
 								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
