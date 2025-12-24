@@ -839,7 +839,7 @@ export default function DeterministicStep3({
 							</>
 						)}
 
-						{(canProceed || isView) && (
+						{(canProceed || isView || !hideAdjustRegenerate) && (
 							<button
 								type="button"
 								className="site-btn"
@@ -854,15 +854,11 @@ export default function DeterministicStep3({
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice
-									? "Processing..."
-									: isView
-										? "Proceed to Next"
-										: "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
 							</button>
 						)}
 					</div>
-					{!canProceed && !isView && (
+					{!canProceed && !isView && hideAdjustRegenerate && (
 						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
