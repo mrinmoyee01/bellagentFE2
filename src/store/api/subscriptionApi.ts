@@ -101,6 +101,7 @@ export interface CurrentSubscriptionResponse {
 		planKey: string;
 		planName: string;
 		status: "active" | "canceled" | "past_due" | "trialing";
+		templateSelectionActionRequired: boolean;
 		window: {
 			start: string;
 			end: string;
@@ -122,7 +123,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentLimit: number;
 			seatLimit: number | null;
-			templateLimit: number;
+			templateLimit: number | null;
 		};
 		features: string[];
 		permissions: string[];
@@ -333,6 +334,7 @@ interface CreditLogsResponse {
 interface Template {
 	id: string;
 	name: string;
+	slug: string;
 	description: string;
 	burnRate: string;
 	createdAt: string;
@@ -739,8 +741,8 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 
 		selectPlanTemplates: builder.mutation<SelectTemplatesResponse, SelectTemplatesRequest>({
 			query: (body) => ({
-				url: "/user/profile/templates/selection",
-				method: "POST",
+				url: "/subscription/subscriber/plan/selected-templates",
+				method: "PUT",
 				body,
 			}),
 			transformResponse: (res: ApiResponse<SelectTemplatesResponse>) => {

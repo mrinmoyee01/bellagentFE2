@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
+import { type IcpData, useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
 type DeterministicStep3Props = {
 	open: boolean;
@@ -27,6 +27,20 @@ type DeterministicStep3Props = {
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
+	previousData?: {
+		continue_chat: boolean;
+		converstation: Record<string, string>;
+		final_result: {
+			factors: QualificationFactor[];
+			poor_fit_lead: LeadExample[];
+			strong_qualified_lead: LeadExample[];
+		};
+	};
+	customMutationFn?: any;
+	icpData?: IcpData;
+	hideAdjustRegenerate?: boolean;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 };
 
 export type QualificationFactor = {
@@ -67,11 +81,12 @@ type QualificationsPayload = {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	icp_data?: IcpData;
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const CURRENT_STEP_INDEX = 2;
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+// const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
 		? factors
@@ -120,6 +135,7 @@ const createBasePayload = ({
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
+	icp_data,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
 	industry: string;
@@ -134,6 +150,7 @@ const createBasePayload = ({
 	poor_fit_lead,
 	index,
 	user_response,
+	icp_data,
 });
 
 export default function DeterministicStep3({
@@ -143,7 +160,13 @@ export default function DeterministicStep3({
 	industry,
 	subIndustry,
 	onFactorsResolved,
-}: DeterministicStep3Props) {
+	previousData,
+	customMutationFn,
+	icpData,
+	hideAdjustRegenerate,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 2,
+}: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -170,8 +193,19 @@ export default function DeterministicStep3({
 	}, [latestFactors]);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [timeline]);
+
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
-	const [qualificationsFlow] = useQualificationsFlowMutation();
+	const [defaultMutation] = useQualificationsFlowMutation();
+	const qualificationsFlow = customMutationFn || defaultMutation;
 
 	const ensureContextReady = () => {
 		if (!agentId || !resolvedIndustry || !resolvedSubIndustry) {
@@ -223,7 +257,57 @@ export default function DeterministicStep3({
 	});
 
 	useEffect(() => {
-		if (!open) {
+		if (open) {
+			if (previousData && previousData.final_result) {
+				setCanProceed(Boolean(previousData.continue_chat));
+
+				setTimeline([
+					{
+						id: "options-message",
+						text: "",
+						type: "message",
+					},
+					{
+						id: "factors-block",
+
+						type: "factors",
+					},
+					{
+						id: "comparison-block",
+
+						type: "comparison",
+					},
+					{
+						id: "choices-block",
+
+						type: "choices",
+					},
+				]);
+
+				// setOptionsPrompt(prompt);
+				setFactorsLocked(true);
+
+				setLatestFactors(sanitizeFactors(previousData.final_result.factors));
+				// console.log(previousData.final_result);
+				resetFactorsForm({
+					factors: sanitizeFactors(previousData.final_result.factors).map((factor: QualificationFactor) => ({
+						...factor,
+						influence: factor.influence || "",
+					})),
+				});
+				resetExamplesForm({
+					strong: previousData.final_result.strong_qualified_lead || [],
+					poor: previousData.final_result.poor_fit_lead || [],
+				});
+				setLatestExamples({
+					strong: previousData.final_result.strong_qualified_lead || [],
+					poor: previousData.final_result.poor_fit_lead || [],
+				});
+			} else {
+				console.log(previousData, "=previousData=", open);
+				void fetchInitialCase();
+			}
+		} else {
 			setTimeline([]);
 			setOptionsPrompt("");
 			setFactorsLocked(false);
@@ -233,11 +317,10 @@ export default function DeterministicStep3({
 			resetExamplesForm({ strong: [], poor: [] });
 			setLatestExamples({ strong: [], poor: [] });
 			setCanProceed(false);
-			return;
 		}
+	}, [open, agentId, resolvedIndustry, resolvedSubIndustry, previousData]);
 
-		void fetchInitialCase();
-	}, [open, agentId, resolvedIndustry, resolvedSubIndustry]);
+	// console.log(previousData);
 
 	const callQualificationsFlow = async (
 		payload: QualificationsPayload
@@ -275,6 +358,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
+				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
@@ -326,6 +410,7 @@ export default function DeterministicStep3({
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				icp_data: icpData,
 			});
 
 			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
@@ -628,7 +713,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.strong?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.strong?.[index]?.example?.message}
 											</span>
 										)}
@@ -659,7 +744,7 @@ export default function DeterministicStep3({
 											defaultValue={field.example}
 										/>
 										{exampleErrors.poor?.[index]?.example?.message && (
-											<span className="text-sm text-red-600">
+											<span className="text-sm text-red-500">
 												{exampleErrors.poor?.[index]?.example?.message}
 											</span>
 										)}
@@ -685,7 +770,7 @@ export default function DeterministicStep3({
 							<button
 								type="button"
 								className="site-btn"
-								disabled={isProcessingChoice}
+								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
 								{isProcessingChoice ? "Submitting..." : "Save changes and continue"}
@@ -703,25 +788,30 @@ export default function DeterministicStep3({
 				<div className="message-box ai w-full">
 					{optionsPrompt && <p>{optionsPrompt}</p>}
 					<div className="grid gap-3 sm:grid-cols-3 mt-4">
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice}
-							onClick={() => {
-								setSelectedOption(1);
-								setEditingExamples(true);
-							}}
-						>
-							Adjust qualification examples
-						</button>
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice}
-							onClick={() => void handleSeeAnotherComparison()}
-						>
-							Regenerate
-						</button>
+						{!hideAdjustRegenerate && (
+							<>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										setSelectedOption(1);
+										setEditingExamples(true);
+									}}
+								>
+									Adjust qualification examples
+								</button>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => void handleSeeAnotherComparison()}
+								>
+									Regenerate
+								</button>
+							</>
+						)}
+
 						{canProceed && (
 							<button
 								type="button"
@@ -729,11 +819,15 @@ export default function DeterministicStep3({
 								disabled={isProcessingChoice}
 								aria-disabled={!canProceed}
 								onClick={() => {
+									if (isView) {
+										onNextStep();
+										return;
+									}
 									setSelectedOption(3);
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Next" : "Proceed to next step"}
 							</button>
 						)}
 					</div>
@@ -746,6 +840,8 @@ export default function DeterministicStep3({
 			</div>
 		</div>
 	);
+
+	const isView = Boolean(previousData?.continue_chat);
 
 	return (
 		<Dialog
@@ -766,7 +862,7 @@ export default function DeterministicStep3({
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				Qualification Framework
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
-					Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
 				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
 					<CloseIcon fontSize="small" />
@@ -777,15 +873,15 @@ export default function DeterministicStep3({
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{stepLabels.map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
-								{index < CURRENT_STEP_INDEX && (
+							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
+								{index < currentStepIndex && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < stepLabels.length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -809,6 +905,7 @@ export default function DeterministicStep3({
 									if (entry.type === "choices") return renderChoices();
 									return null;
 								})}
+							<div ref={messagesEndRef} />
 						</div>
 					</div>
 				</div>

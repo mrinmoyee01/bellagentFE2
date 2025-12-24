@@ -17,8 +17,15 @@ export interface ConversationFlowRequest {
 }
 export interface ConversationFlowResponse {
 	msg: string;
+	msg_2?: string;
+	sub_industries?: string[];
 	continue_chat?: 0 | 1;
 	chat_end?: 0 | 1;
+	final_result?: any;
+	updated_converstation?: ConversationFlowTurn[];
+	updated_conversation?: ConversationFlowTurn[];
+	messages?: ConversationFlowTurn[];
+	flowRunId?: string;
 }
 
 export interface DocumentStatusData {
@@ -77,7 +84,6 @@ export type IcpData = {
 	key_influencers: string[];
 	core_problems: string[];
 	must_have_criteria: string[];
-	nice_to_have_criteria: string[];
 	red_flags: string[];
 };
 
@@ -142,6 +148,7 @@ export type QualificationsFlowRequest = {
 	poor_fit_lead: any[];
 	index: number;
 	user_response: number;
+	icp_data?: IcpData;
 };
 
 export type ScroesFlowRequest = {
@@ -359,6 +366,51 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				return res.data;
 			},
 		}),
+
+		/* ---------- V2 Endpoints (Qualification Studio V2) ---------- */
+		industryFlowV2: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
+			query: (body) => ({
+				url: `/ai-api/industry-flow-v2`,
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		generateCustomerIcpV2: builder.mutation<GenerateCustomerIcpResponse, GenerateCustomerIcpRequest>({
+			query: (body) => ({
+				url: "/ai-api/generate-customer-icp-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<GenerateCustomerIcpResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		qualificationsFlowV2: builder.mutation<any, QualificationsFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/qualifications-flow-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		knowledgeFlowV2: builder.mutation<any, KnowledgeFlowRequest>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow-v2",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -372,13 +424,17 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryFlowV2Mutation, // V2
 	useIndustryPilotFlowMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
 	useGenerateCustomerIcpMutation,
+	useGenerateCustomerIcpV2Mutation, // V2
 	useProfilePilotGenerateCustomerIcpMutation,
 	useQualificationsFlowMutation,
+	useQualificationsFlowV2Mutation, // V2
 	useKnowledgeFlowMutation,
+	useKnowledgeFlowV2Mutation, // V2
 	useProfilePilotQualificationsFlowMutation,
 } = aiApisViaBackend;

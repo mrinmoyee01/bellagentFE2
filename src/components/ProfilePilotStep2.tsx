@@ -1,5 +1,5 @@
 import { Avatar, Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -14,12 +14,7 @@ const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey =
-	| "buyer_intent_signals"
-	| "core_problems"
-	| "must_have_criteria"
-	| "nice_to_have_criteria"
-	| "red_flags";
+type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
 
 const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
@@ -31,7 +26,6 @@ const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: strin
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
-	{ key: "nice_to_have_criteria", label: "Nice-to-have criteria", placeholder: "Add more if needed..." },
 	{ key: "red_flags", label: "Red flags / poor-fit indicators", placeholder: "Add more if needed..." },
 ];
 
@@ -42,7 +36,6 @@ const EMPTY_ICP_DATA: IcpData = {
 	key_influencers: [],
 	core_problems: [],
 	must_have_criteria: [],
-	nice_to_have_criteria: [],
 	red_flags: [],
 };
 
@@ -55,7 +48,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 	key_influencers: ensureArray(icp?.key_influencers),
 	core_problems: ensureArray(icp?.core_problems),
 	must_have_criteria: ensureArray(icp?.must_have_criteria),
-	nice_to_have_criteria: ensureArray(icp?.nice_to_have_criteria),
 	red_flags: ensureArray(icp?.red_flags),
 });
 
@@ -92,7 +84,7 @@ const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }:
 				disabled={disabled}
 				rows={2}
 			/>
-			{error && <span className="text-xs text-red-600 mt-1">{error}</span>}
+			{error && <span className="text-xs text-red-500 mt-1">{error}</span>}
 		</div>
 	);
 };
@@ -173,7 +165,7 @@ const ChipInput = ({
 					/>
 				</div>
 			</div>
-			{error && <span className="text-sm text-red-600">{error}</span>}
+			{error && <span className="text-sm text-red-500">{error}</span>}
 		</div>
 	);
 };
@@ -185,6 +177,7 @@ export function ProfilepilotStep2({
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	flowRunId,
+	initialIcpData,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -192,6 +185,7 @@ export function ProfilepilotStep2({
 	industry?: string;
 	subIndustry?: string;
 	flowRunId: string;
+	initialIcpData?: IcpData; // Received from parent
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -201,13 +195,14 @@ export function ProfilepilotStep2({
 		buyer_intent_signals: "",
 		core_problems: "",
 		must_have_criteria: "",
-		nice_to_have_criteria: "",
 		red_flags: "",
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+
+	const initialDataRef = useRef<string | null>(null);
 
 	const [generateCustomerIcp] = useProfilePilotGenerateCustomerIcpMutation();
 
@@ -222,15 +217,26 @@ export function ProfilepilotStep2({
 			buyer_intent_signals: "",
 			core_problems: "",
 			must_have_criteria: "",
-			nice_to_have_criteria: "",
 			red_flags: "",
 		});
 		const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
 		const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
 		setIndustry(nextIndustry);
 		setSubIndustry(nextSubIndustry);
-		void fetchInitialIcp(nextIndustry, nextSubIndustry);
-	}, [open, agentId, industryFromStep1, subIndustryFromStep1]);
+
+		// If we have saved data, use it and SKIP the generation API call
+		if (initialIcpData) {
+			const normalized = normalizeIcpData(initialIcpData);
+			setIcpData(normalized);
+			// We store stringified version to compare later (dirty check)
+			initialDataRef.current = JSON.stringify(normalized);
+		} else {
+			// Otherwise, fetch/generate fresh
+			initialDataRef.current = null;
+			void fetchInitialIcp(nextIndustry, nextSubIndustry);
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [open, agentId, industryFromStep1, subIndustryFromStep1, initialIcpData]);
 
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
@@ -279,7 +285,7 @@ export function ProfilepilotStep2({
 			"buyer_intent_signals",
 			"core_problems",
 			"must_have_criteria",
-			"nice_to_have_criteria",
+			// "nice_to_have_criteria",
 			"red_flags",
 		];
 
@@ -295,6 +301,15 @@ export function ProfilepilotStep2({
 		const validationErrors = validateForm();
 		setErrors(validationErrors);
 		if (Object.keys(validationErrors).length > 0) return;
+
+		// Dirty check: if data hasn't changed from what we loaded, skip SAVE API
+		if (initialDataRef.current) {
+			const currentStr = JSON.stringify(icpData);
+			if (currentStr === initialDataRef.current) {
+				onNextStep(icpData);
+				return;
+			}
+		}
 
 		setIsSaving(true);
 		try {
@@ -360,24 +375,24 @@ export function ProfilepilotStep2({
 				</div>
 
 				<div className="n-border-box mt-4">
-					{isLoading && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-						</div>
-					)}
-					{!isLoading && (
-						<div className="ai-chat-container space-y-4">
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
+					<div className="ai-chat-container space-y-4">
+						<div className="chat-list justify-start pl-14">
+							<Avatar
+								src="/images/bellagent-logo-icon2.svg"
+								sx={{ width: 40, height: 40 }}
+								className="chat-avatar left-0"
+							/>
+							<div className="message-area">
+								<div className="message-top">
+									<span className="nm">Bellagent</span>
+								</div>
+								<div className="message-box ai">
+									{isLoading && (
+										<div className="flex justify-center py-3">
+											<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
+										</div>
+									)}
+									{!isLoading && (
 										<div className="flex flex-col gap-4 text-left">
 											{introParagraphs.length > 0 && (
 												<>
@@ -439,11 +454,11 @@ export function ProfilepilotStep2({
 													: "Save Profile and Continue to Step 3: Scoring"}
 											</button>
 										</div>
-									</div>
+									)}
 								</div>
 							</div>
 						</div>
-					)}
+					</div>
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">

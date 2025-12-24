@@ -1,6 +1,6 @@
 // import CloseIcon from "@mui/icons-material/Close";
 import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -10,18 +10,13 @@ import {
 	useGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey =
-	| "buyer_intent_signals"
-	| "core_problems"
-	| "must_have_criteria"
-	| "nice_to_have_criteria"
-	| "red_flags";
+type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
 
 const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
@@ -33,7 +28,6 @@ const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: strin
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
-	{ key: "nice_to_have_criteria", label: "Nice-to-have criteria", placeholder: "Add more if needed..." },
 	{ key: "red_flags", label: "Red flags / poor-fit indicators", placeholder: "Add more if needed..." },
 ];
 
@@ -44,7 +38,6 @@ const EMPTY_ICP_DATA: IcpData = {
 	key_influencers: [],
 	core_problems: [],
 	must_have_criteria: [],
-	nice_to_have_criteria: [],
 	red_flags: [],
 };
 
@@ -57,7 +50,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 	key_influencers: ensureArray(icp?.key_influencers),
 	core_problems: ensureArray(icp?.core_problems),
 	must_have_criteria: ensureArray(icp?.must_have_criteria),
-	nice_to_have_criteria: ensureArray(icp?.nice_to_have_criteria),
 	red_flags: ensureArray(icp?.red_flags),
 });
 
@@ -92,7 +84,7 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 				disabled={disabled}
 				rows={2}
 			/>
-			{error && <span className="text-sm text-red-600">{error}</span>}
+			{error && <span className="text-sm text-red-500">{error}</span>}
 		</>
 	);
 };
@@ -173,23 +165,33 @@ const ChipInput = ({
 					/>
 				</div>
 			</div>
-			{error && <span className="text-sm text-red-600">{error}</span>}
+			{error && <span className="text-sm text-red-500">{error}</span>}
 		</>
 	);
 };
 
-export function DeterministicStep2({
+export default function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
+	// initialConversation,
+	previousData,
+	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 1,
 }: {
 	open: boolean;
 	onClose: () => void;
-	onNextStep: () => void;
+	onNextStep: (icpData?: IcpData) => void;
 	industry?: string;
 	subIndustry?: string;
+	previousData?: IcpData;
+	// initialConversation?: { industry: string; sub_industry: string };
+	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -199,7 +201,6 @@ export function DeterministicStep2({
 		buyer_intent_signals: "",
 		core_problems: "",
 		must_have_criteria: "",
-		nice_to_have_criteria: "",
 		red_flags: "",
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
@@ -207,28 +208,10 @@ export function DeterministicStep2({
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 
-	const [generateCustomerIcp] = useGenerateCustomerIcpMutation();
+	const [defaultMutation] = useGenerateCustomerIcpMutation();
+	const generateCustomerIcp = customMutationFn || defaultMutation;
 
 	const agentId = useMemo(() => id || "", [id]);
-
-	useEffect(() => {
-		if (!open) return;
-		setErrors({});
-		setIntroMessage("");
-		setIcpData(EMPTY_ICP_DATA);
-		setChipDrafts({
-			buyer_intent_signals: "",
-			core_problems: "",
-			must_have_criteria: "",
-			nice_to_have_criteria: "",
-			red_flags: "",
-		});
-		const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
-		const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
-		setIndustry(nextIndustry);
-		setSubIndustry(nextSubIndustry);
-		void fetchInitialIcp(nextIndustry, nextSubIndustry);
-	}, [open, agentId, industryFromStep1, subIndustryFromStep1]);
 
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
 		setIsLoading(true);
@@ -272,7 +255,6 @@ export function DeterministicStep2({
 			"buyer_intent_signals",
 			"core_problems",
 			"must_have_criteria",
-			"nice_to_have_criteria",
 			"red_flags",
 		];
 
@@ -301,7 +283,7 @@ export function DeterministicStep2({
 			};
 
 			await generateCustomerIcp(payload).unwrap();
-			onNextStep();
+			onNextStep(icpData);
 		} catch (err) {
 			toast.error(getErrorMessage(err));
 		} finally {
@@ -309,10 +291,50 @@ export function DeterministicStep2({
 		}
 	};
 
+	useEffect(() => {
+		if (open) {
+			setErrors({});
+			setIntroMessage("");
+			setChipDrafts({
+				buyer_intent_signals: "",
+				core_problems: "",
+				must_have_criteria: "",
+				red_flags: "",
+			});
+			const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
+			const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
+
+			setIndustry(nextIndustry);
+			setSubIndustry(nextSubIndustry);
+			if (previousData) {
+				setIcpData(normalizeIcpData(previousData));
+			} else {
+				setIcpData(EMPTY_ICP_DATA);
+
+				void fetchInitialIcp(nextIndustry, nextSubIndustry);
+			}
+		}
+	}, [open, agentId, industryFromStep1, subIndustryFromStep1, previousData]);
+
 	const introParagraphs = introMessage
 		.split(/\n{2,}/)
 		.map((segment) => segment.trim())
 		.filter(Boolean);
+
+	// console.log(initialConversation);
+
+	const messageStartRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (open && introParagraphs.length > 0) {
+			// Small timeout to allow render
+			setTimeout(() => {
+				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 100);
+		}
+	}, [open, introMessage]);
+
+	const isView = previousData ? true : false;
 
 	return (
 		<Dialog
@@ -337,18 +359,20 @@ export function DeterministicStep2({
 				</IconButton> */}
 			</DialogTitle>
 			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
+				<span className="text-gray-900 dark:text-white">
+					Define your ideal customer so the AI knows who to target and prioritize.
+				</span>
+
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+							<span className={`step-btn ${index === (currentStepIndex ?? 1) ? "active" : ""}`}>
 								{index < 1 && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
-								{index === 1 && <span className="sr-only">Current step</span>}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -362,7 +386,7 @@ export function DeterministicStep2({
 								<CircularProgress size={28} />
 							</div>
 						) : (
-							<div className="chat-list justify-start pl-14">
+							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
 								<Avatar
 									src="/images/bellagent-logo-icon2.svg"
 									sx={{ width: 40, height: 40 }}
@@ -390,12 +414,11 @@ export function DeterministicStep2({
 
 											<div className="grid grid-cols-1 gap-4">
 												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
-													<div>
+													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
 														</label>
 														<TextAreaField
-															key={key}
 															label=""
 															value={icpData[key]}
 															onChange={(val) => updateField(key, val)}
@@ -407,12 +430,11 @@ export function DeterministicStep2({
 												))}
 
 												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
-													<div>
+													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
 														</label>
 														<ChipInput
-															key={key}
 															label=""
 															value={icpData[key]}
 															draft={chipDrafts[key]}
@@ -441,7 +463,7 @@ export function DeterministicStep2({
 												type="button"
 												className="site-btn w-full"
 												onClick={handleSave}
-												disabled={isSaving}
+												disabled={isSaving || isView}
 											>
 												{isSaving
 													? "Saving..."
@@ -456,13 +478,26 @@ export function DeterministicStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
-						Save for later
-					</button>
+					{isView ? (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={() => onNextStep(icpData)}
+						>
+							Next
+						</button>
+					) : (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={onClose}
+							disabled={isSaving}
+						>
+							Save for later
+						</button>
+					)}
 				</div>
 			</DialogContent>
 		</Dialog>
 	);
 }
-
-export default DeterministicStep2;

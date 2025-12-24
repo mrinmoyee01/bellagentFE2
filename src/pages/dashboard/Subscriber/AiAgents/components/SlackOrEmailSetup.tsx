@@ -6,7 +6,6 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import {
 	Box,
 	Dialog,
-	DialogActions,
 	DialogContent,
 	DialogTitle,
 	Divider,
@@ -18,14 +17,11 @@ import {
 	TableHead,
 	TableRow,
 	TextField,
-	Typography,
 	IconButton,
 	Tooltip,
 } from "@mui/material";
 import { Info } from "lucide-react";
 import slackGuidePdf from "@/assets/Slack Notification Setup Guide.pdf";
-
-import { Button } from "@/components/ui/ButtonVariants";
 
 const FIELD_DEFINITIONS = [
 	{ field: "status", meaning: "Current state (e.g., Draft, Published)" },

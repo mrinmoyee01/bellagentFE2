@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, Tooltip, IconButton } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Tooltip } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,7 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { getUserFriendlyName } from "@/helpers/utils";
+import { useParams } from "react-router-dom";
 
 interface ModalResponse {
 	link: string[];
@@ -17,6 +18,7 @@ interface ModalProps {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (resp: ModalResponse) => void;
+	onDelete: (file: string) => Promise<void>;
 	initialData?: { link?: string[]; prompt: string };
 	canModifyFiles?: boolean;
 }
@@ -36,13 +38,24 @@ const toInitialLinks = (data?: ModalProps["initialData"]): string[] => {
 	return [];
 };
 
-const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialData, canModifyFiles = true }) => {
+const CreateKnowledgeBase: FC<ModalProps> = ({
+	open,
+	onClose,
+	onSubmit,
+	onDelete,
+	initialData,
+	canModifyFiles = true,
+}) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+
 	const [uploading, setUploading] = useState(false);
 
 	const [existingLinks, setExistingLinks] = useState<string[]>(() => toInitialLinks(initialData));
 	const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
 	const [fileError, setFileError] = useState<string | null>(null);
+
+	// console.log(initialData, "existingLinks");
+	const { id: nodeId } = useParams<{ id: string }>();
 
 	const {
 		handleSubmit,
@@ -108,8 +121,13 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 		setQueuedFiles((prev) => [...prev, ...list]);
 	};
 
-	const removeExistingFile = (index: number) => {
+	const removeExistingFile = async (index: number, url: string) => {
 		if (!canModifyFiles) return;
+		if (nodeId) {
+			setUploading(true);
+			await onDelete(url);
+			setUploading(false);
+		}
 		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
 		setFileError(null);
 	};
@@ -252,7 +270,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({ open, onClose, onSubmit, initialD
 												<button
 													type="button"
 													className="del"
-													onClick={() => removeExistingFile(idx)}
+													onClick={() => removeExistingFile(idx, link)}
 												>
 													<img src="/images/icons/delete-icon-3.svg" alt="Remove file" />
 												</button>

@@ -21,6 +21,31 @@ type DeterministConversationModalProps = {
 	onSaveForLater?: () => void;
 	industry?: string;
 	subIndustry?: string;
+	previousData?: {
+		final_result: {
+			pdf_urls: string[];
+			meeting_link: string;
+			website_urls: string[];
+			qualified_msg: string;
+			controller_mode: string;
+			unqualified_msg: string;
+			fallback_questions: FallbackQuestion[];
+		};
+		continue_chat: number;
+		converstation: (
+			| {
+					user_msg: string;
+					system_msg: string;
+			  }
+			| {
+					system_msg: string;
+					user_msg?: undefined;
+			  }
+		)[];
+	};
+	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 };
 
 type FallbackQuestion = { id: number; label: string; question: string };
@@ -43,7 +68,7 @@ type UploadItem = {
 	processingError?: string;
 };
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -91,7 +116,12 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	onSaveForLater,
 	industry,
 	subIndustry,
-}) => {
+	previousData,
+	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 4,
+}: DeterministConversationModalProps & { customMutationFn?: any }) => {
+	// Changed function body start to match existing arrow function or function declaration
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -119,7 +149,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
 
-	const [knowledgeFlow] = useKnowledgeFlowMutation();
+	const [defaultMutation] = useKnowledgeFlowMutation();
+	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
 	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
@@ -128,33 +159,88 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	});
 
 	useEffect(() => {
-		if (!open) return;
-		setConversation([...INITIAL_MESSAGES]);
-		setUserInput("");
-		setIsLoading(false);
-		setIsInitialLoading(false);
-		setLastSystemContext("");
-		setShowUploadUI(false);
-		setFallbackQuestions([]);
-		fallbackCacheRef.current = [];
-		setFallbackLocked(false);
-		setContinueChat(0);
-		setFinalResult(null);
-		setErrorText("");
-		setUploads([]);
-		setUploadError("");
-		setUploading(false);
-		setShouldPollDocStatus(false);
-		setProcessingProgress(0);
-		if (fileInputRef.current) fileInputRef.current.value = "";
-		completionTriggeredRef.current = false;
+		if (open) {
+			setConversation([...INITIAL_MESSAGES]);
+			setUserInput("");
+			setIsLoading(false);
+			setIsInitialLoading(false);
+			setLastSystemContext("");
+			setShowUploadUI(false);
+			setFallbackQuestions([]);
+			fallbackCacheRef.current = [];
+			setFallbackLocked(false);
+			setContinueChat(0);
+			setFinalResult(null);
+			setErrorText("");
+			setUploads([]);
+			setUploadError("");
+			setUploading(false);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			completionTriggeredRef.current = false;
 
-		if (missingContext) {
-			toast.error("Missing setup details. Please complete the previous steps.");
-			return;
+			if (missingContext) {
+				toast.error("Missing setup details. Please complete the previous steps.");
+				return;
+			}
+			if (previousData && previousData.continue_chat === 1) {
+				const history: KnowledgeTurn[] = previousData.converstation.map((turn) => ({
+					system_msg: turn.system_msg ?? "",
+					user_msg: turn.user_msg ?? "",
+				}));
+
+				setConversation(history);
+
+				if (Array.isArray(previousData.final_result?.fallback_questions)) {
+					setFallbackQuestions(previousData.final_result.fallback_questions);
+					fallbackCacheRef.current = previousData.final_result.fallback_questions;
+					setFallbackLocked(true);
+				}
+
+				setFinalResult(previousData.final_result ?? null);
+				setContinueChat(previousData.continue_chat === 1 ? 1 : 0);
+				console.log(previousData.final_result.pdf_urls);
+				if (previousData.final_result.pdf_urls.length) {
+					const mappedUploads: UploadItem[] = previousData.final_result.pdf_urls.map((url, index) => {
+						const name = decodeURIComponent(url.split("/").pop() || `file-${index}.pdf`);
+
+						return {
+							id: url,
+							file: new File([], name),
+							name,
+							size: 0,
+							uploadStatus: "uploaded",
+							processingStatus: "processed",
+							progress: 100,
+							url,
+						};
+					});
+					console.log(mappedUploads);
+					setUploads(mappedUploads);
+					setShowUploadUI(true);
+				}
+				// setUploads([]);
+				// setShowUploadUI(true);
+				setIsLoading(false);
+				setIsInitialLoading(false);
+
+				setUserInput("");
+			} else {
+				void fetchInitialMessage();
+			}
 		}
-		void fetchInitialMessage();
-	}, [open]);
+	}, [open, previousData]);
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [conversation, uploads, errorText, isInitialLoading]);
 
 	useEffect(() => {
 		if (!documentStatus || !shouldPollDocStatus) return;
@@ -196,14 +282,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	}, [documentStatusError]);
 
 	useEffect(() => {
-		if (continueChat === 1) {
+		if (continueChat === 1 && (!previousData || previousData.continue_chat === 0)) {
 			console.log("Knowledge flow completed", finalResult);
 			if (!completionTriggeredRef.current) {
 				completionTriggeredRef.current = true;
 				onNextStep?.(finalResult);
 			}
 		}
-	}, [continueChat, finalResult, onNextStep]);
+	}, [continueChat, finalResult, onNextStep, previousData]);
 
 	const fetchInitialMessage = async () => {
 		setIsInitialLoading(true);
@@ -667,6 +753,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		(turn) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim())
 	);
 	const canSend = !isLoading && !uploading && continueChat === 0;
+	const viewMode = continueChat === 1;
 
 	return (
 		<Dialog
@@ -693,15 +780,15 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-1 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 4 ? "active" : ""}`}>
-								{index < 4 && (
+							<span className={`step-btn ${index === (currentStepIndex ?? 4) ? "active" : ""}`}>
+								{index < (currentStepIndex ?? 4) && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -737,6 +824,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
 							</div>
 						))}
+						<div ref={messagesEndRef} />
 					</div>
 
 					{showUploadUI && (
@@ -775,7 +863,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</button>
 								</div>
 							</div>
-							{uploadError && <p className="text-sm text-red-600 mt-2">{uploadError}</p>}
+							{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
 							{renderUploads()}
 						</div>
 					)}
@@ -852,7 +940,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					)}
 
 					{errorText && (
-						<p className="text-red-600 text-sm mt-2" role="alert">
+						<p className="text-red-500 text-sm mt-2" role="alert">
 							{errorText}
 						</p>
 					)}
@@ -862,7 +950,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							<span className="step-success">
 								Setup completed. Final responses captured for your agent’s knowledge flow.
 							</span>
-							<button type="button" className="site-btn" onClick={onNextStep}>
+							<button type="button" className="site-btn" onClick={onNextStep} disabled={viewMode}>
 								Complete Instruct Agent Setup
 							</button>
 						</div>
@@ -909,8 +997,21 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
 							Save for later
 						</button>
-						<button type="button" className="site-btn" onClick={onNextStep} disabled={continueChat === 0}>
-							Complete Instruct Agent Setup
+						<button
+							type="button"
+							className="site-btn"
+							onClick={() => {
+								if (viewMode) {
+									onClose();
+								} else {
+									if (onNextStep) {
+										onNextStep();
+									}
+								}
+							}}
+							disabled={continueChat === 0}
+						>
+							{viewMode ? "Close" : "Complete Instruct Agent Setup"}
 						</button>
 					</div>
 				</div>

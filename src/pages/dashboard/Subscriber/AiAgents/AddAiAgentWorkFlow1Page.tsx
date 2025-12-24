@@ -40,7 +40,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import { DeterministicStep2 } from "@/components/DeterministicStep2";
+import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
@@ -355,6 +355,8 @@ const AddAiAgentWorkFlow1Page = () => {
 		const parts = name.trim().split(" ").filter(Boolean);
 		return parts.map((p) => p[0].toUpperCase()).join("");
 	};
+
+	// console.log(dialogStates);
 
 	return (
 		<>
@@ -775,9 +777,13 @@ const AddAiAgentWorkFlow1Page = () => {
 				open={dialogStates?.instructAgentForAgenticConversation}
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
+				previousConversation={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.conversation_flow ?? undefined
+				}
 				/* initialConversation={
-	allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-		?.conversation_flow?.converstation ?? []
+allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+	?.conversation_flow?.converstation ?? []
 } */
 			/>
 
@@ -787,6 +793,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
+				previousIndustry={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.industry_flow ?? undefined
+				}
 			/>
 
 			<DeterministicStep2
@@ -795,6 +805,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
+				previousData={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.generate_customer_icp?.final_icp_data ?? undefined
+				}
 			/>
 
 			<DeterministicStep3
@@ -805,6 +819,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
+				previousData={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.qualifications_flow ?? undefined
+				}
 			/>
 			<DeterministicStep4
 				open={dialogStates?.deterministicStep4}
@@ -814,6 +832,10 @@ const AddAiAgentWorkFlow1Page = () => {
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				factors={qualificationContext.factors}
+				previousData={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.questions_flow ?? undefined
+				}
 			/>
 
 			<DeterministicStep5
@@ -853,6 +875,10 @@ const AddAiAgentWorkFlow1Page = () => {
 						showSuccessMessage();
 					}
 				}}
+				previousData={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+						?.knowledge_flow ?? undefined
+				}
 			/>
 
 			<CustomizeChatModal

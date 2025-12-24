@@ -28,6 +28,41 @@ export interface QueryAgentUsage {
 	search?: string;
 }
 
+// ================= Agent Activity Types =================
+
+export interface iAgentActivityAgent {
+	agentId: string;
+	agentName: string;
+	totalLeads: number;
+	qualified: number;
+	unqualified: number;
+	qualificationRate: number;
+	crmSync: string;
+}
+
+export interface iTemplateActivitySummary {
+	totalRuns?: number;
+	qualifiedLeads?: number;
+	qualifiedPercentage?: number;
+}
+
+export interface iTemplateActivityItem {
+	template: {
+		id: string;
+		name: string;
+		slug: string;
+	};
+	summary: iTemplateActivitySummary;
+	agents: iAgentActivityAgent[];
+}
+
+// -------- API Wrapper --------
+export interface iGetAgentActivityResponse {
+	success: boolean;
+	message: string;
+	data: iTemplateActivityItem[];
+}
+
 export const templateApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Fetch all templates
@@ -130,6 +165,23 @@ export const templateApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["Template"],
 		}),
+
+		getAgentActivity: builder.query<iTemplateActivityItem[], { period?: "day" | "week" | "month" } | void>({
+			query: (params) => {
+				const q = new URLSearchParams();
+				if (params?.period) q.set("filter", params.period);
+
+				return {
+					url: API_TEMPLATE_PATHS.ACTIVITY.path + (q.toString() ? `?${q}` : ""),
+					method: API_TEMPLATE_PATHS.ACTIVITY.method,
+				};
+			},
+			transformResponse: (res: iGetAgentActivityResponse) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data ?? [];
+			},
+			providesTags: ["Template"],
+		}),
 	}),
 });
 
@@ -141,4 +193,5 @@ export const {
 	useDeleteTemplateMutation,
 	useGetTemplateAgentUsageQuery,
 	useGetTemplateMetricsQuery,
+	useGetAgentActivityQuery,
 } = templateApi;

@@ -81,7 +81,7 @@ src/
 - `src/configs/env.ts` — runtime configuration via `VITE_*` variables
 - `vite.config.ts` — Vite plugins, alias `@ → ./src`, build tuning
 
----
+----
 
 ## Getting Started
 

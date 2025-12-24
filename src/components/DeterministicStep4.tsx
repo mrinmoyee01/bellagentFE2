@@ -3,7 +3,7 @@ import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField
 import { zodResolver } from "@hookform/resolvers/zod";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -20,6 +20,22 @@ type OutputStepProps = {
 	industry?: string;
 	subIndustry?: string;
 	factors?: QualificationFactor[];
+	previousData?: {
+		data: {
+			index: number;
+			industry: string;
+			sub_industry: string;
+			action_type: "next" | "finalize";
+			factors: QualificationFactor[];
+			all_questions: QuestionGroup[];
+			current_question_group: QuestionGroup;
+		};
+		final_result: {
+			all_questions: QuestionGroup[];
+		};
+		continue_chat: number;
+		converstation: { system_msg?: string; user_msg?: string }[];
+	};
 };
 
 type QuestionGroup = {
@@ -107,6 +123,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	industry,
 	subIndustry,
 	factors = [],
+	previousData,
 }) => {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -152,16 +169,45 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	});
 
 	useEffect(() => {
-		if (!open) return;
-		setAiMessage("");
-		setAllQuestions([]);
-		setCurrentIndex(0);
-		setContinueChat(0);
-		setIsReviewMode(false);
-		reset(defaultGroup);
-		resetAll({ questionSets: [] });
-		void fetchInitialCase();
-	}, [open]);
+		if (open) {
+			setAiMessage("");
+			setAllQuestions([]);
+			setCurrentIndex(0);
+			setContinueChat(0);
+			setIsReviewMode(false);
+			reset(defaultGroup);
+			resetAll({ questionSets: [] });
+			if (previousData && previousData.continue_chat) {
+				/* show view mode logic need to add here */
+				const data = previousData.data;
+				const finalResult = previousData.final_result;
+
+				const normalizedAll = normalizeQuestions(finalResult?.all_questions || data?.all_questions);
+
+				setAiMessage("Here are your finalized qualification questions.");
+				setAllQuestions(normalizedAll);
+				setCurrentIndex(data?.index ?? 0);
+				setContinueChat(previousData.continue_chat === 1 ? 1 : 0);
+				setIsReviewMode(true);
+
+				resetAll({ questionSets: normalizedAll });
+			} else {
+				/* create mode */
+				void fetchInitialCase();
+			}
+		}
+	}, [open, previousData]);
+
+	const messageStartRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (open && (aiMessage || currentIndex >= 0)) {
+			// Small timeout to allow render
+			setTimeout(() => {
+				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 100);
+		}
+	}, [aiMessage, currentIndex, open, isReviewMode]);
 
 	const ensureContextReady = () => {
 		if (missingContext) {
@@ -323,7 +369,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 				</label>
 				<div className="space-y-4">
 					{primaryQuestions.map((_, index) => (
-						<div key={`primary-${index}`} className="flex items-start gap-2">
+						<div key={`primary-${index}`} className="flex items-start gap:0-5 sm:gap-1">
 							<textarea
 								className="field !h-[96px]"
 								rows={2}
@@ -342,16 +388,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						</div>
 					))}
 					{errors.primary_questions?.root?.message && (
-						<p className="text-sm text-red-600">{errors.primary_questions.root.message}</p>
+						<p className="text-sm text-red-500 dark:text">{errors.primary_questions.root.message}</p>
 					)}
 					{typeof errors.primary_questions?.message === "string" && (
-						<p className="text-sm text-red-600">{errors.primary_questions.message}</p>
+						<p className="text-sm text-red-500">{errors.primary_questions.message}</p>
 					)}
 					{Array.isArray(errors.primary_questions) &&
 						errors.primary_questions.map(
 							(err, idx) =>
 								err?.message && (
-									<p key={idx} className="text-sm text-red-600">
+									<p key={idx} className="text-sm text-red-500">
 										{err.message}
 									</p>
 								)
@@ -361,7 +407,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							type="button"
 							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
 							onClick={addPrimary}
-							disabled={isSubmitting}
+							disabled={isSubmitting || viewMode}
 						>
 							Add question
 						</button>
@@ -392,18 +438,18 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
 							</button>
 							{typeof errors.follow_up_questions?.message === "string" && (
-								<p className="text-sm text-red-600">{errors.follow_up_questions.message}</p>
+								<p className="text-sm text-red-500">{errors.follow_up_questions.message}</p>
 							)}
 						</div>
 					))}
 					{errors.follow_up_questions?.root?.message && (
-						<p className="text-sm text-red-600">{errors.follow_up_questions.root.message}</p>
+						<p className="text-sm text-red-500">{errors.follow_up_questions.root.message}</p>
 					)}
 					{Array.isArray(errors.follow_up_questions) &&
 						errors.follow_up_questions.map(
 							(err, idx) =>
 								err?.message && (
-									<p key={idx} className="text-sm text-red-600">
+									<p key={idx} className="text-sm text-red-500">
 										{err.message}
 									</p>
 								)
@@ -413,7 +459,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							type="button"
 							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
 							onClick={addFollowUp}
-							disabled={isSubmitting}
+							disabled={isSubmitting || viewMode}
 						>
 							Add question
 						</button>
@@ -502,7 +548,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 										type="button"
 										className="site-btn border-btn gray px-2 py-2 text-xs"
 										onClick={() => removePrimaryFromSet(setIndex, qIndex)}
-										disabled={isSubmitting}
+										disabled={isSubmitting || viewMode}
 									>
 										Remove
 									</button>
@@ -512,7 +558,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								allErrors.questionSets?.[setIndex]?.primary_questions?.map(
 									(err, qIdx) =>
 										err?.message && (
-											<p key={qIdx} className="text-sm text-red-600">
+											<p key={qIdx} className="text-sm text-red-500">
 												{err.message}
 											</p>
 										)
@@ -522,7 +568,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 									type="button"
 									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
 									onClick={() => addPrimaryToSet(setIndex)}
-									disabled={isSubmitting}
+									disabled={isSubmitting || viewMode}
 								>
 									Add question
 								</button>
@@ -546,7 +592,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 										type="button"
 										className="site-btn border-btn gray px-2 py-2 text-xs"
 										onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
-										disabled={isSubmitting}
+										disabled={isSubmitting || viewMode}
 									>
 										Remove
 									</button>
@@ -556,7 +602,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
 									(err, qIdx) =>
 										err?.message && (
-											<p key={qIdx} className="text-sm text-red-600">
+											<p key={qIdx} className="text-sm text-red-500">
 												{err.message}
 											</p>
 										)
@@ -566,7 +612,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 									type="button"
 									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
 									onClick={() => addFollowUpToSet(setIndex)}
-									disabled={isSubmitting}
+									disabled={isSubmitting || viewMode}
 								>
 									Add question
 								</button>
@@ -584,6 +630,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	);
 
 	const canProceed = continueChat === 1;
+	const viewMode = previousData && previousData.continue_chat == 1 ? true : false;
 
 	return (
 		<Dialog
@@ -640,7 +687,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						</div>
 					) : (
 						<div className="ai-chat-container">
-							<div className="chat-list justify-start pl-14">
+							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
 								<Avatar
 									src="/images/bellagent-logo-icon2.svg"
 									sx={{ width: 40, height: 40 }}
@@ -672,7 +719,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						type="button"
 						className="site-btn border-btn gray v2 w-full mt-6"
 						onClick={onNext}
-						disabled={!canProceed}
+						disabled={!canProceed || viewMode}
 					>
 						Continue to Step 4: Knowledge and Fallback Behavior
 					</button>
@@ -681,8 +728,20 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
 						Previous step
 					</button>
-					<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
-						Save for later
+					<button
+						type="button"
+						className="site-btn border-btn gray v2"
+						onClick={() => {
+							if (viewMode) {
+								onNext();
+							} else {
+								if (onSaveForLater) {
+									onSaveForLater();
+								}
+							}
+						}}
+					>
+						{viewMode ? "Next" : "Save for later"}
 					</button>
 				</div>
 			</DialogContent>

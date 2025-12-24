@@ -272,7 +272,7 @@ export default function TemplateSelectorModal({
 						</div>
 						<div className="max-w-[500px] mx-auto mt-10">
 							<div className="flex flex-wrap justify-end -mx-2">
-								<div className="w-1/2 p-2">
+								{/* <div className="w-1/2 p-2">
 									<button
 										className="site-btn w-full md border-btn gray v2"
 										onClick={onClose}
@@ -280,7 +280,7 @@ export default function TemplateSelectorModal({
 									>
 										Cancel
 									</button>
-								</div>
+								</div> */}
 								{/* <div className="w-1/2 p-2"> */}
 								<button
 									className={`site-btn w-full md ${

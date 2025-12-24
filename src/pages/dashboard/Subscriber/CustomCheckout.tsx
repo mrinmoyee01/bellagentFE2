@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@mui/material";
 
@@ -81,7 +80,8 @@ const CustomCheckout = () => {
 				window.location.href = resolveRes.stripeCheckoutSessionUrl;
 			}
 		} catch {
-			toast.error("Checkout failed. Try again.");
+			// toast.error("Checkout failed. Try again.");
+			console.error("Checkout failed. Try again.");
 		}
 	};
 
@@ -142,6 +142,20 @@ const CustomCheckout = () => {
 			setBillingCadence(defPricing.cadence as typeBillingCadence);
 		}
 	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
+
+	const normalizePriceValue = (value: string) => {
+		const num = Number(value);
+
+		if (Number.isNaN(num)) return value;
+
+		const fractional = num % 1;
+
+		if (fractional !== 0 && fractional < 0.01) {
+			return Math.floor(num);
+		}
+
+		return num;
+	};
 
 	return (
 		<>
@@ -241,7 +255,16 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{pricingForSelectedPlan?.pricingText ?? ""}
+											{/* {pricingForSelectedPlan?.pricingText ?? ""} */}
+											{pricingForSelectedPlan.currency === "usd"
+												? "$"
+												: pricingForSelectedPlan.currency}
+											{normalizePriceValue(pricingForSelectedPlan.pricingText)}
+											<span>
+												&nbsp;/
+												{pricingForSelectedPlan.cadence === "quarterly" ? "month" : "month"}
+												{pricingForSelectedPlan.cadence === "quarterly" && <span>*</span>}
+											</span>
 										</span>
 										<p className="mt-1">{plan.subtitle}</p>
 									</div>
@@ -321,6 +344,12 @@ const CustomCheckout = () => {
 					>
 						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
 					</button>
+				</div>
+
+				<div className="w-full text-center py-12">
+					<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
+						*Billed Quarterly
+					</p>
 				</div>
 
 				{showTemplateModal && (

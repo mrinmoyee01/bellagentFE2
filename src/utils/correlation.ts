@@ -50,10 +50,8 @@ export function logTraceIdsForDev(): void {
 	if (_traceLoggedOnce) return;
 	_traceLoggedOnce = true;
 	try {
-		const cid = sessionStorage.getItem(CORRELATION_KEY) || getSessionCorrelationId();
-		const tag = sessionStorage.getItem(CASE_TAG_KEY) || getSessionCaseTag();
-
-		console.info("[Trace] Correlation-ID:", cid, "| Case-Tag:", tag);
+		getSessionCorrelationId();
+		getSessionCaseTag();
 	} catch {}
 }
 
