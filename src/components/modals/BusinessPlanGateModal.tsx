@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, Button, IconButton } from "@mui/material";
+import { Dialog, DialogContent, Button, IconButton, DialogTitle } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
 interface BusinessPlanGateModalProps {
@@ -10,38 +10,40 @@ interface BusinessPlanGateModalProps {
 
 const BusinessPlanGateModal = ({ open, onClose, onUpgrade, loading = false }: BusinessPlanGateModalProps) => {
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-			<DialogContent>
-				<div className="flex justify-between items-start">
-					<div>
-						<h2 className="text-lg font-semibold">Manage Your Team with a Business Plan</h2>
-						<p className="mt-1 text-sm text-gray-600">
-							Admin access enables the ability to purchase licenses, invite team members, and manage
-							shared access.
-						</p>
-					</div>
-
-					<IconButton size="small" onClick={onClose}>
-						<CloseIcon fontSize="small" />
-					</IconButton>
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "780px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="border-b border-b-[#E9EAEB] dark:border-b-gray-600 !py-4">
+				<span className="block w-full text-lg leading-[18px] text-center sm:text-left">
+					Manage Your Team with a Business Plan
+				</span>
+				<div className="block w-full text-sm text-gray-600 dark:text-gray-300 font-normal mt-1 text-center sm:text-left">
+					Admin access enables the ability to purchase licenses, invite team members, and manage shared
+					access.
 				</div>
-
-				<div className="flex justify-end gap-3 mt-6">
-					<Button variant="outlined" onClick={onClose}>
+			</DialogTitle>
+			<DialogContent>
+				<div className="flex flex-wrap justify-center sm:justify-end gap-3 mt-7">
+					<button onClick={onClose} className="site-btn border-btn gray">
 						Close Window
-					</Button>
+					</button>
 
-					<Button
-						variant="contained"
+					<button
+						// variant="contained"
 						onClick={onUpgrade}
 						disabled={loading}
-						sx={{
-							backgroundColor: "#6D28D9",
-							"&:hover": { backgroundColor: "#5B21B6" },
-						}}
+						className="site-btn"
 					>
 						{loading ? "Processing..." : "Upgrade to Business"}
-					</Button>
+					</button>
 				</div>
 			</DialogContent>
 		</Dialog>
