@@ -1,5 +1,4 @@
-import { Dialog, DialogContent, Button, IconButton, DialogTitle } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogContent, DialogTitle } from "@mui/material";
 
 interface BusinessPlanGateModalProps {
 	open: boolean;
