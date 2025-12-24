@@ -860,6 +860,34 @@ button:disabled {
 	}
 }
 
+.slack-radio-list {
+	@apply flex flex-col gap-4;
+	& > .MuiPaper-root {
+		@apply !m-0 !shadow-none border border-[#E9EAEB] dark:border-gray-600 bg-transparent;
+		.MuiButtonBase-root {
+			@apply p-4;
+			.MuiTouchRipple-root {
+				@apply !hidden;
+			}
+			.MuiRadio-root {
+				@apply w-5 h-5 p-0 mt-0 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
+				before:absolute before:top-0 before:left-0 before:z-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
+				&.Mui-checked {
+					@apply !border-[6px] !border-[var(--brand-600)] before:opacity-100;
+				}
+			}
+			.MuiStack-root {
+				> .MuiBox-root {
+					@apply !m-0 pl-4 flex flex-col gap-1.5 relative z-1;
+					.MuiTypography-root {
+						@apply text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-normal first:font-semibold;
+					}
+				}
+			}
+		}
+	}
+}
+
 /* SLICK SLIDER REGISTER PAGE */
 .slick-slider.register-slider {
 	@apply relative;
