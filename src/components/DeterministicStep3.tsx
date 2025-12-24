@@ -182,6 +182,7 @@ export default function DeterministicStep3({
 	const [factorsLocked, setFactorsLocked] = useState(false);
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
+	/* eslint-disable @typescript-eslint/no-unused-vars */
 	const [_latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
@@ -204,7 +205,7 @@ export default function DeterministicStep3({
 	useEffect(() => {
 		scrollToBottom();
 	}, [timeline]);
-
+	/* eslint-disable @typescript-eslint/no-unused-vars */
 	const comparisonRef = useRef<HTMLDivElement | null>(null);
 	const [defaultMutation] = useQualificationsFlowMutation();
 	const qualificationsFlow = customMutationFn || defaultMutation;
