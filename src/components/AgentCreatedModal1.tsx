@@ -10,9 +10,10 @@ import { pagePaths } from "@/configs/pagePaths";
 type Props = {
 	open: boolean;
 	onClose: () => void;
+	useV2?: boolean;
 };
 
-const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
+const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 	const { id } = useParams<{ id: string }>();
 	const { data: agentInfo, isLoading } = useGetAiAgentQuery(id!, { skip: !id });
 	const navigate = useNavigate();
@@ -23,13 +24,17 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose }) => {
 		if (!agentInfo) return "";
 		// escape any user provided fields if needed — simple replace here
 		const safeName = (agentInfo.name || "").replace(/"/g, "&quot;");
-		return `<script src="${EMBED_BASE}/embed.js" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${safeName}" data-widget-path="/chat-bot/index.html"></script>`;
-	}, [agentInfo, EMBED_BASE]);
+		const scriptUrl = useV2 ? `${EMBED_BASE}/web-chat-v2.js` : `${EMBED_BASE}/embed.js`;
+		const widgetPath = useV2 ? "/web-chat-v2/index.html" : "/chat-bot/index.html";
+
+		return `<script src="${scriptUrl}" data-bot-slug="${agentInfo.id}" data-agent-id="${agentInfo.id}" data-agent-name="${safeName}" data-widget-path="${widgetPath}"></script>`;
+	}, [agentInfo, EMBED_BASE, useV2]);
 
 	const shareLink = useMemo(() => {
 		if (!agentInfo) return "";
-		return `${EMBED_BASE}/chat-bot/index.html?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`;
-	}, [agentInfo, EMBED_BASE]);
+		const widgetPath = useV2 ? "/web-chat-v2/index.html" : "/chat-bot/index.html";
+		return `${EMBED_BASE}${widgetPath}?bot=${encodeURIComponent(agentInfo.id)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(agentInfo.id)}&agentName=${encodeURIComponent(agentInfo.name || "")}`;
+	}, [agentInfo, EMBED_BASE, useV2]);
 
 	const isPublished = !!agentInfo?.isPublished;
 

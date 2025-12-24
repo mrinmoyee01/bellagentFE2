@@ -30,65 +30,37 @@ export interface QueryAgentUsage {
 
 // ================= Agent Activity Types =================
 
-export type AgentActivityMode = "pre_deploy" | "in_flight";
-export type AgentActivityPeriod = "day" | "week" | "month";
-export type AgentStatus = "Active" | "Inactive";
-
-export interface iAgentActivityCTA {
-	title: string;
-	description: string;
-	actionKey: string; // e.g. "go_to_create_agent"
-}
-
-// -------- Pre Deploy --------
-export interface iAgentActivityPreDeployData {
-	mode: "pre_deploy";
-	cta: iAgentActivityCTA;
-	overview: null;
-}
-// -------- Activity row --------
-export interface iAgentActivityAgentRow {
+export interface iAgentActivityAgent {
 	agentId: string;
 	agentName: string;
+	totalLeads: number;
+	qualified: number;
+	unqualified: number;
+	qualificationRate: number;
+	crmSync: string;
+}
+
+export interface iTemplateActivitySummary {
+	totalRuns?: number;
+	qualifiedLeads?: number;
+	qualifiedPercentage?: number;
+}
+
+export interface iTemplateActivityItem {
 	template: {
-		templateId: string;
-		templateName: string;
+		id: string;
+		name: string;
+		slug: string;
 	};
-	lastRunAt: string | null;
-	status: AgentStatus;
+	summary: iTemplateActivitySummary;
+	agents: iAgentActivityAgent[];
 }
-
-export interface iAgentActivityRunsPoint {
-	label: string; // "12/15"
-	value: number;
-}
-
-export interface iAgentActivityRunsSeries {
-	granularity: "day" | "week";
-	points: iAgentActivityRunsPoint[];
-}
-
-// -------- In Flight (future ready) --------
-export interface iAgentActivityInFlightData {
-	mode: "in_flight";
-	period: AgentActivityPeriod;
-	range: {
-		from: string; // ISO date
-		to: string; // ISO date
-	};
-	agentTable: iAgentActivityAgentRow[];
-	templateCards: unknown[];
-	runsSeries: iAgentActivityRunsSeries;
-}
-
-// -------- Union --------
-export type iAgentActivityData = iAgentActivityPreDeployData | iAgentActivityInFlightData;
 
 // -------- API Wrapper --------
 export interface iGetAgentActivityResponse {
 	success: boolean;
 	message: string;
-	data: iAgentActivityData;
+	data: iTemplateActivityItem[];
 }
 
 export const templateApi = apiSlice.injectEndpoints({
@@ -194,10 +166,10 @@ export const templateApi = apiSlice.injectEndpoints({
 			providesTags: ["Template"],
 		}),
 
-		getAgentActivity: builder.query<iAgentActivityData, { period?: "day" | "week" | "month" } | void>({
+		getAgentActivity: builder.query<iTemplateActivityItem[], { period?: "day" | "week" | "month" } | void>({
 			query: (params) => {
 				const q = new URLSearchParams();
-				if (params?.period) q.set("period", params.period);
+				if (params?.period) q.set("filter", params.period);
 
 				return {
 					url: API_TEMPLATE_PATHS.ACTIVITY.path + (q.toString() ? `?${q}` : ""),
@@ -206,7 +178,7 @@ export const templateApi = apiSlice.injectEndpoints({
 			},
 			transformResponse: (res: iGetAgentActivityResponse) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data;
+				return res.data ?? [];
 			},
 			providesTags: ["Template"],
 		}),

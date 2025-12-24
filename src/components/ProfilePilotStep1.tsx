@@ -367,16 +367,12 @@ export default function ProfilepilotStep1({
 																			value={option}
 																			control={<Radio color="primary" />}
 																			label={option}
-																			className="!items-start !mt-1.5 [&_.MuiRadio-root]:!relative [&_.MuiRadio-root]:!-mt-2.5"
+																			className="bg-radio"
 																		/>
 																	))}
 																</RadioGroup>
 															</FormControl>
-															{subIndustryMeta.msg2 && (
-																<p className="text-sm text-gray-700 dark:text-gray-300">
-																	{subIndustryMeta.msg2}
-																</p>
-															)}
+															{subIndustryMeta.msg2 && <p>{subIndustryMeta.msg2}</p>}
 														</div>
 													)}
 												</div>
@@ -431,8 +427,8 @@ export default function ProfilepilotStep1({
 								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
 								Profile.
 							</span>
-							<button type="button" className="site-btn border-btn gray v2" onClick={onNext}>
-								Continue to Step 2
+							<button type="button" className="site-btn" onClick={onNext}>
+								Continue to Step 2: Customer
 							</button>
 						</div>
 					) : (
@@ -484,9 +480,9 @@ export default function ProfilepilotStep1({
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
 						Save for later
 					</button>
-					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
+					{/* <button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
 						Save and continue
-					</button>
+					</button> */}
 				</div>
 			</DialogContent>
 		</Dialog>
