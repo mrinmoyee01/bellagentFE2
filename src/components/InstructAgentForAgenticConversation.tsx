@@ -39,6 +39,8 @@ interface AgentSetupModalProps {
 			  }
 		)[];
 	};
+	stepLabels?: string[];
+	currentStepIndex?: number;
 }
 
 const sampleMessages: Message[] = [
@@ -60,6 +62,8 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	onClose,
 	onNext,
 	previousConversation,
+	stepLabels = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"],
+	currentStepIndex = 0,
 }) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
@@ -226,15 +230,17 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				</Box> */}
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
+					{stepLabels.map((step, index) => (
 						<div key={index} className="step-btnset">
-							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
-								{index < 0 && (
+							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
+								{index < currentStepIndex && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < stepLabels.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>

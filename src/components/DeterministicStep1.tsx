@@ -11,14 +11,14 @@ import {
 	RadioGroup,
 	TextField,
 } from "@mui/material";
-import { type FormEvent, Fragment, useEffect, useMemo, useState } from "react";
+import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 
 import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 type ConversationItem = {
@@ -66,12 +66,18 @@ export default function DeterministicStep1({
 	onNext,
 	onIndustryResolved,
 	previousIndustry,
+	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 0,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
 	previousIndustry?: IndustryFlow;
+	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -87,7 +93,8 @@ export default function DeterministicStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
-	const [industryFlow] = useIndustryFlowMutation();
+	const [defaultMutation] = useIndustryFlowMutation();
+	const industryFlow = customMutationFn || defaultMutation;
 
 	const hasPendingPrompt = useMemo(
 		() =>
@@ -135,6 +142,16 @@ export default function DeterministicStep1({
 			}
 		}
 	}, [previousIndustry, open]);
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -273,15 +290,18 @@ export default function DeterministicStep1({
 				</IconButton> */}
 			</DialogTitle>
 			<DialogContent>
-				<span>Follow the steps below to configure your agent</span>
+				<span className="text-gray-900 dark:text-white">
+					Tell us about your business to help the AI understand your market and competitors.
+				</span>
+
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
+							<span className={`step-btn ${index === (currentStepIndex ?? 0) ? "active" : ""}`}>
 								{step}
 								{index === 0 && <span className="sr-only">Current step</span>}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -371,6 +391,7 @@ export default function DeterministicStep1({
 								</Fragment>
 							);
 						})}
+						<div ref={messagesEndRef} />
 					</div>
 
 					{isSubmitting && (
