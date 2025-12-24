@@ -205,8 +205,10 @@ export default function DeterministicStep3({
 	useEffect(() => {
 		scrollToBottom();
 	}, [timeline]);
+
 	/* eslint-disable @typescript-eslint/no-unused-vars */
-	const comparisonRef = useRef<HTMLDivElement | null>(null);
+	// const _comparisonRef = useRef<HTMLDivElement | null>(null);
+
 	const [defaultMutation] = useQualificationsFlowMutation();
 	const qualificationsFlow = customMutationFn || defaultMutation;
 
