@@ -839,6 +839,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 			/>
 
 			<DeterministicStep3
+				skipFinalSubmission={true}
 				hideAdjustRegenerate={true}
 				customMutationFn={qualificationsFlowV2}
 				open={dialogStates?.deterministicStep3}

@@ -41,6 +41,7 @@ type DeterministicStep3Props = {
 	hideAdjustRegenerate?: boolean;
 	stepLabels?: string[];
 	currentStepIndex?: number;
+	skipFinalSubmission?: boolean;
 };
 
 export type QualificationFactor = {
@@ -166,6 +167,7 @@ export default function DeterministicStep3({
 	hideAdjustRegenerate,
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 2,
+	skipFinalSubmission,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -432,8 +434,8 @@ export default function DeterministicStep3({
 						type: "message",
 						text: prompt,
 					});
-					updatedTimeline.push({ id: "choices-block", type: "choices" });
 				}
+				updatedTimeline.push({ id: "choices-block", type: "choices" });
 
 				return updatedTimeline;
 			});
@@ -460,6 +462,11 @@ export default function DeterministicStep3({
 		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
+
+		if (skipFinalSubmission) {
+			onNextStep();
+			return;
+		}
 
 		const factors = getFactorValues().factors;
 		const examples = getExampleValues();
@@ -544,7 +551,7 @@ export default function DeterministicStep3({
 						},
 						{ id: `comparison-block-${Date.now()}`, type: "comparison" },
 						newPrompt && { id: `options-message-${Date.now()}`, type: "message", text: newPrompt },
-						newPrompt && { id: `choices-block-${Date.now()}`, type: "choices" },
+						{ id: `choices-block-${Date.now()}`, type: "choices" },
 					].filter(Boolean) as TimelineEntry[]
 			);
 
@@ -832,7 +839,7 @@ export default function DeterministicStep3({
 							</>
 						)}
 
-						{canProceed && (
+						{(canProceed || isView || !hideAdjustRegenerate) && (
 							<button
 								type="button"
 								className="site-btn"
@@ -847,11 +854,11 @@ export default function DeterministicStep3({
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : isView ? "Next" : "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
 							</button>
 						)}
 					</div>
-					{!canProceed && (
+					{!canProceed && !isView && hideAdjustRegenerate && (
 						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
