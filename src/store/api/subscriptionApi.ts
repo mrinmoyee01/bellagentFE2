@@ -123,7 +123,7 @@ export interface CurrentSubscriptionResponse {
 			creditsUsed: number;
 			agentLimit: number;
 			seatLimit: number | null;
-			templateLimit: number;
+			templateLimit: number | null;
 		};
 		features: string[];
 		permissions: string[];
@@ -334,6 +334,7 @@ interface CreditLogsResponse {
 interface Template {
 	id: string;
 	name: string;
+	slug: string;
 	description: string;
 	burnRate: string;
 	createdAt: string;

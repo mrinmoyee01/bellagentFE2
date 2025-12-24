@@ -540,7 +540,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
-				{["1. Select Your Agentmplate", "2. Select Template", "3. Configure & Review", "4. Success"].map(
+				{["1. Select Your Agent", "2. Select Template", "3. Configure & Review", "4. Success"].map(
 					(step, index) => (
 						<div key={index} className="step-btnset">
 							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
@@ -549,7 +549,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < 3 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
 						</div>
 					)
 				)}
@@ -597,30 +597,45 @@ const AddAiAgentWorkFlow3Page = () => {
 														Tour Guide
 													</button>
 												</div>
-												<div className="instruct-box-row">
+												<div className="instruct-box-row before:!top-14">
 													<div className="instruct-box-colm">
-														<div className="instruct-box">
-															<h2>Loads Prospects</h2>
-															<span className="sm-txt">
-																Lorem Ipsum has been the industry's standard
-															</span>
+														<div className="instruct-box !min-h-23.5">
+															<h2 className="mb-4">Loads Prospects</h2>
 															<button className="site-btn border-btn gray v2 mt-auto cursor-default">
 																Configure
 															</button>
 														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Configure node
+															</span>
+														</div>
 													</div>
 													<div className="instruct-box-colm">
-														<div className="instruct-box">
-															<h2>Preview</h2>
-															<span className="sm-txt">
-																Lorem Ipsum has been the industry's standard
-															</span>
-															<button
-																className="site-btn border-btn gray v2 mt-auto"
-																style={{ cursor: "default" }}
-															>
+														<div className="instruct-box !min-h-23.5">
+															<h2 className="mb-4">Column Mapping</h2>
+															<button className="site-btn border-btn gray v2 mt-auto cursor-default">
 																Preview
 															</button>
+														</div>
+														<div className="flex flex-wrap justify-center gap-4">
+															<span className="tl-guide">
+																<span className="arrow">
+																	<img
+																		src="/images/icons/arrow-block.svg"
+																		alt=""
+																		className="transform -rotate-90"
+																	/>
+																</span>
+																Preview before launch
+															</span>
 														</div>
 													</div>
 												</div>

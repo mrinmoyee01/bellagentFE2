@@ -1,20 +1,22 @@
-import { TableContainer, Table, TableRow, TableCell, TableBody, Tooltip } from "@mui/material";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import type { RootState } from "@/store/store";
-import type { iAgentActivityData } from "@/store/api/templateApi";
+import type { iTemplateActivityItem } from "@/store/api/templateApi";
+import TemplateMetricCard from "@/components/TemplateMetricCard";
 
 // import { usePermissions } from "@/hooks/usePermissions";
 
 interface SubscriberDashboardOverviewPageProps {
-	agentActivity?: iAgentActivityData;
+	agentActivity: iTemplateActivityItem[];
+	isLoading: boolean;
 	period: "day" | "week" | "month";
 	onPeriodChange: (p: "day" | "week" | "month") => void;
 }
 
 const SubscriberDashboardOverviewPage = ({
 	agentActivity,
+	isLoading,
 	period,
 	onPeriodChange,
 }: SubscriberDashboardOverviewPageProps) => {
@@ -24,6 +26,19 @@ const SubscriberDashboardOverviewPage = ({
 
 	// Get Agent view  permissions
 	// const auditLogsPermissions = getResourcePermissions("view-ai-agents");
+
+	const isPreDeploy = agentActivity.length === 0;
+	// const isInFlight = agentActivity.length > 0;
+
+	if (isLoading) {
+		return (
+			<div className="border border-[#E9EAEB] rounded-[10px] p-6 mt-6">
+				<div className="flex items-center justify-center min-h-[260px]">
+					<span className="text-gray-500 text-sm">Loading activity…</span>
+				</div>
+			</div>
+		);
+	}
 
 	return (
 		<>
@@ -59,8 +74,8 @@ const SubscriberDashboardOverviewPage = ({
 					</button>
 				</div>
 
-				{agentActivity?.mode === "pre_deploy" ? (
-					/* ================= PRE-DEPLOY (overview null) ================= */
+				{isPreDeploy ? (
+					/* ================= PRE-DEPLOY  ================= */
 
 					<div className="flex flex-col items-center justify-center min-h-[260px] md:min-h-[316px] text-gray-900 dark:text-white text-center">
 						<span className="inline-flex justify-center items-center bg-brand-100 dark:bg-gray-700 w-12 h-12 rounded-full">
@@ -93,8 +108,11 @@ const SubscriberDashboardOverviewPage = ({
 				) : (
 					/* ================= IN-FLIGHT ================= */
 					<div className="flex flex-wrap -mx-1 mt-6">
+						{agentActivity.map((item) => (
+							<TemplateMetricCard key={item.template.id} item={item} />
+						))}
 						{/* BOX 1 */}
-						<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
+						{/* <div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 							<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 								<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 									<h3 className="w-full flex-1">Sales Intelligence</h3>
@@ -158,10 +176,10 @@ const SubscriberDashboardOverviewPage = ({
 									</TableContainer>
 								</div>
 							</div>
-						</div>
+						</div> */}
 
 						{/* BOX 2 */}
-						<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
+						{/* <div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 							<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 								<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 									<h3 className="w-full flex-1">Qualification Studio</h3>
@@ -246,10 +264,10 @@ const SubscriberDashboardOverviewPage = ({
 									</TableContainer>
 								</div>
 							</div>
-						</div>
+						</div> */}
 
 						{/* BOX 3 */}
-						<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
+						{/* <div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 							<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 								<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 									<h3 className="w-full flex-1">Email Qualifier</h3>
@@ -334,10 +352,10 @@ const SubscriberDashboardOverviewPage = ({
 									</TableContainer>
 								</div>
 							</div>
-						</div>
+						</div> */}
 
 						{/* BOX 4 */}
-						<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
+						{/* <div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 							<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 								<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 									<h3 className="w-full flex-1">Meeting Prep Agent</h3>
@@ -401,10 +419,10 @@ const SubscriberDashboardOverviewPage = ({
 									</TableContainer>
 								</div>
 							</div>
-						</div>
+						</div> */}
 
 						{/* BOX 5 */}
-						<div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
+						{/* <div className="flex flex-col p-1 w-full sm:w-1/2 md:w-full lg:w-1/2 xl:w-1/3 2xl:1/4">
 							<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 								<div className="flex flex-wrap gap-3 items-center text-gray-900 dark:text-white text-lg leading-[24px] font-semibold px-4.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 									<h3 className="w-full flex-1">SupportFlow</h3>
@@ -489,7 +507,7 @@ const SubscriberDashboardOverviewPage = ({
 									</TableContainer>
 								</div>
 							</div>
-						</div>
+						</div> */}
 					</div>
 				)}
 			</div>

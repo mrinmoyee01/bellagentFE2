@@ -27,9 +27,7 @@ const SubscriberDashboardPage = () => {
 	// Activity related
 
 	const [period, setPeriod] = useState<"day" | "week" | "month">("day");
-	const { data: agentActivity } = useGetAgentActivityQuery({
-		period,
-	});
+	const { data: agentActivity = [], isLoading } = useGetAgentActivityQuery({ period });
 
 	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
@@ -134,7 +132,12 @@ const SubscriberDashboardPage = () => {
 				)}
 			</div>
 
-			<SubscriberDashboardOverviewPage agentActivity={agentActivity} period={period} onPeriodChange={setPeriod} />
+			<SubscriberDashboardOverviewPage
+				agentActivity={agentActivity}
+				isLoading={isLoading}
+				period={period}
+				onPeriodChange={setPeriod}
+			/>
 		</>
 	);
 };
