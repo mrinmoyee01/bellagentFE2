@@ -283,7 +283,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 
 	useEffect(() => {
 		if (continueChat === 1 && (!previousData || previousData.continue_chat === 0)) {
-			console.log("Knowledge flow completed", finalResult);
 			if (!completionTriggeredRef.current) {
 				completionTriggeredRef.current = true;
 				onNextStep?.(finalResult);
