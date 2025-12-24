@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
 	Dialog,
 	DialogTitle,
@@ -18,6 +18,11 @@ type Props = {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (config: string) => Promise<void> | void;
+	previousData?: {
+		chatBotConfig: string;
+		completedModal: string[];
+		completedNodeId: number;
+	};
 };
 
 /**
@@ -132,7 +137,7 @@ const ExampleChatBubble: React.FC<{
 	);
 };
 
-export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
+export default function CustomizeChatModal({ open, onClose, onSubmit, previousData }: Props) {
 	const [selectedTheme, setSelectedTheme] = React.useState<string>("purple");
 	// const theme = useTheme();
 
@@ -151,6 +156,12 @@ export default function CustomizeChatModal({ open, onClose, onSubmit }: Props) {
 		await onSubmit(selectedTheme);
 		onClose();
 	};
+
+	useEffect(() => {
+		if (previousData) {
+			setSelectedTheme(previousData.chatBotConfig);
+		}
+	}, [previousData]);
 
 	return (
 		<Dialog
