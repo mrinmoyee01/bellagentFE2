@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 	Dialog,
 	DialogTitle,
@@ -15,11 +15,28 @@ export interface AutomateCrmDialogProps {
 	onSubmit: (crmId: string) => void;
 	/** supply your CRM options with labels & images */
 	options: { value: string; label: string; id: string; img?: string; icon?: "doc" | "db" }[];
+	selectedCRM?: string;
 }
 
-export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onClose, onSubmit, options }) => {
+export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({
+	open,
+	onClose,
+	onSubmit,
+	options,
+	selectedCRM,
+}) => {
 	const [value, setValue] = useState("");
 	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		if (!open) return;
+
+		if (selectedCRM && options.some((o) => o.value === selectedCRM)) {
+			setValue(selectedCRM);
+		} else {
+			setValue("");
+		}
+	}, [open, selectedCRM, options]);
 
 	const handleChange = (e: SelectChangeEvent<string>) => {
 		setValue(e.target.value);
@@ -65,7 +82,13 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							displayEmpty
 							renderValue={(val) => {
 								if (!val) return "Select a database";
-								const selected = options.find((o) => o.id === val)!;
+
+								const selected = options.find((o) => o.value === val);
+
+								if (!selected) {
+									return "Select a database";
+								}
+
 								return (
 									<div className="flex items-center gap-2 text-sm text-gray-700 dark:text-white font-medium h-full">
 										<img src={selected.img} alt={selected.label} className="w-5 h-auto" />
@@ -77,7 +100,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							{options.map((opt) => (
 								<MenuItem
 									key={opt.id}
-									value={opt.id}
+									value={opt.value}
 									className="flex items-center gap-2 !text-[15px] !text-gray-900 dark:!text-white !font-semibold !px-4 !py-2.5"
 								>
 									<img src={opt.img} alt={opt.label} className="w-5 h-auto" />

@@ -833,6 +833,7 @@ const AddAiAgentWorkFlow5Page = () => {
 
 			<AutomateCrmDialog
 				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
+				selectedCRM={selectedCRM}
 				options={[
 					...allIntegrationChannels
 						.filter((c) => ["zoho-crm"].includes(c.key))
