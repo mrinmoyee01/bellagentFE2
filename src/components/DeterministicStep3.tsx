@@ -41,6 +41,7 @@ type DeterministicStep3Props = {
 	hideAdjustRegenerate?: boolean;
 	stepLabels?: string[];
 	currentStepIndex?: number;
+	skipFinalSubmission?: boolean;
 };
 
 export type QualificationFactor = {
@@ -166,6 +167,7 @@ export default function DeterministicStep3({
 	hideAdjustRegenerate,
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 2,
+	skipFinalSubmission,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -432,8 +434,8 @@ export default function DeterministicStep3({
 						type: "message",
 						text: prompt,
 					});
-					updatedTimeline.push({ id: "choices-block", type: "choices" });
 				}
+				updatedTimeline.push({ id: "choices-block", type: "choices" });
 
 				return updatedTimeline;
 			});
@@ -460,6 +462,11 @@ export default function DeterministicStep3({
 		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
+
+		if (skipFinalSubmission) {
+			onNextStep();
+			return;
+		}
 
 		const factors = getFactorValues().factors;
 		const examples = getExampleValues();
@@ -496,6 +503,7 @@ export default function DeterministicStep3({
 
 	const handleSeeAnotherComparison = async () => {
 		if (!ensureContextReady()) return;
+
 		setSelectedOption(2);
 		const isValid = await triggerExamples();
 		if (!isValid) {
@@ -507,6 +515,7 @@ export default function DeterministicStep3({
 		const examples = getExampleValues();
 
 		setIsProcessingChoice(true);
+
 		try {
 			const payload = createBasePayload({
 				agentId,
@@ -520,30 +529,31 @@ export default function DeterministicStep3({
 			});
 
 			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
+
+			// Save returned factors
 			setLatestFactors(returnedFactors.length ? returnedFactors : factors);
-			const prompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 			setCanProceed(Boolean(aiResponse.continue_chat));
 
-			setTimeline((prev) => {
-				const comparisonMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
+			const newComparisonMessage: any = buildTimelineMessage(formatMessage(aiResponse.msg));
+			const newPrompt = aiResponse.msg_2 ? formatMessage(aiResponse.msg_2) : "";
 
-				const updatedTimeline: TimelineEntry[] = prev.filter(
-					(entry) => entry.type !== "comparison" && entry.type !== "choices" && entry.id !== "options-message"
-				);
-				if (comparisonMessage) updatedTimeline.push(comparisonMessage);
-				updatedTimeline.push({ id: "comparison-block", type: "comparison" });
-
-				if (prompt) {
-					updatedTimeline.push({
-						id: "options-message",
-						type: "message",
-						text: prompt,
-					});
-					updatedTimeline.push({ id: "choices-block", type: "choices" });
-				}
-
-				return updatedTimeline;
-			});
+			setTimeline(
+				(prev) =>
+					[
+						...prev.map((entry) =>
+							// Mark previous choices as answered
+							entry.type === "choices" ? { ...entry, answered: true } : entry
+						),
+						newComparisonMessage && {
+							id: `cmp-${Date.now()}`,
+							type: "message",
+							text: newComparisonMessage?.text ?? "",
+						},
+						{ id: `comparison-block-${Date.now()}`, type: "comparison" },
+						newPrompt && { id: `options-message-${Date.now()}`, type: "message", text: newPrompt },
+						{ id: `choices-block-${Date.now()}`, type: "choices" },
+					].filter(Boolean) as TimelineEntry[]
+			);
 
 			resetExamplesForm({
 				strong: aiResponse.strong_qualified_lead || [],
@@ -553,7 +563,8 @@ export default function DeterministicStep3({
 				strong: aiResponse.strong_qualified_lead || [],
 				poor: aiResponse.poor_fit_lead || [],
 			});
-			setOptionsPrompt(prompt);
+
+			setOptionsPrompt(newPrompt);
 			setEditingExamples(false);
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to fetch another comparison.");
@@ -563,25 +574,38 @@ export default function DeterministicStep3({
 		}
 	};
 
-	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
-		<div className="chat-list justify-start pl-14" key={entry.id}>
-			<Avatar
-				src="/images/bellagent-logo-icon2.svg"
-				sx={{ width: 40, height: 40 }}
-				className={`chat-avatar left-0`}
-			>
-				Bellagent
-			</Avatar>
-			<div className="message-area w-full">
-				<div className="message-top">
-					<span className="nm">Bellagent</span>
-				</div>
-				<div className="message-box ai w-full">
-					<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => {
+		const isUser = entry.id.startsWith("user-");
+
+		return (
+			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-4" : "justify-start pl-14"}`}>
+				{!isUser && (
+					<Avatar
+						src="/images/bellagent-logo-icon2.svg"
+						sx={{ width: 40, height: 40 }}
+						className="chat-avatar left-0"
+					/>
+				)}
+
+				<div className="message-area max-w-[80%]">
+					<div className={`message-box ${isUser ? "user" : "ai"} w-full`}>
+						<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+					</div>
 				</div>
 			</div>
-		</div>
-	);
+		);
+	};
+
+	const pushUserReply = (text: string) => {
+		setTimeline((prev) => [
+			...prev,
+			{
+				id: `user-${Date.now()}`,
+				type: "message",
+				text,
+			},
+		]);
+	};
 
 	const renderFactorsTable = () => (
 		<div className="chat-list justify-start pl-14" key="factors-table">
@@ -805,14 +829,17 @@ export default function DeterministicStep3({
 									type="button"
 									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
 									disabled={isProcessingChoice || isView}
-									onClick={() => void handleSeeAnotherComparison()}
+									onClick={() => {
+										pushUserReply("See another comparison");
+										void handleSeeAnotherComparison();
+									}}
 								>
 									Regenerate
 								</button>
 							</>
 						)}
 
-						{canProceed && (
+						{(canProceed || isView || !hideAdjustRegenerate) && (
 							<button
 								type="button"
 								className="site-btn"
@@ -827,11 +854,11 @@ export default function DeterministicStep3({
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : isView ? "Next" : "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
 							</button>
 						)}
 					</div>
-					{!canProceed && (
+					{!canProceed && !isView && hideAdjustRegenerate && (
 						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
