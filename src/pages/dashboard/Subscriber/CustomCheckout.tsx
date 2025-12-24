@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@mui/material";
 
@@ -81,7 +80,8 @@ const CustomCheckout = () => {
 				window.location.href = resolveRes.stripeCheckoutSessionUrl;
 			}
 		} catch {
-			toast.error("Checkout failed. Try again.");
+			// toast.error("Checkout failed. Try again.");
+			console.error("Checkout failed. Try again.");
 		}
 	};
 

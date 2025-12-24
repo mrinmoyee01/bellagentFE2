@@ -40,7 +40,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
-import { DeterministicStep2 } from "@/components/DeterministicStep2";
+import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import { DeterministicStep5 } from "@/components/DeterministicStep5";
@@ -782,8 +782,8 @@ const AddAiAgentWorkFlow1Page = () => {
 						?.conversation_flow ?? undefined
 				}
 				/* initialConversation={
-	allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-		?.conversation_flow?.converstation ?? []
+allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+	?.conversation_flow?.converstation ?? []
 } */
 			/>
 
