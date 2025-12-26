@@ -32,7 +32,7 @@ const SubscriberDashboardOverviewPage = ({
 
 	if (isLoading) {
 		return (
-			<div className="border border-[#E9EAEB] rounded-[10px] p-6 mt-6">
+			<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] p-6 mt-6">
 				<div className="flex items-center justify-center min-h-[260px]">
 					<span className="text-gray-500 text-sm">Loading activity…</span>
 				</div>

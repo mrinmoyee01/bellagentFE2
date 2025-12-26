@@ -4,7 +4,6 @@ import {
 	Button,
 	CircularProgress,
 	CssBaseline,
-	Divider,
 	Paper,
 	Stack,
 	TextField,
@@ -68,8 +67,8 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
 					borderRadius: 2,
-					border: isUser ? "none" : "1px solid",
-					borderColor: "grey.200",
+					// border: isUser ? "none" : "1px solid",
+					// borderColor: "grey.200",
 					boxShadow: "none",
 				}}
 			>
@@ -310,7 +309,7 @@ export default function App() {
 						</Button>
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Message List */}
 					<Box
@@ -330,18 +329,37 @@ export default function App() {
 							<Bubble key={i} message={m} themeConfig={themeConfig} />
 						))}
 						{isBotTyping && (
-							<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
-								<CircularProgress size={16} thickness={6} />
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									gap: 1,
+									color: themeConfig.colors.progress.text,
+									mt: 1,
+								}}
+							>
+								<CircularProgress
+									size={16}
+									thickness={6}
+									sx={{ color: themeConfig.colors.progress.color }}
+								/>
 								<Typography variant="caption">Bellagent is typing…</Typography>
 							</Box>
 						)}
 						<div ref={messagesEndRef} />
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Input Area */}
-					<Box sx={{ p: 2 }}>
+					<Box
+						sx={{
+							p: 2,
+							bgcolor: themeConfig.colors.footer.bg,
+							borderTop: "1px solid",
+							borderColor: themeConfig.colors.footer.border,
+						}}
+					>
 						{!email ? (
 							// Email Form
 							<Stack
@@ -359,9 +377,9 @@ export default function App() {
 									error={!!errors.email}
 									helperText={errors.email?.message}
 									sx={{
-										bgcolor: themeConfig.colors.input.bg,
 										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
 										"& .MuiOutlinedInput-root": {
+											bgcolor: themeConfig.colors.input.bg,
 											"&.Mui-focused fieldset": {
 												borderColor: themeConfig.colors.input.focus,
 											},
@@ -377,7 +395,12 @@ export default function App() {
 										height: 40,
 										bgcolor: themeConfig.colors.button.bg,
 										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 }, // simple hover
+										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+										"&:disabled": {
+											bgcolor: themeConfig.colors.button.bg,
+											color: themeConfig.colors.button.text,
+											opacity: 0.3,
+										},
 									}}
 								>
 									Send
@@ -393,9 +416,9 @@ export default function App() {
 									onChange={(e) => setInput(e.target.value)}
 									placeholder="Type a message…"
 									sx={{
-										bgcolor: themeConfig.colors.input.bg,
 										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
 										"& .MuiOutlinedInput-root": {
+											bgcolor: themeConfig.colors.input.bg,
 											"&.Mui-focused fieldset": {
 												borderColor: themeConfig.colors.input.focus,
 											},
@@ -418,6 +441,11 @@ export default function App() {
 										bgcolor: themeConfig.colors.button.bg,
 										color: themeConfig.colors.button.text,
 										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+										"&:disabled": {
+											bgcolor: themeConfig.colors.button.bg,
+											color: themeConfig.colors.button.text,
+											opacity: 0.3,
+										},
 									}}
 								>
 									Send
@@ -426,7 +454,7 @@ export default function App() {
 						)}
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Branding Footer */}
 					<Box
@@ -437,13 +465,21 @@ export default function App() {
 							alignItems: "center",
 							justifyContent: "center",
 							gap: 0.5,
+							borderTop: "1px solid",
+							borderColor: themeConfig.colors.footer.border,
+							bgcolor: themeConfig.colors.footer.bg,
 						}}
 					>
-						<Typography variant="caption" color="text.secondary">
-							Powered by
+						<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
+							Powered by {themeConfig.id}
 						</Typography>
 						<img
-							src="/images/bellagent-logo.svg"
+							// src="/images/bellagent-logo.svg"
+							src={
+								themeConfig.id === "dark"
+									? "/images/bellagent-white-logo.svg"
+									: "/images/bellagent-logo.svg"
+							}
 							alt="Bellagent Logo"
 							style={{ height: "14px", width: "auto" }}
 						/>
