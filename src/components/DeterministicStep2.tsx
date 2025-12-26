@@ -306,7 +306,7 @@ export default function DeterministicStep2({
 
 			setIndustry(nextIndustry);
 			setSubIndustry(nextSubIndustry);
-			if (previousData) {
+			if (Number(previousData?.must_have_criteria.length) > 0) {
 				setIcpData(normalizeIcpData(previousData));
 			} else {
 				setIcpData(EMPTY_ICP_DATA);

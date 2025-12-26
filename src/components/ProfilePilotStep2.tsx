@@ -225,7 +225,7 @@ export function ProfilepilotStep2({
 		setSubIndustry(nextSubIndustry);
 
 		// If we have saved data, use it and SKIP the generation API call
-		if (initialIcpData) {
+		if (Number(initialIcpData?.must_have_criteria.length) > 0) {
 			const normalized = normalizeIcpData(initialIcpData);
 			setIcpData(normalized);
 			// We store stringified version to compare later (dirty check)
