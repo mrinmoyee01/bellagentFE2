@@ -146,9 +146,9 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 									</span>
 									or drag and drop
 								</span>
-								<span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+								{/* <span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
 									SVG, PNG, JPG or GIF (max. 800x400px)
-								</span>
+								</span> */}
 							</div>
 						</label>
 
