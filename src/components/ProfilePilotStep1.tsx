@@ -478,7 +478,7 @@ export default function ProfilepilotStep1({
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
-						Save for later
+						Cancel
 					</button>
 					{/* <button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
 						Save and continue

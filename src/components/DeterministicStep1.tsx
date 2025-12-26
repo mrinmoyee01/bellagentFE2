@@ -458,9 +458,6 @@ export default function DeterministicStep1({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
-						Save for later
-					</button>
 					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
 						{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
 					</button>
