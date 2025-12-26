@@ -362,6 +362,11 @@ export default function App() {
 									sx={{
 										bgcolor: themeConfig.colors.input.bg,
 										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+										"& .MuiOutlinedInput-root": {
+											"&.Mui-focused fieldset": {
+												borderColor: themeConfig.colors.input.focus,
+											},
+										},
 									}}
 								/>
 								<Button
@@ -391,6 +396,11 @@ export default function App() {
 									sx={{
 										bgcolor: themeConfig.colors.input.bg,
 										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+										"& .MuiOutlinedInput-root": {
+											"&.Mui-focused fieldset": {
+												borderColor: themeConfig.colors.input.focus,
+											},
+										},
 									}}
 									onKeyDown={(e) => {
 										if (e.key === "Enter" && !e.shiftKey) {

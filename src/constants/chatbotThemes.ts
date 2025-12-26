@@ -27,6 +27,7 @@ export interface ChatbotTheme {
 			text: string;
 			border: string;
 			placeholder: string;
+			focus: string; // Color for the input focus state (outline/border)
 		};
 	};
 	isDark: boolean;
@@ -42,7 +43,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "#602cfb", text: "#ffffff", avatarBg: "#C7B8FF" }, // Primary brand color
 			userMessage: { bg: "rgba(199,184,255,0.2)", text: "#000000" },
 			button: { bg: "#602cfb", text: "#ffffff" },
-			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af" },
+			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af", focus: "#602cfb" },
 		},
 		isDark: false,
 	},
@@ -55,7 +56,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "rgba(255,223,120,1)", text: "#000000", avatarBg: "#FFD86B" },
 			userMessage: { bg: "rgba(255,223,120,0.3)", text: "#000000" },
 			button: { bg: "#FFD86B", text: "#000000" },
-			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af" },
+			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af", focus: "#FFD86B" },
 		},
 		isDark: false,
 	},
@@ -68,7 +69,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "#48bb78", text: "#ffffff", avatarBg: "#9AE6B4" },
 			userMessage: { bg: "rgba(172,241,196,0.3)", text: "#000000" },
 			button: { bg: "#48bb78", text: "#ffffff" },
-			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af" },
+			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af", focus: "#48bb78" },
 		},
 		isDark: false,
 	},
@@ -81,7 +82,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "#3182ce", text: "#ffffff", avatarBg: "#8FD8FF" },
 			userMessage: { bg: "rgba(206,236,255,0.3)", text: "#000000" },
 			button: { bg: "#3182ce", text: "#ffffff" },
-			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af" },
+			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af", focus: "#3182ce" },
 		},
 		isDark: false,
 	},
@@ -94,7 +95,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "#d53f8c", text: "#ffffff", avatarBg: "#FFC7E0" },
 			userMessage: { bg: "rgba(255,215,235,0.3)", text: "#000000" },
 			button: { bg: "#d53f8c", text: "#ffffff" },
-			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af" },
+			input: { bg: "#ffffff", text: "#000000", border: "#e0e0e0", placeholder: "#9ca3af", focus: "#d53f8c" },
 		},
 		isDark: false,
 	},
@@ -107,7 +108,7 @@ export const THEME_OPTIONS: ChatbotTheme[] = [
 			botMessage: { bg: "#3b82f6", text: "#ffffff", avatarBg: "#334155" }, // Blue accent
 			userMessage: { bg: "#1e293b", text: "#e2e8f0" }, // Dark gray
 			button: { bg: "#3b82f6", text: "#ffffff" },
-			input: { bg: "#1e293b", text: "#ffffff", border: "#334155", placeholder: "#94a3b8" },
+			input: { bg: "#1e293b", text: "#ffffff", border: "#334155", placeholder: "#94a3b8", focus: "#3b82f6" },
 		},
 		isDark: true,
 	},
