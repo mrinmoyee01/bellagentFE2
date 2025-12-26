@@ -69,7 +69,7 @@ type AiQualificationResponse = {
 type TimelineEntry =
 	| { id: string; type: "message"; text: string }
 	| { id: string; type: "factors" }
-	| { id: string; type: "comparison" }
+	| { id: string; type: "comparison"; side?: "ai" | "user" }
 	| { id: string; type: "choices" };
 
 type QualificationsPayload = {
@@ -182,7 +182,8 @@ export default function DeterministicStep3({
 	const [factorsLocked, setFactorsLocked] = useState(false);
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
-	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
+	/* eslint-disable @typescript-eslint/no-unused-vars */
+	const [_latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
 
@@ -205,7 +206,9 @@ export default function DeterministicStep3({
 		scrollToBottom();
 	}, [timeline]);
 
-	const comparisonRef = useRef<HTMLDivElement | null>(null);
+	/* eslint-disable @typescript-eslint/no-unused-vars */
+	// const _comparisonRef = useRef<HTMLDivElement | null>(null);
+
 	const [defaultMutation] = useQualificationsFlowMutation();
 	const qualificationsFlow = customMutationFn || defaultMutation;
 
@@ -306,7 +309,6 @@ export default function DeterministicStep3({
 					poor: previousData.final_result.poor_fit_lead || [],
 				});
 			} else {
-				console.log(previousData, "=previousData=", open);
 				void fetchInitialCase();
 			}
 		} else {
@@ -696,8 +698,19 @@ export default function DeterministicStep3({
 		</div>
 	);
 
-	const renderComparisonTables = () => (
-		<div className="chat-list justify-start pl-14" key="comparison-table" ref={comparisonRef}>
+	const renderComparisonTables = (side: "ai" | "user" = "ai", key: number) => (
+		<div
+			className={`chat-list ${side === "user" ? "justify-end pr-4" : "justify-start pl-14"}`}
+			key={`comparison-table-${key}`}
+			// ref={comparisonRef}
+		>
+			{side === "ai" && (
+				<Avatar
+					src="/images/bellagent-logo-icon2.svg"
+					sx={{ width: 40, height: 40 }}
+					className="chat-avatar left-0"
+				/>
+			)}
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
@@ -779,18 +792,20 @@ export default function DeterministicStep3({
 					</div>
 					{editingExamples && (
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
-							<button
-								type="button"
-								className="site-btn border-btn gray"
-								disabled={isProcessingChoice}
-								onClick={() => {
-									resetExamplesForm(latestExamples);
-									setEditingExamples(false);
-									setSelectedOption(null);
-								}}
-							>
-								Cancel
-							</button>
+							{side == "user" ? (
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										pushUserReply("See another comparison");
+										void handleSeeAnotherComparison();
+									}}
+								>
+									Regenerate
+								</button>
+							) : null}
+
 							<button
 								type="button"
 								className="site-btn"
@@ -801,13 +816,26 @@ export default function DeterministicStep3({
 							</button>
 						</div>
 					)}
+
+					{side !== "user" ? (
+						<div className="flex flex-wrap justify-end gap-2 mt-4">
+							<button
+								type="button"
+								className="site-btn"
+								disabled={isProcessingChoice || isView}
+								onClick={() => void submitFinal()}
+							>
+								{isProcessingChoice ? "Submitting..." : "Save changes and continue"}
+							</button>
+						</div>
+					) : null}
 				</div>
 			</div>
 		</div>
 	);
 
-	const renderChoices = () => (
-		<div className="chat-list justify-start pl-14" key="choices">
+	const renderChoices = (key: number) => (
+		<div className="chat-list justify-start pl-14" key={key}>
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					{optionsPrompt && <p>{optionsPrompt}</p>}
@@ -819,7 +847,26 @@ export default function DeterministicStep3({
 									className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
 									disabled={isProcessingChoice || isView}
 									onClick={() => {
-										setSelectedOption(1);
+										setTimeline((prev) => {
+											const comparison = [...prev]
+												.reverse()
+												.find(
+													(e): e is Extract<TimelineEntry, { type: "comparison" }> =>
+														e.type === "comparison"
+												);
+
+											if (!comparison) return prev;
+
+											const duplicatedComparison: Extract<TimelineEntry, { type: "comparison" }> =
+												{
+													...comparison,
+													id: `comparison-user-${Date.now()}`, // NEW id is critical
+													side: "user",
+												};
+
+											return [...prev, duplicatedComparison];
+										});
+
 										setEditingExamples(true);
 									}}
 								>
@@ -925,11 +972,12 @@ export default function DeterministicStep3({
 							)}
 
 							{!isInitialLoading &&
-								timeline.map((entry) => {
+								timeline.map((entry, key) => {
 									if (entry.type === "message") return renderMessage(entry);
 									if (entry.type === "factors") return renderFactorsTable();
-									if (entry.type === "comparison") return renderComparisonTables();
-									if (entry.type === "choices") return renderChoices();
+									if (entry.type === "comparison")
+										return renderComparisonTables(entry.side ?? "ai", key);
+									if (entry.type === "choices") return renderChoices(key);
 									return null;
 								})}
 							<div ref={messagesEndRef} />
