@@ -64,11 +64,11 @@ const ExampleChatBubble: React.FC<{
 			)}
 			<div className="message-area">
 				<div className="message-top">
-					{isAgent && (
+					{/* {isAgent && (
 						<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 							Linkedin Qualifier
 						</span>
-					)}
+					)} */}
 					{!!time && <span className="time">{time}</span>}
 				</div>
 				<div
@@ -215,10 +215,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						<div className="chat-list justify-end">
 							<div className="message-area">
 								<div className="message-top">
-									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+									{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 										Customer
-									</span>
-									<span className="time">Friday 2:20pm</span>
+									</span> */}
+									{/* <span className="time">Friday 2:20pm</span> */}
 								</div>
 								<div
 									className="message-box"
@@ -239,17 +239,17 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							text={
 								"Hi! 👋 Great to meet you — I can help with that.\nCan I ask a few quick questions to better understand your needs?"
 							}
-							time="Friday 2:20pm"
+							// time="Friday 2:20pm"
 							theme={current}
 						/>
 
 						<div className="chat-list justify-end">
 							<div className="message-area">
 								<div className="message-top">
-									<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+									{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
 										Customer
 									</span>
-									<span className="time">Friday 2:20pm</span>
+									<span className="time">Friday 2:20pm</span> */}
 								</div>
 								<div
 									className="message-box"
