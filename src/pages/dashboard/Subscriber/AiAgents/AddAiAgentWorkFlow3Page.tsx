@@ -249,7 +249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 0, y: 200 },
 			data: {
 				label: "Loads Prospects",
-				subtitle: "Lorem Ipsum has been ",
+				subtitle: "Upload or paste your lead list to clean, standardize, and preview your data.",
 				text: "",
 				disabled: false,
 				onThreeDots: () => {
@@ -264,7 +264,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 280, y: 200 },
 			data: {
 				label: "Build Your Criteria",
-				subtitle: "Lorem Ipsum ",
+				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
 				onThreeDots: () => {
 					// kept original guard check but those modals were removed, so user must complete
@@ -287,7 +287,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 560, y: 200 },
 			data: {
 				label: "View Results",
-				subtitle: "Lorem Ipsum has been",
+				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
 					setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
@@ -307,7 +307,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 840, y: 200 },
 			data: {
 				label: "Sync to CRM",
-				subtitle: "Lorem Ipsum ",
+				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
 					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;

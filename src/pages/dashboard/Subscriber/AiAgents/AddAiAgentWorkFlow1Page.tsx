@@ -923,6 +923,10 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 					// optionally mark some step as completed in your local UI
 					setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
 				}}
+				previousData={
+					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_customize_chat")?.config
+						?.nodeData ?? undefined
+				}
 			/>
 		</>
 	);

@@ -43,7 +43,7 @@ export const DASHBOARD_TEMPLATE_CONFIG: DashboardTemplateConfig[] = [
 			{
 				label: "Conversions Started",
 				tooltip: "Leads that completed qualification and clicked your call-to-action.",
-				value: (s) => s.conversionsStarted ?? "—",
+				value: (s) => s.conversationsStarted ?? 0,
 			},
 			{
 				label: "Retargetable Drop-Off Leads",
@@ -64,7 +64,7 @@ export const DASHBOARD_TEMPLATE_CONFIG: DashboardTemplateConfig[] = [
 			{
 				label: "Conversions Started",
 				tooltip: "Leads that completed qualification and clicked your call-to-action.",
-				value: (s) => s.conversionsStarted ?? "—",
+				value: (s) => s.conversationsStarted ?? 0,
 			},
 			{
 				label: "Retargetable Drop-Off Leads",
