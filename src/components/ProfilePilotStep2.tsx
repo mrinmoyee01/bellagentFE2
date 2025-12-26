@@ -463,7 +463,7 @@ export function ProfilepilotStep2({
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
-						Save for later
+						Cancel
 					</button>
 				</div>
 			</DialogContent>
