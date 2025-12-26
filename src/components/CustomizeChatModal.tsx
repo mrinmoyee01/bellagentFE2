@@ -220,15 +220,6 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									</span>
 									<span className="time">Friday 2:20pm</span>
 								</div>
-								<div className="message-box">
-									{/* This was hardcoded text without style, needs update if we want full preview accuracy, but `ExampleChatBubble` handles the dynamic parts usually. Wait, this is a user bubble. */}
-									This example bubble is hardcoded HTML structure so we need to inline style it or
-									replace it with ExampleChatBubble if we want dynamic colors. Looking at the code, it
-									seems `ExampleChatBubble` component is used below for the agent, but this top one is
-									raw HTML. Let's replace this raw HTML block with `ExampleChatBubble` for consistency
-									or apply styles. Applying styles to the raw div:
-								</div>
-								{/* Actually, let's just make sure we apply the user theme colors to this raw message-box too */}
 								<div
 									className="message-box"
 									style={{
