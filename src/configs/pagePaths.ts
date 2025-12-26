@@ -31,11 +31,11 @@ export const pagePaths = {
 			`/dashboard/ai-agents/edit/initialization/${id}?templateId=${templateId}`,
 		// editPersona: (id: string | number) => `/dashboard/ai-agents/edit/persona/${id}?agentId=${id}`,
 
-		workflow: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 5, id: string | number, templateId?: string) =>
+		workflow: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 4 | 5, id: string | number, templateId?: string) =>
 			`/dashboard/ai-agents/${mode}/workflow-${step}/${id}${templateId ? `?templateId=${templateId}` : ""}`,
 
 		// Generic deploy helper (covers addDeployment0/1/3)
-		deploy: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 5, id: string | number) =>
+		deploy: (mode: "add" | "edit", step: 0 | 1 | 2 | 3 | 4 | 5, id: string | number) =>
 			`/dashboard/ai-agents/${mode}/deploy-${step}/${id}`,
 
 		showRunsCard3: (agentId: string) => `/dashboard/ai-agents/runs-3/${agentId}`,

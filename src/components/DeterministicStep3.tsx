@@ -18,7 +18,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
+import { type IcpData, useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
 type DeterministicStep3Props = {
 	open: boolean;
@@ -36,6 +36,12 @@ type DeterministicStep3Props = {
 			strong_qualified_lead: LeadExample[];
 		};
 	};
+	customMutationFn?: any;
+	icpData?: IcpData;
+	hideAdjustRegenerate?: boolean;
+	stepLabels?: string[];
+	currentStepIndex?: number;
+	skipFinalSubmission?: boolean;
 };
 
 export type QualificationFactor = {
@@ -63,7 +69,7 @@ type AiQualificationResponse = {
 type TimelineEntry =
 	| { id: string; type: "message"; text: string }
 	| { id: string; type: "factors" }
-	| { id: string; type: "comparison" }
+	| { id: string; type: "comparison"; side?: "ai" | "user" }
 	| { id: string; type: "choices" };
 
 type QualificationsPayload = {
@@ -76,11 +82,12 @@ type QualificationsPayload = {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	icp_data?: IcpData;
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const CURRENT_STEP_INDEX = 2;
+const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+// const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
 		? factors
@@ -129,6 +136,7 @@ const createBasePayload = ({
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
+	icp_data,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
 	industry: string;
@@ -143,6 +151,7 @@ const createBasePayload = ({
 	poor_fit_lead,
 	index,
 	user_response,
+	icp_data,
 });
 
 export default function DeterministicStep3({
@@ -153,7 +162,13 @@ export default function DeterministicStep3({
 	subIndustry,
 	onFactorsResolved,
 	previousData,
-}: DeterministicStep3Props) {
+	customMutationFn,
+	icpData,
+	hideAdjustRegenerate,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 2,
+	skipFinalSubmission,
+}: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
@@ -167,7 +182,8 @@ export default function DeterministicStep3({
 	const [factorsLocked, setFactorsLocked] = useState(false);
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
-	const [latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
+	/* eslint-disable @typescript-eslint/no-unused-vars */
+	const [_latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
 
@@ -180,8 +196,21 @@ export default function DeterministicStep3({
 	}, [latestFactors]);
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
-	const comparisonRef = useRef<HTMLDivElement | null>(null);
-	const [qualificationsFlow] = useQualificationsFlowMutation();
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [timeline]);
+
+	/* eslint-disable @typescript-eslint/no-unused-vars */
+	// const _comparisonRef = useRef<HTMLDivElement | null>(null);
+
+	const [defaultMutation] = useQualificationsFlowMutation();
+	const qualificationsFlow = customMutationFn || defaultMutation;
 
 	const ensureContextReady = () => {
 		if (!agentId || !resolvedIndustry || !resolvedSubIndustry) {
@@ -280,7 +309,6 @@ export default function DeterministicStep3({
 					poor: previousData.final_result.poor_fit_lead || [],
 				});
 			} else {
-				console.log(previousData, "=previousData=", open);
 				void fetchInitialCase();
 			}
 		} else {
@@ -334,6 +362,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
+				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
@@ -385,6 +414,7 @@ export default function DeterministicStep3({
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
+				icp_data: icpData,
 			});
 
 			const { aiResponse, factors: returnedFactors } = await callQualificationsFlow(payload);
@@ -406,8 +436,8 @@ export default function DeterministicStep3({
 						type: "message",
 						text: prompt,
 					});
-					updatedTimeline.push({ id: "choices-block", type: "choices" });
 				}
+				updatedTimeline.push({ id: "choices-block", type: "choices" });
 
 				return updatedTimeline;
 			});
@@ -434,6 +464,11 @@ export default function DeterministicStep3({
 		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
+
+		if (skipFinalSubmission) {
+			onNextStep();
+			return;
+		}
 
 		const factors = getFactorValues().factors;
 		const examples = getExampleValues();
@@ -518,7 +553,7 @@ export default function DeterministicStep3({
 						},
 						{ id: `comparison-block-${Date.now()}`, type: "comparison" },
 						newPrompt && { id: `options-message-${Date.now()}`, type: "message", text: newPrompt },
-						newPrompt && { id: `choices-block-${Date.now()}`, type: "choices" },
+						{ id: `choices-block-${Date.now()}`, type: "choices" },
 					].filter(Boolean) as TimelineEntry[]
 			);
 
@@ -663,8 +698,19 @@ export default function DeterministicStep3({
 		</div>
 	);
 
-	const renderComparisonTables = () => (
-		<div className="chat-list justify-start pl-14" key="comparison-table" ref={comparisonRef}>
+	const renderComparisonTables = (side: "ai" | "user" = "ai", key: number) => (
+		<div
+			className={`chat-list ${side === "user" ? "justify-end pr-4" : "justify-start pl-14"}`}
+			key={`comparison-table-${key}`}
+			// ref={comparisonRef}
+		>
+			{side === "ai" && (
+				<Avatar
+					src="/images/bellagent-logo-icon2.svg"
+					sx={{ width: 40, height: 40 }}
+					className="chat-avatar left-0"
+				/>
+			)}
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
@@ -746,18 +792,20 @@ export default function DeterministicStep3({
 					</div>
 					{editingExamples && (
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
-							<button
-								type="button"
-								className="site-btn border-btn gray"
-								disabled={isProcessingChoice}
-								onClick={() => {
-									resetExamplesForm(latestExamples);
-									setEditingExamples(false);
-									setSelectedOption(null);
-								}}
-							>
-								Cancel
-							</button>
+							{side == "user" ? (
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										pushUserReply("See another comparison");
+										void handleSeeAnotherComparison();
+									}}
+								>
+									Regenerate
+								</button>
+							) : null}
+
 							<button
 								type="button"
 								className="site-btn"
@@ -768,42 +816,77 @@ export default function DeterministicStep3({
 							</button>
 						</div>
 					)}
+
+					{side !== "user" ? (
+						<div className="flex flex-wrap justify-end gap-2 mt-4">
+							<button
+								type="button"
+								className="site-btn"
+								disabled={isProcessingChoice || isView}
+								onClick={() => void submitFinal()}
+							>
+								{isProcessingChoice ? "Submitting..." : "Save changes and continue"}
+							</button>
+						</div>
+					) : null}
 				</div>
 			</div>
 		</div>
 	);
 
-	const renderChoices = () => (
-		<div className="chat-list justify-start pl-14" key="choices">
+	const renderChoices = (key: number) => (
+		<div className="chat-list justify-start pl-14" key={key}>
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					{optionsPrompt && <p>{optionsPrompt}</p>}
 					<div className="grid gap-3 sm:grid-cols-3 mt-4">
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice || isView}
-							onClick={() => {
-								// pushUserReply("Adjust any qualification factors");
-								setSelectedOption(1);
-								setEditingExamples(true);
-							}}
-						>
-							Adjust qualification examples
-						</button>
-						<button
-							type="button"
-							className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
-							disabled={isProcessingChoice || isView}
-							onClick={() => {
-								pushUserReply("See another comparison");
-								void handleSeeAnotherComparison();
-							}}
-						>
-							Regenerate
-						</button>
+						{!hideAdjustRegenerate && (
+							<>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										setTimeline((prev) => {
+											const comparison = [...prev]
+												.reverse()
+												.find(
+													(e): e is Extract<TimelineEntry, { type: "comparison" }> =>
+														e.type === "comparison"
+												);
 
-						{canProceed && (
+											if (!comparison) return prev;
+
+											const duplicatedComparison: Extract<TimelineEntry, { type: "comparison" }> =
+												{
+													...comparison,
+													id: `comparison-user-${Date.now()}`, // NEW id is critical
+													side: "user",
+												};
+
+											return [...prev, duplicatedComparison];
+										});
+
+										setEditingExamples(true);
+									}}
+								>
+									Adjust qualification examples
+								</button>
+								<button
+									type="button"
+									className={`site-btn border-btn gray ${selectedOption === 2 ? "!border-brand-600" : ""}`}
+									disabled={isProcessingChoice || isView}
+									onClick={() => {
+										pushUserReply("See another comparison");
+										void handleSeeAnotherComparison();
+									}}
+								>
+									Regenerate
+								</button>
+							</>
+						)}
+
+						{(canProceed || isView || !hideAdjustRegenerate) && (
 							<button
 								type="button"
 								className="site-btn"
@@ -818,11 +901,11 @@ export default function DeterministicStep3({
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : isView ? "Next" : "Proceed to next step"}
+								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
 							</button>
 						)}
 					</div>
-					{!canProceed && (
+					{!canProceed && !isView && hideAdjustRegenerate && (
 						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 							Next step unlocks once the assistant marks this conversation complete.
 						</p>
@@ -853,7 +936,7 @@ export default function DeterministicStep3({
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
 				Qualification Framework
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
-					Step {CURRENT_STEP_INDEX + 1}/{STEP_LABELS.length}
+					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
 				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
 					<CloseIcon fontSize="small" />
@@ -864,15 +947,15 @@ export default function DeterministicStep3({
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{STEP_LABELS.map((step, index) => (
+					{stepLabels.map((step, index) => (
 						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
-								{index < CURRENT_STEP_INDEX && (
+							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
+								{index < currentStepIndex && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < STEP_LABELS.length - 1 && (
+							{index < stepLabels.length - 1 && (
 								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
 							)}
 						</div>
@@ -889,13 +972,15 @@ export default function DeterministicStep3({
 							)}
 
 							{!isInitialLoading &&
-								timeline.map((entry) => {
+								timeline.map((entry, key) => {
 									if (entry.type === "message") return renderMessage(entry);
 									if (entry.type === "factors") return renderFactorsTable();
-									if (entry.type === "comparison") return renderComparisonTables();
-									if (entry.type === "choices") return renderChoices();
+									if (entry.type === "comparison")
+										return renderComparisonTables(entry.side ?? "ai", key);
+									if (entry.type === "choices") return renderChoices(key);
 									return null;
 								})}
+							<div ref={messagesEndRef} />
 						</div>
 					</div>
 				</div>

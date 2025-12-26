@@ -3,7 +3,7 @@ import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField
 import { zodResolver } from "@hookform/resolvers/zod";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -197,6 +197,17 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 			}
 		}
 	}, [open, previousData]);
+
+	const messageStartRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (open && (aiMessage || currentIndex >= 0)) {
+			// Small timeout to allow render
+			setTimeout(() => {
+				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 100);
+		}
+	}, [aiMessage, currentIndex, open, isReviewMode]);
 
 	const ensureContextReady = () => {
 		if (missingContext) {
@@ -676,7 +687,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						</div>
 					) : (
 						<div className="ai-chat-container">
-							<div className="chat-list justify-start pl-14">
+							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
 								<Avatar
 									src="/images/bellagent-logo-icon2.svg"
 									sx={{ width: 40, height: 40 }}

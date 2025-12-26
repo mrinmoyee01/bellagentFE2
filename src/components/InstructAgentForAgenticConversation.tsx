@@ -1,4 +1,4 @@
-import { type FC, useEffect, useState } from "react";
+import { type FC, useEffect, useRef, useState } from "react";
 import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -39,6 +39,8 @@ interface AgentSetupModalProps {
 			  }
 		)[];
 	};
+	stepLabels?: string[];
+	currentStepIndex?: number;
 }
 
 const sampleMessages: Message[] = [
@@ -60,12 +62,25 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	onClose,
 	onNext,
 	previousConversation,
+	stepLabels = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"],
+	currentStepIndex = 0,
 }) => {
 	const { id } = useParams<{ id: string }>();
 	const [messages, setMessages] = useState<Message[]>(sampleMessages);
 	const [input, setInput] = useState("");
+	const [errorText, setErrorText] = useState("");
 	const [chatEnd, setChatEnd] = useState(false);
 	const [, setTyping] = useState(false);
+
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [messages]);
 
 	const [conversationFlow, { isLoading }] = useConversationFlowMutation();
 
@@ -108,9 +123,9 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	};
 
 	const handleSend = async () => {
-		console.log("call here");
 		const userText = input.trim();
-		if (!userText) return;
+		if (!userText || isLoading) return;
+		setErrorText("");
 
 		const userMsg: Message = {
 			id: `${Date.now()}`,
@@ -136,14 +151,20 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 			if (res?.data?.chat_end) setChatEnd(true);
 		} catch (e) {
 			console.log(e);
-			const errMsg: Message = {
-				id: `${Date.now() + 2}`,
-				sender: "assistant",
-				text: "Something went wrong. Please try again.",
-			};
-			setMessages((prev) => [...prev, errMsg]);
+			const errMsg = "Something went wrong. Please try again.";
+			setErrorText(errMsg);
+			// Optional: we might not want to add the error as a chat message if we show it below input,
+			// but keeping existing behavior mixed with new UI is safer unless requested to remove.
+			// Let's rely on the new separate errorText for UI feedback as per reference.
 		} finally {
 			setTyping(false);
+		}
+	};
+
+	const handleKeyDown = (e: React.KeyboardEvent) => {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			handleSend();
 		}
 	};
 
@@ -226,15 +247,17 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				</Box> */}
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"].map((step, index) => (
+					{stepLabels.map((step, index) => (
 						<div key={index} className="step-btnset">
-							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
-								{index < 0 && (
+							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
+								{index < currentStepIndex && (
 									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
 								)}
 								{step}
 							</span>
-							{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+							{index < stepLabels.length - 1 && (
+								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
+							)}
 						</div>
 					))}
 				</div>
@@ -289,6 +312,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 								</div>
 							);
 						})}
+						<div ref={messagesEndRef} />
 
 						{/* <span className="step-success">Qualifiers configured successfully. Continue to the next setup step.</span>
 
@@ -314,25 +338,37 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 							<TextField
 								placeholder="Send a message"
 								value={input}
-								onChange={(e) => setInput(e.target.value)}
+								onChange={(e) => {
+									setInput(e.target.value);
+									setErrorText("");
+								}}
+								onKeyDown={handleKeyDown}
 								fullWidth
 								multiline
 								minRows={3}
 								size="small"
 								variant="outlined"
+								disabled={isLoading}
 								inputProps={{ "aria-label": "Message input" }}
 								className="[&>.MuiInputBase-root]:!pb-13.5"
 							/>
+							{errorText && (
+								<p className="text-red-500 text-sm mt-2" role="alert">
+									{errorText}
+								</p>
+							)}
 							<button
-								// variant="contained"
-								// endIcon={<SendIcon />}
 								onClick={handleSend}
 								type="submit"
-								disabled={chatEnd || isLoading}
-								// sx={{ whiteSpace: "nowrap" }}
-								className="site-btn absolute bottom-2 right-2"
+								disabled={chatEnd || isLoading || !input.trim()}
+								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+									isLoading || !input.trim() ? "opacity-60 cursor-not-allowed" : ""
+								}`}
 							>
-								Send
+								{isLoading && (
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+								)}
+								<span>{isLoading ? "Sending..." : "Send"}</span>
 							</button>
 						</form>
 					)}

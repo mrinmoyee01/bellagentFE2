@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Avatar, TextField } from "@mui/material";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
@@ -13,6 +13,8 @@ export default function AddAiAgentDeploymentPage1() {
 	const [publishAiAgent, { isLoading: isPublishing }] = usePublishAiAgentMutation();
 	const [isModalOpen, setModalOpen] = useState(false);
 	const navigate = useNavigate();
+	const location = useLocation();
+	const useV2 = location.state?.useV2;
 
 	const [isEditingName, setIsEditingName] = useState(false);
 	const [tempName, setTempName] = useState("");
@@ -265,7 +267,7 @@ export default function AddAiAgentDeploymentPage1() {
 			</div>
 			{/* </Container> */}
 
-			<AgentCreatedModal1 open={isModalOpen} onClose={() => setModalOpen(false)} />
+			<AgentCreatedModal1 open={isModalOpen} onClose={() => setModalOpen(false)} useV2={useV2} />
 			{/* </ThemeProvider> */}
 		</div>
 	);
