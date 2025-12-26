@@ -1638,7 +1638,8 @@ textarea.field {
 .node-note {
 	@apply flex flex-col items-start bg-[var(--background)] shadow-[0px_1px_7px_0px_rgba(0,0,0,0.09)] border border-gray-300 dark:border-gray-600 px-5 py-4 rounded-[10px] w-100 absolute top-[calc(100%+24px)] left-0;
 	.arrow {
-		@apply w-0 h-0 border-x-10 border-x-transparent border-b-10 border-b-[var(--background)] absolute bottom-full left-6;
+		@apply w-0 h-0 border-x-10 border-x-transparent border-b-10 border-b-gray-300 dark:border-b-gray-600 absolute bottom-full left-6
+		before:w-0 before:h-0 before:border-x-10 before:border-x-transparent before:border-b-10 before:border-b-[var(--background)] before:absolute before:top-0.25 before:-left-2.5;
 	}
 	h3 {
 		@apply text-gray-900 dark:text-white text-[16px] leading-[20px] font-semibold;
