@@ -43,6 +43,9 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 				if (typeof value === "number") {
 					numericTotals[col.header] = (numericTotals[col.header] ?? 0) + value;
 				}
+				if (value === "No data yet") {
+					numericTotals[col.header] = numericTotals[col.header] ?? 0;
+				}
 			});
 		});
 	}
