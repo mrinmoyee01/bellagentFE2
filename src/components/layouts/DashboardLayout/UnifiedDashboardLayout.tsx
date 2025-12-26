@@ -375,6 +375,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				cancelUrl: getBillingCancelUrl(),
 			}).unwrap();
 
+			setShowBusinessGate(false);
 			navigate("/dashboard/profile", {
 				state: { activeTab: "plan" },
 			});
