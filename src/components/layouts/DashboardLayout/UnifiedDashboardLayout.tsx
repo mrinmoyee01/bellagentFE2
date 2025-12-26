@@ -716,7 +716,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<div
 										className={`flex flex-col w-[calc(100%-16px)] overflow-hidden ${isActive ? "md:w-0 md:h-0 px-2 md:px-0" : "px-2"}`}
 									>
-										<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize">
+										<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize overflow-hidden text-nowrap text-ellipsis">
 											{user?.fullName?.toLowerCase() || "N/A"}
 										</span>
 										<span className="text-gray-600 dark:text-gray-400 text-sm truncate">

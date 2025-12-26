@@ -479,7 +479,7 @@ export default function CustomizeEmailModal({ open, onClose, onSubmit, initialDa
 					</div>
 				) : null}
 
-				<div className="flex justify-end gap-3 mt-4">
+				<div className="flex flex-wrap justify-end gap-3 mt-4">
 					<button
 						type="button"
 						className="site-btn border-btn gray v2"

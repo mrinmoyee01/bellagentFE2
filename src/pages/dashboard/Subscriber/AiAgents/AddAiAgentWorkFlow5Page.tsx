@@ -858,7 +858,7 @@ const AddAiAgentWorkFlow5Page = () => {
 									selectedCRM: "no-crm",
 									nodeData: {
 										selectedCRM: "no-crm",
-										completedModal: ["mapCrmData"],
+										completedModal: [ALL_MODAL_TYPES.SYNC_CRM],
 										completedNodeId: 4,
 										active: undefined as any,
 									},
