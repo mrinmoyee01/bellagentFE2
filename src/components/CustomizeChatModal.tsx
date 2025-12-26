@@ -72,7 +72,7 @@ const ExampleChatBubble: React.FC<{
 					{!!time && <span className="time">{time}</span>}
 				</div>
 				<div
-					className="message-box"
+					className="message-box !border-0"
 					style={{
 						backgroundColor: bubbleBg,
 						color: bubbleText,
@@ -221,7 +221,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									{/* <span className="time">Friday 2:20pm</span> */}
 								</div>
 								<div
-									className="message-box"
+									className="message-box !border-0"
 									style={{
 										backgroundColor: current.colors.userMessage.bg,
 										color: current.colors.userMessage.text,
@@ -252,7 +252,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									<span className="time">Friday 2:20pm</span> */}
 								</div>
 								<div
-									className="message-box"
+									className="message-box !border-0"
 									style={{
 										backgroundColor: current.colors.userMessage.bg,
 										color: current.colors.userMessage.text,
