@@ -113,7 +113,7 @@ const normalizeQuestions = (list?: QuestionGroup[] | null) =>
 		? list.map((item) => cleanGroup(item)).filter((item) => item.factor || item.primary_questions.some((q) => q))
 		: [];
 
-const MessageShell = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+// const MessageShell = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 
 const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
 
