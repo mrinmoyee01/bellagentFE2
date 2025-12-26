@@ -47,7 +47,7 @@ const TextNode = ({ id, data, className }: any) => {
 				{/* TITLE */}
 				<div>
 					<span className="node-tl">{data.label}</span>
-					{data.subtitle && <p className="node-sm-txt">{data.subtitle}</p>}
+					{data.subtitle && <p className="node-sm-txt max-w-[200px] ">{data.subtitle}</p>}
 				</div>
 
 				{/* FOOTER */}
