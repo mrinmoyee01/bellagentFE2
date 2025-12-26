@@ -50,9 +50,9 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 		}
 
 		// Email change
-		if (email && email !== user?.email) {
-			payload.email = email;
-		}
+		// if (email && email !== user?.email) {
+		// 	payload.email = email;
+		// }
 
 		if (Object.keys(payload).length === 0) {
 			toast.info("No changes to update.");
@@ -161,7 +161,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 						<label className="relative w-full flex-1">
 							<TextField
 								value={email}
-								disabled={!editMode}
+								disabled
 								onChange={(e) => setEmail(e.target.value)}
 								fullWidth
 								size="small"

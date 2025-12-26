@@ -30,12 +30,17 @@ const TemplateMetricCard = ({ item }: TemplateMetricCardProps) => {
 	return (
 		<>
 			<div className="flex flex-col p-1 w-full sm:w-1/2 xl:w-1/3">
-				<div className="flex flex-col border border-[#E9EAEB] rounded-[10px] min-h-full">
+				<div className="flex flex-col border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] min-h-full">
 					{/* Header */}
-					<div className="flex items-center px-4 py-4 border-b border-b-[#E9EAEB]">
-						<h3 className="flex-1 text-lg font-semibold text-gray-900">{item.template.name}</h3>
+					<div className="flex items-center px-4 py-4 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
+						<h3 className="flex-1 text-lg font-semibold text-gray-900 dark:text-white">
+							{item.template.name}
+						</h3>
 
-						<button className="site-btn border-btn gray !p-0 w-9 !h-9" onClick={() => setOpen(true)}>
+						<button
+							className="site-btn border-btn gray !p-0 w-9 !min-h-9 !min-w-9"
+							onClick={() => setOpen(true)}
+						>
 							<img src="/images/icons/preview-icon.svg" alt="view" className="w-5 h-auto" />
 						</button>
 					</div>

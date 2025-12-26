@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { postDataFeed, type Message, fetchCustomizeChat } from "./api";
 import "./index.css";
+import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
@@ -54,8 +55,9 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 	</Box>
 );
 
-const Bubble = ({ message }: { message: Message }) => {
+const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: ChatbotTheme }) => {
 	const isUser = message.role === "user";
+	const colors = themeConfig.colors;
 	return (
 		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
 			<Box
@@ -63,11 +65,11 @@ const Bubble = ({ message }: { message: Message }) => {
 					maxWidth: "85%",
 					px: 1.5,
 					py: 1,
-					bgcolor: isUser ? "grey.200" : "primary.main",
-					color: isUser ? "text.primary" : "primary.contrastText",
+					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
+					color: isUser ? colors.userMessage.text : colors.botMessage.text,
 					borderRadius: 2,
-					border: isUser ? "none" : "1px solid",
-					borderColor: "grey.200",
+					// border: isUser ? "none" : "1px solid",
+					// borderColor: "grey.200",
 					boxShadow: "none",
 				}}
 			>
@@ -90,6 +92,9 @@ export default function App() {
 
 	// State
 	const [customize, setCustomize] = useState<any | null>(null);
+
+	// Derived theme
+	const themeConfig = getThemeById(customize?.chatBotConfig);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
@@ -285,8 +290,8 @@ export default function App() {
 						sx={{
 							px: 3,
 							py: 2.5,
-							bgcolor: customize?.chatBotConfig || "primary.main",
-							color: "primary.contrastText",
+							bgcolor: themeConfig.colors.header.bg,
+							color: themeConfig.colors.header.text,
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "space-between",
@@ -296,7 +301,7 @@ export default function App() {
 							<Typography variant="h6" fontWeight={600}>
 								{headerTitle}
 							</Typography>
-							<Typography variant="body2" color="primary.contrastText" sx={{ opacity: 0.9 }}>
+							<Typography variant="body2" color="inherit" sx={{ opacity: 0.9 }}>
 								Ask anything to get started.
 							</Typography>
 						</div>
@@ -305,7 +310,7 @@ export default function App() {
 						</Button>
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Message List */}
 					<Box
@@ -318,25 +323,44 @@ export default function App() {
 							gap: 1.5,
 							display: "flex",
 							flexDirection: "column",
-							bgcolor: "background.default",
+							bgcolor: themeConfig.colors.chatBody.bg,
 						}}
 					>
 						{messages.map((m, i) => (
-							<Bubble key={i} message={m} />
+							<Bubble key={i} message={m} themeConfig={themeConfig} />
 						))}
 						{isBotTyping && (
-							<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
-								<CircularProgress size={16} thickness={6} />
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									gap: 1,
+									color: themeConfig.colors.progress.text,
+									mt: 1,
+								}}
+							>
+								<CircularProgress
+									size={16}
+									thickness={6}
+									sx={{ color: themeConfig.colors.progress.color }}
+								/>
 								<Typography variant="caption">Bellagent is typing…</Typography>
 							</Box>
 						)}
 						<div ref={messagesEndRef} />
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Input Area */}
-					<Box sx={{ p: 2 }}>
+					<Box
+						sx={{
+							p: 2,
+							bgcolor: themeConfig.colors.footer.bg,
+							borderTop: "1px solid",
+							borderColor: themeConfig.colors.footer.border,
+						}}
+					>
 						{!email ? (
 							// Email Form
 							<Stack
@@ -353,14 +377,32 @@ export default function App() {
 									{...register("email")}
 									error={!!errors.email}
 									helperText={errors.email?.message}
-									sx={{ bgcolor: "background.paper" }}
+									sx={{
+										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+										"& .MuiOutlinedInput-root": {
+											bgcolor: themeConfig.colors.input.bg,
+											"&.Mui-focused fieldset": {
+												borderColor: themeConfig.colors.input.focus,
+											},
+										},
+									}}
 								/>
 								<Button
 									type="submit"
 									variant="contained"
 									disableElevation
 									disabled={!isValid || isEmailSubmitting}
-									sx={{ height: 40 }} // Match default small textfield height approx
+									sx={{
+										height: 40,
+										bgcolor: themeConfig.colors.button.bg,
+										color: themeConfig.colors.button.text,
+										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+										"&:disabled": {
+											bgcolor: themeConfig.colors.button.bg,
+											color: themeConfig.colors.button.text,
+											opacity: 0.3,
+										},
+									}}
 								>
 									Send
 								</Button>
@@ -374,7 +416,15 @@ export default function App() {
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
 									placeholder="Type a message…"
-									sx={{ bgcolor: "background.paper" }}
+									sx={{
+										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+										"& .MuiOutlinedInput-root": {
+											bgcolor: themeConfig.colors.input.bg,
+											"&.Mui-focused fieldset": {
+												borderColor: themeConfig.colors.input.focus,
+											},
+										},
+									}}
 									onKeyDown={(e) => {
 										if (e.key === "Enter" && !e.shiftKey) {
 											e.preventDefault();
@@ -387,7 +437,17 @@ export default function App() {
 									disableElevation
 									disabled={!input.trim() || isBotTyping}
 									onClick={() => void onSend()}
-									sx={{ height: 40 }}
+									sx={{
+										height: 40,
+										bgcolor: themeConfig.colors.button.bg,
+										color: themeConfig.colors.button.text,
+										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+										"&:disabled": {
+											bgcolor: themeConfig.colors.button.bg,
+											color: themeConfig.colors.button.text,
+											opacity: 0.3,
+										},
+									}}
 								>
 									Send
 								</Button>
@@ -395,7 +455,7 @@ export default function App() {
 						)}
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Branding Footer */}
 					<Box
@@ -406,13 +466,21 @@ export default function App() {
 							alignItems: "center",
 							justifyContent: "center",
 							gap: 0.5,
+							borderTop: "1px solid",
+							borderColor: themeConfig.colors.footer.border,
+							bgcolor: themeConfig.colors.footer.bg,
 						}}
 					>
-						<Typography variant="caption" color="text.secondary">
-							Powered by
+						<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
+							Powered by {themeConfig.id}
 						</Typography>
 						<img
-							src="/images/bellagent-logo.svg"
+							// src="/images/bellagent-logo.svg"
+							src={
+								themeConfig.id === "dark"
+									? "/images/bellagent-white-logo.svg"
+									: "/images/bellagent-logo.svg"
+							}
 							alt="Bellagent Logo"
 							style={{ height: "14px", width: "auto" }}
 						/>

@@ -32,10 +32,17 @@ import { useCheckDocumentStatusQuery } from "@/store/api/aiApisViaBackend";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 
+import { Connection, IntegrationAppClient, type Integration } from "@integration-app/sdk";
+import MapCrmModal3 from "@/pages/dashboard/Subscriber/AiAgents/components/MapCrmModal3";
+import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
+import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
+
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
 	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
+	SYNC_CRM: "SYNC_CRM",
+	MAP_WITH_CRM: "MAP_WITH_CRM",
 	API_TESTER: "API_TESTER",
 } as const;
 
@@ -81,8 +88,6 @@ const AddAiAgentWorkFlow5Page = () => {
 		pollingInterval: 5000,
 	});
 
-	console.log(docStatus, "docStatus");
-
 	const [deleteKnowledgeBase] = useDeleteKnowledgeBaseFileMutation();
 
 	const [channelError, setChannelError] = useState<string | null>(null);
@@ -91,6 +96,8 @@ const AddAiAgentWorkFlow5Page = () => {
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
 		SET_UP_EMAIL_SLACK: false,
+		SYNC_CRM: false,
+		MAP_WITH_CRM: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
@@ -113,6 +120,53 @@ const AddAiAgentWorkFlow5Page = () => {
 	const isEditWorkflow = Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
 	const canModifyKnowledgeBaseFiles = isAddWorkflow || isEditWorkflow;
 	const [wasUploading, setWasUploading] = useState(false);
+
+	// for sync to crm start
+
+	const [customerToken, setCustomerToken] = useState("");
+	const [selectedCRM, setSelectedCRM] = useState("");
+	const [crmData, setCrmData] = useState<Connection | undefined>();
+	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
+	const [, setMapping] = useState<any>([]);
+
+	const [generateToken] = useGenerateCustomerTokenMutation();
+
+	const fetchToken = async () => {
+		const { token } = await generateToken({ customerId: id! }).unwrap();
+		setCustomerToken(token);
+		return token;
+	};
+
+	const integrationApp = new IntegrationAppClient({ fetchToken });
+
+	useEffect(() => {
+		(async () => {
+			try {
+				const { items } = await integrationApp.integrations.find({ limit: 50 });
+				setAllIntegrationChannels(items);
+			} catch (e) {
+				console.error("Failed to load CRM integrations", e);
+			}
+		})();
+	}, []);
+
+	const dummyCrmHeaders = [
+		{ key: "name", type: "string", value: "John Doe" },
+		{ key: "email", type: "string", value: "john.doe@example.com" },
+		{ key: "phone", type: "string", value: "+1 987 654 3210" },
+		// { key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
+	];
+
+	const dummyCrmData = [
+		{
+			name: "John Doe",
+			email: "john.doe@example.com",
+			phone: "+1 987 654 3210",
+			// summary: "Interested in AI automation for sales follow-up",
+		},
+	];
+
+	// end sync crm
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -175,14 +229,32 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "4",
 			type: "textNode",
 			position: { x: 840, y: 200 },
+			data: {
+				label: "Sync CRM",
+				subtitle: "Connect & map your CRM data",
+				onThreeDots: () => {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
+			id: "5",
+			type: "textNode",
+			position: { x: 1120, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
 				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () => {
-					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
-					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK && SYNC_CRM) {
 						setModal({
 							type: ALL_MODAL_TYPES.API_TESTER,
 							data: { request: apiTestDefaults },
@@ -195,9 +267,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "5",
+			id: "6",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 1400, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -245,7 +317,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 5
+							: step < 6
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -255,7 +327,9 @@ const AddAiAgentWorkFlow5Page = () => {
 
 		allAgentNodes.forEach((apiNode) => {
 			const nd = apiNode.config?.nodeData;
-			if (!nd) return;
+			const config = apiNode.config;
+
+			if (!nd || !config) return;
 
 			switch (apiNode.nodeCatalog.key) {
 				case "template_5_create_knowledge_base":
@@ -269,6 +343,12 @@ const AddAiAgentWorkFlow5Page = () => {
 				case "template_5_instruct_your_ai_agent":
 					// Normalize incoming payload so it satisfies the literal-union type
 					if (nd.formData) setFormDataNode3(toInitialData(nd.formData));
+					break;
+				case "template_5_sync_to_crm":
+					if (config?.selectedCRM) {
+						setSelectedCRM(config?.selectedCRM);
+					}
+
 					break;
 
 				default:
@@ -721,13 +801,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 4,
+							nodeOrder: 5,
 							isActive: true,
 							nodeCatalogKey: "template_5_api_tester",
 							config: {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.API_TESTER],
-									completedNodeId: 4,
+									completedNodeId: 5,
 								},
 							},
 						};
@@ -744,9 +824,138 @@ const AddAiAgentWorkFlow5Page = () => {
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>
+								n.id === "5" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							)
+						);
+					}}
+				/>
+			)}
+
+			<AutomateCrmDialog
+				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
+				options={[
+					...allIntegrationChannels
+						.filter((c) => ["zoho-crm"].includes(c.key))
+						.map((c) => ({
+							id: c.id,
+							value: c.key,
+							label: c.name,
+							img: typeof c.logoUri === "string" ? c.logoUri : "",
+						})),
+				]}
+				onClose={() => setModal({})}
+				onSubmit={async (crmId: string) => {
+					if (crmId === "no-crm") {
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 4,
+								isActive: true,
+								nodeCatalogKey: "template_5_sync_to_crm",
+								config: {
+									active: undefined as any,
+									selectedCRM: "no-crm",
+									nodeData: {
+										selectedCRM: "no-crm",
+										completedModal: [ALL_MODAL_TYPES.SYNC_CRM],
+										completedNodeId: 4,
+										active: undefined as any,
+									},
+								},
+							};
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_sync_to_crm");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+							await getAllNodes().unwrap();
+							if (!showSuccess) {
+								setShowSuccess(true);
+							}
+							setSelectedCRM("no-crm");
+
+							// ⭐ FIX: Mark Node #4 as Completed locally
+							setNodes((nds) =>
+								nds.map((n) =>
+									n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								)
+							);
+
+							setModal({});
+						} catch (err) {
+							console.error("Failed to proceed with No CRM:", err);
+						}
+						return;
+					}
+
+					await integrationApp.integration(crmId).open({
+						onClose: async () => {
+							const conns = await integrationApp.connections.find({ integrationId: crmId });
+							const active = conns.items.find((c) => !c.disconnected);
+
+							if (active) {
+								setCrmData(active);
+								setSelectedCRM(active.integration?.key || "");
+								setModal({ type: ALL_MODAL_TYPES.MAP_WITH_CRM });
+							}
+						},
+					});
+				}}
+			/>
+
+			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
+				<MapCrmModal3
+					open={true}
+					selectedCRM={selectedCRM}
+					customerToken={customerToken}
+					selectionType="Person Profile"
+					data={dummyCrmData}
+					headers={dummyCrmHeaders}
+					onClose={() => setModal({})}
+					onSubmit={async (mapping) => {
+						setMapping(mapping);
+
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 4,
+							isActive: true,
+							nodeCatalogKey: "template_5_sync_to_crm",
+							config: {
+								selectedCRM,
+								crmData,
+								mapping,
+								customerToken,
+								nodeData: {
+									completedModal: [ALL_MODAL_TYPES.SYNC_CRM],
+									completedNodeId: 4,
+								},
+							},
+						};
+
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_sync_to_crm");
+
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+
+						await getAllNodes().unwrap();
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
+
+						setNodes((nds) =>
+							nds.map((n) =>
 								n.id === "4" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
+
+						setCompletedModals((p) => ({ ...p, SYNC_CRM: true }));
+						setModal({});
 					}}
 				/>
 			)}
