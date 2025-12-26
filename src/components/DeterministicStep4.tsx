@@ -73,6 +73,8 @@ const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
 const CURRENT_STEP_INDEX = 3;
 
+type ChatItem = { role: "ai"; content: string } | { role: "user"; group: QuestionGroup };
+
 const defaultGroup: QuestionGroup = {
 	factor: "",
 	primary_questions: [""],
@@ -141,6 +143,10 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	const [isReviewMode, setIsReviewMode] = useState(false);
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
+
+	const [chatHistory, setChatHistory] = useState<ChatItem[]>([]);
+
+	console.log(chatHistory, "chatHistory");
 
 	const {
 		handleSubmit,
@@ -263,7 +269,9 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 			? cleanGroup(aiResponse.current_question_group)
 			: null;
 		const normalizedAll = normalizeQuestions(aiResponse.all_questions);
-
+		if (normalizedGroup) {
+			setChatHistory((prev) => [...prev, { role: "ai", content: aiResponse.msg ?? "" }]);
+		}
 		setAiMessage(aiResponse.msg || "");
 		setAllQuestions(normalizedAll);
 		const continueValue = (data?.continue_chat ?? aiResponse.continue_chat) as 0 | 1 | undefined;
@@ -299,9 +307,16 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	};
 
 	const submitCurrentGroup = handleSubmit(async (values) => {
+		console.log(values, "values");
 		if (!ensureContextReady()) return;
 		setIsSubmitting(true);
 		try {
+			let newHistory = {
+				role: "user",
+				group: cleanGroup(values),
+			} as ChatItem;
+			setChatHistory((prev) => [...prev, newHistory]);
+
 			const payload = buildPayload({
 				current_question_group: cleanGroup(values),
 				all_questions: allQuestions,
@@ -337,146 +352,172 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 		}
 	});
 
-	const renderMessage = () => {
-		if (!aiMessage) return null;
-		return (
-			<MessageShell>
-				<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
-			</MessageShell>
-		);
-	};
+	// const renderMessage = () => {
+	// 	if (!aiMessage) return null;
+	// 	return (
+	// 		<MessageShell>
+	// 			<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
+	// 		</MessageShell>
+	// 	);
+	// };
 
 	const renderCurrentGroupForm = () => (
-		<form onSubmit={submitCurrentGroup} className="mt-6">
-			<div className="mb-4">
-				<label htmlFor="" className="field-label">
-					Factor
-				</label>
-				<TextField
-					fullWidth
-					className="field"
-					placeholder="Enter factor"
-					{...register("factor")}
-					error={Boolean(errors.factor)}
-					helperText={errors.factor?.message}
-					disabled={isSubmitting}
-				/>
-			</div>
-
-			<div className="mb-4">
-				<label htmlFor="" className="field-label">
-					Primary questions
-				</label>
-				<div className="space-y-4">
-					{primaryQuestions.map((_, index) => (
-						<div key={`primary-${index}`} className="flex items-start gap:0-5 sm:gap-1">
-							<textarea
-								className="field !h-[96px]"
-								rows={2}
-								placeholder="Add primary question"
-								{...register(`primary_questions.${index}` as const)}
+		<div className="chat-list justify-start pl-14" ref={messageStartRef}>
+			<Avatar
+				src="/images/bellagent-logo-icon2.svg"
+				sx={{ width: 40, height: 40 }}
+				className={`chat-avatar left-0`}
+			>
+				Bellagent
+			</Avatar>
+			<div className="message-area">
+				<div className="message-top">
+					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+				</div>
+				<div className="message-box ai">
+					<form onSubmit={submitCurrentGroup} className="mt-6">
+						<div className="mb-4">
+							<label htmlFor="" className="field-label">
+								Factor
+							</label>
+							<TextField
+								fullWidth
+								className="field"
+								placeholder="Enter factor"
+								{...register("factor")}
+								error={Boolean(errors.factor)}
+								helperText={errors.factor?.message}
 								disabled={isSubmitting}
 							/>
-							<button
-								type="button"
-								className="icon-btn sm"
-								onClick={() => removePrimary(index)}
-								disabled={isSubmitting}
-							>
-								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
+						</div>
+
+						<div className="mb-4">
+							<label htmlFor="" className="field-label">
+								Primary questions
+							</label>
+							<div className="space-y-4">
+								{primaryQuestions.map((_, index) => (
+									<div key={`primary-${index}`} className="flex items-start gap:0-5 sm:gap-1">
+										<textarea
+											className="field !h-[96px]"
+											rows={2}
+											placeholder="Add primary question"
+											{...register(`primary_questions.${index}` as const)}
+											disabled={isSubmitting}
+										/>
+										<button
+											type="button"
+											className="icon-btn sm"
+											onClick={() => removePrimary(index)}
+											disabled={isSubmitting}
+										>
+											<img
+												src="/images/icons/delete-icon-light.svg"
+												alt="Delete"
+												className="default"
+											/>
+										</button>
+									</div>
+								))}
+								{errors.primary_questions?.root?.message && (
+									<p className="text-sm text-red-500 dark:text">
+										{errors.primary_questions.root.message}
+									</p>
+								)}
+								{typeof errors.primary_questions?.message === "string" && (
+									<p className="text-sm text-red-500">{errors.primary_questions.message}</p>
+								)}
+								{Array.isArray(errors.primary_questions) &&
+									errors.primary_questions.map(
+										(err, idx) =>
+											err?.message && (
+												<p key={idx} className="text-sm text-red-500">
+													{err.message}
+												</p>
+											)
+									)}
+								<div className="flex flex-wrap justify-end">
+									<button
+										type="button"
+										className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+										onClick={addPrimary}
+										disabled={isSubmitting || viewMode}
+									>
+										Add question
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div className="mb-4">
+							<label htmlFor="" className="field-label">
+								Follow-up questions
+							</label>
+							<div className="space-y-2">
+								{followUpQuestions.map((_, index) => (
+									<div key={`follow-up-${index}`} className="flex items-start gap-2">
+										<textarea
+											className="field !h-[96px]"
+											rows={2}
+											placeholder="Add follow-up question"
+											{...register(`follow_up_questions.${index}` as const)}
+											disabled={isSubmitting}
+										/>
+										<button
+											type="button"
+											className="icon-btn sm"
+											onClick={() => removeFollowUp(index)}
+											disabled={isSubmitting}
+										>
+											<img
+												src="/images/icons/delete-icon-light.svg"
+												alt="Delete"
+												className="default"
+											/>
+										</button>
+										{typeof errors.follow_up_questions?.message === "string" && (
+											<p className="text-sm text-red-500">{errors.follow_up_questions.message}</p>
+										)}
+									</div>
+								))}
+								{errors.follow_up_questions?.root?.message && (
+									<p className="text-sm text-red-500">{errors.follow_up_questions.root.message}</p>
+								)}
+								{Array.isArray(errors.follow_up_questions) &&
+									errors.follow_up_questions.map(
+										(err, idx) =>
+											err?.message && (
+												<p key={idx} className="text-sm text-red-500">
+													{err.message}
+												</p>
+											)
+									)}
+								<div className="flex flex-wrap justify-end">
+									<button
+										type="button"
+										className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+										onClick={addFollowUp}
+										disabled={isSubmitting || viewMode}
+									>
+										Add question
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div className="ml-auto w-60">
+							<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+								{isSubmitting
+									? "Saving..."
+									: currentIndex >= 8
+										? "Save and review all questions"
+										: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
 							</button>
 						</div>
-					))}
-					{errors.primary_questions?.root?.message && (
-						<p className="text-sm text-red-500 dark:text">{errors.primary_questions.root.message}</p>
-					)}
-					{typeof errors.primary_questions?.message === "string" && (
-						<p className="text-sm text-red-500">{errors.primary_questions.message}</p>
-					)}
-					{Array.isArray(errors.primary_questions) &&
-						errors.primary_questions.map(
-							(err, idx) =>
-								err?.message && (
-									<p key={idx} className="text-sm text-red-500">
-										{err.message}
-									</p>
-								)
-						)}
-					<div className="flex flex-wrap justify-end">
-						<button
-							type="button"
-							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-							onClick={addPrimary}
-							disabled={isSubmitting || viewMode}
-						>
-							Add question
-						</button>
-					</div>
+					</form>
 				</div>
 			</div>
-
-			<div className="mb-4">
-				<label htmlFor="" className="field-label">
-					Follow-up questions
-				</label>
-				<div className="space-y-2">
-					{followUpQuestions.map((_, index) => (
-						<div key={`follow-up-${index}`} className="flex items-start gap-2">
-							<textarea
-								className="field !h-[96px]"
-								rows={2}
-								placeholder="Add follow-up question"
-								{...register(`follow_up_questions.${index}` as const)}
-								disabled={isSubmitting}
-							/>
-							<button
-								type="button"
-								className="icon-btn sm"
-								onClick={() => removeFollowUp(index)}
-								disabled={isSubmitting}
-							>
-								<img src="/images/icons/delete-icon-light.svg" alt="Delete" className="default" />
-							</button>
-							{typeof errors.follow_up_questions?.message === "string" && (
-								<p className="text-sm text-red-500">{errors.follow_up_questions.message}</p>
-							)}
-						</div>
-					))}
-					{errors.follow_up_questions?.root?.message && (
-						<p className="text-sm text-red-500">{errors.follow_up_questions.root.message}</p>
-					)}
-					{Array.isArray(errors.follow_up_questions) &&
-						errors.follow_up_questions.map(
-							(err, idx) =>
-								err?.message && (
-									<p key={idx} className="text-sm text-red-500">
-										{err.message}
-									</p>
-								)
-						)}
-					<div className="flex flex-wrap justify-end">
-						<button
-							type="button"
-							className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-							onClick={addFollowUp}
-							disabled={isSubmitting || viewMode}
-						>
-							Add question
-						</button>
-					</div>
-				</div>
-			</div>
-
-			<div className="mt-8">
-				<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-					{isSubmitting
-						? "Saving..."
-						: currentIndex >= 8
-							? "Save and review all questions"
-							: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
-				</button>
-			</div>
-		</form>
+		</div>
 	);
 
 	const allQuestionSets = watchAll("questionSets") || [];
@@ -512,121 +553,143 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	};
 
 	const renderAllQuestionsForm = () => (
-		<form className="space-y-4" onSubmit={submitAllQuestions}>
-			<div className="space-y-4">
-				{allQuestionSets.map((set, setIndex) => (
-					<div
-						key={`${set.factor}-${setIndex}`}
-						className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-3"
-					>
-						<div className="space-y-1">
-							<InputLabel text={`Factor ${setIndex + 1}`} />
-							<TextField
-								fullWidth
-								placeholder="Enter factor"
-								{...registerAll(`questionSets.${setIndex}.factor` as const)}
-								error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
-								helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
-								disabled={isSubmitting}
-							/>
-						</div>
+		<div className="chat-list justify-start pl-14" ref={messageStartRef}>
+			<Avatar
+				src="/images/bellagent-logo-icon2.svg"
+				sx={{ width: 40, height: 40 }}
+				className={`chat-avatar left-0`}
+			>
+				Bellagent
+			</Avatar>
+			<div className="message-area">
+				<div className="message-top">
+					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+				</div>
+				<div className="message-box ai">
+					<form className="space-y-4" onSubmit={submitAllQuestions}>
+						<div className="space-y-4">
+							{allQuestionSets.map((set, setIndex) => (
+								<div
+									key={`${set.factor}-${setIndex}`}
+									className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-3"
+								>
+									<div className="space-y-1">
+										<InputLabel text={`Factor ${setIndex + 1}`} />
+										<TextField
+											fullWidth
+											placeholder="Enter factor"
+											{...registerAll(`questionSets.${setIndex}.factor` as const)}
+											error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
+											helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
+											disabled={isSubmitting}
+										/>
+									</div>
 
-						<div className="space-y-2">
-							<InputLabel text="Primary questions" />
-							{(set.primary_questions || []).map((_, qIndex) => (
-								<div key={`${setIndex}-primary-${qIndex}`} className="flex items-start gap-2">
-									<textarea
-										className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
-										rows={2}
-										placeholder="Add primary question"
-										{...registerAll(
-											`questionSets.${setIndex}.primary_questions.${qIndex}` as const
-										)}
-										disabled={isSubmitting}
-									/>
-									<button
-										type="button"
-										className="site-btn border-btn gray px-2 py-2 text-xs"
-										onClick={() => removePrimaryFromSet(setIndex, qIndex)}
-										disabled={isSubmitting || viewMode}
-									>
-										Remove
-									</button>
+									<div className="space-y-2">
+										<InputLabel text="Primary questions" />
+										{(set.primary_questions || []).map((_, qIndex) => (
+											<div
+												key={`${setIndex}-primary-${qIndex}`}
+												className="flex items-start gap-2"
+											>
+												<textarea
+													className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+													rows={2}
+													placeholder="Add primary question"
+													{...registerAll(
+														`questionSets.${setIndex}.primary_questions.${qIndex}` as const
+													)}
+													disabled={isSubmitting}
+												/>
+												<button
+													type="button"
+													className="site-btn border-btn gray px-2 py-2 text-xs"
+													onClick={() => removePrimaryFromSet(setIndex, qIndex)}
+													disabled={isSubmitting || viewMode}
+												>
+													Remove
+												</button>
+											</div>
+										))}
+										{Array.isArray(allErrors.questionSets?.[setIndex]?.primary_questions) &&
+											allErrors.questionSets?.[setIndex]?.primary_questions?.map(
+												(err, qIdx) =>
+													err?.message && (
+														<p key={qIdx} className="text-sm text-red-500">
+															{err.message}
+														</p>
+													)
+											)}
+										<div className="flex flex-wrap justify-end">
+											<button
+												type="button"
+												className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+												onClick={() => addPrimaryToSet(setIndex)}
+												disabled={isSubmitting || viewMode}
+											>
+												Add question
+											</button>
+										</div>
+									</div>
+
+									<div className="space-y-2">
+										<InputLabel text="Follow-up questions" />
+										{(set.follow_up_questions || []).map((_, qIndex) => (
+											<div
+												key={`${setIndex}-follow-${qIndex}`}
+												className="flex items-start gap-2"
+											>
+												<textarea
+													className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+													rows={2}
+													placeholder="Add follow-up question"
+													{...registerAll(
+														`questionSets.${setIndex}.follow_up_questions.${qIndex}` as const
+													)}
+													disabled={isSubmitting}
+												/>
+												<button
+													type="button"
+													className="site-btn border-btn gray px-2 py-2 text-xs"
+													onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
+													disabled={isSubmitting || viewMode}
+												>
+													Remove
+												</button>
+											</div>
+										))}
+										{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
+											allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
+												(err, qIdx) =>
+													err?.message && (
+														<p key={qIdx} className="text-sm text-red-500">
+															{err.message}
+														</p>
+													)
+											)}
+										<div className="flex flex-wrap justify-end">
+											<button
+												type="button"
+												className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+												onClick={() => addFollowUpToSet(setIndex)}
+												disabled={isSubmitting || viewMode}
+											>
+												Add question
+											</button>
+										</div>
+									</div>
 								</div>
 							))}
-							{Array.isArray(allErrors.questionSets?.[setIndex]?.primary_questions) &&
-								allErrors.questionSets?.[setIndex]?.primary_questions?.map(
-									(err, qIdx) =>
-										err?.message && (
-											<p key={qIdx} className="text-sm text-red-500">
-												{err.message}
-											</p>
-										)
-								)}
-							<div className="flex flex-wrap justify-end">
-								<button
-									type="button"
-									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-									onClick={() => addPrimaryToSet(setIndex)}
-									disabled={isSubmitting || viewMode}
-								>
-									Add question
-								</button>
-							</div>
 						</div>
-
-						<div className="space-y-2">
-							<InputLabel text="Follow-up questions" />
-							{(set.follow_up_questions || []).map((_, qIndex) => (
-								<div key={`${setIndex}-follow-${qIndex}`} className="flex items-start gap-2">
-									<textarea
-										className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
-										rows={2}
-										placeholder="Add follow-up question"
-										{...registerAll(
-											`questionSets.${setIndex}.follow_up_questions.${qIndex}` as const
-										)}
-										disabled={isSubmitting}
-									/>
-									<button
-										type="button"
-										className="site-btn border-btn gray px-2 py-2 text-xs"
-										onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
-										disabled={isSubmitting || viewMode}
-									>
-										Remove
-									</button>
-								</div>
-							))}
-							{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
-								allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
-									(err, qIdx) =>
-										err?.message && (
-											<p key={qIdx} className="text-sm text-red-500">
-												{err.message}
-											</p>
-										)
-								)}
-							<div className="flex flex-wrap justify-end">
-								<button
-									type="button"
-									className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-									onClick={() => addFollowUpToSet(setIndex)}
-									disabled={isSubmitting || viewMode}
-								>
-									Add question
-								</button>
-							</div>
-						</div>
-					</div>
-				))}
+						{!canProceed && (
+							<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+								{isSubmitting ? "Saving..." : "Save questions"}
+							</button>
+						)}
+					</form>
+				</div>
 			</div>
-			{!canProceed && (
-				<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-					{isSubmitting ? "Saving..." : "Save questions"}
-				</button>
-			)}
-		</form>
+		</div>
 	);
 
 	const canProceed = continueChat === 1;
@@ -686,28 +749,25 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							</p>
 						</div>
 					) : (
-						<div className="ai-chat-container">
-							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className={`chat-avatar left-0`}
-								>
-									Bellagent
-								</Avatar>
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Bellagent
-										</span>
-									</div>
-									<div className="message-box ai">
-										{renderMessage()}
-										{isReviewMode ? renderAllQuestionsForm() : renderCurrentGroupForm()}
-										{canProceed && <p>Questions finalized. You can proceed to the next step.</p>}
-									</div>
-								</div>
-							</div>
+						<div className="ai-chat-container flex flex-col p-4 space-y-3 overflow-y-auto h-full bg-gray-50 rounded-xl">
+							{chatHistory.map((item, idx) => {
+								if (item.role === "ai") {
+									return (
+										<ChatType key={idx} role="ai">
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{item.content}</ReactMarkdown>
+										</ChatType>
+									);
+								}
+
+								return (
+									<ChatType key={idx} role="user">
+										<QuestionGroup group={item.group} />
+									</ChatType>
+								);
+							})}
+
+							{!isReviewMode && renderCurrentGroupForm()}
+							{isReviewMode && renderAllQuestionsForm()}
 						</div>
 					)}
 
@@ -746,5 +806,50 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 				</div>
 			</DialogContent>
 		</Dialog>
+	);
+};
+
+const QuestionGroup = ({ group }: { group: QuestionGroup }) => (
+	<div className="space-y-1 text-sm">
+		<h4 className="font-semibold text-gray-900">{group.factor}</h4>
+		<p className="font-semibold text-gray-700">Primary questions</p>
+		<ul className="list-disc pl-5 space-y-1">
+			{group.primary_questions.map((q, i) => (
+				<li key={i} className="text-gray-800">
+					{q}
+				</li>
+			))}
+		</ul>
+		<p className="font-semibold text-gray-700">Follow-up questions</p>
+		<ul className="list-disc pl-5 space-y-1">
+			{group.follow_up_questions.map((q, i) => (
+				<li key={i} className="text-gray-800">
+					{q}
+				</li>
+			))}
+		</ul>
+	</div>
+);
+
+type ChatTypeProps = {
+	role: "ai" | "user";
+	children: React.ReactNode;
+};
+
+const ChatType: React.FC<ChatTypeProps> = ({ role, children }) => {
+	const isAI = role === "ai";
+
+	return (
+		<div className={`flex w-full mb-4 text-left ${isAI ? "justify-start" : "justify-end"}`}>
+			{isAI && (
+				<img
+					src="/images/bellagent-logo-icon2.svg"
+					alt="AI"
+					className="w-10 h-10 rounded-full mr-3 flex-shrink-0"
+				/>
+			)}
+
+			<div className={`max-w-[70%] rounded-2xl px-4 py-3 text-sm leading-6 shadow`}>{children}</div>
+		</div>
 	);
 };
