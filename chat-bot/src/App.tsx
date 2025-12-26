@@ -456,7 +456,7 @@ export default function App() {
 						)}
 					</Box>
 
-					<Divider />
+					{/* <Divider /> */}
 
 					{/* Branding Footer */}
 					<Box
