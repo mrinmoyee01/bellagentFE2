@@ -1429,7 +1429,7 @@ button {
 	@apply text-sm -mt-2 text-right text-gray-500 dark:text-gray-300;
 }
 .field {
-	@apply w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-sm font-medium text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 dark:disabled:bg-[var(--gray-700)] disabled:text-gray-500 dark:disabled:text-gray-400 disabled:cursor-not-allowed disabled:[&~img]:cursor-not-allowed;
+	@apply w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-sm font-medium text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 dark:disabled:bg-[var(--gray-700)] disabled:text-gray-500 dark:disabled:text-gray-400 disabled:cursor-not-allowed disabled:[&~img]:cursor-not-allowed text-[16px] leading-[22px];
 	&.MuiFormControl-root {
 		@apply h-auto bg-transparent;
 		.MuiFormHelperText-root.Mui-error {
@@ -1437,11 +1437,14 @@ button {
 		}
 		.MuiInputBase-root {
 			@apply h-11 bg-[var(--background)];
+			.MuiInputBase-input:not(.MuiSelect-select) {
+				@apply h-11 py-2 box-border;
+			}
 			&.MuiInputBase-multiline {
-				@apply h-auto min-h-[154px];
-				/* .MuiInputBase-input{
-					@apply !h-full;
-				} */
+				@apply h-auto min-h-[154px] items-start;
+				.MuiInputBase-input {
+					@apply p-0;
+				}
 			}
 			&.Mui-disabled {
 				@apply bg-gray-50 dark:bg-gray-700 text-gray-500 !cursor-not-allowed [&_*]:!cursor-not-allowed;
