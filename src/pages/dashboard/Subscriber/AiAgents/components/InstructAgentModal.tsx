@@ -153,6 +153,19 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 					className="space-y-6 flex flex-col flex-1 max-h-full overflow-hidden -mr-2"
 				>
 					<div className="flex flex-col flex-1 overflow-auto pr-2">
+						{readOnly && (
+							<div className="bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-900/20 rounded-lg p-4 mb-6 flex items-start gap-3">
+								<div className="flex flex-col gap-1">
+									<h4 className="text-[14px] font-semibold text-yellow-800 dark:text-yellow-500 leading-[20px]">
+										View Only Mode
+									</h4>
+									<p className="text-[14px] text-yellow-700 dark:text-yellow-600/80 leading-[20px]">
+										This setting cannot be modified while editing an existing workflow.
+									</p>
+								</div>
+							</div>
+						)}
+
 						{/* Threshold Block */}
 						<div className="mb-4">
 							{/* <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> */}

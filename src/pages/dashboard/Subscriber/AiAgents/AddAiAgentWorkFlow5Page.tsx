@@ -279,6 +279,10 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
+					if (isEditWorkflow) {
+						toast.warning("Cannot modify launch settings in edit mode.");
+						return;
+					}
 					const { API_TESTER } = modalStatusRef.current;
 					if (API_TESTER) {
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
