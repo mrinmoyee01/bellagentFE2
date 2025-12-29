@@ -1,6 +1,6 @@
 // SubscriptionCheck.tsx
 import { type ReactNode, useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
 import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
@@ -10,6 +10,7 @@ import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStor
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { rememberReturnTo, consumeReturnTo } from "@/utils/returnToStorage";
 import type { RootState } from "@/store/store";
+import { setUser } from "@/store/slices/authSlice";
 
 const deriveProfileComplete = (user?: RootState["auth"]["user"]) => {
 	if (!user) return false;
@@ -23,6 +24,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// -----------------------
 	// Hooks — MUST be top-level
 	// -----------------------
+	const dispatch = useDispatch();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
@@ -41,6 +43,20 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 		isLoading: isSubscriptionLoading,
 		isError: isSubscriptionError,
 	} = useGetCurrentSubscriptionQuery(undefined, { skip: !shouldFetchSubscription });
+
+	/* ================================
+	🔴 ADD THIS useEffect HERE
+	================================= */
+	useEffect(() => {
+		if (!subscriptionData) return;
+
+		dispatch(
+			setUser({
+				subscription: subscriptionData.subscription,
+				isFirstTimeSubscriber: subscriptionData.isFirstTimeSubscriber,
+			})
+		);
+	}, [subscriptionData, dispatch]);
 
 	// Use location.pathname (react-router) instead of window.location
 	const pathname = location?.pathname ?? "/";
