@@ -81,7 +81,7 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
+			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
 				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
 
 				{currentSubscription?.planKey === "starter" && (
