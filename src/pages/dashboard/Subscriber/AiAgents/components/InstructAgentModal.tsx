@@ -20,6 +20,7 @@ interface ModalProps {
 		level2?: string;
 		level3?: string;
 	} | null;
+	readOnly?: boolean;
 }
 
 const instructSchema = z.object({
@@ -84,7 +85,7 @@ const marks = [
 const pickThreshold = (t?: string): FormValues["threshold"] =>
 	t === "0.26" || t === "0.52" || t === "0.78" ? t : "0.52";
 
-export default function InstructAgentModal({ open, onClose, onSubmit, initialData }: ModalProps) {
+export default function InstructAgentModal({ open, onClose, onSubmit, initialData, readOnly = false }: ModalProps) {
 	const [submitting, setSubmitting] = useState(false);
 
 	const {
@@ -142,7 +143,8 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Instruct your AI Agent <span className="step-text">Steps 1/2</span>
+				Instruct your AI Agent
+				{/* <span className="step-text">Steps 1/2</span> */}
 			</DialogTitle>
 			<DialogContent className="flex flex-col">
 				<form
@@ -168,6 +170,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 												min={0.26}
 												max={0.78}
 												step={null}
+												disabled={readOnly}
 												marks={marks}
 												value={Number(field.value) || 0.52}
 												onChange={(_, v) => field.onChange(String(v))} // ✅ cast to "0.26"|"0.52"|"0.78"
@@ -303,22 +306,24 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 							onClick={onClose}
 							disabled={isSubmitting || submitting}
 						>
-							Cancel
+							{readOnly ? "Close" : "Cancel"}
 						</button>
-						<button
-							type="submit"
-							disabled={isSubmitting || submitting}
-							// className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
-							// ${
-							// 	isSubmitting || submitting
-							// 		? "bg-gray-400 text-gray-200 cursor-not-allowed"
-							// 		: "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
-							// }`}
-							className="site-btn md"
-						>
-							{(isSubmitting || submitting) && <div className="btn-spin"></div>}
-							{isSubmitting || submitting ? "Saving…" : "Next step"}
-						</button>
+						{!readOnly && (
+							<button
+								type="submit"
+								disabled={isSubmitting || submitting}
+								// className={`w-full max-w-73 py-2 px-4 min-h-11 font-semibold rounded-[8px] font-medium transition outline-none
+								// ${
+								// 	isSubmitting || submitting
+								// 		? "bg-gray-400 text-gray-200 cursor-not-allowed"
+								// 		: "bg-brand-600 hover:bg-brand-400 text-white cursor-pointer"
+								// }`}
+								className="site-btn md"
+							>
+								{(isSubmitting || submitting) && <div className="btn-spin"></div>}
+								{isSubmitting || submitting ? "Saving…" : "Next step"}
+							</button>
+						)}
 					</div>
 				</form>
 			</DialogContent>
