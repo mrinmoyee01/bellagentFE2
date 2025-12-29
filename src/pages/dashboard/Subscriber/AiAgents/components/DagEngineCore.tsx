@@ -19,7 +19,7 @@ import TextNode from "./TextNode";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { themeColor } from "@/helpers/constants";
 
-export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5"]);
+export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5", "6"]);
 
 const modalBoxStyle = {
 	background: "#fff",
