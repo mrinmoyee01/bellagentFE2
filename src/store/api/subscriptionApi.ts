@@ -94,6 +94,7 @@ export interface CheckoutAddonResponse {
 
 // ---------- New API Types ----------
 export interface CurrentSubscriptionResponse {
+	isFirstTimeSubscriber: boolean;
 	profileId: string;
 	userId: string;
 	subscription: {
