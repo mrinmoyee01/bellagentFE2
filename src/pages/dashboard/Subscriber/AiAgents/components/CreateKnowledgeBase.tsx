@@ -85,10 +85,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	}, [open, initialData, reset]);
 
 	const validateFiles = (files: File[]) => {
+		const validExtensions = ["pdf", "doc", "docx", "txt"];
 		for (const file of files) {
 			const ext = file.name.split(".").pop()?.toLowerCase();
-			if (ext !== "pdf") {
-				return `${file.name} is not a PDF. Only PDF files are allowed.`;
+			if (!ext || !validExtensions.includes(ext)) {
+				return `${file.name} is not a valid format. Accepted formats: PDF, DOC, DOCX, TXT.`;
 			}
 			if (file.size > MAX_FILE_SIZE) {
 				return `${file.name} exceeds the 5MB size limit.`;
@@ -148,7 +149,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	// SUBMIT
 	const onFormSubmit = handleSubmit(async (data) => {
 		if (!hasFiles) {
-			setFileError("Please upload at least one PDF file.");
+			setFileError("Please upload at least one file.");
 			return;
 		}
 
@@ -219,7 +220,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							<input
 								type="file"
 								multiple
-								accept=".pdf,application/pdf"
+								accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
 								ref={(el) => {
 									fileInputRef.current = el;
 								}}
@@ -233,7 +234,9 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6" />
 								</span>
 								<span className="tl">Upload Documents</span>
-								<span className="txt-msg">Drag or upload up to {MAX_FILES} PDFs (max 5MB each)</span>
+								<span className="txt-msg">
+									Drag or upload up to {MAX_FILES} files (PDF, DOC, DOCX, TXT) (max 5MB each)
+								</span>
 							</div>
 						</label>
 						{!canModifyFiles && (
