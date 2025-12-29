@@ -306,7 +306,7 @@ export default function DeterministicStep2({
 
 			setIndustry(nextIndustry);
 			setSubIndustry(nextSubIndustry);
-			if (previousData) {
+			if (Number(previousData?.must_have_criteria.length) > 0) {
 				setIcpData(normalizeIcpData(previousData));
 			} else {
 				setIcpData(EMPTY_ICP_DATA);
@@ -487,14 +487,7 @@ export default function DeterministicStep2({
 							Next
 						</button>
 					) : (
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							onClick={onClose}
-							disabled={isSaving}
-						>
-							Save for later
-						</button>
+						<></>
 					)}
 				</div>
 			</DialogContent>
