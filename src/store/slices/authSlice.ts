@@ -8,6 +8,7 @@ interface iAuthState {
 	isAuthenticated: boolean;
 	token: string | null;
 	subscription: CurrentSubscriptionResponse["subscription"] | null;
+	isFirstTimeSubscriber: boolean | null;
 }
 
 const initialState: iAuthState = {
@@ -15,6 +16,7 @@ const initialState: iAuthState = {
 	isAuthenticated: false,
 	token: null,
 	subscription: null,
+	isFirstTimeSubscriber: null,
 };
 
 const authSlice = createSlice({
@@ -27,13 +29,17 @@ const authSlice = createSlice({
 				user?: iUser | null;
 				token?: string | null;
 				subscription?: CurrentSubscriptionResponse["subscription"] | null;
+				isFirstTimeSubscriber?: boolean;
 			}>
 		) => {
-			const { user, token, subscription } = action.payload;
+			const { user, token, subscription, isFirstTimeSubscriber } = action.payload;
 			// Only update what is provided (merge-friendly)
 			if (typeof user !== "undefined" && user) state.user = user;
 			if (typeof token !== "undefined") state.token = token;
 			if (typeof subscription !== "undefined") state.subscription = subscription;
+			if (typeof isFirstTimeSubscriber !== "undefined") {
+				state.isFirstTimeSubscriber = isFirstTimeSubscriber;
+			}
 			state.isAuthenticated = !!state.user && !!state.token;
 		},
 
@@ -49,6 +55,7 @@ const authSlice = createSlice({
 				isAuthenticated: false,
 				token: null,
 				subscription: null,
+				isFirstTimeSubscriber: false,
 			};
 		},
 	},

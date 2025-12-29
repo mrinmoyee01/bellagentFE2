@@ -2,15 +2,22 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 
+// interface Pricing {
+// 	cadence: string;
+// 	currency: string;
+// 	pricingText: string;
+// 	discountPercent?: number | null;
+// }
 interface CreditPackModalProps {
 	open: boolean;
 	onClose: () => void;
 	onCheckout: (packs: number) => void;
 	isPurchasing: boolean;
 	isRedirecting: boolean;
+	// pricing: Pricing | null;
 }
 
-const PRICE_PER_PACK = 72; // $72/month per pack
+const PRICE_PER_PACK = 99; // $72/month per pack
 const CREDITS_PER_PACK = 10000;
 
 export default function CreditPackModal({
@@ -19,6 +26,7 @@ export default function CreditPackModal({
 	onCheckout,
 	isPurchasing,
 	isRedirecting,
+	// pricing,
 }: CreditPackModalProps) {
 	const [packs, setPacks] = useState(1);
 
@@ -67,6 +75,7 @@ export default function CreditPackModal({
 							type="number"
 							min={1}
 							value={packs}
+							disabled
 							onChange={(e) => setPacks(Math.max(1, Number(e.target.value)))}
 							className="field"
 						/>
