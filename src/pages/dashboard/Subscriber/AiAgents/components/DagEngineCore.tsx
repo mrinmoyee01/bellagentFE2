@@ -1,6 +1,5 @@
 import {
 	ReactFlow,
-	MiniMap,
 	Controls,
 	Background,
 	useReactFlow,
@@ -204,7 +203,7 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 					nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
 				>
 					<Controls showInteractive={false} />
-					<MiniMap />
+					{/* <MiniMap /> */}
 					<Background gap={16} size={1} />
 				</ReactFlow>
 			</div>

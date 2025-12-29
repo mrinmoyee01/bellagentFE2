@@ -113,7 +113,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	open,
 	onClose,
 	onNextStep,
-	onSaveForLater,
 	industry,
 	subIndustry,
 	previousData,
@@ -988,14 +987,11 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					)}
 				</div>
 
-				<div className="flex flex-wrap justify-between gap-3 mt-3">
-					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+				<div className="flex flex-wrap justify-end gap-3 mt-3">
+					{/* <button type="button" className="site-btn border-btn gray" onClick={onClose}>
 						Previous step
-					</button>
+					</button> */}
 					<div className="flex flex-wrap gap-3">
-						<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
-							Save for later
-						</button>
 						<button
 							type="button"
 							className="site-btn"

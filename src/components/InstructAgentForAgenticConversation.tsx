@@ -376,9 +376,6 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2">
-						Save for later
-					</button>
 					<button disabled={!chatEnd} type="button" className="site-btn" onClick={() => onNext()}>
 						Next step
 					</button>

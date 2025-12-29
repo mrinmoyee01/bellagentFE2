@@ -4,7 +4,6 @@ import {
 	Button,
 	CircularProgress,
 	CssBaseline,
-	Divider,
 	Paper,
 	Stack,
 	TextField,

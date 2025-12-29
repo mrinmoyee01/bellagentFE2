@@ -189,13 +189,14 @@ export default function DeterministicStep1({
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
 			setSelectedSubIndustry("");
-			const combinedMsg = buildSubIndustryMessage(msg, subIndustries);
+			// CHANGE: Don't bake the list in yet. Just show the prompt message.
+			// The RadioGroup below will render the options.
 			if (nextConversation.length) {
 				const lastIdx = nextConversation.length - 1;
 				const lastTurn = nextConversation[lastIdx];
-				nextConversation[lastIdx] = { ...lastTurn, system_msg: combinedMsg };
+				nextConversation[lastIdx] = { ...lastTurn, system_msg: msg };
 			} else {
-				nextConversation.push({ system_msg: combinedMsg });
+				nextConversation.push({ system_msg: msg });
 			}
 			setSubIndustryMeta({
 				options: subIndustries,
@@ -205,6 +206,7 @@ export default function DeterministicStep1({
 		} else if (msg) {
 			setSelectedSubIndustry("");
 			setSubIndustryMeta(null);
+			// Only push if it's a new message
 			if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
 				nextConversation.push({ system_msg: msg });
 			}
@@ -237,7 +239,21 @@ export default function DeterministicStep1({
 		setIsSubmitting(true);
 		setErrorText("");
 
-		const updatedConversation = mergeUserResponse(conversation, trimmed);
+		// If we are submitting from a sub-industry selection state,
+		// bake the list into the history NOW so it persists as text.
+		const conversationToUpdate = [...conversation];
+		if (subIndustryMeta && subIndustryMeta.turnIndex >= 0) {
+			const turnToUpdate = conversationToUpdate[subIndustryMeta.turnIndex];
+			if (turnToUpdate && turnToUpdate.system_msg) {
+				const combinedMsg = buildSubIndustryMessage(turnToUpdate.system_msg, subIndustryMeta.options);
+				conversationToUpdate[subIndustryMeta.turnIndex] = {
+					...turnToUpdate,
+					system_msg: combinedMsg,
+				};
+			}
+		}
+
+		const updatedConversation = mergeUserResponse(conversationToUpdate, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
 		setSelectedSubIndustry("");
@@ -458,9 +474,6 @@ export default function DeterministicStep1({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
-						Save for later
-					</button>
 					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
 						{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
 					</button>

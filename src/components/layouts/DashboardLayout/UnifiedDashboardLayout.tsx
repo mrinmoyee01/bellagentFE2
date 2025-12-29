@@ -9,6 +9,7 @@ import { PanelLeft } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
+import { Check } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -36,8 +37,22 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
+	const isFirstTimeSubscriber = useSelector((state: RootState) => state.auth.isFirstTimeSubscriber);
+	console.log(isFirstTimeSubscriber, "isFirstTimeSubscriber");
 
 	// billing success banner logic
+
+	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
+		starter: "You’re now on the Starter plan! Your workspace now includes more agents and credits.",
+		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
+		business:
+			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+	};
+
+	const planWelcomeMessage =
+		isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
+			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
+			: null;
 
 	const [successMessage, setSuccessMessage] = useState(() => {
 		return sessionStorage.getItem("billingSuccessMessage");
@@ -73,19 +88,26 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
 		sessionStorage.setItem("billingBannerClosed", "true");
+		if (planWelcomeMessage) {
+			sessionStorage.setItem("planWelcomeShown", "true");
+		}
 	};
 
 	// ⬇️ INSERT AUTO CLOSE TIMER HERE
 	useEffect(() => {
-		if (!successMessage || !showSuccessBanner) return;
+		if ((!successMessage && !planWelcomeMessage) || !showSuccessBanner) return;
 
 		const timer = setTimeout(() => {
 			setShowSuccessBanner(false);
 			sessionStorage.setItem("billingBannerClosed", "true");
+
+			if (planWelcomeMessage) {
+				sessionStorage.setItem("planWelcomeShown", "true");
+			}
 		}, 20000);
 
 		return () => clearTimeout(timer);
-	}, [successMessage, showSuccessBanner]);
+	}, [successMessage, planWelcomeMessage, showSuccessBanner]);
 
 	// end of billing success banner logic
 
@@ -375,6 +397,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 				cancelUrl: getBillingCancelUrl(),
 			}).unwrap();
 
+			setShowBusinessGate(false);
 			navigate("/dashboard/profile", {
 				state: { activeTab: "plan" },
 			});
@@ -391,11 +414,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	return (
 		<>
-			{successMessage && showSuccessBanner && (
+			{(successMessage || planWelcomeMessage) && showSuccessBanner && (
 				<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
 					{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
 				and performance needed for high-volume automation. */}
-					{successMessage}
+					{successMessage || planWelcomeMessage}
 					<button
 						className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 						onClick={closeBanner}
@@ -526,7 +549,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														}
 														navigate(to);
 													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -538,6 +561,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													>
 														{text}
 													</span>
+													{location.pathname === to && !isActive && (
+														<Check
+															size={16}
+															className="text-brand-600 absolute top-3 right-2.5"
+														/>
+													)}
 												</button>
 											))
 										: searchQuery.trim() && (
@@ -646,7 +675,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													href={to}
 													target="_blank"
 													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
 														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
 													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
 												>
@@ -655,7 +684,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														className={`transition-all duration-800 ${
 															isActive
 																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-																: "pl-2 lg:pl-2.5"
+																: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 														}`}
 													>
 														{text}
@@ -669,8 +698,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											<button
 												key={text}
 												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
-													isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 												} ${
 													location.pathname === to
 														? "bg-gray-50 dark:bg-gray-800 text-foreground"
@@ -687,6 +716,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{text}
 												</span>
+												{location.pathname === to && !isActive && (
+													<Check
+														size={16}
+														className="text-brand-600 absolute top-3 right-2.5"
+													/>
+												)}
 											</button>
 										);
 									})}
