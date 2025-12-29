@@ -121,7 +121,6 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	open,
 	onClose,
 	onNext,
-	onSaveForLater,
 	industry,
 	subIndustry,
 	factors = [],
@@ -788,21 +787,19 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
 						Previous step
 					</button>
-					<button
-						type="button"
-						className="site-btn border-btn gray v2"
-						onClick={() => {
-							if (viewMode) {
-								onNext();
-							} else {
-								if (onSaveForLater) {
-									onSaveForLater();
+					{viewMode && (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={() => {
+								if (viewMode) {
+									onNext();
 								}
-							}
-						}}
-					>
-						{viewMode ? "Next" : "Save for later"}
-					</button>
+							}}
+						>
+							Next
+						</button>
+					)}
 				</div>
 			</DialogContent>
 		</Dialog>
