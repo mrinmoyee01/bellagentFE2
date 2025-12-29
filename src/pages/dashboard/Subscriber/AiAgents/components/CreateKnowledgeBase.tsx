@@ -242,7 +242,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							</div>
 						</label>
 						{!canModifyFiles && (
-							<p className="text-xs text-gray-500 mt-2">
+							<p className="text-xs text-red-500 mt-2">
 								Knowledge base files can only be managed while creating a new agent.
 							</p>
 						)}
