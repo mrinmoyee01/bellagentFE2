@@ -504,15 +504,13 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							</div>
 						</div>
 
-						<div className="ml-auto w-60">
-							<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-								{isSubmitting
-									? "Saving..."
-									: currentIndex >= 8
-										? "Save and review all questions"
-										: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
-							</button>
-						</div>
+						<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
+							{isSubmitting
+								? "Saving..."
+								: currentIndex >= 8
+									? "Save and review all questions"
+									: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
+						</button>
 					</form>
 				</div>
 			</div>
@@ -735,53 +733,58 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 				</div>
 
 				<div className="n-border-box">
-					{isInitialLoading ? (
-						<div className="flex items-center justify-center py-10">
-							<CircularProgress size={32} />
-						</div>
-					) : missingContext ? (
-						<div className="rounded-[14px] border border-red-200 bg-red-50 p-4 shadow-sm space-y-2">
-							<p className="text-sm font-semibold text-red-700">Setup details missing</p>
-							<p className="text-sm text-red-700">
-								We need your saved qualification factors from the previous step to continue. Please
-								complete Step 3 first.
-							</p>
-						</div>
-					) : (
-						<div className="ai-chat-container flex flex-col p-4 space-y-3 overflow-y-auto h-full bg-gray-50 rounded-xl">
-							{chatHistory.map((item, idx) => {
-								if (item.role === "ai") {
+					<div className="ai-chat-container">
+						{isInitialLoading ? (
+							<div className="flex items-center justify-center py-10">
+								<CircularProgress size={32} />
+							</div>
+						) : missingContext ? (
+							<div className="rounded-[14px] border border-red-200 bg-red-50 dark:bg-[var(--error-200)] p-4 shadow-sm space-y-2">
+								<p className="text-sm font-semibold text-red-700">Setup details missing</p>
+								<p className="text-sm text-red-700">
+									We need your saved qualification factors from the previous step to continue. Please
+									complete Step 3 first.
+								</p>
+							</div>
+						) : (
+							<>
+								{chatHistory.map((item, idx) => {
+									if (item.role === "ai") {
+										return (
+											<ChatType key={idx} role="ai">
+												<ReactMarkdown remarkPlugins={[remarkGfm]}>
+													{item.content}
+												</ReactMarkdown>
+											</ChatType>
+										);
+									}
+
 									return (
-										<ChatType key={idx} role="ai">
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>{item.content}</ReactMarkdown>
+										<ChatType key={idx} role="user">
+											<QuestionGroup group={item.group} />
 										</ChatType>
 									);
-								}
+								})}
 
-								return (
-									<ChatType key={idx} role="user">
-										<QuestionGroup group={item.group} />
-									</ChatType>
-								);
-							})}
-
-							{!isReviewMode && renderCurrentGroupForm()}
-							{isReviewMode && renderAllQuestionsForm()}
-						</div>
-					)}
-
-					<p className="text-dark dark:text-white text-[14px] leading-[21px] mt-10">
-						Your qualification questions are now finalized. Let’s move on to training your agent with
-						supporting knowledge and defining fallback behavior for uncertain or incomplete answers.
-					</p>
-					<button
-						type="button"
-						className="site-btn border-btn gray v2 w-full mt-6"
-						onClick={onNext}
-						disabled={!canProceed || viewMode}
-					>
-						Continue to Step 4: Knowledge and Fallback Behavior
-					</button>
+								{!isReviewMode && renderCurrentGroupForm()}
+								{isReviewMode && renderAllQuestionsForm()}
+							</>
+						)}
+					</div>
+					<div className="flex flex-col gap-4 w-full mt-6">
+						<span className="step-success">
+							Your qualification questions are now finalized. Let’s move on to training your agent with
+							supporting knowledge and defining fallback behavior for uncertain or incomplete answers.
+						</span>
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={onNext}
+							disabled={!canProceed || viewMode}
+						>
+							Continue to Step 4: Knowledge and Fallback Behavior
+						</button>
+					</div>
 				</div>
 				<div className="flex flex-wrap justify-end gap-3">
 					{viewMode && (
@@ -834,16 +837,22 @@ const ChatType: React.FC<ChatTypeProps> = ({ role, children }) => {
 	const isAI = role === "ai";
 
 	return (
-		<div className={`flex w-full mb-4 text-left ${isAI ? "justify-start" : "justify-end"}`}>
+		<div className={`chat-list ${isAI ? "justify-start pl-14" : "justify-end pr-14"}`}>
 			{isAI && (
-				<img
+				<Avatar
 					src="/images/bellagent-logo-icon2.svg"
-					alt="AI"
-					className="w-10 h-10 rounded-full mr-3 flex-shrink-0"
-				/>
+					sx={{ width: 40, height: 40 }}
+					className={`chat-avatar left-0`}
+				>
+					Bellagent
+				</Avatar>
 			)}
-
-			<div className={`max-w-[70%] rounded-2xl px-4 py-3 text-sm leading-6 shadow`}>{children}</div>
+			<div className="message-area">
+				<div className="message-top">
+					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+				</div>
+				<div className="message-box ai">{children}</div>
+			</div>
 		</div>
 	);
 };

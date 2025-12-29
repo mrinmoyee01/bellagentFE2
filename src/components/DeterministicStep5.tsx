@@ -53,6 +53,7 @@ type FallbackQuestion = { id: number; label: string; question: string };
 type KnowledgeTurn = KnowledgeFlowMessage & {
 	raw_system_msg?: string;
 	msg_2?: string | null;
+	fallback_questions_data?: FallbackQuestion[];
 };
 
 type UploadItem = {
@@ -330,28 +331,62 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					raw_system_msg: match.raw_system_msg || turn.system_msg,
 					msg_2: match.msg_2,
 					user_msg: turn.user_msg,
+					// Preserve fallback data from previous local state if exists
+					fallback_questions_data: match.fallback_questions_data,
+				};
+			}
+			// Also preserve if no msg_2 but fallback exists
+			if (match?.fallback_questions_data) {
+				return {
+					...turn,
+					fallback_questions_data: match.fallback_questions_data,
 				};
 			}
 			return turn;
 		});
+
+		// 1. Determine which questions to attach to THIS turn (Display Logic)
+		let questionsToDisplay: FallbackQuestion[] = [];
+		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+			questionsToDisplay = aiResponse.fallback_questions;
+		}
+
+		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
+		// We use either the current response's questions OR the final result's questions.
+		// Note: We do NOT use the cache to populate 'questionsToDisplay' to avoid propagating old questions to new messages.
+		let questionsForCache = fallbackCacheRef.current;
+		if (questionsToDisplay.length > 0) {
+			questionsForCache = questionsToDisplay;
+		} else if (
+			Array.isArray(data?.final_result?.fallback_questions) &&
+			data.final_result.fallback_questions.length > 0
+		) {
+			questionsForCache = data.final_result.fallback_questions;
+		}
+		fallbackCacheRef.current = questionsForCache;
 
 		const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
 		if (combinedMsg) {
 			if (mergedFromPrevious.length) {
 				const lastIdx = mergedFromPrevious.length - 1;
 				const lastTurn = mergedFromPrevious[lastIdx];
+				// Check if we are updating the last turn or adding a new one
 				if ((lastTurn.system_msg || "").trim() === (aiResponse.msg || "").trim()) {
 					mergedFromPrevious[lastIdx] = {
 						...lastTurn,
 						system_msg: combinedMsg,
 						raw_system_msg: aiResponse.msg || lastTurn.system_msg,
 						msg_2: aiResponse.msg_2,
+						// If this response brought fallback questions, attach them here. Otherwise keep existing.
+						fallback_questions_data:
+							questionsToDisplay.length > 0 ? questionsToDisplay : lastTurn.fallback_questions_data,
 					};
 				} else {
 					mergedFromPrevious.push({
 						system_msg: combinedMsg,
 						raw_system_msg: aiResponse.msg || combinedMsg,
 						msg_2: aiResponse.msg_2,
+						fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 					});
 				}
 			} else {
@@ -359,26 +394,24 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					system_msg: combinedMsg,
 					raw_system_msg: aiResponse.msg || combinedMsg,
 					msg_2: aiResponse.msg_2,
+					fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 				});
 			}
 			setLastSystemContext(combinedMsg);
+		} else {
+			// If no new message but we have fallback questions (edge case), attach to last system message
+			if (questionsToDisplay.length > 0 && mergedFromPrevious.length > 0) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				mergedFromPrevious[lastIdx] = {
+					...mergedFromPrevious[lastIdx],
+					fallback_questions_data: questionsToDisplay,
+				};
+			}
 		}
-
-		let nextFallback = fallbackCacheRef.current;
-		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
-			nextFallback = aiResponse.fallback_questions;
-		} else if (
-			Array.isArray(data?.final_result?.fallback_questions) &&
-			data.final_result.fallback_questions.length > 0
-		) {
-			nextFallback = data.final_result.fallback_questions;
-		}
-
-		fallbackCacheRef.current = nextFallback;
 
 		setConversation(mergedFromPrevious);
 		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
-		setFallbackQuestions(nextFallback);
+		setFallbackQuestions(questionsForCache);
 		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
 		setContinueChat(continueValue);
 		setFinalResult(data?.final_result ?? aiResponse.final_result ?? null);
@@ -386,7 +419,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		const hasSavedFallback = mergedFromPrevious.some(
 			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
 		);
-		if (hasSavedFallback || (nextFallback.length > 0 && (continueValue === 1 || fallbackLocked))) {
+		if (hasSavedFallback || (questionsForCache.length > 0 && (continueValue === 1 || fallbackLocked))) {
 			setFallbackLocked(true);
 		}
 	};
@@ -750,8 +783,27 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		);
 	};
 
-	const handleFallbackChange = (index: number, key: "label" | "question", value: string) => {
-		setFallbackQuestions((prev) => prev.map((item, idx) => (idx === index ? { ...item, [key]: value } : item)));
+	const handleFallbackChange = (
+		turnIndex: number,
+		questionIndex: number,
+		key: "label" | "question",
+		value: string
+	) => {
+		setConversation((prev) => {
+			const updated = [...prev];
+			const turn = { ...updated[turnIndex] };
+			if (turn.fallback_questions_data) {
+				const newQuestions = turn.fallback_questions_data.map((q, i) =>
+					i === questionIndex ? { ...q, [key]: value } : q
+				);
+				turn.fallback_questions_data = newQuestions;
+				// Also update global state for consistency if it's the latest
+				setFallbackQuestions(newQuestions);
+				fallbackCacheRef.current = newQuestions;
+			}
+			updated[turnIndex] = turn;
+			return updated;
+		});
 	};
 
 	const handleSaveFallbackQuestions = async () => {
@@ -759,9 +811,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		await sendConversation("save & continue", { includeFallback: true });
 	};
 
-	const visibleConversation = conversation.filter(
-		(turn) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim())
-	);
+	const visibleConversationItems = conversation
+		.map((turn, index) => ({ turn, index }))
+		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
 	const canSend = !isLoading && !uploading && continueChat === 0;
 	const viewMode = continueChat === 1;
 
@@ -813,12 +865,12 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							</div>
 						)}
 
-						{!isInitialLoading && !visibleConversation.length && (
+						{!isInitialLoading && !visibleConversationItems.length && (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversation.map((turn, index) => (
-							<div key={index} className="space-y-3">
+						{visibleConversationItems.map(({ turn, index: originalIndex }) => (
+							<div key={originalIndex} className="space-y-3">
 								{turn.system_msg && (
 									<MessageShell>
 										<ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -829,6 +881,80 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 												<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2}</ReactMarkdown>
 											</div>
 										)}
+										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
+											<div className="space-y-3 mt-4 w-full">
+												<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
+													<p className="font-medium text-gray-800">
+														{fallbackLocked
+															? "Your saved fallback questions:"
+															: "Review and edit your fallback questions below."}
+													</p>
+													<div className="space-y-3">
+														{turn.fallback_questions_data.map((question, qIndex) => (
+															<div
+																key={question.id}
+																className="rounded-lg bg-white border border-gray-200 px-4 py-3 shadow-sm space-y-2"
+															>
+																{fallbackLocked ? (
+																	<>
+																		<p className="text-sm font-semibold text-gray-900">
+																			{question.label}
+																		</p>
+																		<p className="text-sm text-gray-700">
+																			{question.question}
+																		</p>
+																	</>
+																) : (
+																	<>
+																		<input
+																			value={question.label}
+																			onChange={(e) =>
+																				handleFallbackChange(
+																					originalIndex,
+																					qIndex,
+																					"label",
+																					e.target.value
+																				)
+																			}
+																			className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent"
+																			placeholder="Category Label (e.g., Budget)"
+																			disabled={continueChat === 1}
+																		/>
+																		<textarea
+																			value={question.question}
+																			onChange={(e) =>
+																				handleFallbackChange(
+																					originalIndex,
+																					qIndex,
+																					"question",
+																					e.target.value
+																				)
+																			}
+																			className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--brand-600)] focus:border-transparent"
+																			placeholder="Draft the question..."
+																			rows={2}
+																			disabled={continueChat === 1}
+																		/>
+																	</>
+																)}
+															</div>
+														))}
+													</div>
+													{!fallbackLocked && (
+														<div className="flex justify-start mt-2">
+															<button
+																type="button"
+																className="site-btn sm"
+																onClick={handleSaveFallbackQuestions}
+																disabled={continueChat === 1 || isLoading}
+															>
+																Save & Continue
+															</button>
+														</div>
+													)}
+												</div>
+											</div>
+										)}
 									</MessageShell>
 								)}
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
@@ -836,7 +962,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						))}
 						<div ref={messagesEndRef} />
 					</div>
-
 					{showUploadUI && (
 						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm mt-4">
 							<div className="flex flex-wrap items-center justify-between gap-3">
@@ -878,70 +1003,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 						</div>
 					)}
 
-					{fallbackQuestions.length > 0 && !fallbackLocked && (
-						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3 mt-4">
-							<MessageShell>
-								<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
-									<p>
-										{fallbackLocked
-											? "Your saved fallback questions:"
-											: "Review and edit your fallback questions below."}
-									</p>
-									<div className="space-y-3">
-										{fallbackQuestions.map((question, index) => (
-											<div
-												key={question.id}
-												className="rounded-lg bg-white px-3 py-3 shadow-sm space-y-2"
-											>
-												{fallbackLocked ? (
-													<>
-														<p className="text-sm font-semibold text-gray-800">
-															{question.label}
-														</p>
-														<p className="text-sm text-gray-700">{question.question}</p>
-													</>
-												) : (
-													<>
-														<input
-															value={question.label}
-															onChange={(e) =>
-																handleFallbackChange(index, "label", e.target.value)
-															}
-															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
-															placeholder="Label"
-															disabled={continueChat === 1}
-														/>
-														<textarea
-															value={question.question}
-															onChange={(e) =>
-																handleFallbackChange(index, "question", e.target.value)
-															}
-															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
-															placeholder="Question"
-															rows={2}
-															disabled={continueChat === 1}
-														/>
-													</>
-												)}
-											</div>
-										))}
-									</div>
-									{!fallbackLocked && (
-										<div className="flex justify-end">
-											<button
-												type="button"
-												className="site-btn"
-												onClick={handleSaveFallbackQuestions}
-												disabled={continueChat === 1 || isLoading}
-											>
-												Save & continue
-											</button>
-										</div>
-									)}
-								</div>
-							</MessageShell>
-						</div>
-					)}
+					{/* Fallback questions now rendered inside conversation loop */}
 
 					{isLoading && (
 						<div className="flex justify-center py-3">

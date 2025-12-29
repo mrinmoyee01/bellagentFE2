@@ -118,7 +118,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const editWorkflow5Path = pagePaths.aiAgent.workflow("edit", 5, ":id");
 	const isAddWorkflow = Boolean(matchPath({ path: addWorkflow5Path, end: true }, location.pathname));
 	const isEditWorkflow = Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
-	const canModifyKnowledgeBaseFiles = isAddWorkflow || isEditWorkflow;
+	const canModifyKnowledgeBaseFiles = isAddWorkflow;
 	const [wasUploading, setWasUploading] = useState(false);
 
 	// for sync to crm start
@@ -195,6 +195,9 @@ const AddAiAgentWorkFlow5Page = () => {
 				text: "",
 				onThreeDots: () => {
 					const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
+					// For edit flow, we allow opening if previous steps are effectively 'done'
+					// But usually in edit flow, nodes are already completed.
+					// Keeping logic: must complete prev step.
 					if (CREATE_KNOWLWDGE_BASE) {
 						setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT });
 					} else {
@@ -276,6 +279,10 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
+					if (isEditWorkflow) {
+						toast.warning("Cannot modify launch settings in edit mode.");
+						return;
+					}
 					const { API_TESTER } = modalStatusRef.current;
 					if (API_TESTER) {
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
@@ -645,6 +652,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					onClose={() => setModal({})}
 					initialData={formDataNode1}
 					canModifyFiles={canModifyKnowledgeBaseFiles}
+					readOnly={isEditWorkflow}
 					onSubmit={async (data) => {
 						const nodePayload = {
 							templateId,
@@ -702,6 +710,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
 					onClose={() => setModal({})}
 					initialData={formDataNode3}
+					readOnly={isEditWorkflow}
 					onSubmit={async (formData: any, prompt: string) => {
 						const nodePayload = {
 							templateId,
