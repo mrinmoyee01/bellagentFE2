@@ -478,12 +478,24 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 
 	const validateFile = (file: File) => {
 		const ext = file.name.split(".").pop()?.toLowerCase();
+
+		// 1. Strict Extension Check
 		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Unsupported file type. Please upload PDF or DOC/DOCX files.`;
+			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
 		}
+
+		// 2. MIME Type Check (Block common non-document types like images)
+		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
+		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
+		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
+			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		}
+
+		// 3. Size Check
 		if (file.size > MAX_FILE_SIZE) {
 			return `${file.name} exceeds the 5MB size limit.`;
 		}
+
 		return null;
 	};
 
@@ -838,7 +850,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									<input
 										type="file"
 										multiple
-										accept=".pdf,.doc,.docx"
+										accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 										className="hidden"
 										ref={fileInputRef}
 										onChange={handleFileSelection}
@@ -987,10 +999,10 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					)}
 				</div>
 
-				<div className="flex flex-wrap justify-between gap-3 mt-3">
-					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+				<div className="flex flex-wrap justify-end gap-3 mt-3">
+					{/* <button type="button" className="site-btn border-btn gray" onClick={onClose}>
 						Previous step
-					</button>
+					</button> */}
 					<div className="flex flex-wrap gap-3">
 						<button
 							type="button"

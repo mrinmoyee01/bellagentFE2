@@ -50,6 +50,15 @@ const configureAnalyzerSchema = z.object({
 		}, "Only PDF, XLS, XLSX, CSV, DOC, DOCX, TXT files are allowed")
 		.refine((arr) => {
 			if (!arr || arr.length === 0) return true;
+			// Explicitly block images if MIME type is available
+			const file = arr[0];
+			if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
+				return false;
+			}
+			return true;
+		}, "Invalid file format. Please upload a document.")
+		.refine((arr) => {
+			if (!arr || arr.length === 0) return true;
 			const size = arr[0]?.size;
 			if (typeof size !== "number") return true;
 			return size <= 5 * 1024 * 1024;
@@ -409,7 +418,7 @@ ${postConversionEvaluation2}
 														<input
 															type="file"
 															id="upload"
-															accept=".pdf,xls,xlsx,csv,doc,docx,txt"
+															accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.txt,application/pdf,application/vnd.google-apps.spreadsheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
 															onChange={(e) => field.onChange(e.target.files)}
 															className="absolute cursor-pointer bottom-0 right-0 w-100 h-100 opacity-0"
 														/>
