@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { Skeleton } from "@mui/material";
 
 import {
@@ -9,10 +10,13 @@ import {
 	type typeBillingCadence,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { performLogout } from "@/store/authHelpers";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 
 const CustomCheckout = () => {
+	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const { data: plansCatalog, isLoading: isPlansLoading, isError: isPlansError } = useGetPlansCatalogQuery();
 
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -157,6 +161,10 @@ const CustomCheckout = () => {
 		return num;
 	};
 
+	const handleLogout = async () => {
+		await performLogout(dispatch, navigate);
+	};
+
 	return (
 		<>
 			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -164,7 +172,13 @@ const CustomCheckout = () => {
 					<img src="/images/bellagent-logo.svg" alt="" className="h-7.5 dark:hidden" />
 					<img src="/images/bellagent-white-logo.svg" alt="" className="h-7.5 hidden dark:block" />
 				</Link>
-				<div className="inline-flex ml-auto pl-4">
+				<div className="inline-flex ml-auto pl-4 items-center gap-4">
+					<button
+						onClick={handleLogout}
+						className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white transition-colors cursor-pointer"
+					>
+						Logout
+					</button>
 					<ThemeSwitcher2 />
 				</div>
 			</header>

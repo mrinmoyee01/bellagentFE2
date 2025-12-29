@@ -580,7 +580,7 @@ export default function DeterministicStep3({
 		const isUser = entry.id.startsWith("user-");
 
 		return (
-			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-4" : "justify-start pl-14"}`}>
+			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-14" : "justify-start pl-14"}`}>
 				{!isUser && (
 					<Avatar
 						src="/images/bellagent-logo-icon2.svg"
@@ -589,7 +589,10 @@ export default function DeterministicStep3({
 					/>
 				)}
 
-				<div className="message-area max-w-[80%]">
+				<div className="message-area">
+					<div className="message-top">
+						<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+					</div>
 					<div className={`message-box ${isUser ? "user" : "ai"} w-full`}>
 						<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
 					</div>
@@ -700,7 +703,7 @@ export default function DeterministicStep3({
 
 	const renderComparisonTables = (side: "ai" | "user" = "ai", key: number) => (
 		<div
-			className={`chat-list ${side === "user" ? "justify-end pr-4" : "justify-start pl-14"}`}
+			className={`chat-list ${side === "user" ? "justify-end pr-14" : "justify-start pl-14"}`}
 			key={`comparison-table-${key}`}
 			// ref={comparisonRef}
 		>
