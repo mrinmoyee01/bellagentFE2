@@ -2,19 +2,19 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useMemo } from "react";
 import { X } from "lucide-react";
 
-interface Pricing {
-	cadence: string;
-	currency: string;
-	pricingText: string;
-	discountPercent?: number | null;
-}
+// interface Pricing {
+// 	cadence: string;
+// 	currency: string;
+// 	pricingText: string;
+// 	discountPercent?: number | null;
+// }
 interface AdditionalSeatModalProps {
 	open: boolean;
 	onClose: () => void;
 	onCheckout: (qty: number) => void;
 	isPurchasing: boolean;
 	isRedirecting: boolean;
-	pricing: Pricing | null;
+	// pricing: Pricing | null;
 }
 
 const PRICE_PER_SEAT = 19; // $19 per additional seat
@@ -25,13 +25,11 @@ export default function AddAdditionalSeatModal({
 	onCheckout,
 	isPurchasing,
 	isRedirecting,
-	pricing,
+	// pricing,
 }: AdditionalSeatModalProps) {
 	// const [qty, setQty] = useState(1);
 	const qty = 1;
 	const totalCost = useMemo(() => qty * PRICE_PER_SEAT, [qty]);
-
-	console.log(pricing, "pricing==");
 
 	return (
 		<Dialog

@@ -1,6 +1,6 @@
 // PlanTab.tsx
 import { Link } from "react-router-dom";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -11,7 +11,7 @@ import ManageSingleAddonModal from "./ManageSingleAddonModal";
 
 import {
 	useCancelSubscriberAddonsMutation,
-	useGetAddonsCatalogQuery,
+	// useGetAddonsCatalogQuery,
 	useGetCurrentSubscriptionQuery,
 	useGetSubscriberActiveAddonsQuery,
 	usePurchaseAddonsMutation,
@@ -62,11 +62,11 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 	// active addons list
 
-	const {
-		data: addonsCatalog,
-		// isLoading: isLoadingAddons,
-		// error: addonsError,
-	} = useGetAddonsCatalogQuery({ activeOnly: true });
+	// const {
+	// 	data: addonsCatalog,
+	// 	// isLoading: isLoadingAddons,
+	// 	// error: addonsError,
+	// } = useGetAddonsCatalogQuery({ activeOnly: true });
 
 	// active addons — only fetch when modal is open
 	const {
@@ -212,21 +212,21 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 	//  addons price shoulbe be dynamic
 
-	const addonsByKey = useMemo(() => {
-		if (!addonsCatalog) return {};
-		return addonsCatalog.reduce((acc: any, addon: any) => {
-			acc[addon.key] = addon;
-			return acc;
-		}, {});
-	}, [addonsCatalog]);
+	// const addonsByKey = useMemo(() => {
+	// 	if (!addonsCatalog) return {};
+	// 	return addonsCatalog.reduce((acc: any, addon: any) => {
+	// 		acc[addon.key] = addon;
+	// 		return acc;
+	// 	}, {});
+	// }, [addonsCatalog]);
 
-	const getAddonPricing = (addonKey: string) => {
-		const addon = addonsByKey[addonKey];
-		if (!addon?.pricing?.length) return null;
+	// const getAddonPricing = (addonKey: string) => {
+	// 	const addon = addonsByKey[addonKey];
+	// 	if (!addon?.pricing?.length) return null;
 
-		// default pricing (monthly, isDefault=true)
-		return addon.pricing.find((p: any) => p.isDefault) ?? addon.pricing[0];
-	};
+	// 	// default pricing (monthly, isDefault=true)
+	// 	return addon.pricing.find((p: any) => p.isDefault) ?? addon.pricing[0];
+	// };
 
 	// 🔐 allowed plan keys
 	type PlanKey = "starter" | "pro" | "business";
@@ -477,7 +477,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 				}}
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
-				pricing={getAddonPricing("credit_pack_10k")}
+				// pricing={getAddonPricing("credit_pack_10k")}
 				onCheckout={(packs) => handlePurchaseAddons([{ addonKey: "credit_pack_10k", quantity: packs }])}
 			/>
 
@@ -486,7 +486,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 				onClose={() => setShowAgentModal(false)}
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
-				pricing={getAddonPricing("additional_agent")}
+				// pricing={getAddonPricing("additional_agent")}
 				onCheckout={(qty) => handlePurchaseAddons([{ addonKey: "additional_agent", quantity: qty }])}
 			/>
 
@@ -495,7 +495,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 				onClose={() => setMoreLicenseModal(false)}
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
-				pricing={getAddonPricing("additional_user_seat")}
+				// pricing={getAddonPricing("additional_user_seat")}
 				onCheckout={(qty) => handlePurchaseAddons([{ addonKey: "additional_user_seat", quantity: qty }])}
 			/>
 
