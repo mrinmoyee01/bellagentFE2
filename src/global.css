@@ -758,7 +758,7 @@ button:disabled {
 
 .MuiDialog-container {
 	.MuiDialog-paper {
-		@apply bg-white dark:bg-gray-800;
+		@apply bg-white dark:bg-gray-800 w-[calc(100%-24px)] md:w-[calc(100%-64px)];
 	}
 	.MuiDialogContent-root {
 		@apply dark:border-gray-600 px-4 md:px-6 dark:text-white;
