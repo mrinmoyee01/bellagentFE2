@@ -21,6 +21,7 @@ interface ModalProps {
 	onDelete: (file: string) => Promise<void>;
 	initialData?: { link?: string[]; prompt: string };
 	canModifyFiles?: boolean;
+	readOnly?: boolean;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -45,6 +46,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	onDelete,
 	initialData,
 	canModifyFiles = true,
+	readOnly = false,
 }) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 
@@ -225,7 +227,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 									fileInputRef.current = el;
 								}}
 								onChange={handleFileSelection}
-								disabled={isSubmitting || uploading || !canModifyFiles}
+								disabled={isSubmitting || uploading || !canModifyFiles || readOnly}
 								className="upload-input"
 							/>
 
@@ -316,12 +318,18 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							onClick={onClose}
 							disabled={isSubmitting || uploading}
 						>
-							Cancel
+							{readOnly ? "Close" : "Cancel"}
 						</button>
 
-						<button type="submit" className="site-btn md" disabled={isSubmitting || uploading || !hasFiles}>
-							{uploading ? "Processing…" : "Save"}
-						</button>
+						{!readOnly && (
+							<button
+								type="submit"
+								className="site-btn md"
+								disabled={isSubmitting || uploading || !hasFiles}
+							>
+								{uploading ? "Processing…" : "Save"}
+							</button>
+						)}
 					</div>
 				</form>
 			</DialogContent>
