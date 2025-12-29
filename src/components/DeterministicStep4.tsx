@@ -783,10 +783,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 						Continue to Step 4: Knowledge and Fallback Behavior
 					</button>
 				</div>
-				<div className="flex flex-wrap justify-between gap-3">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
-						Previous step
-					</button>
+				<div className="flex flex-wrap justify-end gap-3">
 					{viewMode && (
 						<button
 							type="button"
