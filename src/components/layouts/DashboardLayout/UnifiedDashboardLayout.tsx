@@ -36,8 +36,22 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
+	const isFirstTimeSubscriber = useSelector((state: RootState) => state.auth.isFirstTimeSubscriber);
+	console.log(isFirstTimeSubscriber, "isFirstTimeSubscriber");
 
 	// billing success banner logic
+
+	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
+		starter: "You’re now on the Starter plan! Your workspace now includes more agents and credits.",
+		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
+		business:
+			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+	};
+
+	const planWelcomeMessage =
+		isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
+			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
+			: null;
 
 	const [successMessage, setSuccessMessage] = useState(() => {
 		return sessionStorage.getItem("billingSuccessMessage");
@@ -73,19 +87,26 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
 		sessionStorage.setItem("billingBannerClosed", "true");
+		if (planWelcomeMessage) {
+			sessionStorage.setItem("planWelcomeShown", "true");
+		}
 	};
 
 	// ⬇️ INSERT AUTO CLOSE TIMER HERE
 	useEffect(() => {
-		if (!successMessage || !showSuccessBanner) return;
+		if ((!successMessage && !planWelcomeMessage) || !showSuccessBanner) return;
 
 		const timer = setTimeout(() => {
 			setShowSuccessBanner(false);
 			sessionStorage.setItem("billingBannerClosed", "true");
+
+			if (planWelcomeMessage) {
+				sessionStorage.setItem("planWelcomeShown", "true");
+			}
 		}, 20000);
 
 		return () => clearTimeout(timer);
-	}, [successMessage, showSuccessBanner]);
+	}, [successMessage, planWelcomeMessage, showSuccessBanner]);
 
 	// end of billing success banner logic
 
@@ -392,11 +413,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	return (
 		<>
-			{successMessage && showSuccessBanner && (
+			{(successMessage || planWelcomeMessage) && showSuccessBanner && (
 				<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
 					{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
 				and performance needed for high-volume automation. */}
-					{successMessage}
+					{successMessage || planWelcomeMessage}
 					<button
 						className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 						onClick={closeBanner}
