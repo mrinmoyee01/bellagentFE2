@@ -48,22 +48,32 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 	}
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-			<DialogTitle className="text-lg font-semibold">
-				{templateName}
-				<div className="text-sm text-gray-500 font-normal mt-1">
+		<Dialog
+			open={open}
+			onClose={onClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "780px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogTitle className="border-b border-b-[#E9EAEB] dark:border-b-gray-600 !py-4">
+				<span className="text-lg leading-[18px]">{templateName}</span>
+				<div className="text-sm text-gray-600 dark:text-gray-300 font-normal mt-1">
 					Show how individual agents contribute to overall framework performance.
 				</div>
 			</DialogTitle>
 
-			<DialogContent>
+			<DialogContent className="!pb-0">
 				<TableContainer>
-					<Table className="default v2">
+					<Table stickyHeader className="default v2">
 						{/* ---------- HEADER ---------- */}
 						<TableHead>
 							<TableRow>
 								{config.columns.map((col, idx) => (
-									<TableCell key={idx} align={col.align ?? "left"}>
+									<TableCell key={idx} align={col.align ?? "left"} className="text-nowrap">
 										{col.header}
 									</TableCell>
 								))}
@@ -80,18 +90,28 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 										/* CRM Sync → UI rendering here */
 										if (col.header === "CRM Sync") {
 											return (
-												<TableCell key={colIdx} align={col.align ?? "left"}>
+												<TableCell
+													key={colIdx}
+													align={col.align ?? "left"}
+													className="text-nowrap"
+												>
 													{value === "successful" ? (
 														<span className="text-green-600">Successful</span>
 													) : (
-														<span className="text-gray-500">Not Applied</span>
+														<span className="text-gray-500 dark:text-gray-300 text-nowrap">
+															Not Applied
+														</span>
 													)}
 												</TableCell>
 											);
 										}
 
 										return (
-											<TableCell key={colIdx} align={col.align ?? "left"}>
+											<TableCell
+												key={colIdx}
+												align={col.align ?? "left"}
+												className="first:!text-gray-600 dark:first:!text-gray-200 text-nowrap"
+											>
 												{Array.isArray(value)
 													? value.map((line, i) => <div key={i}>{line}</div>)
 													: col.header === "Qualification Rate"
@@ -108,7 +128,14 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 								<TableRow className="font-semibold">
 									{config.columns.map((col, idx) => {
 										if (idx === 0) {
-											return <TableCell key={idx}>Total</TableCell>;
+											return (
+												<TableCell
+													key={idx}
+													className="first:!text-gray-600 dark:first:!text-gray-200 text-nowrap !font-bold"
+												>
+													Total
+												</TableCell>
+											);
 										}
 
 										// 🔹 Qualification Rate → show %
@@ -117,7 +144,7 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 											typeof numericTotals[col.header] === "number"
 										) {
 											return (
-												<TableCell key={idx} align="right">
+												<TableCell key={idx} align="right" className="!font-bold">
 													{numericTotals[col.header]}%
 												</TableCell>
 											);
@@ -126,7 +153,7 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 										// 🔹 Normal numeric totals
 										if (typeof numericTotals[col.header] === "number") {
 											return (
-												<TableCell key={idx} align="right">
+												<TableCell key={idx} align="right" className="!font-bold">
 													{numericTotals[col.header]}
 												</TableCell>
 											);
@@ -145,10 +172,12 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 				</TableContainer>
 			</DialogContent>
 
-			<DialogActions>
-				<button className="site-btn border-btn gray" onClick={onClose}>
-					Close Window
-				</button>
+			<DialogActions className="!py-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+				<div className="flex gap-4 items-center justify-end">
+					<button onClick={onClose} className="site-btn border-btn gray v2">
+						Close Window
+					</button>
+				</div>
 			</DialogActions>
 		</Dialog>
 	);

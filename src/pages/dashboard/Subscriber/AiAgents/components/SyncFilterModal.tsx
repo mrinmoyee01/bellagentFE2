@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
 	Box,
-	Button,
 	Card,
 	CardActionArea,
 	Dialog,
@@ -173,32 +172,13 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 				},
 			}}
 		>
-			<DialogTitle sx={{ px: 3.5, pt: 3.5, pb: 1.5 }}>
-				<Typography
-					sx={{
-						fontSize: 30,
-						lineHeight: 1.2,
-						fontWeight: 800,
-						color: "#111827",
-					}}
-				>
-					Sync Filter
-				</Typography>
-				<Typography sx={{ mt: 1, fontSize: 18, color: "#374151" }}>
-					Select which rows to push to CRM (on top of any row selection in the grid).
-				</Typography>
-			</DialogTitle>
+			<DialogTitle>Sync Filter</DialogTitle>
 
-			<DialogContent sx={{ px: 3.5, pb: 3 }}>
-				<Box
-					sx={{
-						border: "1px solid rgba(17, 24, 39, 0.10)",
-						borderRadius: 2.5,
-						p: 2.25,
-						backgroundColor: "#fff",
-					}}
-				>
-					<Stack spacing={2}>
+			<DialogContent>
+				<span>Select which rows to push to CRM (on top of any row selection in the grid).</span>
+
+				<div className="border border-gray-200 dark:border-gray-600 p-7 rounded-[12px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] mt-4">
+					<Stack className="slack-radio-list">
 						<OptionCard
 							active={mode === "ALL_ROWS"}
 							onClick={() => setMode("ALL_ROWS")}
@@ -217,22 +197,7 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 									<Select
 										value={idealCustomerStatus}
 										onChange={(e) => setIdealCustomerStatus(e.target.value as IdealCustomerStatus)}
-										size="medium"
-										sx={{
-											height: 48,
-											borderRadius: 2,
-											fontSize: 18,
-											"& .MuiOutlinedInput-notchedOutline": {
-												borderColor: "rgba(17, 24, 39, 0.18)",
-											},
-											"&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-												borderColor: "rgba(91, 61, 245, 0.65)",
-											},
-											"&.Mui-focused": {
-												boxShadow: "0 0 0 4px rgba(91, 61, 245, 0.12)",
-												borderRadius: 2,
-											},
-										}}
+										className="field"
 									>
 										<MenuItem value="HIGH_ONLY" sx={{ fontSize: 18 }}>
 											High only
@@ -350,46 +315,21 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 							)}
 						</OptionCard>
 					</Stack>
-				</Box>
+				</div>
 
-				<Stack direction="row" justifyContent="flex-end" spacing={2} sx={{ mt: 3 }}>
-					<Button
-						onClick={onClose}
-						variant="outlined"
-						sx={{
-							height: 44,
-							borderRadius: 2,
-							fontSize: 18,
-							fontWeight: 700,
-							color: "#374151",
-							borderColor: "rgba(17, 24, 39, 0.14)",
-							boxShadow: "0 2px 0 rgba(0,0,0,0.03)",
-							"&:hover": {
-								borderColor: "rgba(17, 24, 39, 0.18)",
-								backgroundColor: "rgba(17, 24, 39, 0.03)",
-							},
-						}}
-					>
+				<div className="flex gap-4 items-center justify-end mt-4">
+					<button onClick={onClose} className="site-btn border-btn gray v2">
 						Cancel
-					</Button>
+					</button>
 
-					<Button
+					<button
 						onClick={handleApply}
-						variant="contained"
-						disableElevation
-						sx={{
-							height: 44,
-							borderRadius: 2,
-							fontSize: 18,
-							fontWeight: 800,
-							backgroundColor: PURPLE,
-							boxShadow: "0 10px 18px rgba(91, 61, 245, 0.24)",
-							"&:hover": { backgroundColor: PURPLE, filter: "brightness(0.98)" },
-						}}
+						// disableElevation
+						className="site-btn"
 					>
 						Apply Filter
-					</Button>
-				</Stack>
+					</button>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);
