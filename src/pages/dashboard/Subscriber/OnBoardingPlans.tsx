@@ -908,7 +908,7 @@ const OnBoardingPlans = () => {
 					});
 				}
 
-				navigate("/dashboard/profile", {
+				navigate(`/dashboard/profile?planUpgrade=${targetPlanKey}`, {
 					state: {
 						activeTab: "plan",
 						openCreditModal: false,

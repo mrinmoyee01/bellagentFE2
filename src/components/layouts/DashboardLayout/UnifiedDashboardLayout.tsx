@@ -9,6 +9,7 @@ import { PanelLeft } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
+import { Check } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -37,7 +38,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
 	const isFirstTimeSubscriber = useSelector((state: RootState) => state.auth.isFirstTimeSubscriber);
-	console.log(isFirstTimeSubscriber, "isFirstTimeSubscriber");
 
 	// billing success banner logic
 
@@ -53,6 +53,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
 			: null;
 
+	const PLAN_UPGRADE_MESSAGE_MAP: Record<string, string> = {
+		pro: "You’ve upgraded to the Pro plan! You now have expanded capacity to automate even more workflows.",
+		business:
+			"You’ve upgraded to the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+	};
+
 	const [successMessage, setSuccessMessage] = useState(() => {
 		return sessionStorage.getItem("billingSuccessMessage");
 	});
@@ -62,27 +68,51 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	});
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
+
 	useEffect(() => {
 		const params = new URLSearchParams(location.search);
+
+		const upgradedPlan = params.get("planUpgrade");
 		const billingInfo = params.get("billingInfo");
 
-		if (!billingInfo) return;
+		let msg: string | null = null;
 
-		const map: Record<string, string> = {
-			credit_pack_10k: "Your credits have been added!",
-			additional_agent: "Your agent limit has been increased!",
-			additional_user_seat: "Your licenses have been updated!",
-		};
+		// ✅ 1. Plan upgrade has higher priority
+		if (upgradedPlan) {
+			msg = PLAN_UPGRADE_MESSAGE_MAP[upgradedPlan] ?? null;
+			params.delete("planUpgrade");
+		}
 
-		const msg = map[billingInfo];
+		// ✅ 2. Billing info (only if no upgrade message)
+		if (!msg && billingInfo) {
+			const billingMap: Record<string, string> = {
+				credit_pack_10k: "Your credits have been added!",
+				additional_agent: "Your agent limit has been increased!",
+				additional_user_seat: "Your licenses have been updated!",
+			};
+
+			msg = billingMap[billingInfo] ?? null;
+			params.delete("billingInfo");
+		}
+
 		if (!msg) return;
 
+		// ✅ set banner
 		sessionStorage.setItem("billingSuccessMessage", msg);
 		sessionStorage.removeItem("billingBannerClosed");
 
 		setSuccessMessage(msg);
 		setShowSuccessBanner(true);
-	}, [location.search]);
+
+		// ✅ clean URL once
+		navigate(
+			{
+				pathname: location.pathname,
+				search: params.toString(),
+			},
+			{ replace: true }
+		);
+	}, [location.search, navigate, location.pathname]);
 
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
@@ -548,7 +578,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														}
 														navigate(to);
 													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -560,6 +590,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													>
 														{text}
 													</span>
+													{location.pathname === to && !isActive && (
+														<Check
+															size={16}
+															className="text-brand-600 absolute top-3 right-2.5"
+														/>
+													)}
 												</button>
 											))
 										: searchQuery.trim() && (
@@ -668,7 +704,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													href={to}
 													target="_blank"
 													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
 														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
 													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
 												>
@@ -677,7 +713,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														className={`transition-all duration-800 ${
 															isActive
 																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-																: "pl-2 lg:pl-2.5"
+																: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 														}`}
 													>
 														{text}
@@ -691,8 +727,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											<button
 												key={text}
 												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
-													isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 												} ${
 													location.pathname === to
 														? "bg-gray-50 dark:bg-gray-800 text-foreground"
@@ -709,6 +745,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{text}
 												</span>
+												{location.pathname === to && !isActive && (
+													<Check
+														size={16}
+														className="text-brand-600 absolute top-3 right-2.5"
+													/>
+												)}
 											</button>
 										);
 									})}
