@@ -9,6 +9,7 @@ import { PanelLeft } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
+import { Check } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -527,7 +528,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														}
 														navigate(to);
 													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${isActive ? "md:justify-center" : "px-2.5 lg:px-3"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -539,6 +540,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													>
 														{text}
 													</span>
+													{location.pathname === to && !isActive && (
+														<Check
+															size={16}
+															className="text-brand-600 absolute top-3 right-2.5"
+														/>
+													)}
 												</button>
 											))
 										: searchQuery.trim() && (
@@ -647,7 +654,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													href={to}
 													target="_blank"
 													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
 														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
 													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
 												>
@@ -656,7 +663,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														className={`transition-all duration-800 ${
 															isActive
 																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-																: "pl-2 lg:pl-2.5"
+																: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 														}`}
 													>
 														{text}
@@ -670,8 +677,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											<button
 												key={text}
 												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden ${
-													isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 												} ${
 													location.pathname === to
 														? "bg-gray-50 dark:bg-gray-800 text-foreground"
@@ -688,6 +695,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{text}
 												</span>
+												{location.pathname === to && !isActive && (
+													<Check
+														size={16}
+														className="text-brand-600 absolute top-3 right-2.5"
+													/>
+												)}
 											</button>
 										);
 									})}

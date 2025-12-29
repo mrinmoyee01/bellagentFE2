@@ -119,7 +119,7 @@ const HelpCenterPage = () => {
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">
 					Help Center
-					<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
+					<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
 						{helpCenterPermissions.canManage
 							? "Submit and manage your support tickets and get help from our team."
 							: "View your support tickets and track their progress."}
@@ -136,6 +136,16 @@ const HelpCenterPage = () => {
 						</button>
 					)}
 				</div>
+			</div>
+
+			<div className="block bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 text-gray-900 dark:text-gray-200 text-md leading-[20px]">
+				<span className="block font-semibold mb-1 text-md leading-[22px]">
+					Have a question or need help with your ticket?
+				</span>
+				You can raise a ticket or ask any support related questions by emailing us at{" "}
+				<a href="#" className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold">
+					contactus@bellagent.ai
+				</a>
 			</div>
 
 			{/* Help Center Statistics */}
@@ -327,7 +337,7 @@ const HelpCenterPage = () => {
 			>
 				{selectedHelpId && (
 					<MenuItem
-						component={Link}
+						component={RouterLink}
 						to={`/dashboard/help-center/chat/${selectedHelpId}`}
 						onClick={handleMenuClose}
 					>
