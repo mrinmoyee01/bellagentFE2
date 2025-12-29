@@ -2,15 +2,22 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 
+interface Pricing {
+	cadence: string;
+	currency: string;
+	pricingText: string;
+	discountPercent?: number | null;
+}
 interface ExtraAgentModalProps {
 	open: boolean;
 	onClose: () => void;
 	onCheckout: (qty: number) => void;
 	isPurchasing: boolean;
 	isRedirecting: boolean;
+	pricing: Pricing | null;
 }
 
-const PRICE_PER_AGENT = 27; // $27/month per additional agent
+const PRICE_PER_AGENT = 49; // $27/month per additional agent
 
 export default function AddExtraAgentModal({
 	open,
@@ -18,10 +25,13 @@ export default function AddExtraAgentModal({
 	onCheckout,
 	isPurchasing,
 	isRedirecting,
+	pricing,
 }: ExtraAgentModalProps) {
 	const [qty, setQty] = useState(1);
 
 	const totalCost = useMemo(() => qty * PRICE_PER_AGENT, [qty]);
+
+	console.log(pricing, "==pricing");
 
 	return (
 		<Dialog

@@ -37,7 +37,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
 	const isFirstTimeSubscriber = useSelector((state: RootState) => state.auth.isFirstTimeSubscriber);
-	console.log(isFirstTimeSubscriber, "isFirstTimeSubscriber");
 
 	// billing success banner logic
 
@@ -53,6 +52,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
 			: null;
 
+	const PLAN_UPGRADE_MESSAGE_MAP: Record<string, string> = {
+		pro: "You’ve upgraded to the Pro plan! You now have expanded capacity to automate even more workflows.",
+		business:
+			"You’ve upgraded to the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+	};
+
 	const [successMessage, setSuccessMessage] = useState(() => {
 		return sessionStorage.getItem("billingSuccessMessage");
 	});
@@ -62,27 +67,51 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	});
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
+
 	useEffect(() => {
 		const params = new URLSearchParams(location.search);
+
+		const upgradedPlan = params.get("planUpgrade");
 		const billingInfo = params.get("billingInfo");
 
-		if (!billingInfo) return;
+		let msg: string | null = null;
 
-		const map: Record<string, string> = {
-			credit_pack_10k: "Your credits have been added!",
-			additional_agent: "Your agent limit has been increased!",
-			additional_user_seat: "Your licenses have been updated!",
-		};
+		// ✅ 1. Plan upgrade has higher priority
+		if (upgradedPlan) {
+			msg = PLAN_UPGRADE_MESSAGE_MAP[upgradedPlan] ?? null;
+			params.delete("planUpgrade");
+		}
 
-		const msg = map[billingInfo];
+		// ✅ 2. Billing info (only if no upgrade message)
+		if (!msg && billingInfo) {
+			const billingMap: Record<string, string> = {
+				credit_pack_10k: "Your credits have been added!",
+				additional_agent: "Your agent limit has been increased!",
+				additional_user_seat: "Your licenses have been updated!",
+			};
+
+			msg = billingMap[billingInfo] ?? null;
+			params.delete("billingInfo");
+		}
+
 		if (!msg) return;
 
+		// ✅ set banner
 		sessionStorage.setItem("billingSuccessMessage", msg);
 		sessionStorage.removeItem("billingBannerClosed");
 
 		setSuccessMessage(msg);
 		setShowSuccessBanner(true);
-	}, [location.search]);
+
+		// ✅ clean URL once
+		navigate(
+			{
+				pathname: location.pathname,
+				search: params.toString(),
+			},
+			{ replace: true }
+		);
+	}, [location.search, navigate, location.pathname]);
 
 	const closeBanner = () => {
 		setShowSuccessBanner(false);

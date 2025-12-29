@@ -104,7 +104,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-			<DialogTitle>{isEdit ? "Update Sub User" : "Create Sub User"}</DialogTitle>
+			<DialogTitle>{isEdit ? "Update Member" : "Create Member"}</DialogTitle>
 			<DialogContent dividers>
 				<div className="grid grid-cols-1 gap-4 py-1">
 					<TextField

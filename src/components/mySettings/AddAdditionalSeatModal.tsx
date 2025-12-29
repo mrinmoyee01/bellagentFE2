@@ -1,16 +1,23 @@
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import { X } from "lucide-react";
 
+interface Pricing {
+	cadence: string;
+	currency: string;
+	pricingText: string;
+	discountPercent?: number | null;
+}
 interface AdditionalSeatModalProps {
 	open: boolean;
 	onClose: () => void;
 	onCheckout: (qty: number) => void;
 	isPurchasing: boolean;
 	isRedirecting: boolean;
+	pricing: Pricing | null;
 }
 
-const PRICE_PER_SEAT = 24; // $24 per additional seat
+const PRICE_PER_SEAT = 19; // $19 per additional seat
 
 export default function AddAdditionalSeatModal({
 	open,
@@ -18,9 +25,13 @@ export default function AddAdditionalSeatModal({
 	onCheckout,
 	isPurchasing,
 	isRedirecting,
+	pricing,
 }: AdditionalSeatModalProps) {
-	const [qty, setQty] = useState(1);
+	// const [qty, setQty] = useState(1);
+	const qty = 1;
 	const totalCost = useMemo(() => qty * PRICE_PER_SEAT, [qty]);
+
+	console.log(pricing, "pricing==");
 
 	return (
 		<Dialog
@@ -62,7 +73,8 @@ export default function AddAdditionalSeatModal({
 							type="number"
 							min={1}
 							value={qty}
-							onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
+							disabled
+							// onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
 							className="field"
 						/>
 					</div>
