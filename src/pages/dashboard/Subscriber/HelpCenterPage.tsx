@@ -257,8 +257,8 @@ const HelpCenterPage = () => {
 				<Table>
 					<TableHead>
 						<TableRow>
-							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
-							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
+							<TableCell className="whitespace-nowrap">Number</TableCell>
+							{/* <TableCell className="whitespace-nowrap">Ticket ID</TableCell> */}
 							<TableCell>Subject</TableCell>
 							<TableCell>Status</TableCell>
 							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
@@ -288,9 +288,9 @@ const HelpCenterPage = () => {
 							helps.map((help, index) => (
 								<TableRow key={help.id}>
 									<TableCell>{index + 1}</TableCell>
-									<TableCell>
+									{/* <TableCell>
 										<span className="block min-w-[160px]">{help.id}</span>
-									</TableCell>
+									</TableCell> */}
 									<TableCell>
 										<span className="block min-w-[160px]">{help.subject}</span>
 									</TableCell>
@@ -337,11 +337,11 @@ const HelpCenterPage = () => {
 			>
 				{selectedHelpId && (
 					<MenuItem
-						component={RouterLink}
+						component={Link}
 						to={`/dashboard/help-center/chat/${selectedHelpId}`}
 						onClick={handleMenuClose}
 					>
-						View Chat
+						View Ticket
 					</MenuItem>
 				)}
 			</Menu>
