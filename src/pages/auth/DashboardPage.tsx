@@ -172,7 +172,7 @@ const DashboardPage = () => {
 														</button>
 														<button className="flex w-full items-center text-xs text-[#ff6060] px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 first:rounded-t-[10px] last:rounded-b-[10px]">
 															<img
-																src="/images/icons/delete-icon-light.svg"
+																src="/images/icons/cross-icon-2.svg"
 																alt=""
 																className="w-3.5 mr-1.5"
 															/>
