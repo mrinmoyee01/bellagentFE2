@@ -44,7 +44,14 @@ const CustomCheckout = () => {
 
 	// Checkout handler
 	const handleSubscribe = async () => {
-		if (!selectedPlanKey) return; // safety
+		if (!selectedPlan || !selectedPlanKey) return; // safety
+
+		const resolvedPricing =
+			selectedPlan.pricing.find((p: any) =>
+				cadenceGroupMap[billingCadence === "annual" ? "annual" : "monthly"].includes(p.cadence)
+			) ?? getDefaultPricing(selectedPlan);
+
+		if (!resolvedPricing) return;
 
 		/**
 		 * Template modal appearance rules:
@@ -63,7 +70,7 @@ const CustomCheckout = () => {
 
 			const intentPayload = {
 				planKey: selectedPlanKey,
-				cadence: billingCadence,
+				cadence: resolvedPricing.cadence,
 				successUrl,
 				cancelUrl,
 
@@ -128,7 +135,7 @@ const CustomCheckout = () => {
 
 		const defPricing = getDefaultPricing(defaultPlan);
 		if (defPricing?.cadence) {
-			setBillingCadence(defPricing.cadence as typeBillingCadence);
+			setBillingCadence(defaultPlan.pricing?.length > 1 ? "monthly" : defPricing.cadence);
 		}
 	}, [plansCatalog, visiblePlans, getDefaultPricing]);
 
@@ -143,7 +150,7 @@ const CustomCheckout = () => {
 
 		const defPricing = getDefaultPricing(selectedPlan);
 		if (defPricing?.cadence) {
-			setBillingCadence(defPricing.cadence as typeBillingCadence);
+			setBillingCadence(selectedPlan.pricing?.length > 1 ? "monthly" : defPricing.cadence);
 		}
 	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
 
@@ -163,6 +170,11 @@ const CustomCheckout = () => {
 
 	const handleLogout = async () => {
 		await performLogout(dispatch, navigate);
+	};
+
+	const cadenceGroupMap: Record<"monthly" | "annual", typeBillingCadence[]> = {
+		monthly: ["monthly", "quarterly"],
+		annual: ["annual"],
 	};
 
 	return (
@@ -193,18 +205,18 @@ const CustomCheckout = () => {
 				{/* Cadence options should come from selected plan pricing list */}
 				{!isPlansLoading && selectedPlanKey && availableCadences.length > 1 && (
 					<div className="mt-4 flex flex-wrap gap-2">
-						{availableCadences.map((c) => (
+						{["monthly", "annual"].map((uiCadence) => (
 							<button
-								key={c}
+								key={uiCadence}
 								type="button"
-								onClick={() => setBillingCadence(c)}
+								onClick={() => setBillingCadence(uiCadence as typeBillingCadence)}
 								className={`px-3 py-1.5 rounded-[10px] border text-sm transition-all ${
-									billingCadence === c
+									billingCadence === uiCadence
 										? "border-[var(--brand-600)] text-[var(--brand-600)]"
 										: "border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-200"
 								}`}
 							>
-								{c === "monthly" ? "Monthly" : c === "quarterly" ? "Quarterly" : "Annual"}
+								{uiCadence === "monthly" ? "Monthly" : "Yearly"}
 							</button>
 						))}
 					</div>
@@ -242,7 +254,11 @@ const CustomCheckout = () => {
 							// For selected plan, show currently selected cadence pricing (fallback default)
 							const pricingForSelectedPlan =
 								plan.key === selectedPlanKey
-									? (plan.pricing.find((p: any) => p.cadence === billingCadence) ?? defaultPricing)
+									? (plan.pricing.find((p: any) =>
+											cadenceGroupMap[
+												billingCadence === "annual" ? "annual" : "monthly"
+											].includes(p.cadence)
+										) ?? defaultPricing)
 									: defaultPricing;
 
 							return (
@@ -269,17 +285,17 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{/* {pricingForSelectedPlan?.pricingText ?? ""} */}
-											{pricingForSelectedPlan.currency === "usd"
+											{pricingForSelectedPlan.currency?.toLowerCase() === "usd"
 												? "$"
 												: pricingForSelectedPlan.currency}
 											{normalizePriceValue(pricingForSelectedPlan.pricingText)}
-											<span>
+											<span className="text-gray-500">
 												&nbsp;/
-												{pricingForSelectedPlan.cadence === "quarterly" ? "month" : "month"}
+												{pricingForSelectedPlan.cadence === "annual" ? "year" : "month"}
 												{pricingForSelectedPlan.cadence === "quarterly" && <span>*</span>}
 											</span>
 										</span>
+
 										<p className="mt-1">{plan.subtitle}</p>
 									</div>
 
