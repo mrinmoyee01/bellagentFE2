@@ -1712,42 +1712,43 @@ const OnBoardingPlans = () => {
 				)}
 
 				{/* Billing Cadence Toggle */}
-				<div className="wh-box">
-					<div className="flex flex-col items-center justify-center space-y-3">
-						<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
-							Choose Billing Frequency
-						</h3>
-						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							<button
-								onClick={() => setBillingCadence("monthly")}
-								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-									billingCadence === "monthly"
-										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
-								}`}
-							>
-								Monthly
-								{billingCadence === "monthly" && (
-									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-								)}
-							</button>
-							<button
-								onClick={() => setBillingCadence("annual")}
-								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-									billingCadence === "annual"
-										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
-								}`}
-							>
-								Yearly
-								{billingCadence === "annual" && (
-									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-								)}
-							</button>
+				{currentSubscription?.subscription.planKey !== "business" && (
+					<div className="wh-box">
+						<div className="flex flex-col items-center justify-center space-y-3">
+							<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
+								Choose Billing Frequency
+							</h3>
+							<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
+								<button
+									onClick={() => setBillingCadence("monthly")}
+									className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+										billingCadence === "monthly"
+											? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+											: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+									}`}
+								>
+									Monthly
+									{billingCadence === "monthly" && (
+										<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+									)}
+								</button>
+								<button
+									onClick={() => setBillingCadence("annual")}
+									className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+										billingCadence === "annual"
+											? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+											: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+									}`}
+								>
+									Yearly
+									{billingCadence === "annual" && (
+										<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+									)}
+								</button>
+							</div>
 						</div>
 					</div>
-				</div>
-
+				)}
 				{/* Dynamic Plans Catalog */}
 				{plansCatalog
 					?.filter((plan) => {
