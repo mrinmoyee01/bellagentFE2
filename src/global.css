@@ -847,7 +847,7 @@ button:disabled {
 	@apply dark:filter dark:brightness-0 dark:invert;
 }
 .bg-radio {
-	@apply bg-white dark:bg-gray-950 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
+	@apply bg-white dark:bg-gray-900 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
 	.MuiRadio-root {
 		@apply w-4 h-4 p-0 -mt-0.5 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
 		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
@@ -1784,9 +1784,15 @@ label.upload-box {
 			.message-box {
 				@apply text-gray-900 dark:text-white text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word gap-4
 				[&_*]:whitespace-normal;
+				h4 {
+					@apply text-[18px] leading-[24px] font-semibold;
+				}
 				p,
 				li {
 					@apply whitespace-pre-wrap;
+					a {
+						@apply text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline;
+					}
 				}
 				&.ai {
 					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;
