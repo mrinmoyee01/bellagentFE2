@@ -266,15 +266,19 @@ const AddAiAgentInitializationPage = () => {
 		<>
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Template", "2. Details", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
-					<div key={index} className="step-btnset">
-						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
-							{step}
-						</span>
-						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
-					</div>
-				))}
+				{["1. Select Your Agent", "2. Select Template", "3. Configure & Review", "4. Success"].map(
+					(step, index) => (
+						<div key={index} className="step-btnset">
+							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+								{index < 1 && (
+									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
+								)}
+								{step}
+							</span>
+							{index < 3 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+						</div>
+					)
+				)}
 			</div>
 			<div className="agent-create-header">
 				<h2>
@@ -527,7 +531,7 @@ const AddAiAgentInitializationPage = () => {
 							!isValid ||
 							(!id && !selectedColor && !selectedFile)
 						}
-						className={`site-btn lg w-full ${
+						className={`site-btn md2 w-full ${
 							isSubmitting ||
 							uploading ||
 							isLoading ||
@@ -545,7 +549,7 @@ const AddAiAgentInitializationPage = () => {
 								? "Saving…"
 								: id
 									? "Update"
-									: "Continue to configuration"}
+									: "Continue to customization"}
 					</button>
 				</div>
 			</form>

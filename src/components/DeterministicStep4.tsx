@@ -374,7 +374,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
 				</div>
 				<div className="message-box ai">
-					<form onSubmit={submitCurrentGroup} className="mt-6">
+					<form onSubmit={submitCurrentGroup} className="mt-6 first:mt-0">
 						<div className="mb-4">
 							<label htmlFor="" className="field-label">
 								Factor
@@ -411,7 +411,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 											disabled={isSubmitting}
 										>
 											<img
-												src="/images/icons/delete-icon-light.svg"
+												src="/images/icons/cross-icon-2.svg"
 												alt="Delete"
 												className="default"
 											/>
@@ -452,7 +452,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 							<label htmlFor="" className="field-label">
 								Follow-up questions
 							</label>
-							<div className="space-y-2">
+							<div className="space-y-4">
 								{followUpQuestions.map((_, index) => (
 									<div key={`follow-up-${index}`} className="flex items-start gap-2">
 										<textarea
@@ -469,7 +469,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 											disabled={isSubmitting}
 										>
 											<img
-												src="/images/icons/delete-icon-light.svg"
+												src="/images/icons/cross-icon-2.svg"
 												alt="Delete"
 												className="default"
 											/>
@@ -563,34 +563,36 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
 				</div>
 				<div className="message-box ai">
-					<form className="space-y-4" onSubmit={submitAllQuestions}>
-						<div className="space-y-4">
-							{allQuestionSets.map((set, setIndex) => (
-								<div
-									key={`${set.factor}-${setIndex}`}
-									className="rounded-[14px] border border-gray-200 bg-white p-4 shadow-sm space-y-3"
-								>
-									<div className="space-y-1">
-										<InputLabel text={`Factor ${setIndex + 1}`} />
-										<TextField
-											fullWidth
-											placeholder="Enter factor"
-											{...registerAll(`questionSets.${setIndex}.factor` as const)}
-											error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
-											helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
-											disabled={isSubmitting}
-										/>
-									</div>
+					<form className="mt-6 first:mt-0" onSubmit={submitAllQuestions}>
+						{allQuestionSets.map((set, setIndex) => (
+							<div key={`${set.factor}-${setIndex}`}>
+								<div className="mb-4">
+									<label htmlFor="" className="field-label">{`Factor ${setIndex + 1}`}</label>
+									{/* <InputLabel text={`Factor ${setIndex + 1}`} /> */}
+									<TextField
+										fullWidth
+										className="field"
+										placeholder="Enter factor"
+										{...registerAll(`questionSets.${setIndex}.factor` as const)}
+										error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
+										helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
+										disabled={isSubmitting}
+									/>
+								</div>
 
-									<div className="space-y-2">
-										<InputLabel text="Primary questions" />
+								<div className="mb-4">
+									<label htmlFor="" className="field-label">
+										Primary questions
+									</label>
+									{/* <InputLabel text="Primary questions" /> */}
+									<div className="space-y-4">
 										{(set.primary_questions || []).map((_, qIndex) => (
 											<div
 												key={`${setIndex}-primary-${qIndex}`}
 												className="flex items-start gap-2"
 											>
 												<textarea
-													className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+													className="field !h-[96px]"
 													rows={2}
 													placeholder="Add primary question"
 													{...registerAll(
@@ -600,11 +602,15 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 												/>
 												<button
 													type="button"
-													className="site-btn border-btn gray px-2 py-2 text-xs"
+													className="icon-btn sm"
 													onClick={() => removePrimaryFromSet(setIndex, qIndex)}
 													disabled={isSubmitting || viewMode}
 												>
-													Remove
+													<img
+														src="/images/icons/cross-icon-2.svg"
+														alt="Delete"
+														className="default"
+													/>
 												</button>
 											</div>
 										))}
@@ -617,27 +623,32 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 														</p>
 													)
 											)}
-										<div className="flex flex-wrap justify-end">
-											<button
-												type="button"
-												className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-												onClick={() => addPrimaryToSet(setIndex)}
-												disabled={isSubmitting || viewMode}
-											>
-												Add question
-											</button>
-										</div>
 									</div>
+									<div className="flex flex-wrap justify-end mt-4">
+										<button
+											type="button"
+											className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+											onClick={() => addPrimaryToSet(setIndex)}
+											disabled={isSubmitting || viewMode}
+										>
+											Add question
+										</button>
+									</div>
+								</div>
 
-									<div className="space-y-2">
-										<InputLabel text="Follow-up questions" />
+								<div className="mb-4">
+									{/* <InputLabel text="Follow-up questions" /> */}
+									<label htmlFor="" className="field-label">
+										Follow-up questions
+									</label>
+									<div className="space-y-4">
 										{(set.follow_up_questions || []).map((_, qIndex) => (
 											<div
 												key={`${setIndex}-follow-${qIndex}`}
 												className="flex items-start gap-2"
 											>
 												<textarea
-													className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 shadow-[0_1px_2px_rgba(15,23,42,0.08)] focus:border-brand-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
+													className="field !h-[96px]"
 													rows={2}
 													placeholder="Add follow-up question"
 													{...registerAll(
@@ -647,37 +658,42 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 												/>
 												<button
 													type="button"
-													className="site-btn border-btn gray px-2 py-2 text-xs"
+													className="icon-btn sm"
 													onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
 													disabled={isSubmitting || viewMode}
 												>
-													Remove
+													<img
+														src="/images/icons/cross-icon-2.svg"
+														alt="Delete"
+														className="default"
+													/>
 												</button>
 											</div>
 										))}
-										{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
-											allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
-												(err, qIdx) =>
-													err?.message && (
-														<p key={qIdx} className="text-sm text-red-500">
-															{err.message}
-														</p>
-													)
-											)}
-										<div className="flex flex-wrap justify-end">
-											<button
-												type="button"
-												className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-												onClick={() => addFollowUpToSet(setIndex)}
-												disabled={isSubmitting || viewMode}
-											>
-												Add question
-											</button>
-										</div>
+									</div>
+									{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
+										allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
+											(err, qIdx) =>
+												err?.message && (
+													<p key={qIdx} className="text-sm text-red-500">
+														{err.message}
+													</p>
+												)
+										)}
+									<div className="flex flex-wrap justify-end mt-4">
+										<button
+											type="button"
+											className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
+											onClick={() => addFollowUpToSet(setIndex)}
+											disabled={isSubmitting || viewMode}
+										>
+											Add question
+										</button>
 									</div>
 								</div>
-							))}
-						</div>
+							</div>
+						))}
+
 						{!canProceed && (
 							<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
 								{isSubmitting ? "Saving..." : "Save questions"}
@@ -739,7 +755,7 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 								<CircularProgress size={32} />
 							</div>
 						) : missingContext ? (
-							<div className="rounded-[14px] border border-red-200 bg-red-50 dark:bg-[var(--error-200)] p-4 shadow-sm space-y-2">
+							<div className="rounded-[14px] border border-red-200 bg-red-50 dark:bg-[var(--error-200)] p-4 shadow-sm space-y-4">
 								<p className="text-sm font-semibold text-red-700">Setup details missing</p>
 								<p className="text-sm text-red-700">
 									We need your saved qualification factors from the previous step to continue. Please
@@ -807,22 +823,20 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 };
 
 const QuestionGroup = ({ group }: { group: QuestionGroup }) => (
-	<div className="space-y-1 text-sm">
-		<h4 className="font-semibold text-gray-900">{group.factor}</h4>
-		<p className="font-semibold text-gray-700">Primary questions</p>
-		<ul className="list-disc pl-5 space-y-1">
+	<div className="flex flex-col gap-4">
+		<h4>{group.factor}</h4>
+		<p>Primary questions</p>
+		<ul className="list-disc pl-5 space-y-3">
 			{group.primary_questions.map((q, i) => (
-				<li key={i} className="text-gray-800">
-					{q}
-				</li>
+				<li key={i}>{q}</li>
 			))}
 		</ul>
-		<p className="font-semibold text-gray-700">Follow-up questions</p>
-		<ul className="list-disc pl-5 space-y-1">
+		<p>
+			<strong>Follow-up questions</strong>
+		</p>
+		<ul className="list-disc pl-5 space-y-3">
 			{group.follow_up_questions.map((q, i) => (
-				<li key={i} className="text-gray-800">
-					{q}
-				</li>
+				<li key={i}>{q}</li>
 			))}
 		</ul>
 	</div>
@@ -849,9 +863,11 @@ const ChatType: React.FC<ChatTypeProps> = ({ role, children }) => {
 			)}
 			<div className="message-area">
 				<div className="message-top">
-					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+						{isAI ? "Bellagent" : "You"}
+					</span>
 				</div>
-				<div className="message-box ai">{children}</div>
+				<div className={`message-box ${isAI ? "ai" : ""}`}>{children}</div>
 			</div>
 		</div>
 	);
