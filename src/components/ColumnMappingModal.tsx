@@ -66,7 +66,9 @@ export default function ColumnMappingModal({
 						<thead>
 							<tr>
 								{tableData[0].map((col: any, idx: number) => (
-									<th key={idx}>{col.label}</th>
+									<th key={idx} className="min-w-[160px]">
+										{col.label}
+									</th>
 								))}
 							</tr>
 						</thead>
