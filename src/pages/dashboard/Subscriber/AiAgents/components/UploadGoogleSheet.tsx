@@ -14,7 +14,7 @@ interface ModalProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const getExtension = (fileName: string) => fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
+const getExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
 
 const supportedExtensions = ["csv", "xls", "xlsx"];
 
