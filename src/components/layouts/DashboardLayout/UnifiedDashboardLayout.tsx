@@ -829,7 +829,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											alt="Settings"
 											className="w-5 h-auto mr-2"
 										/>
-										Logout
+										Sign Out
 									</MenuItem>
 								)}
 							</Menu>
