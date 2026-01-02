@@ -11,13 +11,11 @@ import {
 	Typography,
 } from "@mui/material";
 import { X, Eye, EyeOff } from "lucide-react";
-import { useDispatch } from "react-redux";
 // import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller, type SubmitHandler } from "react-hook-form";
 
-import { performLogout } from "@/store/authHelpers";
 import { useUpdatePasswordMutation } from "@/store/api/authApi";
 import { toast } from "react-toastify";
 
@@ -132,7 +130,6 @@ function PasswordField({
 }
 
 export default function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
-	const dispatch = useDispatch();
 	// const navigate = useNavigate();
 
 	// RTK Query mutation
@@ -177,11 +174,12 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 			}).unwrap();
 
 			// Reset & close
-			// reset();
-			// onClose();
+			reset();
+			onClose();
+			toast.success("Password updated successfully.");
 
 			// Logout for security (optional but recommended)
-			await performLogout(dispatch);
+			// await performLogout(dispatch);
 		} catch (err: any) {
 			// Log and show toast error. You can surface server messages to the form if desired.
 			console.error("ChangePasswordModal:onSubmit error ->", err);

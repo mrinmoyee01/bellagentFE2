@@ -140,8 +140,7 @@ const OnBoardingPlans = () => {
 	// Enhanced upgrade/downgrade flow state
 	const [upgradeFlowStep, setUpgradeFlowStep] = React.useState<"templates" | "addons" | "agents" | null>(null);
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [billingCadence, _setBillingCadence] = React.useState<typeBillingCadence>("monthly");
+	const [billingCadence, setBillingCadence] = React.useState<typeBillingCadence>("monthly");
 
 	// Initial selection flags
 	const [isInitialSelection, setIsInitialSelection] = React.useState(false);
@@ -1457,6 +1456,33 @@ const OnBoardingPlans = () => {
 		return num;
 	};
 
+	const resolveApiCadence = (plan: any, uiCadence: "monthly" | "annual"): typeBillingCadence => {
+		if (!plan?.pricing?.length) return "monthly";
+
+		if (uiCadence === "annual") {
+			return plan.pricing.find((p: any) => p.cadence === "annual")?.cadence ?? plan.pricing[0].cadence;
+		}
+
+		// monthly tab → monthly prefer, fallback quarterly
+		return (
+			plan.pricing.find((p: any) => p.cadence === "monthly")?.cadence ??
+			plan.pricing.find((p: any) => p.cadence === "quarterly")?.cadence ??
+			plan.pricing[0].cadence
+		);
+	};
+
+	// ===== PRICE / CADENCE HELPERS =====
+	const cadenceGroupMap: Record<"monthly" | "annual", typeBillingCadence[]> = {
+		monthly: ["monthly", "quarterly"],
+		annual: ["annual"],
+	};
+
+	const cadenceLabelMap: Record<typeBillingCadence, string> = {
+		monthly: "month",
+		quarterly: "month",
+		annual: "year",
+	};
+
 	return (
 		<>
 			<div className="plane-c">
@@ -1686,43 +1712,43 @@ const OnBoardingPlans = () => {
 				)}
 
 				{/* Billing Cadence Toggle */}
-				{/* <div className="wh-box">
-					<div className="flex flex-col items-center justify-center space-y-3">
-						<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
-							Choose Billing Frequency
-						</h3>
-						<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
-							<button
-								onClick={() => setBillingCadence("monthly")}
-								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-									billingCadence === "monthly"
-										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
-								}`}
-							>
-								Monthly
-								{billingCadence === "monthly" && (
-									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-								)}
-							</button>
-							<button
-								onClick={() => setBillingCadence("annual")}
-								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
-									billingCadence === "annual"
-										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
-										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
-								}`}
-							>
-								Yearly
-								{billingCadence === "annual" && (
-									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
-								)}
-								
-							</button>
+				{currentSubscription?.subscription.planKey !== "business" && (
+					<div className="wh-box">
+						<div className="flex flex-col items-center justify-center space-y-3">
+							<h3 className="text-gray-900 dark:text-white text-lg font-semibold">
+								Choose Billing Frequency
+							</h3>
+							<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
+								<button
+									onClick={() => setBillingCadence("monthly")}
+									className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+										billingCadence === "monthly"
+											? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+											: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+									}`}
+								>
+									Monthly
+									{billingCadence === "monthly" && (
+										<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+									)}
+								</button>
+								<button
+									onClick={() => setBillingCadence("annual")}
+									className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+										billingCadence === "annual"
+											? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+											: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+									}`}
+								>
+									Yearly
+									{billingCadence === "annual" && (
+										<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+									)}
+								</button>
+							</div>
 						</div>
 					</div>
-				</div> */}
-
+				)}
 				{/* Dynamic Plans Catalog */}
 				{plansCatalog
 					?.filter((plan) => {
@@ -1755,12 +1781,21 @@ const OnBoardingPlans = () => {
 					})
 					?.filter((plan) => {
 						if (billingCadence === "annual") {
-							return plan.pricing.some((p) => p.cadence === "annual");
+							return plan.pricing?.some((p) => p.cadence === "annual");
 						}
-						// For monthly, show all plans
-						return true;
+
+						// Monthly toggle → monthly + quarterly
+						return plan.pricing?.some((p) => ["monthly", "quarterly"].includes(p.cadence));
 					})
 					.map((plan) => {
+						const resolvedPricing =
+							plan.pricing && plan.pricing.length > 0
+								? (plan.pricing.find((p) =>
+										cadenceGroupMap[billingCadence === "annual" ? "annual" : "monthly"].includes(
+											p.cadence
+										)
+									) ?? plan.pricing[0])
+								: null;
 						// Get pricing for selected cadence (API uses "annual" for yearly)
 						// keep UI selection logic as-is, but DO NOT use billingCadence for API payload
 						const actualCadence = billingCadence === "annual" ? "annual" : billingCadence;
@@ -1787,7 +1822,7 @@ const OnBoardingPlans = () => {
 										{/* Current selected pricing with animation */}
 										<div className="flex flex-col transition-all duration-300 ease-in-out">
 											<div className="flex items-baseline gap-2 mb-1">
-												<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
+												{/* <span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] leading-[30px] md:leading-[34px] lg:leading-[38px] font-bold">
 													{plan.pricing[0].currency === "usd"
 														? "$"
 														: plan.pricing[0].currency}
@@ -1797,7 +1832,23 @@ const OnBoardingPlans = () => {
 														{plan.pricing[0].cadence === "quarterly" ? "month" : "month"}
 														{plan.pricing[0].cadence === "quarterly" && <span>*</span>}
 													</span>
-												</span>
+												</span> */}
+												{resolvedPricing ? (
+													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
+														{resolvedPricing.currency?.toLowerCase() === "usd"
+															? "$"
+															: resolvedPricing.currency}
+														{normalizePriceValue(resolvedPricing.pricingText)}
+
+														<span className="text-gray-500 text-[20px] font-normal">
+															&nbsp;/
+															{cadenceLabelMap[resolvedPricing.cadence]}
+															{resolvedPricing.cadence === "quarterly" && "*"}
+														</span>
+													</span>
+												) : (
+													<span className="text-gray-600">Contact Sales</span>
+												)}
 											</div>
 										</div>
 									</div>
@@ -1836,7 +1887,7 @@ const OnBoardingPlans = () => {
 											isCustom ? "justify-center" : "justify-between"
 										} mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
 									>
-										{plan.pricing[0].cadence === "quarterly" && (
+										{resolvedPricing?.cadence === "quarterly" && (
 											<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
 												*Billed Quarterly
 											</p>
@@ -1853,8 +1904,11 @@ const OnBoardingPlans = () => {
 													});
 												} else {
 													// IMPORTANT: send the cadence that matches the price shown for THIS plan
-													const apiCadence = (finalPricing?.cadence ??
-														"monthly") as typeBillingCadence;
+													const apiCadence = resolveApiCadence(
+														plan,
+														billingCadence === "annual" ? "annual" : "monthly"
+													);
+
 													handlePlanChange(plan.key, apiCadence);
 												}
 											}}

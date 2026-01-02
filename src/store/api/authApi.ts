@@ -12,6 +12,7 @@ import type {
 } from "@/types/authTypes";
 import type { ApiResponse } from "@/types";
 import { API_AUTH_PATHS } from "@/configs/endpoints";
+import { setUser } from "@/store/slices/authSlice";
 
 export const authApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
@@ -92,14 +93,48 @@ export const authApi = apiSlice.injectEndpoints({
 			},
 		}),
 
-		updatePassword: builder.mutation<void, iUpdatePasswordRequest>({
+		// updatePassword: builder.mutation<void, iUpdatePasswordRequest>({
+		// 	query: (body) => ({
+		// 		url: API_AUTH_PATHS.UPDATE_PASSWORD.path,
+		// 		method: API_AUTH_PATHS.UPDATE_PASSWORD.method,
+		// 		body,
+		// 	}),
+		// 	transformResponse: (response: ApiResponse<null>) => {
+		// 		if (!response.success) throw new Error(response.message);
+		// 	},
+		// }),
+
+		updatePassword: builder.mutation<
+			ApiResponse<{ accessToken: string; refreshToken: string }>,
+			iUpdatePasswordRequest
+		>({
 			query: (body) => ({
 				url: API_AUTH_PATHS.UPDATE_PASSWORD.path,
 				method: API_AUTH_PATHS.UPDATE_PASSWORD.method,
 				body,
+				skipSuccessToast: true,
 			}),
-			transformResponse: (response: ApiResponse<null>) => {
-				if (!response.success) throw new Error(response.message);
+
+			async onQueryStarted(_, { queryFulfilled, dispatch, getState }) {
+				try {
+					const { data } = await queryFulfilled;
+					const { accessToken, refreshToken } = data.data;
+
+					localStorage.setItem("bellagent_token", accessToken);
+					localStorage.setItem("bellagent_refresh_token", refreshToken);
+
+					const state: any = getState();
+					const existingUser = state?.auth?.user ?? null;
+
+					dispatch(
+						setUser({
+							user: existingUser,
+							token: accessToken,
+						})
+					);
+				} catch {
+					// baseQuery handles errors
+				}
 			},
 		}),
 
