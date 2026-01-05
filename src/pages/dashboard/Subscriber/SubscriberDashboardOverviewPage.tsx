@@ -53,21 +53,21 @@ const SubscriberDashboardOverviewPage = ({
 				<div className="flex flex-wrap items-center gap-2 py-5 border-b border-b-[#E9EAEB] dark:border-b-gray-600 text-gray-500 dark:text-gray-200 text-md leading-[28px] font-semibold">
 					<span>Filter by</span>
 					<button
-						className={`site-btn filter-btn ${period === "day" ? "active" : ""}`}
+						className={`site-btn filter-btn md ${period === "day" ? "active" : ""}`}
 						onClick={() => onPeriodChange("day")}
 					>
 						Day
 					</button>
 
 					<button
-						className={`site-btn filter-btn ${period === "week" ? "active" : ""}`}
+						className={`site-btn filter-btn md ${period === "week" ? "active" : ""}`}
 						onClick={() => onPeriodChange("week")}
 					>
 						Week
 					</button>
 
 					<button
-						className={`site-btn filter-btn ${period === "month" ? "active" : ""}`}
+						className={`site-btn filter-btn md ${period === "month" ? "active" : ""}`}
 						onClick={() => onPeriodChange("month")}
 					>
 						Month

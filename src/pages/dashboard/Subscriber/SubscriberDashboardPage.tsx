@@ -109,6 +109,12 @@ const SubscriberDashboardPage = () => {
 				) : null}
 			</div>
 
+			{/* <div className="space-y-1 mt-8">
+				<h1 className="text-2xl font-semibold text-foreground tracking-tight">
+					Welcome, {user?.fullName?.split(" ")[0]}!
+				</h1>
+			</div> */}
+
 			{/* =======================
 			 *  Dynamic Summary Cards (Top KPI)
 			 *  ======================= */}
