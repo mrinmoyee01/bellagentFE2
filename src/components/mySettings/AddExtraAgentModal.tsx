@@ -63,7 +63,7 @@ export default function AddExtraAgentModal({
 				</p>
 
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
-					You will be charged $27 per agent per month.
+					You will be charged $49 per agent per month.
 				</p>
 
 				{/* Quantity + Price */}
