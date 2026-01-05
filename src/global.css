@@ -1163,6 +1163,12 @@ body .introjs-button.introjs-prevbutton {
 	@apply dark:!bg-gray-600 dark:hover:!bg-gray-600 dark:!text-gray-100;
 	
 } */
+body .MuiTooltip-tooltip {
+	@apply bg-gray-950 rounded-md text-xs font-semibold px-4 py-2.25;
+	.MuiTooltip-arrow {
+		@apply before:bg-gray-950;
+	}
+}
 .text-wrap-force {
 	overflow-wrap: break-word;
 	word-wrap: break-word;
@@ -1393,9 +1399,9 @@ button {
 	@apply bg-white dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-[var(--brand-500)] hover:text-white;
 }
 .site-btn.filter-btn {
-	@apply bg-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white;
+	@apply bg-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white font-semibold text-[16px];
 	&.active {
-		@apply bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-white cursor-default;
+		@apply bg-[var(--brand-50)] dark:bg-gray-800 text-[var(--brand-700)] dark:text-[var(--brand-500)] cursor-default;
 	}
 }
 
