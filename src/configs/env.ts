@@ -39,8 +39,14 @@ export const getBillingSuccessUrl = (addonKey?: string) => {
 };
 export const getDashboardBillingSuccessUrl = () => `${envConfig.CURRENT_URL}/public/success`; //redirectional
 
-export const getBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
-export const getDashboardBillingCancelUrl = () => `${envConfig.CURRENT_URL}/billing/cancel`;
+export const getBillingCancelUrl = () =>
+	`${envConfig.CURRENT_URL}/dashboard/subscription-plans?payment_status=failed&message=${encodeURIComponent(
+		"Payment failed. Please try again."
+	)}`;
+export const getDashboardBillingCancelUrl = () =>
+	`${envConfig.CURRENT_URL}/dashboard/subscription-plans?payment_status=failed&message=${encodeURIComponent(
+		"Payment failed. Please try again."
+	)}`;
 
 export const getDashboardUrl = (type?: string) =>
 	type ? `${envConfig.CURRENT_URL}/dashboard?type=${type}` : `${envConfig.CURRENT_URL}/dashboard`;
