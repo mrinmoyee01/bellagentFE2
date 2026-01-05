@@ -824,7 +824,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn w-full"
+								className="site-btn border-btn gray v2 w-full"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
@@ -987,6 +987,26 @@ export default function DeterministicStep3({
 						</div>
 					</div>
 				</div>
+				{/* {(canProceed || isView || !hideAdjustRegenerate) && (
+					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button
+							type="button"
+							className="site-btn"
+							disabled={isProcessingChoice}
+							aria-disabled={!canProceed}
+							onClick={() => {
+								if (isView) {
+									onNextStep();
+									return;
+								}
+								setSelectedOption(3);
+								void submitFinal();
+							}}
+						>
+							{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+						</button>
+					</div>
+				)} */}
 			</DialogContent>
 		</Dialog>
 	);
