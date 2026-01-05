@@ -688,7 +688,7 @@ export default function DeterministicStep3({
 						{!factorsLocked && (
 							<button
 								type="button"
-								className="site-btn border-btn gray"
+								className="site-btn border-btn gray v2"
 								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
 								disabled={isInitialLoading || isSavingFactors}
 							>
@@ -824,7 +824,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn"
+								className="site-btn w-full"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
