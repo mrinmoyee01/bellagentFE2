@@ -115,7 +115,7 @@ const AddAiAgentInitializationPage = () => {
 
 	const navigateToWorkflow = (agentId: string, templateSlug: string, templateId: string, isEdit = false) => {
 		const step = TEMPLATE_WORKFLOW_STEPS[templateSlug];
-		console.log(step, TEMPLATE_WORKFLOW_STEPS, templateSlug);
+		// console.log(step, TEMPLATE_WORKFLOW_STEPS, templateSlug);
 		if (step === undefined) {
 			console.warn(`Unsupported template for workflow navigation: ${templateSlug}`);
 			return;
@@ -322,7 +322,11 @@ const AddAiAgentInitializationPage = () => {
 							className="relative"
 							style={{ pointerEvents: isLocked ? "none" : "auto" }}
 						>
-							<label className="field-label">Upload an image or pick a color for your agent</label>
+							<label className="field-label">
+								{templateData?.slug !== "template-3"
+									? "Upload an image or pick a color for your agent"
+									: "Pick a color for your agent"}
+							</label>
 
 							<div className="relative">
 								<button
@@ -370,61 +374,66 @@ const AddAiAgentInitializationPage = () => {
 								{open && (
 									<div className="absolute z-10 mt-2 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-md shadow-lg py-2 text-sm">
 										{/* Upload Option */}
-										<div
-											className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
-											onClick={() => {
-												if (isLocked) return;
-												const input = document.createElement("input");
-												input.type = "file";
-												input.accept = "image/png, image/jpeg";
-												input.onchange = (e: any) => {
-													const file: File | undefined = e.target.files?.[0];
-													if (!file) return;
 
-													// Reset previous error
-													setFileError("");
+										{templateData?.slug !== "template-3" && (
+											<>
+												<div
+													className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
+													onClick={() => {
+														if (isLocked) return;
+														const input = document.createElement("input");
+														input.type = "file";
+														input.accept = "image/png, image/jpeg";
+														input.onchange = (e: any) => {
+															const file: File | undefined = e.target.files?.[0];
+															if (!file) return;
 
-													// Validate type
-													if (!ALLOWED_TYPES.includes(file.type)) {
-														setFileError("Only JPG and PNG files are allowed.");
-														return;
-													}
+															// Reset previous error
+															setFileError("");
 
-													// Validate size
-													if (file.size > MAX_FILE_SIZE) {
-														setFileError("File size cannot exceed 5MB.");
-														return;
-													}
+															// Validate type
+															if (!ALLOWED_TYPES.includes(file.type)) {
+																setFileError("Only JPG and PNG files are allowed.");
+																return;
+															}
 
-													// Valid file → update state
-													setSelectedFile(file);
-													setSelectedColor(null);
-													setPreviewUrl(URL.createObjectURL(file));
-													setOpen(false);
-												};
-												input.click();
-											}}
-										>
-											<svg
-												xmlns="http://www.w3.org/2000/svg"
-												fill="none"
-												viewBox="0 0 24 24"
-												strokeWidth={2}
-												stroke="currentColor"
-												className="w-4 h-4 text-gray-500 dark:text-gray-200"
-											>
-												<path
-													strokeLinecap="round"
-													strokeLinejoin="round"
-													d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
-												/>
-											</svg>
-											<span className="text-gray-700 dark:text-gray-200">
-												Upload a JPG or PNG file (max 5MB)
-											</span>
-										</div>
+															// Validate size
+															if (file.size > MAX_FILE_SIZE) {
+																setFileError("File size cannot exceed 5MB.");
+																return;
+															}
 
-										<hr className="my-1 border-gray-200 dark:border-gray-700" />
+															// Valid file → update state
+															setSelectedFile(file);
+															setSelectedColor(null);
+															setPreviewUrl(URL.createObjectURL(file));
+															setOpen(false);
+														};
+														input.click();
+													}}
+												>
+													<svg
+														xmlns="http://www.w3.org/2000/svg"
+														fill="none"
+														viewBox="0 0 24 24"
+														strokeWidth={2}
+														stroke="currentColor"
+														className="w-4 h-4 text-gray-500 dark:text-gray-200"
+													>
+														<path
+															strokeLinecap="round"
+															strokeLinejoin="round"
+															d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
+														/>
+													</svg>
+													<span className="text-gray-700 dark:text-gray-200">
+														Upload a JPG or PNG file (max 5MB)
+													</span>
+												</div>
+
+												<hr className="my-1 border-gray-200 dark:border-gray-700" />
+											</>
+										)}
 
 										{/* Color Options */}
 										{colorOptions.map((color) => (

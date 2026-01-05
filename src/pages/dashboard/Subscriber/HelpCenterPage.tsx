@@ -143,7 +143,10 @@ const HelpCenterPage = () => {
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a href="#" className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold">
+				<a
+					href="mailto:contactus@bellagent.ai"
+					className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold"
+				>
 					contactus@bellagent.ai
 				</a>
 			</div>
@@ -306,9 +309,9 @@ const HelpCenterPage = () => {
 										/>
 									</TableCell>
 									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell>
+									<TableCell align="center">
 										<button
-											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											className="flex justify-center items-center w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 											onClick={(e) => handleMenuClick(e, help.id)}
 											aria-controls={menuOpen ? "basic-menu" : undefined}
 											aria-haspopup="true"

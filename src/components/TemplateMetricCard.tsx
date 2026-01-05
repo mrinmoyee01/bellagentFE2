@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TableContainer, Table, TableRow, TableCell, TableBody, Tooltip } from "@mui/material";
+import { ExternalLink } from "lucide-react";
 
 import TemplateActivityModal from "./TemplateActivityModal";
 
@@ -38,10 +39,11 @@ const TemplateMetricCard = ({ item }: TemplateMetricCardProps) => {
 						</h3>
 
 						<button
-							className="site-btn border-btn gray !p-0 w-9 !min-h-9 !min-w-9"
+							className="site-btn border-btn gray !p-0 w-9 !min-h-9 !min-w-9 [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-500 hover:[&_svg]:text-white"
 							onClick={() => setOpen(true)}
 						>
-							<img src="/images/icons/preview-icon.svg" alt="view" className="w-5 h-auto" />
+							{/* <img src="/images/icons/preview-icon.svg" alt="view" className="w-5 h-auto" /> */}
+							<ExternalLink size={20} className="transition-all duration-300" />
 						</button>
 					</div>
 
@@ -54,7 +56,9 @@ const TemplateMetricCard = ({ item }: TemplateMetricCardProps) => {
 										<TableRow key={idx}>
 											<TableCell>{row.label}</TableCell>
 
-											<TableCell align="right">{row.value(item.summary) ?? "—"}</TableCell>
+											<TableCell align="right" className="text-nowrap">
+												{row.value(item.summary) ?? "—"}
+											</TableCell>
 
 											<TableCell>
 												{row.tooltip ? (
