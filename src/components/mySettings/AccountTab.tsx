@@ -189,7 +189,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 					<div className="flex flex-col justify-center w-full sm:w-[280px]">
 						<label className="field-label sm:!mb-0">Appearance</label>
 						<span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-							Set your preferred workspace theme
+							Set your preferred Bellagent Studio theme
 						</span>
 					</div>
 
