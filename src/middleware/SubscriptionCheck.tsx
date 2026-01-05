@@ -173,7 +173,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// No valid subscription (null, expired window, or non-active/non-trialing status) -> force onboarding plans
 	if (user?.roleWithPermission?.slug === USER_ROLES.SUBSCRIBER && !subscriptionValidForProfile && !isAllowed) {
 		rememberReturnTo(fullPath);
-		return <Navigate to="/onboarding-plans" replace state={{ reason: "no_plan" }} />;
+		return <Navigate to={`/onboarding-plans${location.search}`} replace state={{ reason: "no_plan" }} />;
 	}
 
 	// Note: since we treat trialing as active above, there is no separate "activation_required"

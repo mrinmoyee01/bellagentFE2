@@ -165,7 +165,7 @@ const SubscriberRolesPage = () => {
 				<div>
 					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Roles</h1>
 					<p className="text-sm text-muted-foreground">
-						Create and manage workspace roles &amp; permissions.
+						Create and manage Bellagent Studio roles &amp; permissions.
 					</p>
 				</div>
 				{rolePermissions.canManage && (
