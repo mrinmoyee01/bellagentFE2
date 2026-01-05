@@ -306,9 +306,9 @@ const HelpCenterPage = () => {
 										/>
 									</TableCell>
 									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell>
+									<TableCell align="center">
 										<button
-											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											className="flex justify-center items-center w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 											onClick={(e) => handleMenuClick(e, help.id)}
 											aria-controls={menuOpen ? "basic-menu" : undefined}
 											aria-haspopup="true"
