@@ -115,7 +115,7 @@ const AddAiAgentInitializationPage = () => {
 
 	const navigateToWorkflow = (agentId: string, templateSlug: string, templateId: string, isEdit = false) => {
 		const step = TEMPLATE_WORKFLOW_STEPS[templateSlug];
-		console.log(step, TEMPLATE_WORKFLOW_STEPS, templateSlug);
+		// console.log(step, TEMPLATE_WORKFLOW_STEPS, templateSlug);
 		if (step === undefined) {
 			console.warn(`Unsupported template for workflow navigation: ${templateSlug}`);
 			return;
