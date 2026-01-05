@@ -1113,7 +1113,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList);
-						console.log(profileList);
+						// console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
 						// 	prev.map((n) =>
@@ -1160,12 +1160,12 @@ const AddAiAgentWorkFlow3Page = () => {
 						});
 
 						// auto-open next node modal
-						const nextNode = nodes.find((n) => n.id === "2");
-						const handler = (nextNode?.data as any)?.onThreeDots;
+						// const nextNode = nodes.find((n) => n.id === "2");
+						// const handler = (nextNode?.data as any)?.onThreeDots;
 
-						if (typeof handler === "function") {
-							handler();
-						}
+						// if (typeof handler === "function") {
+						// 	handler();
+						// }
 					}}
 				/>
 			)}
