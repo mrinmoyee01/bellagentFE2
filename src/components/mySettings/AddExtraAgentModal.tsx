@@ -58,8 +58,8 @@ export default function AddExtraAgentModal({
 
 			<DialogContent className="space-y-5 text-gray-700 dark:text-gray-100">
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
-					Unlock additional capacity by adding another agent to your workspace. Perfect for growing teams,
-					expanded coverage, or scaling up support and operations.
+					Unlock additional capacity by adding another agent to your Bellagent Studio. Perfect for growing
+					teams, expanded coverage, or scaling up support and operations.
 				</p>
 
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">

@@ -567,7 +567,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to your automation workspace</h2>
+											<h2>Welcome to your automation Bellagent Studio</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">

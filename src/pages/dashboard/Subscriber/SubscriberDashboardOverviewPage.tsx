@@ -46,9 +46,9 @@ const SubscriberDashboardOverviewPage = ({
 			<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] p-6 mt-6">
 				<div className="flex flex-col gap-0.5 text-gray-600 dark:text-gray-400 text-sm leading-[18px] font-normal">
 					<h3 className="text-gray-900 dark:text-white text-lg leading-[24px] font-semibold">
-						Recent Activity by Framework
+						Recent Activity by Flow
 					</h3>
-					<span>Latest performance metrics across active frameworks</span>
+					<span>Latest performance metrics across active flows</span>
 				</div>
 				<div className="flex flex-wrap items-center gap-2 py-5 border-b border-b-[#E9EAEB] dark:border-b-gray-600 text-gray-500 dark:text-gray-200 text-md leading-[28px] font-semibold">
 					<span>Filter by</span>
@@ -87,7 +87,7 @@ const SubscriberDashboardOverviewPage = ({
 						</span>
 						<span className="text-lg font-medium mt-4">No activity yet</span>
 						<span className="text-gray-700 dark:text-gray-400 text-md leading-[20px] font-normal mt-3">
-							Launch your first agent using a ready-to-run framework and get real-time status updates.
+							Launch your first agent using a ready-to-run flow and get real-time status updates.
 						</span>
 						{currentSubscription?.planKey === "starter" ? (
 							<button
@@ -101,7 +101,7 @@ const SubscriberDashboardOverviewPage = ({
 								className="site-btn border-btn gray mt-4"
 								onClick={() => navigate("/dashboard/ai-agents/add")}
 							>
-								Explore Agent Frameworks to Get Started
+								Explore Agent Flows to Get Started
 							</button>
 						) : null}
 					</div>
