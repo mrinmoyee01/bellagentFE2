@@ -177,7 +177,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 					</div>
 
 					<FormControl fullWidth required>
-						<label htmlFor="" id="role-label" className="field-label">
+						<label htmlFor="" id="role-label" className="field-label required">
 							Role
 						</label>
 						<Select
