@@ -28,9 +28,7 @@ const ProfilePilotSuccessPage = ({ agentInfo }: Props) => {
 				)}
 			</div>
 
-			<h2 className="text-[24px] font-semibold">
-				Your Sales Intelligence Framework is up and running Successfully!
-			</h2>
+			<h2 className="text-[24px] font-semibold">Your Sales Intelligence Flow is up and running Successfully!</h2>
 
 			<p className="text-gray-600 dark:text-gray-300 text-[16px] mt-2 max-w-xl">
 				Many teams save hours and costs with automation. We can’t wait to see how yours performs!

@@ -5,11 +5,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { PanelLeft } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
-import { Check } from "lucide-react";
+import { PanelLeft, Check, Search } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -38,12 +37,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { hasPermission, hasAnyPermission } = usePermissions();
 	const isFirstTimeSubscriber = useSelector((state: RootState) => state.auth.isFirstTimeSubscriber);
-	console.log(isFirstTimeSubscriber, "isFirstTimeSubscriber");
 
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		starter: "You’re now on the Starter plan! Your workspace now includes more agents and credits.",
+		starter: "You’re now on the Starter plan! Your Bellagent Studio now includes more agents and credits.",
 		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
 		business:
 			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
@@ -54,6 +52,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
 			: null;
 
+	const PLAN_UPGRADE_MESSAGE_MAP: Record<string, string> = {
+		pro: "You’ve upgraded to the Pro plan! You now have expanded capacity to automate even more workflows.",
+		business:
+			"You’ve upgraded to the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+	};
+
 	const [successMessage, setSuccessMessage] = useState(() => {
 		return sessionStorage.getItem("billingSuccessMessage");
 	});
@@ -63,27 +67,51 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	});
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
+
 	useEffect(() => {
 		const params = new URLSearchParams(location.search);
+
+		const upgradedPlan = params.get("planUpgrade");
 		const billingInfo = params.get("billingInfo");
 
-		if (!billingInfo) return;
+		let msg: string | null = null;
 
-		const map: Record<string, string> = {
-			credit_pack_10k: "Your credits have been added!",
-			additional_agent: "Your agent limit has been increased!",
-			additional_user_seat: "Your licenses have been updated!",
-		};
+		// ✅ 1. Plan upgrade has higher priority
+		if (upgradedPlan) {
+			msg = PLAN_UPGRADE_MESSAGE_MAP[upgradedPlan] ?? null;
+			params.delete("planUpgrade");
+		}
 
-		const msg = map[billingInfo];
+		// ✅ 2. Billing info (only if no upgrade message)
+		if (!msg && billingInfo) {
+			const billingMap: Record<string, string> = {
+				credit_pack_10k: "Your credits have been added!",
+				additional_agent: "Your agent limit has been increased!",
+				additional_user_seat: "Your licenses have been updated!",
+			};
+
+			msg = billingMap[billingInfo] ?? null;
+			params.delete("billingInfo");
+		}
+
 		if (!msg) return;
 
+		// ✅ set banner
 		sessionStorage.setItem("billingSuccessMessage", msg);
 		sessionStorage.removeItem("billingBannerClosed");
 
 		setSuccessMessage(msg);
 		setShowSuccessBanner(true);
-	}, [location.search]);
+
+		// ✅ clean URL once
+		navigate(
+			{
+				pathname: location.pathname,
+				search: params.toString(),
+			},
+			{ replace: true }
+		);
+	}, [location.search, navigate, location.pathname]);
 
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
@@ -484,12 +512,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									{isActive ? (
 										<PanelLeft
 											size={18}
-											className="relative z-1 -left-0.25 text-gray-800 dark:text-white"
+											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
 										/>
 									) : (
 										<PanelLeft
 											size={18}
-											className="relative z-1 -left-0.25 text-gray-500/80 dark:text-gray-400"
+											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
 										/>
 									)}
 								</button>
@@ -497,18 +525,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 							{/* Search input */}
 							<div className={`block w-full relative mt-3 ${isActive ? "md:invisible" : ""}`}>
-								<button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
-									<img
+								<button className="absolute right-0 top-0 w-11 h-full flex items-center justify-center">
+									{/* <img
 										src="/images/search-icon-thin.svg"
 										alt=""
 										className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
-									/>
+									/> */}
+									<Search size={16} strokeWidth={3} className="text-[#A4A7AE] dark:text-gray-300" />
 								</button>
 								<input
 									type="text"
 									value={searchQuery}
 									onChange={(e) => setSearchQuery(e.target.value)}
-									className="w-full h-11 px-4 py-2 pr-10 pl-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+									className="w-full h-10 px-3 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
 									placeholder="Search menu items..."
 									name="q"
 									autoComplete="off"
@@ -549,7 +578,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														}
 														navigate(to);
 													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -675,7 +704,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													href={to}
 													target="_blank"
 													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
 														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
 													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
 												>
@@ -698,7 +727,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											<button
 												key={text}
 												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
 													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 												} ${
 													location.pathname === to
@@ -777,12 +806,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<MenuItem
 										onClick={() => {
 											handleClose();
-											navigate("/dashboard/profile", {
-												state: {
-													activeTab: "account",
-													openCreditModal: false,
-												},
-											});
+
+											if (user?.roleWithPermission?.slug === "admin") {
+												navigate("/dashboard/settings");
+											} else {
+												navigate("/dashboard/profile", {
+													state: {
+														activeTab: "account",
+														openCreditModal: false,
+													},
+												});
+											}
 										}}
 									>
 										<img
@@ -800,7 +834,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											alt="Settings"
 											className="w-5 h-auto mr-2"
 										/>
-										Logout
+										Sign Out
 									</MenuItem>
 								)}
 							</Menu>

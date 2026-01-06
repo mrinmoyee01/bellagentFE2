@@ -143,8 +143,11 @@ const HelpCenterPage = () => {
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a href="#" className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold">
-					contactus@bellagent.ai
+				<a
+					href="mailto:support@bellagent.com"
+					className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold"
+				>
+					support@bellagent.com
 				</a>
 			</div>
 
@@ -257,8 +260,8 @@ const HelpCenterPage = () => {
 				<Table>
 					<TableHead>
 						<TableRow>
-							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
-							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
+							<TableCell className="whitespace-nowrap">Number</TableCell>
+							{/* <TableCell className="whitespace-nowrap">Ticket ID</TableCell> */}
 							<TableCell>Subject</TableCell>
 							<TableCell>Status</TableCell>
 							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
@@ -288,9 +291,9 @@ const HelpCenterPage = () => {
 							helps.map((help, index) => (
 								<TableRow key={help.id}>
 									<TableCell>{index + 1}</TableCell>
-									<TableCell>
+									{/* <TableCell>
 										<span className="block min-w-[160px]">{help.id}</span>
-									</TableCell>
+									</TableCell> */}
 									<TableCell>
 										<span className="block min-w-[160px]">{help.subject}</span>
 									</TableCell>
@@ -306,9 +309,9 @@ const HelpCenterPage = () => {
 										/>
 									</TableCell>
 									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell>
+									<TableCell align="center">
 										<button
-											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											className="flex justify-center items-center w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 											onClick={(e) => handleMenuClick(e, help.id)}
 											aria-controls={menuOpen ? "basic-menu" : undefined}
 											aria-haspopup="true"
@@ -337,11 +340,11 @@ const HelpCenterPage = () => {
 			>
 				{selectedHelpId && (
 					<MenuItem
-						component={RouterLink}
+						component={Link}
 						to={`/dashboard/help-center/chat/${selectedHelpId}`}
 						onClick={handleMenuClose}
 					>
-						View Chat
+						View Ticket
 					</MenuItem>
 				)}
 			</Menu>

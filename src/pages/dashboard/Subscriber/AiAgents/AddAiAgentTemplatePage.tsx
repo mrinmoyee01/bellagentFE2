@@ -70,9 +70,9 @@ const AddAiAgentTemplatePage = () => {
 	return (
 		<>
 			<div className="agent-create-header">
-				<h2>Build from a Ready-to-Run Framework</h2>
+				<h2>Build from a Ready-to-Run Flow</h2>
 				<span className="sm-txt">
-					Choose a starting point from our automation framework designed for common workflows.
+					Choose a starting point from our automation flow designed for common workflows.
 				</span>
 			</div>
 			<div className="agent-create-options">
@@ -92,7 +92,7 @@ const AddAiAgentTemplatePage = () => {
 											type="button"
 											className="site-btn border-btn gray"
 										>
-											Select Framework
+											Select Flow
 										</button>
 									</div>
 									<span className="integrates">Integrates with</span>

@@ -37,9 +37,10 @@ const ResetPasswordPage = () => {
 	const {
 		register,
 		handleSubmit,
-		formState: { errors },
+		formState: { errors, isValid },
 	} = useForm<ResetForm>({
 		resolver: zodResolver(resetPasswordSchema),
+		mode: "onChange",
 		defaultValues: { password: "", confirmPassword: "" },
 	});
 
@@ -123,9 +124,11 @@ const ResetPasswordPage = () => {
 										errMsg={errors.confirmPassword?.message}
 									/>
 									<button
-										disabled={isLoading}
+										disabled={isLoading || !isValid}
 										type="submit"
-										className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+										className={`w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none ${
+											isLoading || !isValid ? "opacity-70 pointer-events-none" : ""
+										}`}
 									>
 										{isLoading ? "Resetting…" : "Reset Password"}
 									</button>

@@ -280,7 +280,9 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 														className="field !px-2 min-w-30"
 													/>
 													{row._errors?.[col] && (
-														<p className="text-xs text-red-500 mt-1">{row._errors[col]}</p>
+														<p className="text-xs text-red-500 mt-1 text-left">
+															{row._errors[col]}
+														</p>
 													)}
 												</>
 											) : (

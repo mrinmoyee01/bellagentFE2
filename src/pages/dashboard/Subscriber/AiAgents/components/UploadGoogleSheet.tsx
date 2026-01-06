@@ -5,7 +5,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState, type FC } from "react";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { supportedFileTypes } from "@/types/aiAgentTypes";
 
 interface ModalProps {
 	open: boolean;
@@ -15,7 +14,9 @@ interface ModalProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-const getExtension = (fileName: string) => fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 1).toLowerCase();
+const getExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
+
+const supportedExtensions = ["csv", "xls", "xlsx"];
 
 const uploadSchema = z.object({
 	file: z
@@ -26,10 +27,17 @@ const uploadSchema = z.object({
 				const file = files[0];
 				if (!file) return false;
 				const ext = getExtension(file.name);
-				return supportedFileTypes.includes(ext as any);
+				return supportedExtensions.includes(ext);
 			},
-			`Supported file types are: ${supportedFileTypes.join(", ")}`
+			`Supported file types are: ${supportedExtensions.join(", ").toUpperCase()}`
 		)
+		.refine((files: FileList) => {
+			const file = files[0];
+			if (!file) return false;
+			// Optional: Check MIME type if available and reliable
+			// return supportedMimeTypes.includes(file.type);
+			return true;
+		}, "Invalid file format. Please upload a CSV or Excel file.")
 		.refine((files: FileList) => {
 			const file = files[0];
 			return file && file.size <= MAX_FILE_SIZE;
@@ -127,7 +135,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 						<label className="flex justify-center items-center p-4 min-h-32 rounded-[10px] cursor-pointer border border-gray-300 relative w-full">
 							<input
 								type="file"
-								accept={supportedFileTypes.join(",")}
+								accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 								{...register("file")}
 								disabled={isSubmitting || uploading}
 								className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -146,9 +154,9 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 									</span>
 									or drag and drop
 								</span>
-								{/* <span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-									SVG, PNG, JPG or GIF (max. 800x400px)
-								</span> */}
+								<span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+									Supported: CSV or Excel (max 5MB)
+								</span>
 							</div>
 						</label>
 

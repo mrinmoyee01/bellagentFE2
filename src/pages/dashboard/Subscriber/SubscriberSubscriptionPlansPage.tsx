@@ -497,6 +497,23 @@ const SubscriberSubscriptionPlansPage = () => {
 
 	// Get intent parameter from URL
 
+	// Handle payment failure toast
+	React.useEffect(() => {
+		const paymentStatus = searchParams.get("payment_status");
+		const message = searchParams.get("message");
+
+		if (paymentStatus === "failed") {
+			toast.error(message || "Payment failed. Please try again.");
+			// Clean up URL params
+			setSearchParams((prev) => {
+				const newParams = new URLSearchParams(prev);
+				newParams.delete("payment_status");
+				newParams.delete("message");
+				return newParams;
+			});
+		}
+	}, [searchParams, setSearchParams]);
+
 	// Auto-trigger upgrade flow from sidebar
 	React.useEffect(() => {
 		const upgradeParam = searchParams.get("upgrade");

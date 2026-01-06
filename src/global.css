@@ -847,7 +847,7 @@ button:disabled {
 	@apply dark:filter dark:brightness-0 dark:invert;
 }
 .bg-radio {
-	@apply bg-white dark:bg-gray-950 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
+	@apply bg-white dark:bg-gray-900 border-[#E9EAEB] dark:border-gray-600 rounded-[10px] !mt-1.5 !mx-0 flex items-center gap-2.5 min-h-13 px-4 py-2 relative;
 	.MuiRadio-root {
 		@apply w-4 h-4 p-0 -mt-0.5 border-[1.5px] border-gray-300 dark:border-gray-600 rounded-full transition-all duration-300 static dark:filter-none [&_span]:opacity-0
 		before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-[10px] before:border-[2px] before:border-[var(--brand-600)] before:opacity-0 before:transition-all before:duration-300;
@@ -1163,6 +1163,12 @@ body .introjs-button.introjs-prevbutton {
 	@apply dark:!bg-gray-600 dark:hover:!bg-gray-600 dark:!text-gray-100;
 	
 } */
+body .MuiTooltip-tooltip {
+	@apply bg-gray-950 rounded-md text-xs font-semibold px-4 py-2.25;
+	.MuiTooltip-arrow {
+		@apply before:bg-gray-950;
+	}
+}
 .text-wrap-force {
 	overflow-wrap: break-word;
 	word-wrap: break-word;
@@ -1337,7 +1343,7 @@ button {
 
 /* BUTTON STYLE START */
 .site-btn {
-	@apply inline-flex items-center justify-center px-4 py-2 gap-1.5 bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-white text-sm rounded-lg font-semibold min-h-10 cursor-pointer transition-all duration-400;
+	@apply inline-flex items-center justify-center px-4 py-2 gap-1.5 bg-[var(--brand-600)] hover:bg-[var(--brand-500)] text-white text-sm rounded-lg font-medium min-h-10 cursor-pointer transition-all duration-400;
 	img {
 		@apply inline-flex h-5 w-auto transition-all duration-400;
 	}
@@ -1356,6 +1362,9 @@ button {
 }
 .site-btn.md {
 	@apply min-h-11 text-[16px] leading-[20px];
+}
+.site-btn.md2 {
+	@apply min-h-12 text-[16px] leading-[20px];
 }
 .site-btn.sm {
 	@apply min-h-[34px] text-[12px] leading-[16px];
@@ -1390,10 +1399,13 @@ button {
 	@apply bg-white dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-[var(--brand-500)] hover:text-white;
 }
 .site-btn.filter-btn {
-	@apply bg-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white;
+	@apply bg-transparent text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-white font-semibold text-[16px];
 	&.active {
-		@apply bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-white cursor-default;
+		@apply bg-[var(--brand-50)] dark:bg-gray-800 text-[var(--brand-700)] dark:text-[var(--brand-500)] cursor-default;
 	}
+}
+.cancel-btn {
+	@apply text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer;
 }
 
 .copy-btn {
@@ -1424,6 +1436,9 @@ button {
 
 .field-label {
 	@apply block text-sm font-medium text-gray-700 dark:text-white mb-2;
+	&.required {
+		@apply after:content-['*'] after:text-red-500;
+	}
 }
 .field-character {
 	@apply text-sm -mt-2 text-right text-gray-500 dark:text-gray-300;
@@ -1462,6 +1477,11 @@ button {
 	&.ico {
 		.MuiInputBase-input {
 			@apply !pl-10;
+		}
+	}
+	&.MuiSelect-root {
+		.MuiSelect-select {
+			@apply p-0 !pr-4;
 		}
 	}
 }
@@ -1504,7 +1524,7 @@ textarea.field {
 		}
 	}
 	.sm-txt {
-		@apply block text-center text-gray-900 dark:text-gray-200 text-[16px] leading-[24px] mt-4 max-w-[600px];
+		@apply block text-center text-gray-900 dark:text-gray-200 text-[16px] leading-[24px] mt-4 max-w-[800px];
 	}
 }
 
@@ -1784,9 +1804,15 @@ label.upload-box {
 			.message-box {
 				@apply text-gray-900 dark:text-white text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word gap-4
 				[&_*]:whitespace-normal;
+				h4 {
+					@apply text-[18px] leading-[24px] font-semibold;
+				}
 				p,
 				li {
 					@apply whitespace-pre-wrap;
+					a {
+						@apply text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline;
+					}
 				}
 				&.ai {
 					@apply bg-[var(--brand-100)] dark:bg-[var(--brand-700)]/14;

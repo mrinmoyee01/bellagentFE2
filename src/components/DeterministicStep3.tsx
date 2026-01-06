@@ -616,52 +616,54 @@ export default function DeterministicStep3({
 		<div className="chat-list justify-start pl-14" key="factors-table">
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
-					<div className="flex items-center justify-between mb-3">
-						<div>
+					{/* <div className="flex items-center justify-between mb-3"> */}
+					{/* <div>
 							<p className="text-base font-semibold text-gray-900 dark:text-white">
 								Qualification factors
 							</p>
 							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Set the influence for each factor. These stay read-only after you save.
 							</p>
-						</div>
-						{factorsLocked && (
+						</div> */}
+					{factorsLocked && (
+						<div className="flex items-center justify-between mb-3">
 							<span className="text-sm font-semibold text-success-700 dark:text-[var(--success-500)]">
 								Saved
 							</span>
-						)}
-					</div>
+						</div>
+					)}
+					{/* </div> */}
 					<div className="overflow-x-auto">
 						<table className="w-auto min-w-[600px] md:min-w-full text-sm">
 							<thead>
-								<tr className="text-left text-gray-500 dark:text-gray-300">
-									<th className="py-2 pr-3 font-medium">Factor</th>
-									<th className="py-2 pr-3 font-medium">Description</th>
+								<tr className="text-left text-gray-700 dark:text-gray-200">
+									<th className="py-2 pr-3 font-medium">Qualification factor</th>
+									{/* <th className="py-2 pr-3 font-medium">Description</th> */}
 									<th className="py-2 font-medium">Influence</th>
 								</tr>
 							</thead>
 							<tbody>
 								{factorFields.map((field, index) => (
 									<tr key={field.id} className="align-top">
-										<td className="py-3 pr-3 w-[24%]">
+										<td className="py-3 pr-3">
 											<input
 												type="hidden"
 												defaultValue={field.name}
 												{...registerFactors(`factors.${index}.name` as const)}
 											/>
-											<p className="font-semibold">{field.name}</p>
-										</td>
-										<td className="py-3 pr-3 w-[50%]">
+
+											{/* </td>
+										<td className="py-3 pr-3 w-[50%]"> */}
 											<input
 												type="hidden"
 												defaultValue={field.description}
 												{...registerFactors(`factors.${index}.description` as const)}
 											/>
-											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
-												{field.description}
+											<p className="">
+												<span className="font-bold">{field.name}</span> {field.description}
 											</p>
 										</td>
-										<td className="py-3 w-[26%]">
+										<td className="py-3 w-[128px]">
 											<TextField
 												select
 												size="small"
@@ -688,11 +690,11 @@ export default function DeterministicStep3({
 						{!factorsLocked && (
 							<button
 								type="button"
-								className="site-btn border-btn gray"
+								className="site-btn border-btn gray v2 w-full"
 								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
 								disabled={isInitialLoading || isSavingFactors}
 							>
-								{isSavingFactors ? "Saving..." : "Save factors"}
+								{isSavingFactors ? "Saving..." : "Save & Continue"}
 							</button>
 						)}
 					</div>
@@ -824,7 +826,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn"
+								className="site-btn border-btn gray v2 w-full"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
@@ -937,7 +939,7 @@ export default function DeterministicStep3({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Qualification Framework
+				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
@@ -987,6 +989,26 @@ export default function DeterministicStep3({
 						</div>
 					</div>
 				</div>
+				{/* {(canProceed || isView || !hideAdjustRegenerate) && (
+					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button
+							type="button"
+							className="site-btn"
+							disabled={isProcessingChoice}
+							aria-disabled={!canProceed}
+							onClick={() => {
+								if (isView) {
+									onNextStep();
+									return;
+								}
+								setSelectedOption(3);
+								void submitFinal();
+							}}
+						>
+							{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+						</button>
+					</div>
+				)} */}
 			</DialogContent>
 		</Dialog>
 	);
