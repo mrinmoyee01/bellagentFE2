@@ -1404,6 +1404,9 @@ button {
 		@apply bg-[var(--brand-50)] dark:bg-gray-800 text-[var(--brand-700)] dark:text-[var(--brand-500)] cursor-default;
 	}
 }
+.cancel-btn {
+	@apply text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer;
+}
 
 .copy-btn {
 	@apply inline-flex justify-center items-center p-1.5 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition cursor-pointer;
@@ -1471,6 +1474,11 @@ button {
 	&.ico {
 		.MuiInputBase-input {
 			@apply !pl-10;
+		}
+	}
+	&.MuiSelect-root {
+		.MuiSelect-select {
+			@apply p-0 !pr-4;
 		}
 	}
 }

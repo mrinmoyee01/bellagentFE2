@@ -121,22 +121,26 @@ const SubscriberUsersPage: React.FC = () => {
 	};
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-center justify-between">
+		<>
+			<div className="flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-x-3 gap-y-3">
 				<div>
-					<h1 className="text-2xl font-semibold text-foreground tracking-tight">My Team</h1>
+					<h2 className="text-2xl font-semibold text-foreground tracking-tight">My Team</h2>
 					<p className="text-sm text-muted-foreground">Manage your team. Total: {total}</p>
 				</div>
-				<div className="flex gap-2">
+				<div className="flex w-full sm:w-auto gap-2">
 					{/* Debounced search input (calls onChange after debounceMs) */}
 					<SearchInput
 						placeholder="Search by name or email"
 						value={search}
 						onChange={setSearch}
 						debounceMs={500}
-						className="w-64"
+						className="w-64 flex-1 sm:flex-initial"
 					/>
-					{canManageUsers && <Button onClick={handleNew}>Invite Member</Button>}
+					{canManageUsers && (
+						<button className="site-btn sm text-nowrap" onClick={handleNew}>
+							Invite Member
+						</button>
+					)}
 				</div>
 			</div>
 
@@ -157,7 +161,7 @@ const SubscriberUsersPage: React.FC = () => {
 						<TableBody>
 							{isLoading || isFetching ? (
 								<TableRow>
-									<TableCell colSpan={7}>
+									<TableCell colSpan={7} className="!align-middle">
 										<div className="flex items-center justify-center py-8">
 											<CircularProgress size={24} />
 										</div>
@@ -165,7 +169,7 @@ const SubscriberUsersPage: React.FC = () => {
 								</TableRow>
 							) : rows.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={7}>
+									<TableCell colSpan={7} className="!align-middle">
 										<div className="flex items-center justify-center py-10 text-muted-foreground">
 											No sub-users found.
 										</div>
@@ -180,14 +184,14 @@ const SubscriberUsersPage: React.FC = () => {
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
 										<TableRow key={u.profileId}>
-											<TableCell>{name}</TableCell>
-											<TableCell>{u.role?.name ?? "—"}</TableCell>
-											<TableCell>{email}</TableCell>
-											<TableCell>{phone}</TableCell>
-											<TableCell>{isActive}</TableCell>
-											<TableCell>{created}</TableCell>
+											<TableCell className="!align-middle">{name}</TableCell>
+											<TableCell className="!align-middle">{u.role?.name ?? "—"}</TableCell>
+											<TableCell className="!align-middle">{email}</TableCell>
+											<TableCell className="!align-middle">{phone}</TableCell>
+											<TableCell className="!align-middle">{isActive}</TableCell>
+											<TableCell className="!align-middle">{created}</TableCell>
 											{canManageUsers && (
-												<TableCell align="right">
+												<TableCell align="right" className="!align-middle">
 													<button
 														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 														onClick={(e) => handleMenuOpen(e, u)}
@@ -258,7 +262,7 @@ const SubscriberUsersPage: React.FC = () => {
 				loading={isCreating || isUpdating}
 				onSave={handleSave}
 			/>
-		</div>
+		</>
 	);
 };
 
