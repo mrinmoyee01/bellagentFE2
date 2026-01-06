@@ -267,10 +267,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 						<div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
 					</div>
 				)}
-				<div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-neutral-700">
-					<h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-						{viewOnly ? "View Role" : role?.id ? "Update Role" : "Create Role"}
-					</h2>
+				<div className="flex items-center justify-between border-b border-gray-200 dark:border-neutral-700 text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[30px] font-semibold text-left px-4 md:px-6 py-4 md:py-6">
+					<h2 className="">{viewOnly ? "View Role" : role?.id ? "Update Role" : "Create Role"}</h2>
 					<button
 						className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer outline-none transition-colors"
 						onClick={onClose}
@@ -384,7 +382,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 										</div>
 
 										{hasAnySelected && (
-											<div className="ml-6 space-y-2 border-l-2 border-gray-200 dark:border-neutral-600 pl-4">
+											<div className="ml-4 space-y-2 border-l-2 border-gray-200 dark:border-neutral-600 pl-3">
 												{group.viewPermission && (
 													<FormControlLabel
 														control={
@@ -464,18 +462,14 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 					</div>
 				</div>
 				<div className="flex gap-3 justify-end items-center py-3 px-6 border-t border-gray-200 dark:border-neutral-700">
-					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
-						<button
-							type="button"
-							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-							onClick={onClose}
-						>
+					<div className="flex flex-wrap gap-3 justify-between items-center w-full">
+						<button type="button" className="cancel-btn" onClick={onClose}>
 							{viewOnly ? "Close" : "Cancel"}
 						</button>
 						{!viewOnly && (
 							<button
 								type="button"
-								className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+								className="site-btn"
 								onClick={validateAndSave}
 								disabled={submitting || !roleName.trim() || selectedPermissions.size === 0}
 							>
