@@ -5,7 +5,6 @@ import {
 	DialogActions,
 	TextField,
 	FormControl,
-	InputLabel,
 	Select,
 	MenuItem,
 } from "@mui/material";
