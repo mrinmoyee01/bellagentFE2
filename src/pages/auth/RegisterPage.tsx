@@ -111,7 +111,7 @@ const RegisterWizard: React.FC = () => {
 	// matches the useForm<FormValues> generic. This resolves the "unknown vs string" mismatch.
 	const methods = useForm<FormValues>({
 		resolver: zodResolver(registerSchema) as Resolver<FormValues>,
-		mode: "onSubmit",
+		mode: "onChange",
 		reValidateMode: "onChange",
 		defaultValues: {
 			fullName: "",
@@ -125,7 +125,7 @@ const RegisterWizard: React.FC = () => {
 		handleSubmit,
 		reset,
 		register,
-		formState: { errors },
+		formState: { errors, isValid },
 	} = methods;
 
 	// Local submitting state and mutex to prevent double submission (double-click)
@@ -310,11 +310,11 @@ const RegisterWizard: React.FC = () => {
 									{/* Submit button: disabled while effectiveLoading (api or local mutex). */}
 									<button
 										type="submit"
-										disabled={effectiveLoading}
-										aria-disabled={effectiveLoading}
+										disabled={effectiveLoading || !isValid}
+										aria-disabled={effectiveLoading || !isValid}
 										aria-busy={effectiveLoading}
 										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-2 ${
-											effectiveLoading ? "opacity-70 pointer-events-none" : ""
+											effectiveLoading || !isValid ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
 										{effectiveLoading && (

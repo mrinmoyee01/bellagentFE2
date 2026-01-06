@@ -41,7 +41,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		starter: "You’re now on the Starter plan! Your workspace now includes more agents and credits.",
+		starter: "You’re now on the Starter plan! Your Bellagent Studio now includes more agents and credits.",
 		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
 		business:
 			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
@@ -829,7 +829,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											alt="Settings"
 											className="w-5 h-auto mr-2"
 										/>
-										Logout
+										Sign Out
 									</MenuItem>
 								)}
 							</Menu>

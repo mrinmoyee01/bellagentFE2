@@ -64,7 +64,7 @@ const unifiedMenuList: MenuConfig[] = [
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Explore Frameworks",
+		text: "Explore Flows",
 		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],

@@ -937,7 +937,7 @@ export default function DeterministicStep3({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Qualification Framework
+				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>

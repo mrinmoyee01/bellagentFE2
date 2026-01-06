@@ -115,7 +115,7 @@ const normalizeQuestions = (list?: QuestionGroup[] | null) =>
 
 // const MessageShell = ({ children }: { children: React.ReactNode }) => <>{children}</>;
 
-const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
+// const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
 
 export const DeterministicStep4: React.FC<OutputStepProps> = ({
 	open,

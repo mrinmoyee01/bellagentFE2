@@ -471,7 +471,7 @@ export default function App() {
 						}}
 					>
 						<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
-							Powered by {themeConfig.id}
+							Powered by
 						</Typography>
 						<img
 							// src="/images/bellagent-logo.svg"
