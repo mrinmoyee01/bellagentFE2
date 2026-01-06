@@ -688,7 +688,7 @@ export default function DeterministicStep3({
 						{!factorsLocked && (
 							<button
 								type="button"
-								className="site-btn border-btn gray"
+								className="site-btn border-btn gray v2"
 								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
 								disabled={isInitialLoading || isSavingFactors}
 							>
@@ -824,7 +824,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn"
+								className="site-btn border-btn gray v2 w-full"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
@@ -937,7 +937,7 @@ export default function DeterministicStep3({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Qualification Framework
+				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
@@ -987,6 +987,26 @@ export default function DeterministicStep3({
 						</div>
 					</div>
 				</div>
+				{/* {(canProceed || isView || !hideAdjustRegenerate) && (
+					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button
+							type="button"
+							className="site-btn"
+							disabled={isProcessingChoice}
+							aria-disabled={!canProceed}
+							onClick={() => {
+								if (isView) {
+									onNextStep();
+									return;
+								}
+								setSelectedOption(3);
+								void submitFinal();
+							}}
+						>
+							{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+						</button>
+					</div>
+				)} */}
 			</DialogContent>
 		</Dialog>
 	);

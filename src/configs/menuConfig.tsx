@@ -1,18 +1,21 @@
 import React from "react";
 import {
-	Home,
+	// Home,
 	UserCheck,
 	Users,
 	Settings,
 	ShieldCheck,
 	FileClock,
-	Bot,
+	// Bot,
 	FileText,
 	FileQuestion,
 	BookAIcon,
 	LayoutGrid,
-	HelpCircle,
+	// HelpCircle,
 	UserCircle,
+	TrendingUp,
+	User,
+	LifeBuoy,
 } from "lucide-react";
 
 import { envConfig } from "./env";
@@ -30,7 +33,7 @@ interface MenuConfig {
 const unifiedMenuList: MenuConfig[] = [
 	{
 		text: "My Agent Activity",
-		icon: <Home size={20} />,
+		icon: <TrendingUp size={20} />,
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
 	},
@@ -56,12 +59,12 @@ const unifiedMenuList: MenuConfig[] = [
 	// Subscriber Menu Items
 	{
 		text: "My Agents",
-		icon: <Bot size={20} />,
+		icon: <User size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Explore Frameworks",
+		text: "Explore Flows",
 		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
@@ -105,7 +108,7 @@ const unifiedMenuList: MenuConfig[] = [
 	// Settings (both admin and subscriber can have settings)
 	{
 		text: "Need Help", // was "Help Center"
-		icon: <HelpCircle size={20} />,
+		icon: <LifeBuoy size={20} />,
 		to: "/dashboard/help-center",
 		permissions: [PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.VIEW, PERMISSION_SLUGS.HELP_CENTER_SUBSCRIBER.MANAGE],
 	},

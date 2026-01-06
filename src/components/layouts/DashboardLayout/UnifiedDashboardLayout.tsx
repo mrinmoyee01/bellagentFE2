@@ -5,11 +5,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import { PanelLeft } from "lucide-react";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import CloseIcon from "@mui/icons-material/Close";
-import { Check } from "lucide-react";
+import { PanelLeft, Check, Search } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
 import type { RootState } from "@/store/store";
@@ -42,7 +41,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		starter: "You’re now on the Starter plan! Your workspace now includes more agents and credits.",
+		starter: "You’re now on the Starter plan! Your Bellagent Studio now includes more agents and credits.",
 		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
 		business:
 			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
@@ -526,18 +525,19 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 							{/* Search input */}
 							<div className={`block w-full relative mt-3 ${isActive ? "md:invisible" : ""}`}>
-								<button className="absolute left-0 top-0 w-11 h-full flex items-center justify-center">
-									<img
+								<button className="absolute right-0 top-0 w-11 h-full flex items-center justify-center">
+									{/* <img
 										src="/images/search-icon-thin.svg"
 										alt=""
 										className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
-									/>
+									/> */}
+									<Search size={16} strokeWidth={3} className="text-[#A4A7AE] dark:text-gray-300" />
 								</button>
 								<input
 									type="text"
 									value={searchQuery}
 									onChange={(e) => setSearchQuery(e.target.value)}
-									className="w-full h-11 px-4 py-2 pr-10 pl-11 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+									className="w-full h-10 px-3 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
 									placeholder="Search menu items..."
 									name="q"
 									autoComplete="off"
