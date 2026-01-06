@@ -806,12 +806,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<MenuItem
 										onClick={() => {
 											handleClose();
-											navigate("/dashboard/profile", {
-												state: {
-													activeTab: "account",
-													openCreditModal: false,
-												},
-											});
+
+											if (user?.roleWithPermission?.slug === "admin") {
+												navigate("/dashboard/settings");
+											} else {
+												navigate("/dashboard/profile", {
+													state: {
+														activeTab: "account",
+														openCreditModal: false,
+													},
+												});
+											}
 										}}
 									>
 										<img
