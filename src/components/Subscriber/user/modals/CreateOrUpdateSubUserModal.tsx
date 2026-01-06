@@ -103,52 +103,89 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 	};
 
 	return (
-		<Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+		<Dialog
+			open={open}
+			onClose={onClose}
+			fullWidth
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "670px",
+					borderRadius: "10px",
+				},
+			}}
+		>
 			<DialogTitle>{isEdit ? "Update Member" : "Invite Member"}</DialogTitle>
 			<DialogContent dividers>
 				<div className="grid grid-cols-1 gap-4 py-1">
-					<TextField
-						label="Full name"
-						value={fullName}
-						onChange={(e) => setFullName(e.target.value)}
-						fullWidth
-					/>
-					<TextField
-						label="Email"
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						fullWidth
-						disabled={isEdit}
-					/>
-					{!isEdit && (
+					<div>
+						<label htmlFor="" className="field-label">
+							Full name
+						</label>
 						<TextField
-							label="Password"
-							type="password"
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
+							placeholder="Full name"
+							value={fullName}
+							onChange={(e) => setFullName(e.target.value)}
 							fullWidth
+							className="field"
 						/>
+					</div>
+					<div>
+						<label htmlFor="" className="field-label">
+							Email
+						</label>
+						<TextField
+							placeholder="Email"
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
+							fullWidth
+							className="field"
+							disabled={isEdit}
+						/>
+					</div>
+					{!isEdit && (
+						<div>
+							<label htmlFor="" className="field-label">
+								Password
+							</label>
+							<TextField
+								placeholder="Password"
+								type="password"
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								fullWidth
+								className="field"
+							/>
+						</div>
 					)}
-					<TextField
-						label="Phone (optional)"
-						placeholder="+91 8327285867 / +1 (202) 555-0173"
-						value={phone}
-						onChange={(e) => setPhone(e.target.value)}
-						onBlur={(e) => handlePhoneValidation(e.target.value)} // Validate on blur
-						error={!!phoneError}
-						helperText={phoneError || "Accepted formats: +91 8327285867, +91-9876543210, +1 (202) 555-0173"}
-						fullWidth
-					/>
+					<div>
+						<label htmlFor="" className="field-label">
+							Phone (optional)
+						</label>
+						<TextField
+							placeholder="+91 8327285867 / +1 (202) 555-0173"
+							value={phone}
+							onChange={(e) => setPhone(e.target.value)}
+							onBlur={(e) => handlePhoneValidation(e.target.value)} // Validate on blur
+							error={!!phoneError}
+							helperText={
+								phoneError || "Accepted formats: +91 8327285867, +91-9876543210, +1 (202) 555-0173"
+							}
+							fullWidth
+							className="field"
+						/>
+					</div>
 
 					<FormControl fullWidth required>
-						<InputLabel id="role-label" required>
+						<label htmlFor="" id="role-label" className="field-label required">
 							Role
-						</InputLabel>
+						</label>
 						<Select
 							labelId="role-label"
-							label="Role"
+							// label="Role"
 							value={roleId}
 							onChange={(e) => setRoleId(String(e.target.value))}
+							className="field"
 						>
 							{roles.map((r) => (
 								<MenuItem key={r.id} value={r.id}>
@@ -160,19 +197,11 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				</div>
 			</DialogContent>
 			<DialogActions className="!px-6 !py-3">
-				<div className="flex flex-wrap gap-4 justify-center items-center w-full">
-					<button
-						className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-						onClick={onClose}
-						disabled={!!loading}
-					>
+				<div className="flex flex-wrap gap-3 justify-between items-center w-full">
+					<button className="cancel-btn" onClick={onClose} disabled={!!loading}>
 						Cancel
 					</button>
-					<button
-						className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
-						onClick={handleSubmit}
-						disabled={!canSubmit || !!loading}
-					>
+					<button className="site-btn" onClick={handleSubmit} disabled={!canSubmit || !!loading}>
 						{loading ? "Saving…" : "Save"}
 					</button>
 				</div>
