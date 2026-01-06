@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
@@ -8,10 +9,21 @@ const AdminSettingPage = lazy(() => import("@/pages/dashboard/Admin/AdminSetting
 const SubscriberSettingsPage = lazy(() => import("@/pages/dashboard/Subscriber/SubscriberSettingsPage"));
 
 const UnifiedSettingsPage = () => {
+	const navigate = useNavigate();
 	const { hasPermission } = usePermissions();
 
 	const hasAdminSettings =
 		hasPermission(PERMISSION_SLUGS.SETTINGS.VIEW) || hasPermission(PERMISSION_SLUGS.SETTINGS.MANAGE);
+
+	/**
+	 * 🔐 GUARD:
+	 * Subscriber / non-admin user not stay in settings page
+	 */
+	useEffect(() => {
+		if (!hasAdminSettings) {
+			navigate("/dashboard/profile", { replace: true });
+		}
+	}, [hasAdminSettings, navigate]);
 
 	/* const hasSubscriberSettings =
 		hasPermission(PERMISSION_SLUGS.SUBSCRIBER_SETTINGS.VIEW)
