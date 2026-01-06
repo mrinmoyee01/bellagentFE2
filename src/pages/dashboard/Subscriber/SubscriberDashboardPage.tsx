@@ -29,6 +29,8 @@ const SubscriberDashboardPage = () => {
 	const [period, setPeriod] = useState<"day" | "week" | "month">("day");
 	const { data: agentActivity = [], isLoading } = useGetAgentActivityQuery({ period });
 
+	const isPreDeploy = agentActivity.length === 0;
+
 	const templateLimit = selectedPlan?.defaultTemplateLimit as number | null | undefined;
 
 	useEffect(() => {
@@ -70,7 +72,7 @@ const SubscriberDashboardPage = () => {
 	return (
 		<>
 			{/* Page Header - conditionally hide "Welcome to Bellagent" for subscribers with null subscription */}
-			{!(user?.roleWithPermission?.slug === "subscriber" && currentSubscription === null) && (
+			{isPreDeploy && !(user?.roleWithPermission?.slug === "subscriber" && currentSubscription === null) && (
 				<div className="space-y-1">
 					<h1 className="text-2xl font-semibold text-foreground tracking-tight">
 						Welcome, {user?.fullName?.split(" ")[0]}!
@@ -82,38 +84,70 @@ const SubscriberDashboardPage = () => {
 			)}
 
 			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
-				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
+				<h2 className="font-bold text-[24px] leading-[30px]">
+					{isPreDeploy ? "Welcome to Bellagent" : "Keep Building with Bellagent"}
+				</h2>
 
-				{currentSubscription?.planKey === "starter" && (
+				{currentSubscription?.planKey === "starter" && isPreDeploy && (
 					<p>
 						Setup your first agent using your selected flow to start automating your workflow and see
 						results right away.
 					</p>
 				)}
 
-				{currentSubscription?.planKey !== "starter" && (
+				{currentSubscription?.planKey !== "starter" && isPreDeploy && (
 					<p>
 						You’re all set. Explore our ready-to-use flows to see how Bellagent can automate your workflows
 						and help you build your first agent with confidence.
 					</p>
 				)}
 
-				{currentSubscription?.planKey === "starter" ? (
-					<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-						Create Your First Agent
-					</button>
-				) : currentSubscription ? (
-					<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-						Explore Agent flows to Get Started
-					</button>
-				) : null}
-			</div>
+				{!isPreDeploy && (
+					<p>
+						Create another agent to expand automation, or upgrade your plan to build across multiple
+						frameworks.
+					</p>
+				)}
 
-			{/* <div className="space-y-1 mt-8">
-				<h1 className="text-2xl font-semibold text-foreground tracking-tight">
-					Welcome, {user?.fullName?.split(" ")[0]}!
-				</h1>
-			</div> */}
+				{isPreDeploy ? (
+					currentSubscription?.planKey === "starter" ? (
+						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
+							Create Your First Agent
+						</button>
+					) : currentSubscription ? (
+						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
+							Explore Agent flows to Get Started
+						</button>
+					) : null
+				) : (
+					<div className="flex gap-3">
+						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
+							Create Another Agent
+						</button>
+
+						<button
+							onClick={() =>
+								navigate("/dashboard/profile", {
+									state: {
+										activeTab: "plan",
+										openCreditModal: false,
+									},
+								})
+							}
+							className="site-btn border-btn gray v2"
+						>
+							View Upgrade Options
+						</button>
+					</div>
+				)}
+			</div>
+			{!isPreDeploy && (
+				<div className="space-y-1 mt-8">
+					<h1 className="text-2xl font-semibold text-foreground tracking-tight">
+						Welcome, {user?.fullName?.split(" ")[0]}!
+					</h1>
+				</div>
+			)}
 
 			{/* =======================
 			 *  Dynamic Summary Cards (Top KPI)

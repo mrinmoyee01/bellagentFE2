@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 // import SubscriptionPage from "./SubscriptionPage";
 
@@ -12,11 +12,21 @@ import BillingTab from "@/components/mySettings/BillingTab";
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
 	const location = useLocation();
+	const navigate = useNavigate();
 
 	const [activeTab, setActiveTab] = useState("account");
 	const [openCreditModal, setOpenCreditModal] = useState(false);
 
-	// 🔑 THIS IS THE FIX
+	// 🔐 ROLE GUARD
+	useEffect(() => {
+		if (!user) return;
+
+		if (user.roleWithPermission?.slug === "admin") {
+			navigate("/dashboard/settings", { replace: true });
+		}
+	}, [user, navigate]);
+
+	// Preserve state-based tab opening
 	useEffect(() => {
 		if (location.state?.activeTab) {
 			setActiveTab(location.state.activeTab);
