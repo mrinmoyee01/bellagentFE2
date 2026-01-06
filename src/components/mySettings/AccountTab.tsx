@@ -122,7 +122,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 			<div className="mt-6">
 				{/* -------- Name -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
 						<label className="field-label sm:!mb-0">Name</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
@@ -154,7 +154,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 				{/* -------- Email -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
 						<label className="field-label sm:!mb-0">Email address</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
@@ -174,7 +174,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 				{/* -------- Change Password -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
 						<label className="field-label sm:!mb-0">Change Password</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
@@ -186,11 +186,11 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 				{/* -------- Appearance -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
 						<label className="field-label sm:!mb-0">Appearance</label>
-						<span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+						{/* <span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
 							Set your preferred Bellagent Studio theme
-						</span>
+						</span> */}
 					</div>
 
 					<div className="flex gap-5 w-full sm:w-[512px]">
@@ -214,7 +214,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 
 				{/* -------- Role -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
+					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
 						<label className="field-label sm:!mb-0">Role</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">

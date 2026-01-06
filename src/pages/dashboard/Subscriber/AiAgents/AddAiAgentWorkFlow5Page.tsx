@@ -844,7 +844,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
 				options={[
 					...allIntegrationChannels
-						.filter((c) => ["zoho-crm"].includes(c.key))
+						.filter((c) => ["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(c.key))
 						.map((c) => ({
 							id: c.id,
 							value: c.key,
