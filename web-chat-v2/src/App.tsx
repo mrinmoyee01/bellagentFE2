@@ -288,9 +288,6 @@ export default function App() {
 							<Typography variant="h6" fontWeight={600}>
 								{headerTitle}
 							</Typography>
-							<Typography variant="body2" color="inherit" sx={{ opacity: 0.9 }}>
-								Ask anything to get started.
-							</Typography>
 						</div>
 					</Box>
 
