@@ -31,6 +31,7 @@ export default function CreditPackModal({
 	const [packs, setPacks] = useState(1);
 
 	const totalCost = useMemo(() => packs * PRICE_PER_PACK, [packs]);
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
 
 	return (
 		<Dialog
@@ -102,9 +103,14 @@ export default function CreditPackModal({
 					</button>
 
 					<button
-						disabled={isPurchasing || isRedirecting}
-						className={`site-btn ${isPurchasing ? "disabled" : ""}`}
-						onClick={() => onCheckout(packs)}
+						disabled={!ENABLE_PURCHASE || isPurchasing || isRedirecting}
+						className={`site-btn ${
+							!ENABLE_PURCHASE || isPurchasing || isRedirecting ? "opacity-50 !cursor-not-allowed" : ""
+						}`}
+						onClick={() => {
+							if (!ENABLE_PURCHASE) return;
+							onCheckout(packs);
+						}}
 					>
 						{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
 					</button>

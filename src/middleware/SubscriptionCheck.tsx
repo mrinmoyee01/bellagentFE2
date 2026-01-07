@@ -7,7 +7,7 @@ import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/st
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
 import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
-import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { getDashboardBillingSuccessUrl, envConfig } from "@/configs/env";
 import { rememberReturnTo, consumeReturnTo } from "@/utils/returnToStorage";
 import type { RootState } from "@/store/store";
 import { setUser } from "@/store/slices/authSlice";
@@ -93,7 +93,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 						const checkoutResponse = await checkoutResolve({
 							intentId,
 							successUrl: getDashboardBillingSuccessUrl(),
-							cancelUrl: getDashboardBillingCancelUrl(),
+							cancelUrl: `${envConfig.PUBLIC_URL}/pricing`,
 						}).unwrap();
 
 						clearStoredIntentParams();
