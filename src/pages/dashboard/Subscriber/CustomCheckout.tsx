@@ -33,6 +33,7 @@ const CustomCheckout = () => {
 	const [selectedPlanKey, setSelectedPlanKey] = useState<string>("");
 	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
 
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
 	// Handle Payment Failure Toast
 	useEffect(() => {
 		const status = searchParams.get("payment_status");
@@ -381,13 +382,22 @@ const CustomCheckout = () => {
 				<div className="mt-10">
 					{/* Subscribe Button */}
 					<button
-						disabled={!selectedPlanKey || isCreatingIntent || isResolvingCheckout}
-						onClick={handleSubscribe}
+						disabled={!ENABLE_PURCHASE || !selectedPlanKey || isCreatingIntent || isResolvingCheckout}
+						onClick={() => {
+							if (!ENABLE_PURCHASE) return;
+							handleSubscribe();
+						}}
 						className={`site-btn md w-full ${
-							!selectedPlanKey ? "!bg-gray-400 dark:!bg-gray-800 cursor-not-allowed" : ""
+							!ENABLE_PURCHASE || !selectedPlanKey
+								? "!bg-gray-400 dark:!bg-gray-800 !cursor-not-allowed opacity-50"
+								: ""
 						}`}
 					>
-						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
+						{!ENABLE_PURCHASE
+							? "Purchases Disabled"
+							: isCreatingIntent || isResolvingCheckout
+								? "Processing..."
+								: "Subscribe Now"}
 					</button>
 				</div>
 
