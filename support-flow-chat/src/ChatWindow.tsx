@@ -2,6 +2,7 @@ import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typogr
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
+import { envConfig } from "@/configs/env";
 
 export interface ChatWindowProps {
 	agentId: string;
@@ -35,27 +36,56 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 	);
 };
 
-export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
+export default function ChatWindow({ agentId, agentName: initialAgentName }: ChatWindowProps) {
 	const [inputValue, setInputValue] = useState(DEFAULT_CHAT_INPUT);
 	const [isLoading, setIsLoading] = useState(true);
+	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
-	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
+	const heading = useMemo(
+		() => dynamicAgentName || initialAgentName || "AI Support Agent",
+		[dynamicAgentName, initialAgentName]
+	);
+
+	const { messages, isSending, sendMessage } = useAgentChatSession({
 		agentId,
-		agentName,
-		initialAssistantText: `You're chatting with ${agentName || "our support Agent"}. Ask anything to get started.`,
+		agentName: heading,
+		initialAssistantText: `You're chatting with ${heading}. Ask anything to get started.`,
 	});
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
-		// Simulate initial load or wait for session readiness if needed
-		// For now, we just show it briefly to visually confirm "loading" behavior as requested
-		const timer = setTimeout(() => {
-			setIsLoading(false);
-			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
-		}, 800);
-		return () => clearTimeout(timer);
-	}, []);
+		let cancelled = false;
+
+		const fetchName = async () => {
+			if (!agentId) {
+				if (!cancelled) setIsLoading(false);
+				return;
+			}
+			try {
+				const r = await fetch(`${envConfig.API_BASE_URL}public/agents/${agentId}/name`);
+				if (r.ok) {
+					const json = await r.json();
+					if (json.success && json.data?.name) {
+						if (!cancelled) setDynamicAgentName(json.data.name);
+					}
+				}
+			} catch (e) {
+				console.warn("Failed to fetch agent name", e);
+			} finally {
+				if (!cancelled) {
+					setIsLoading(false);
+					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				}
+			}
+		};
+
+		fetchName();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [agentId]);
 
 	useEffect(() => {
 		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,8 +93,6 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 		}
 	}, [messages, isSending, isLoading]);
-
-	const heading = useMemo(() => agentName || "AI Support Agent", [agentName]);
 
 	const lastMessage = messages[messages.length - 1];
 	const isTransferredToHuman = lastMessage?.meta?.transfer_to_human === true;
@@ -87,11 +115,6 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 		} catch {
 			// error already surfaced inside the chat list
 		}
-	};
-
-	const handleReset = () => {
-		resetSession();
-		setInputValue(DEFAULT_CHAT_INPUT);
 	};
 
 	if (isLoading) {
@@ -142,13 +165,7 @@ export default function ChatWindow({ agentId, agentName }: ChatWindowProps) {
 					<Typography variant="h6" fontWeight={600}>
 						{heading}
 					</Typography>
-					<Typography variant="body2" color="primary.contrastText">
-						Ask anything to experience your support flow.
-					</Typography>
 				</div>
-				<Button variant="outlined" color="inherit" size="small" onClick={handleReset}>
-					Reset
-				</Button>
 			</Box>
 
 			<Divider />
