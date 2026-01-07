@@ -165,9 +165,6 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<Typography variant="h6" fontWeight={600}>
 						{heading}
 					</Typography>
-					<Typography variant="body2" color="primary.contrastText">
-						Ask anything to experience your support flow.
-					</Typography>
 				</div>
 			</Box>
 
