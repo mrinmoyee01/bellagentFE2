@@ -171,3 +171,15 @@ export async function fetchCustomizeChat(agentId: string): Promise<CustomizeChat
 	if (!json?.success || !json?.data?.config) return null;
 	return json.data.config;
 }
+
+export async function getAgentName(agentId: string): Promise<string | null> {
+	try {
+		const r = await fetch(apiUrl(`/public/agents/${agentId}/name`));
+		if (!r.ok) return null;
+		const json = await r.json();
+		return json.success ? json.data.name : null;
+	} catch (e) {
+		console.warn("getAgentName failed:", e);
+		return null;
+	}
+}

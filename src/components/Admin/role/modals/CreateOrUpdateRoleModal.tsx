@@ -382,7 +382,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 										</div>
 
 										{hasAnySelected && (
-											<div className="ml-4 space-y-2 border-l-2 border-gray-200 dark:border-neutral-600 pl-3">
+											<div className="flex flex-wrap gap-2.5 ml-4 border-l-2 border-gray-200 dark:border-neutral-600 pl-3">
 												{group.viewPermission && (
 													<FormControlLabel
 														control={
