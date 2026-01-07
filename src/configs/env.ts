@@ -44,7 +44,7 @@ export const getBillingCancelUrl = () =>
 		"Payment failed. Please try again."
 	)}`;
 export const getDashboardBillingCancelUrl = () =>
-	`${envConfig.CURRENT_URL}/dashboard/subscription-plans?payment_status=failed&message=${encodeURIComponent(
+	`${envConfig.CURRENT_URL}/dashboard/profile?tab=Plan&payment_status=failed&message=${encodeURIComponent(
 		"Payment failed. Please try again."
 	)}`;
 
