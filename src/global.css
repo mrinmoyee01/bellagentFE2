@@ -1518,7 +1518,16 @@ textarea.field {
 .agent-create-header {
 	@apply flex flex-col items-center mb-15;
 	h2 {
-		@apply block text-center text-gray-900 dark:text-white text-[30px] md:text-[32px] lg:text-[36px] leading-[40px] md:leading-[42px] lg:leading-[44px] font-semibold;
+		@apply block text-center text-gray-900 dark:text-white 
+		text-[26px] 
+		leading-[36px]
+		sm:text-[30px] 
+		sm:leading-[40px] 
+		md:text-[32px] 
+		md:leading-[42px] 
+		lg:text-[36px] 
+		lg:leading-[44px] 
+		font-semibold;
 		span {
 			@apply font-normal;
 		}
@@ -1542,7 +1551,7 @@ textarea.field {
 	}
 }
 .agent-border-box {
-	@apply flex flex-col border-2 border-gray-200 dark:border-gray-500 rounded-2xl px-4 py-6 lg:p-6 xl:p-8 items-center min-h-full;
+	@apply flex flex-col border-2 border-[var(--brand-500)] dark:border-[#9482FF] rounded-2xl px-4 py-6 lg:p-6 xl:p-8 items-center min-h-full;
 	.ico {
 		@apply inline-flex justify-center items-center w-[46px] h-[46px] rounded-full bg-[var(--brand-50)] dark:bg-[var(--brand-50)]/5;
 		img {
@@ -1569,6 +1578,9 @@ textarea.field {
 				@apply h-6 w-auto;
 			}
 		}
+	}
+	&.coming-soon {
+		@apply border-gray-200 dark:border-[#373A41] opacity-60 cursor-not-allowed relative before:absolute before:top-0 before:left-0 before:w-full before:h-full before:z-1 before:rounded-2xl;
 	}
 }
 
