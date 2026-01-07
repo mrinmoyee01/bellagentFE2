@@ -30,6 +30,7 @@ export default function AddExtraAgentModal({
 	const [qty, setQty] = useState(1);
 
 	const totalCost = useMemo(() => qty * PRICE_PER_AGENT, [qty]);
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
 
 	return (
 		<Dialog
@@ -111,9 +112,14 @@ export default function AddExtraAgentModal({
 			Contact Sales
 			</button> */}
 					<button
-						disabled={isPurchasing || isRedirecting}
-						className={`site-btn ${isPurchasing ? "disabled" : ""}`}
-						onClick={() => onCheckout(qty)}
+						disabled={!ENABLE_PURCHASE || isPurchasing || isRedirecting}
+						className={`site-btn ${
+							!ENABLE_PURCHASE || isPurchasing || isRedirecting ? "opacity-50 !cursor-not-allowed" : ""
+						}`}
+						onClick={() => {
+							if (!ENABLE_PURCHASE) return;
+							onCheckout(qty);
+						}}
 					>
 						{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
 					</button>
