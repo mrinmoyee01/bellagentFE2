@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Box, Dialog, DialogContent } from "@mui/material";
+import { Box, Dialog, DialogContent, Tooltip } from "@mui/material";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -51,6 +51,21 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 			toast.error("Copy failed — please copy manually");
 		}
 	};
+
+	const EMBED_TOOLTIP_CONTENT = (
+		<div className="max-w-[320px] text-sm leading-5">
+			<p className="font-semibold mb-2">How to embed the chat widget</p>
+			<ol className="list-decimal pl-4 space-y-1">
+				<li>Copy the embed code from the “Chat Widget” section.</li>
+				<li>
+					Paste it just before the closing <code>&lt;/body&gt;</code> tag.
+				</li>
+				<li>Works with HTML, React, Next.js, and other frameworks.</li>
+				<li>Reload the page to see the widget.</li>
+				<li>Use the share link to test or preview the experience.</li>
+			</ol>
+		</div>
+	);
 
 	return (
 		<Dialog
@@ -109,6 +124,11 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 									className="h-5 w-auto absolute top-0.5 left-0"
 								/>{" "}
 								Chat Widget
+								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
+									<button className="icon-btn sm">
+										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									</button>
+								</Tooltip>
 							</h3>
 							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
 								Embed your agent as a chat widget on any landing page

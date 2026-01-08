@@ -5,10 +5,11 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	// IconButton,
+	IconButton,
 	MenuItem,
 	TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -940,14 +941,23 @@ export default function DeterministicStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 
 			<DialogContent>
