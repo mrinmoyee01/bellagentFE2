@@ -27,7 +27,7 @@ export const signInWithGoogle = async () => {
 		provider: "google",
 		options: {
 			// Make sure this URL matches one of your “Authorized redirect URLs” in Supabase console
-			redirectTo: `${envConfig.CURRENT_URL}auth/verify-email`,
+			redirectTo: `${envConfig.CURRENT_URL}/auth/verify-email`,
 		},
 	});
 	return { data, error };
