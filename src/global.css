@@ -1386,6 +1386,9 @@ button {
 	dark:text-gray-200 dark:border-gray-500 dark:[&>img]:brightness-0 dark:[&>img]:invert dark:[&>img]:opacity-80 dark:hover:opacity-100;
 	&.v2 {
 		@apply bg-white hover:bg-[var(--brand-500)] dark:bg-[var(--gray-800)] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
+		&.view-only {
+			@apply hover:bg-white dark:hover:bg-[var(--gray-800)] hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:[&_img]:filter-none cursor-default;
+		}
 	}
 }
 .site-btn.border-btn.danger,

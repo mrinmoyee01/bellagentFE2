@@ -485,7 +485,7 @@ const AddAiAgentInitializationPage = () => {
 						<div className="flex flex-col items-center gap-2">
 							<span className="text-sm text-gray-700 dark:text-gray-100 mb-3">Preview of agent</span>
 							<div
-								className="new-user-circle w-[122px] h-[122px]"
+								className="new-user-circle w-[122px] h-[122px] "
 								style={{
 									backgroundColor: selectedColor
 										? selectedColor
@@ -493,7 +493,7 @@ const AddAiAgentInitializationPage = () => {
 											? "transparent"
 											: "#F4F4F5", // subtle neutral background for first time
 									// borderColor: selectedColor ? selectedColor : "#D1D5DB",
-									color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
+									color: selectedColor ? "#181d27" : "#6B7280", // white text for colored, gray for neutral
 								}}
 							>
 								{selectedColor ? (
