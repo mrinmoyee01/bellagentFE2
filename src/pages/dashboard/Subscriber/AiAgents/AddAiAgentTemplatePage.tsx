@@ -10,6 +10,8 @@ import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
+import { UserCheck } from "lucide-react";
+
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
 	const { canCreate, used, limit, subscription } = useAgentCreationAllowance();
@@ -81,37 +83,57 @@ const AddAiAgentTemplatePage = () => {
 						<Fragment key={t.id}>
 							<div className="agent-create-colm">
 								<div className="agent-border-box">
-									<span className="ico">
-										<img src="/images/icons/inbound-icon.svg" alt="" />
-									</span>
-									<h3>{t.name}</h3>
-									<span className="desc">{t.description}</span>
-									<div className="btns">
-										<button
-											onClick={() => handleSelectTemplate(t)}
-											type="button"
-											className="site-btn border-btn gray"
-										>
-											Select Flow
-										</button>
+									<div className="agent-box-c">
+										<span className="ico">
+											{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
+											<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+										</span>
+										<h3>{t.name}</h3>
+										<span className="desc">{t.description}</span>
+										<div className="btns">
+											<button
+												onClick={() => handleSelectTemplate(t)}
+												type="button"
+												className="site-btn border-btn gray"
+											>
+												Use Framework
+											</button>
+										</div>
 									</div>
-									<span className="integrates">Integrates with</span>
-									<div className="integrate-logos">
-										<span className="logo-ico">
-											<img src="/images/icons/hubspot-logo-icon.svg" alt="" />
-										</span>
-										<span className="logo-ico">
-											<img src="/images/icons/salesforce.svg" alt="" />
-										</span>
-										<span className="logo-ico">
-											<img src="/images/icons/zoho-CRM.svg" alt="" />
-										</span>
-										<span className="logo-ico">
-											<img src="/images/icons/pipedrive.svg" alt="" />
-										</span>
-										<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-											<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-										</button>
+
+									<div className="integrates-box">
+										<span className="integrates">Integrates with</span>
+										<div className="integrate-logos">
+											<span className="logo-ico">
+												<img
+													src="/images/icons/hubspot-logo-icon.svg"
+													alt=""
+													className="h-4.5"
+												/>
+											</span>
+											<span className="logo-ico">
+												<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
+											</span>
+											<span className="logo-ico">
+												<img src="/images/icons/zoho.svg" alt="" className="h-3" />
+											</span>
+											<span className="logo-ico">
+												<img
+													src="/images/icons/pipedrive-icon.svg"
+													alt=""
+													className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
+												/>
+											</span>
+											<span className="logo-ico">
+												<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
+											</span>
+											<span className="logo-ico">
+												<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
+											</span>
+											{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+												<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
+											</button> */}
+										</div>
 									</div>
 								</div>
 							</div>
@@ -119,105 +141,157 @@ const AddAiAgentTemplatePage = () => {
 					))}
 
 				<div className="agent-create-colm">
-					{/* <div className="agent-border-box">
-						<div className="flex flex-wrap justify-center items-center w-full min-h-[240px] overflow-hidden">
-							<span className="text-gray-200 dark:text-gray-700 text-[28px] leading-[34px] font-bold text-center uppercase transform -rotate-45">
-								Coming Soon..
-							</span>
-						</div>
-					</div> */}
 					<div className="agent-border-box coming-soon">
-						<span className="ico">
-							<img src="/images/icons/inbound-icon.svg" alt="" />
-						</span>
-						<h3>Coming Soon!</h3>
-						<span className="desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</span>
-						<div className="btns">
-							<button type="button" className="site-btn border-btn gray">
-								Select Flow
-							</button>
+						<div className="agent-box-c">
+							<span className="ico">
+								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
+								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+							</span>
+							<h3>Coming Soon!</h3>
+							{/* <span className="desc">{t.description}</span> */}
+							{/* <div className="btns !mt-4">
+								<button
+									type="button"
+									className="site-btn border-btn gray"
+								>
+									Use Framework
+								</button>
+							</div> */}
 						</div>
-						<span className="integrates">Integrates with</span>
-						<div className="integrate-logos">
-							<span className="logo-ico">
-								<img src="/images/icons/hubspot-logo-icon.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/salesforce.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/zoho-CRM.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/pipedrive.svg" alt="" />
-							</span>
-							<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-								<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-							</button>
+
+						<div className="integrates-box">
+							<span className="integrates">Integrates with</span>
+							<div className="integrate-logos">
+								<span className="logo-ico">
+									<img src="/images/icons/hubspot-logo-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/zoho.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img
+										src="/images/icons/pipedrive-icon.svg"
+										alt=""
+										className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
+									/>
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
+								</span>
+								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
+								</button> */}
+							</div>
 						</div>
 					</div>
 				</div>
+
 				<div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
-						<span className="ico">
-							<img src="/images/icons/inbound-icon.svg" alt="" />
-						</span>
-						<h3>Coming Soon!</h3>
-						<span className="desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</span>
-						<div className="btns">
-							<button type="button" className="site-btn border-btn gray">
-								Select Flow
-							</button>
+						<div className="agent-box-c">
+							<span className="ico">
+								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
+								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+							</span>
+							<h3>Coming Soon!</h3>
+							{/* <span className="desc">{t.description}</span> */}
+							{/* <div className="btns !mt-4">
+								<button
+									type="button"
+									className="site-btn border-btn gray"
+								>
+									Use Framework
+								</button>
+							</div> */}
 						</div>
-						<span className="integrates">Integrates with</span>
-						<div className="integrate-logos">
-							<span className="logo-ico">
-								<img src="/images/icons/hubspot-logo-icon.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/salesforce.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/zoho-CRM.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/pipedrive.svg" alt="" />
-							</span>
-							<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-								<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-							</button>
+
+						<div className="integrates-box">
+							<span className="integrates">Integrates with</span>
+							<div className="integrate-logos">
+								<span className="logo-ico">
+									<img src="/images/icons/hubspot-logo-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/zoho.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img
+										src="/images/icons/pipedrive-icon.svg"
+										alt=""
+										className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
+									/>
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
+								</span>
+								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
+								</button> */}
+							</div>
 						</div>
 					</div>
 				</div>
+
 				<div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
-						<span className="ico">
-							<img src="/images/icons/inbound-icon.svg" alt="" />
-						</span>
-						<h3>Coming Soon!</h3>
-						<span className="desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do.</span>
-						<div className="btns">
-							<button type="button" className="site-btn border-btn gray">
-								Select Flow
-							</button>
+						<div className="agent-box-c">
+							<span className="ico">
+								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
+								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+							</span>
+							<h3>Coming Soon!</h3>
+							{/* <span className="desc">{t.description}</span> */}
+							{/* <div className="btns !mt-4">
+								<button
+									type="button"
+									className="site-btn border-btn gray"
+								>
+									Use Framework
+								</button>
+							</div> */}
 						</div>
-						<span className="integrates">Integrates with</span>
-						<div className="integrate-logos">
-							<span className="logo-ico">
-								<img src="/images/icons/hubspot-logo-icon.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/salesforce.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/zoho-CRM.svg" alt="" />
-							</span>
-							<span className="logo-ico">
-								<img src="/images/icons/pipedrive.svg" alt="" />
-							</span>
-							<button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-								<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-							</button>
+
+						<div className="integrates-box">
+							<span className="integrates">Integrates with</span>
+							<div className="integrate-logos">
+								<span className="logo-ico">
+									<img src="/images/icons/hubspot-logo-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/zoho.svg" alt="" className="h-3" />
+								</span>
+								<span className="logo-ico">
+									<img
+										src="/images/icons/pipedrive-icon.svg"
+										alt=""
+										className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
+									/>
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
+								</span>
+								<span className="logo-ico">
+									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
+								</span>
+								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
+									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
+								</button> */}
+							</div>
 						</div>
 					</div>
 				</div>
