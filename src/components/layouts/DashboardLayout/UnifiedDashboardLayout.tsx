@@ -572,7 +572,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<button
 													key={text}
 													onClick={() => {
-														if (text === "Admin" && !isBusinessPlan) {
+														if (
+															text === "Admin" &&
+															!isBusinessPlan &&
+															user?.roleWithPermission?.slug === "subscriber"
+														) {
 															setShowBusinessGate(true);
 															return;
 														}
