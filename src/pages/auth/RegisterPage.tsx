@@ -92,7 +92,7 @@ const registerSchema = z.object({
 			.min(8, "Password must be at least 8 characters")
 			.regex(
 				/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
-				"Password must contain lowercase, uppercase, number & special char"
+				"Password must contain a lowercase letter, an uppercase letter, a number, and a special character"
 			)
 	),
 });
