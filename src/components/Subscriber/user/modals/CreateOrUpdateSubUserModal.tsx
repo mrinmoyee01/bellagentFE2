@@ -10,7 +10,6 @@ import {
 } from "@mui/material";
 import React, { useEffect, useMemo, useState } from "react";
 
-import { validatePhoneNumber } from "@/utils/phoneValidation"; // ✅ imported helper
 import type { CreateSubUserRequest, UpdateSubUserRequest, SubUserRow } from "@/types/userDataTypes";
 
 type RoleSlim = { id: string; name: string; slug?: string };
@@ -29,11 +28,9 @@ interface Props {
 const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, roles, loading, onSave }) => {
 	const isEdit = Boolean(initial?.profileId);
 
+	// Removed phone, phoneError, password states
 	const [fullName, setFullName] = useState("");
 	const [email, setEmail] = useState("");
-	const [phone, setPhone] = useState("");
-	const [phoneError, setPhoneError] = useState("");
-	const [password, setPassword] = useState("");
 	const [roleId, setRoleId] = useState("");
 
 	useEffect(() => {
@@ -41,38 +38,21 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		if (initial) {
 			setFullName(initial.user?.fullName || "");
 			setEmail(initial.user?.email || "");
-			setPhone(initial.user?.phone || "");
-			setPassword("");
+			setEmail(initial.user?.email || "");
 			setRoleId(initial.role?.id ?? "");
-			setPhoneError("");
 		} else {
 			setFullName("");
 			setEmail("");
-			setPhone("");
-			setPassword("");
 			setRoleId("");
-			setPhoneError("");
 		}
 	}, [open, initial?.profileId]);
 
-	// ✅ Use common helper
-	const handlePhoneValidation = (value: string) => {
-		const result = validatePhoneNumber(value);
-		if (!result.isValid) {
-			setPhoneError(result.error || "Invalid phone number");
-			return false;
-		}
-		setPhoneError("");
-		return true;
-	};
+	// Removed handlePhoneValidation
 
 	const canSubmit = useMemo(() => {
-		const phoneValid = handlePhoneValidation(phone);
-		if (isEdit) {
-			return !!fullName && !!email && !!roleId && phoneValid;
-		}
-		return !!fullName && !!email && !!password && !!roleId && phoneValid;
-	}, [isEdit, fullName, email, password, roleId, phone]);
+		// Role is now optional, so we just need name and email
+		return !!fullName && !!email;
+	}, [fullName, email]);
 
 	const handleSubmit = async () => {
 		if (!canSubmit) return;
@@ -82,8 +62,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				id: initial.profileId,
 				fullName: fullName || undefined,
 				email: email || undefined,
-				phone: phone || undefined,
-				roleId: roleId,
+				roleId: roleId || undefined,
 			};
 			await onSave(payload);
 			onClose();
@@ -93,9 +72,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		const payload: CreateSubUserRequest = {
 			fullName,
 			email,
-			password,
-			phone: phone || undefined,
-			roleId: roleId,
+			roleId: roleId || undefined,
 		};
 		await onSave(payload);
 		onClose();
@@ -142,42 +119,11 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 							disabled={isEdit}
 						/>
 					</div>
-					{!isEdit && (
-						<div>
-							<label htmlFor="" className="field-label">
-								Password
-							</label>
-							<TextField
-								placeholder="Password"
-								type="password"
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-								fullWidth
-								className="field"
-							/>
-						</div>
-					)}
-					<div>
-						<label htmlFor="" className="field-label">
-							Phone (optional)
-						</label>
-						<TextField
-							placeholder="+91 8327285867 / +1 (202) 555-0173"
-							value={phone}
-							onChange={(e) => setPhone(e.target.value)}
-							onBlur={(e) => handlePhoneValidation(e.target.value)} // Validate on blur
-							error={!!phoneError}
-							helperText={
-								phoneError || "Accepted formats: +91 8327285867, +91-9876543210, +1 (202) 555-0173"
-							}
-							fullWidth
-							className="field"
-						/>
-					</div>
+					{/* Removed Password and Phone fields */}
 
-					<FormControl fullWidth required>
-						<label htmlFor="" id="role-label" className="field-label required">
-							Role
+					<FormControl fullWidth>
+						<label htmlFor="" id="role-label" className="field-label">
+							Role (Optional)
 						</label>
 						<Select
 							labelId="role-label"
