@@ -1,4 +1,3 @@
-// import CloseIcon from "@mui/icons-material/Close";
 import {
 	Avatar,
 	Dialog,
@@ -6,11 +5,12 @@ import {
 	DialogTitle,
 	FormControl,
 	FormControlLabel,
-	// IconButton,
+	IconButton,
 	Radio,
 	RadioGroup,
 	TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -299,11 +299,20 @@ export default function DeterministicStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton aria-label="Close" onClick={onClose} size="small">
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
 					<CloseIcon />
-				</IconButton> */}
+				</IconButton>
 			</DialogTitle>
 			<DialogContent>
 				<span className="text-gray-900 dark:text-white">

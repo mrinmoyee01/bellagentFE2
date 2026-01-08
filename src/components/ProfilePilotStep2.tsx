@@ -1,4 +1,5 @@
-import { Avatar, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -357,7 +358,21 @@ export function ProfilepilotStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
+			<DialogTitle className="!text-left relative pr-12">
+				Instruct Agent
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
+			</DialogTitle>
 			<DialogContent>
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
