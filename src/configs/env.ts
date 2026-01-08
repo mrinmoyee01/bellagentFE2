@@ -6,6 +6,16 @@ const stripApiSuffix = (url: string) => url.replace(/\/api$/i, "");
 const rawApiBase = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE).trim();
 const normalizedApiRoot = stripApiSuffix(stripTrailingSlash(rawApiBase)) || DEFAULT_API_BASE;
 
+const normalizeBaseUrl = (url?: string): string => {
+	const trimmedUrl = url?.trim();
+
+	if (!trimmedUrl) {
+		throw new Error("VITE_CURRENT_URL is not defined");
+	}
+
+	return trimmedUrl.endsWith("/") ? trimmedUrl.slice(0, -1) : trimmedUrl;
+};
+
 export const envConfig = {
 	APP_NAME: import.meta.env.VITE_PUBLIC_APP_NAME || "Bellagent",
 	API_BASE_URL: `${normalizedApiRoot}/api/`,
@@ -16,7 +26,7 @@ export const envConfig = {
 	DEBUG: import.meta.env.VITE_DEBUG === "true",
 	ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
 	SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
-	CURRENT_URL: import.meta.env.VITE_CURRENT_URL || "https://app-dev.bellagent.ai",
+	CURRENT_URL: normalizeBaseUrl(import.meta.env.VITE_CURRENT_URL || "https://app-dev.bellagent.ai/"),
 	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
 	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
 	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
