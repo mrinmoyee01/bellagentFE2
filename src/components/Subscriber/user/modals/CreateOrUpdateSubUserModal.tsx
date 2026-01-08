@@ -7,8 +7,12 @@ import {
 	FormControl,
 	Select,
 	MenuItem,
+	FormHelperText,
 } from "@mui/material";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect } from "react";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, Controller, FormProvider } from "react-hook-form";
 
 import type { CreateSubUserRequest, UpdateSubUserRequest, SubUserRow } from "@/types/userDataTypes";
 
@@ -25,44 +29,59 @@ interface Props {
 	) => void | Promise<void>;
 }
 
+// Validation Schema
+const subUserSchema = z.object({
+	fullName: z.string().min(1, "Full name is required"),
+	email: z.string().email("Invalid email address"),
+	roleId: z.string().optional(),
+});
+
+type SubUserFormValues = z.infer<typeof subUserSchema>;
+
 const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, roles, loading, onSave }) => {
 	const isEdit = Boolean(initial?.profileId);
 
-	// Removed phone, phoneError, password states
-	const [fullName, setFullName] = useState("");
-	const [email, setEmail] = useState("");
-	const [roleId, setRoleId] = useState("");
+	const methods = useForm<SubUserFormValues>({
+		resolver: zodResolver(subUserSchema),
+		defaultValues: {
+			fullName: "",
+			email: "",
+			roleId: "",
+		},
+	});
+
+	const {
+		control,
+		handleSubmit,
+		reset,
+		formState: { isValid, errors },
+	} = methods;
 
 	useEffect(() => {
-		if (!open) return;
-		if (initial) {
-			setFullName(initial.user?.fullName || "");
-			setEmail(initial.user?.email || "");
-			setEmail(initial.user?.email || "");
-			setRoleId(initial.role?.id ?? "");
-		} else {
-			setFullName("");
-			setEmail("");
-			setRoleId("");
+		if (open) {
+			if (initial) {
+				reset({
+					fullName: initial.user?.fullName || "",
+					email: initial.user?.email || "",
+					roleId: initial.role?.id || "",
+				});
+			} else {
+				reset({
+					fullName: "",
+					email: "",
+					roleId: "",
+				});
+			}
 		}
-	}, [open, initial?.profileId]);
+	}, [open, initial, reset]);
 
-	// Removed handlePhoneValidation
-
-	const canSubmit = useMemo(() => {
-		// Role is now optional, so we just need name and email
-		return !!fullName && !!email;
-	}, [fullName, email]);
-
-	const handleSubmit = async () => {
-		if (!canSubmit) return;
-
+	const onSubmit = async (data: SubUserFormValues) => {
 		if (isEdit && initial) {
 			const payload: UpdateSubUserRequest & { id: string } = {
 				id: initial.profileId,
-				fullName: fullName || undefined,
-				email: email || undefined,
-				roleId: roleId || undefined,
+				fullName: data.fullName,
+				email: data.email,
+				roleId: data.roleId || undefined,
 			};
 			await onSave(payload);
 			onClose();
@@ -70,9 +89,9 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 		}
 
 		const payload: CreateSubUserRequest = {
-			fullName,
-			email,
-			roleId: roleId || undefined,
+			fullName: data.fullName,
+			email: data.email,
+			roleId: data.roleId || undefined,
 		};
 		await onSave(payload);
 		onClose();
@@ -92,65 +111,96 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			}}
 		>
 			<DialogTitle>{isEdit ? "Update Member" : "Invite Member"}</DialogTitle>
-			<DialogContent dividers>
-				<div className="grid grid-cols-1 gap-4 py-1">
-					<div>
-						<label htmlFor="" className="field-label">
-							Full name
-						</label>
-						<TextField
-							placeholder="Full name"
-							value={fullName}
-							onChange={(e) => setFullName(e.target.value)}
-							fullWidth
-							className="field"
-						/>
-					</div>
-					<div>
-						<label htmlFor="" className="field-label">
-							Email
-						</label>
-						<TextField
-							placeholder="Email"
-							value={email}
-							onChange={(e) => setEmail(e.target.value)}
-							fullWidth
-							className="field"
-							disabled={isEdit}
-						/>
-					</div>
-					{/* Removed Password and Phone fields */}
+			<FormProvider {...methods}>
+				<form onSubmit={handleSubmit(onSubmit)}>
+					<DialogContent dividers>
+						<div className="grid grid-cols-1 gap-4 py-1">
+							<div>
+								<label htmlFor="fullName" className="field-label required">
+									Full name
+								</label>
+								<Controller
+									name="fullName"
+									control={control}
+									render={({ field }) => (
+										<TextField
+											{...field}
+											placeholder="Full name"
+											fullWidth
+											className="field"
+											error={!!errors.fullName}
+											helperText={errors.fullName?.message}
+										/>
+									)}
+								/>
+							</div>
+							<div>
+								<label htmlFor="email" className="field-label required">
+									Email
+								</label>
+								<Controller
+									name="email"
+									control={control}
+									render={({ field }) => (
+										<TextField
+											{...field}
+											placeholder="Email"
+											fullWidth
+											className="field"
+											disabled={isEdit}
+											error={!!errors.email}
+											helperText={errors.email?.message}
+										/>
+									)}
+								/>
+							</div>
 
-					<FormControl fullWidth>
-						<label htmlFor="" id="role-label" className="field-label">
-							Role (Optional)
-						</label>
-						<Select
-							labelId="role-label"
-							// label="Role"
-							value={roleId}
-							onChange={(e) => setRoleId(String(e.target.value))}
-							className="field"
-						>
-							{roles.map((r) => (
-								<MenuItem key={r.id} value={r.id}>
-									{r.name}
-								</MenuItem>
-							))}
-						</Select>
-					</FormControl>
-				</div>
-			</DialogContent>
-			<DialogActions className="!px-6 !py-3">
-				<div className="flex flex-wrap gap-3 justify-between items-center w-full">
-					<button className="cancel-btn" onClick={onClose} disabled={!!loading}>
-						Cancel
-					</button>
-					<button className="site-btn" onClick={handleSubmit} disabled={!canSubmit || !!loading}>
-						{loading ? "Saving…" : "Save"}
-					</button>
-				</div>
-			</DialogActions>
+							{/* Removed Password and Phone fields */}
+
+							<div>
+								<label htmlFor="role-label" className="field-label">
+									Role (Optional)
+								</label>
+								<FormControl fullWidth error={!!errors.roleId}>
+									<Controller
+										name="roleId"
+										control={control}
+										render={({ field }) => (
+											<Select
+												{...field}
+												labelId="role-label"
+												displayEmpty
+												className="field"
+												value={field.value || ""}
+											>
+												<MenuItem value="">
+													<em>None</em>
+												</MenuItem>
+												{roles.map((r) => (
+													<MenuItem key={r.id} value={r.id}>
+														{r.name}
+													</MenuItem>
+												))}
+											</Select>
+										)}
+									/>
+									{errors.roleId && <FormHelperText>{errors.roleId.message}</FormHelperText>}
+								</FormControl>
+							</div>
+						</div>
+					</DialogContent>
+					<DialogActions className="!px-6 !py-3">
+						<div className="flex flex-wrap gap-3 justify-between items-center w-full">
+							<button type="button" className="cancel-btn" onClick={onClose} disabled={!!loading}>
+								Cancel
+							</button>
+							<button type="submit" className="site-btn" disabled={!isValid || !!loading}>
+								{loading ? "Saving…" : "Save"}
+							</button>
+						</div>
+					</DialogActions>
+				</form>
+			</FormProvider>
 		</Dialog>
 	);
 };
