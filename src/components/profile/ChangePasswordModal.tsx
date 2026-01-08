@@ -30,10 +30,10 @@ const PasswordSchema = z
 		newPassword: z
 			.string()
 			.min(8, "Password must be at least 8 characters")
-			.regex(/(?=.*[a-z])/, "Must contain at least one lowercase letter")
-			.regex(/(?=.*[A-Z])/, "Must contain at least one uppercase letter")
-			.regex(/(?=.*\d)/, "Must contain at least one number")
-			.regex(/(?=.*[@$!%*?&])/, "Must contain at least one special character (@$!%*?&)"),
+			.regex(
+				/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
+				"Password must contain a lowercase letter, an uppercase letter, a number, and a special character"
+			),
 		confirmPassword: z.string().min(1, "Please confirm your new password"),
 	})
 	.refine((v) => v.newPassword === v.confirmPassword, {
@@ -251,8 +251,8 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
 							error={errors.newPassword?.message}
 							helperText={
 								<Typography variant="caption" component="span">
-									Password must contain at least 8 characters, including uppercase, lowercase, number,
-									and special character (@$!%*?&).
+									Password must contain a lowercase letter, an uppercase letter, a number, and a
+									special character.
 								</Typography>
 							}
 							autoComplete="new-password"
