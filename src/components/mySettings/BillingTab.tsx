@@ -53,8 +53,8 @@ const BillingTab = () => {
 			<div className="mt-6">
 				{/* RENEWAL DATE SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full lg:w-[180px] xl:w-[280px] pt-3 pb-3 lg:pb-0">
-						<label className="field-label sm:!mb-0">Renewel Date</label>
+					<div className="flex flex-col justify-center w-full lg:w-[180px] xl:w-[280px] lg:pt-3">
+						<label className="field-label lg:!mb-0">Renewel Date</label>
 					</div>
 					<div className="flex flex-col gap-4 w-full xl:flex-1 lg:w-[calc(100%-180px)] xl:w-[calc(100%-280px)] lg:pl-6">
 						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full">
@@ -135,8 +135,8 @@ const BillingTab = () => {
 
 				{/* INVOICE HISTORY SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-start w-full xl:w-[280px] pt-3 pb-3 xl:pb-0">
-						<label className="field-label sm:!mb-0">Invoice History</label>
+					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
+						<label className="field-label xl:!mb-0">Invoice History</label>
 					</div>
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
 						<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">

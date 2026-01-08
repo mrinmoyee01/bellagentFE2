@@ -580,7 +580,7 @@ export default function DeterministicStep3({
 		const isUser = entry.id.startsWith("user-");
 
 		return (
-			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-4" : "justify-start pl-14"}`}>
+			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-14" : "justify-start pl-14"}`}>
 				{!isUser && (
 					<Avatar
 						src="/images/bellagent-logo-icon2.svg"
@@ -589,7 +589,10 @@ export default function DeterministicStep3({
 					/>
 				)}
 
-				<div className="message-area max-w-[80%]">
+				<div className="message-area">
+					<div className="message-top">
+						<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+					</div>
 					<div className={`message-box ${isUser ? "user" : "ai"} w-full`}>
 						<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
 					</div>
@@ -685,7 +688,7 @@ export default function DeterministicStep3({
 						{!factorsLocked && (
 							<button
 								type="button"
-								className="site-btn border-btn gray"
+								className="site-btn border-btn gray v2"
 								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
 								disabled={isInitialLoading || isSavingFactors}
 							>
@@ -700,7 +703,7 @@ export default function DeterministicStep3({
 
 	const renderComparisonTables = (side: "ai" | "user" = "ai", key: number) => (
 		<div
-			className={`chat-list ${side === "user" ? "justify-end pr-4" : "justify-start pl-14"}`}
+			className={`chat-list ${side === "user" ? "justify-end pr-14" : "justify-start pl-14"}`}
 			key={`comparison-table-${key}`}
 			// ref={comparisonRef}
 		>
@@ -714,12 +717,12 @@ export default function DeterministicStep3({
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
-						<div>
+						{/* <div>
 							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
 							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
-						</div>
+						</div> */}
 						{editingExamples ? (
 							<span className="text-sm text-brand-700 dark:text-[var(--brand-500)] font-medium">
 								Editing examples
@@ -729,7 +732,8 @@ export default function DeterministicStep3({
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-								Strong qualified lead
+								{/* Strong qualified lead */}
+								Score 100
 							</span>
 							<div className="space-y-3">
 								{strongFields.map((field, index) => (
@@ -760,7 +764,8 @@ export default function DeterministicStep3({
 						</div>
 						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-								Poor-fit lead
+								{/* Poor-fit lead */}
+								Score 10
 							</span>
 							<div className="space-y-3">
 								{poorFields.map((field, index) => (
@@ -821,7 +826,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn"
+								className="site-btn border-btn gray v2 w-full"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
@@ -934,7 +939,7 @@ export default function DeterministicStep3({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
-				Qualification Framework
+				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
@@ -984,6 +989,26 @@ export default function DeterministicStep3({
 						</div>
 					</div>
 				</div>
+				{/* {(canProceed || isView || !hideAdjustRegenerate) && (
+					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button
+							type="button"
+							className="site-btn"
+							disabled={isProcessingChoice}
+							aria-disabled={!canProceed}
+							onClick={() => {
+								if (isView) {
+									onNextStep();
+									return;
+								}
+								setSelectedOption(3);
+								void submitFinal();
+							}}
+						>
+							{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+						</button>
+					</div>
+				)} */}
 			</DialogContent>
 		</Dialog>
 	);

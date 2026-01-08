@@ -119,7 +119,7 @@ const HelpCenterPage = () => {
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
 				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">
 					Help Center
-					<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
+					<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
 						{helpCenterPermissions.canManage
 							? "Submit and manage your support tickets and get help from our team."
 							: "View your support tickets and track their progress."}
@@ -138,11 +138,24 @@ const HelpCenterPage = () => {
 				</div>
 			</div>
 
+			<div className="block bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 text-gray-900 dark:text-gray-200 text-md leading-[20px]">
+				<span className="block font-semibold mb-1 text-md leading-[22px]">
+					Have a question or need help with your ticket?
+				</span>
+				You can raise a ticket or ask any support related questions by emailing us at{" "}
+				<a
+					href="mailto:contactus@bellagent.ai"
+					className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold"
+				>
+					contactus@bellagent.ai
+				</a>
+			</div>
+
 			{/* Help Center Statistics */}
-			<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+			<div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
 					<div className="flex items-center">
-						<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+						<div className="p-1.5 sm:p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
 							<svg
 								className="w-5 h-5 text-blue-600 dark:text-blue-400"
 								fill="none"
@@ -157,16 +170,16 @@ const HelpCenterPage = () => {
 								/>
 							</svg>
 						</div>
-						<div className="ml-4">
+						<div className="ml-2 sm:ml-4">
 							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
 							<p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
 						</div>
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
 					<div className="flex items-center">
-						<div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
+						<div className="p-1.5 sm:p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
 							<svg
 								className="w-5 h-5 text-green-600 dark:text-green-400"
 								fill="none"
@@ -181,7 +194,7 @@ const HelpCenterPage = () => {
 								/>
 							</svg>
 						</div>
-						<div className="ml-4">
+						<div className="ml-2 sm:ml-4">
 							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Resolved</p>
 							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
 								{helps.filter((h) => h.status === "resolved").length}
@@ -190,9 +203,9 @@ const HelpCenterPage = () => {
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
 					<div className="flex items-center">
-						<div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
+						<div className="p-1.5 sm:p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
 							<svg
 								className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
 								fill="none"
@@ -207,7 +220,7 @@ const HelpCenterPage = () => {
 								/>
 							</svg>
 						</div>
-						<div className="ml-4">
+						<div className="ml-2 sm:ml-4">
 							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">In Progress</p>
 							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
 								{helps.filter((h) => h.status === "inprogress").length}
@@ -216,9 +229,9 @@ const HelpCenterPage = () => {
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
 					<div className="flex items-center">
-						<div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
+						<div className="p-1.5 sm:p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
 							<svg
 								className="w-5 h-5 text-purple-600 dark:text-purple-400"
 								fill="none"
@@ -233,7 +246,7 @@ const HelpCenterPage = () => {
 								/>
 							</svg>
 						</div>
-						<div className="ml-4">
+						<div className="ml-2 sm:ml-4">
 							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
 							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
 								{helps.filter((h) => h.status === "open").length}
@@ -247,8 +260,8 @@ const HelpCenterPage = () => {
 				<Table>
 					<TableHead>
 						<TableRow>
-							<TableCell className="whitespace-nowrap">Sr No.</TableCell>
-							<TableCell className="whitespace-nowrap">Ticket ID</TableCell>
+							<TableCell className="whitespace-nowrap">Number</TableCell>
+							{/* <TableCell className="whitespace-nowrap">Ticket ID</TableCell> */}
 							<TableCell>Subject</TableCell>
 							<TableCell>Status</TableCell>
 							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
@@ -278,9 +291,9 @@ const HelpCenterPage = () => {
 							helps.map((help, index) => (
 								<TableRow key={help.id}>
 									<TableCell>{index + 1}</TableCell>
-									<TableCell>
+									{/* <TableCell>
 										<span className="block min-w-[160px]">{help.id}</span>
-									</TableCell>
+									</TableCell> */}
 									<TableCell>
 										<span className="block min-w-[160px]">{help.subject}</span>
 									</TableCell>
@@ -296,9 +309,9 @@ const HelpCenterPage = () => {
 										/>
 									</TableCell>
 									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell>
+									<TableCell align="center">
 										<button
-											className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											className="flex justify-center items-center w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 											onClick={(e) => handleMenuClick(e, help.id)}
 											aria-controls={menuOpen ? "basic-menu" : undefined}
 											aria-haspopup="true"
@@ -331,7 +344,7 @@ const HelpCenterPage = () => {
 						to={`/dashboard/help-center/chat/${selectedHelpId}`}
 						onClick={handleMenuClose}
 					>
-						View Chat
+						View Ticket
 					</MenuItem>
 				)}
 			</Menu>

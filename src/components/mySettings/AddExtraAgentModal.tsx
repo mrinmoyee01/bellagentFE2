@@ -2,15 +2,22 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useState, useMemo } from "react";
 import { X } from "lucide-react";
 
+// interface Pricing {
+// 	cadence: string;
+// 	currency: string;
+// 	pricingText: string;
+// 	discountPercent?: number | null;
+// }
 interface ExtraAgentModalProps {
 	open: boolean;
 	onClose: () => void;
 	onCheckout: (qty: number) => void;
 	isPurchasing: boolean;
 	isRedirecting: boolean;
+	// pricing: Pricing | null;
 }
 
-const PRICE_PER_AGENT = 27; // $27/month per additional agent
+const PRICE_PER_AGENT = 49; // $27/month per additional agent
 
 export default function AddExtraAgentModal({
 	open,
@@ -18,6 +25,7 @@ export default function AddExtraAgentModal({
 	onCheckout,
 	isPurchasing,
 	isRedirecting,
+	// pricing,
 }: ExtraAgentModalProps) {
 	const [qty, setQty] = useState(1);
 
@@ -50,12 +58,12 @@ export default function AddExtraAgentModal({
 
 			<DialogContent className="space-y-5 text-gray-700 dark:text-gray-100">
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
-					Unlock additional capacity by adding another agent to your workspace. Perfect for growing teams,
-					expanded coverage, or scaling up support and operations.
+					Unlock additional capacity by adding another agent to your Bellagent Studio. Perfect for growing
+					teams, expanded coverage, or scaling up support and operations.
 				</p>
 
 				<p className="text-sm leading-5 text-gray-600 dark:text-gray-200">
-					You will be charged $27 per agent per month.
+					You will be charged $49 per agent per month.
 				</p>
 
 				{/* Quantity + Price */}
@@ -67,6 +75,7 @@ export default function AddExtraAgentModal({
 							type="number"
 							min={1}
 							value={qty}
+							disabled
 							onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
 							className="field"
 						/>

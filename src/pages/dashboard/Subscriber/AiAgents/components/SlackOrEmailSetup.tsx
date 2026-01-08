@@ -211,7 +211,17 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 	};
 
 	return (
-		<Dialog open={open} onClose={handleDialogClose} fullWidth maxWidth="md">
+		<Dialog
+			open={open}
+			onClose={handleDialogClose}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
+		>
 			<DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pr: 2 }}>
 				Configure Email or Slack
 				{activeTab === "slack" && (
@@ -222,7 +232,7 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 					</Tooltip>
 				)}
 			</DialogTitle>
-			<DialogContent dividers>
+			<DialogContent>
 				<Tabs
 					value={activeTab}
 					onChange={(_, value) => setActiveTab(value as "email" | "slack")}

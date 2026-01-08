@@ -53,6 +53,7 @@ type FallbackQuestion = { id: number; label: string; question: string };
 type KnowledgeTurn = KnowledgeFlowMessage & {
 	raw_system_msg?: string;
 	msg_2?: string | null;
+	fallback_questions_data?: FallbackQuestion[];
 };
 
 type UploadItem = {
@@ -113,7 +114,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	open,
 	onClose,
 	onNextStep,
-	onSaveForLater,
 	industry,
 	subIndustry,
 	previousData,
@@ -331,28 +331,62 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					raw_system_msg: match.raw_system_msg || turn.system_msg,
 					msg_2: match.msg_2,
 					user_msg: turn.user_msg,
+					// Preserve fallback data from previous local state if exists
+					fallback_questions_data: match.fallback_questions_data,
+				};
+			}
+			// Also preserve if no msg_2 but fallback exists
+			if (match?.fallback_questions_data) {
+				return {
+					...turn,
+					fallback_questions_data: match.fallback_questions_data,
 				};
 			}
 			return turn;
 		});
+
+		// 1. Determine which questions to attach to THIS turn (Display Logic)
+		let questionsToDisplay: FallbackQuestion[] = [];
+		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+			questionsToDisplay = aiResponse.fallback_questions;
+		}
+
+		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
+		// We use either the current response's questions OR the final result's questions.
+		// Note: We do NOT use the cache to populate 'questionsToDisplay' to avoid propagating old questions to new messages.
+		let questionsForCache = fallbackCacheRef.current;
+		if (questionsToDisplay.length > 0) {
+			questionsForCache = questionsToDisplay;
+		} else if (
+			Array.isArray(data?.final_result?.fallback_questions) &&
+			data.final_result.fallback_questions.length > 0
+		) {
+			questionsForCache = data.final_result.fallback_questions;
+		}
+		fallbackCacheRef.current = questionsForCache;
 
 		const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
 		if (combinedMsg) {
 			if (mergedFromPrevious.length) {
 				const lastIdx = mergedFromPrevious.length - 1;
 				const lastTurn = mergedFromPrevious[lastIdx];
+				// Check if we are updating the last turn or adding a new one
 				if ((lastTurn.system_msg || "").trim() === (aiResponse.msg || "").trim()) {
 					mergedFromPrevious[lastIdx] = {
 						...lastTurn,
 						system_msg: combinedMsg,
 						raw_system_msg: aiResponse.msg || lastTurn.system_msg,
 						msg_2: aiResponse.msg_2,
+						// If this response brought fallback questions, attach them here. Otherwise keep existing.
+						fallback_questions_data:
+							questionsToDisplay.length > 0 ? questionsToDisplay : lastTurn.fallback_questions_data,
 					};
 				} else {
 					mergedFromPrevious.push({
 						system_msg: combinedMsg,
 						raw_system_msg: aiResponse.msg || combinedMsg,
 						msg_2: aiResponse.msg_2,
+						fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 					});
 				}
 			} else {
@@ -360,26 +394,24 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					system_msg: combinedMsg,
 					raw_system_msg: aiResponse.msg || combinedMsg,
 					msg_2: aiResponse.msg_2,
+					fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 				});
 			}
 			setLastSystemContext(combinedMsg);
+		} else {
+			// If no new message but we have fallback questions (edge case), attach to last system message
+			if (questionsToDisplay.length > 0 && mergedFromPrevious.length > 0) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				mergedFromPrevious[lastIdx] = {
+					...mergedFromPrevious[lastIdx],
+					fallback_questions_data: questionsToDisplay,
+				};
+			}
 		}
-
-		let nextFallback = fallbackCacheRef.current;
-		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
-			nextFallback = aiResponse.fallback_questions;
-		} else if (
-			Array.isArray(data?.final_result?.fallback_questions) &&
-			data.final_result.fallback_questions.length > 0
-		) {
-			nextFallback = data.final_result.fallback_questions;
-		}
-
-		fallbackCacheRef.current = nextFallback;
 
 		setConversation(mergedFromPrevious);
 		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
-		setFallbackQuestions(nextFallback);
+		setFallbackQuestions(questionsForCache);
 		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
 		setContinueChat(continueValue);
 		setFinalResult(data?.final_result ?? aiResponse.final_result ?? null);
@@ -387,7 +419,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		const hasSavedFallback = mergedFromPrevious.some(
 			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
 		);
-		if (hasSavedFallback || (nextFallback.length > 0 && (continueValue === 1 || fallbackLocked))) {
+		if (hasSavedFallback || (questionsForCache.length > 0 && (continueValue === 1 || fallbackLocked))) {
 			setFallbackLocked(true);
 		}
 	};
@@ -479,12 +511,24 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 
 	const validateFile = (file: File) => {
 		const ext = file.name.split(".").pop()?.toLowerCase();
+
+		// 1. Strict Extension Check
 		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Unsupported file type. Please upload PDF or DOC/DOCX files.`;
+			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
 		}
+
+		// 2. MIME Type Check (Block common non-document types like images)
+		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
+		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
+		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
+			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		}
+
+		// 3. Size Check
 		if (file.size > MAX_FILE_SIZE) {
 			return `${file.name} exceeds the 5MB size limit.`;
 		}
+
 		return null;
 	};
 
@@ -669,13 +713,16 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								: "bg-[var(--brand-600)]";
 
 					return (
-						<div key={file.id} className="message-box shadow-sm border border-gray-200 bg-white">
+						<div
+							key={file.id}
+							className="message-box shadow-sm border !border-gray-200 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900"
+						>
 							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 								<div className="flex flex-col gap-1 w-full">
-									<span className="text-gray-700 text-sm leading-[20px] font-medium !truncate">
+									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
 										{file.name}
 									</span>
-									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600">
+									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
 										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
 											{formatFileSize(file.size)} of {formatFileSize(file.size)}
 										</span>
@@ -706,18 +753,22 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										className="icon-btn absolute -top-1 -right-1"
 										aria-label="Remove file"
 									>
-										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
+										<img
+											src="/images/icons/delete-icon-3.svg"
+											alt=""
+											className="default dark:!brightness-0 dark:!invert dark:opacity-70"
+										/>
 									</button>
 								)}
 							</div>
 							<div className="w-full mt-1.5 relative pr-14 pt-1.5">
-								<div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+								<div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
 									<div
 										className={`${progressColor} h-full rounded-full transition-all duration-300`}
 										style={{ width: `${progress}%` }}
 									/>
 								</div>
-								<span className="absolute top-0 right-0 w-14 text-gray-700 font-sm leading-[20px] font-medium text-right">
+								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 font-sm leading-[20px] font-medium text-right">
 									{`${progress}%`}
 								</span>
 							</div>
@@ -739,8 +790,27 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		);
 	};
 
-	const handleFallbackChange = (index: number, key: "label" | "question", value: string) => {
-		setFallbackQuestions((prev) => prev.map((item, idx) => (idx === index ? { ...item, [key]: value } : item)));
+	const handleFallbackChange = (
+		turnIndex: number,
+		questionIndex: number,
+		key: "label" | "question",
+		value: string
+	) => {
+		setConversation((prev) => {
+			const updated = [...prev];
+			const turn = { ...updated[turnIndex] };
+			if (turn.fallback_questions_data) {
+				const newQuestions = turn.fallback_questions_data.map((q, i) =>
+					i === questionIndex ? { ...q, [key]: value } : q
+				);
+				turn.fallback_questions_data = newQuestions;
+				// Also update global state for consistency if it's the latest
+				setFallbackQuestions(newQuestions);
+				fallbackCacheRef.current = newQuestions;
+			}
+			updated[turnIndex] = turn;
+			return updated;
+		});
 	};
 
 	const handleSaveFallbackQuestions = async () => {
@@ -748,9 +818,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		await sendConversation("save & continue", { includeFallback: true });
 	};
 
-	const visibleConversation = conversation.filter(
-		(turn) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim())
-	);
+	const visibleConversationItems = conversation
+		.map((turn, index) => ({ turn, index }))
+		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
 	const canSend = !isLoading && !uploading && continueChat === 0;
 	const viewMode = continueChat === 1;
 
@@ -802,12 +872,12 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							</div>
 						)}
 
-						{!isInitialLoading && !visibleConversation.length && (
+						{!isInitialLoading && !visibleConversationItems.length && (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversation.map((turn, index) => (
-							<div key={index} className="space-y-3">
+						{visibleConversationItems.map(({ turn, index: originalIndex }) => (
+							<div key={originalIndex} className="space-y-4">
 								{turn.system_msg && (
 									<MessageShell>
 										<ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -818,119 +888,156 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 												<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2}</ReactMarkdown>
 											</div>
 										)}
+										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
+											<div className="space-y-4 mt-4 first:mt-0">
+												<p>
+													{fallbackLocked
+														? "Your saved fallback questions:"
+														: "Review and edit your fallback questions below."}
+												</p>
+												<div className="space-y-4">
+													{turn.fallback_questions_data.map((question, qIndex) => (
+														<div
+															key={question.id}
+															className="rounded-lg bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-700 p-4 shadow-sm space-y-3"
+														>
+															{fallbackLocked ? (
+																<>
+																	<label htmlFor="" className="field-label">
+																		{question.label}
+																	</label>
+																	<p className="text-sm text-gray-700 dark:text-gray-300">
+																		{question.question}
+																	</p>
+																</>
+															) : (
+																<>
+																	<input
+																		value={question.label}
+																		onChange={(e) =>
+																			handleFallbackChange(
+																				originalIndex,
+																				qIndex,
+																				"label",
+																				e.target.value
+																			)
+																		}
+																		className="field"
+																		placeholder="Category Label (e.g., Budget)"
+																		disabled={continueChat === 1}
+																	/>
+																	<textarea
+																		value={question.question}
+																		onChange={(e) =>
+																			handleFallbackChange(
+																				originalIndex,
+																				qIndex,
+																				"question",
+																				e.target.value
+																			)
+																		}
+																		className="field !h-[96px]"
+																		placeholder="Draft the question..."
+																		rows={2}
+																		disabled={continueChat === 1}
+																	/>
+																</>
+															)}
+														</div>
+													))}
+												</div>
+												{!fallbackLocked && (
+													<div className="flex justify-start mt-2">
+														<button
+															type="button"
+															className="site-btn w-full"
+															onClick={handleSaveFallbackQuestions}
+															disabled={continueChat === 1 || isLoading}
+														>
+															Save & Continue
+														</button>
+													</div>
+												)}
+											</div>
+										)}
 									</MessageShell>
 								)}
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
 							</div>
 						))}
-						<div ref={messagesEndRef} />
-					</div>
+						<div className="m-0" ref={messagesEndRef} />
 
-					{showUploadUI && (
-						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm mt-4">
-							<div className="flex flex-wrap items-center justify-between gap-3">
-								<div>
-									<p className="text-sm font-semibold text-gray-800">
-										Upload documents (max 5 files)
-									</p>
-									<p className="text-xs text-gray-600">Supported: PDF or DOC/DOCX up to 5MB each.</p>
-								</div>
-								<div className="flex items-center gap-3">
-									<input
-										type="file"
-										multiple
-										accept=".pdf,.doc,.docx"
-										className="hidden"
-										ref={fileInputRef}
-										onChange={handleFileSelection}
-									/>
-									<button
-										type="button"
-										className="site-btn border-btn gray v2"
-										onClick={() => fileInputRef.current?.click()}
-										disabled={continueChat === 1 || isLoading || uploading}
-									>
-										Add files
-									</button>
-									<button
-										type="button"
-										className="site-btn"
-										onClick={handleUploadAndSend}
-										disabled={isLoading || uploading || !uploads.length || continueChat === 1}
-									>
-										{uploading ? "Uploading..." : "Upload & continue"}
-									</button>
+						{showUploadUI && (
+							<div className="chat-list justify-end">
+								<div className="message-area">
+									<div className="message-box">
+										<div className="flex flex-col">
+											<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
+												Upload documents (max 5 files)
+											</h3>
+											<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
+												Supported:{" "}
+												<span className="text-gray-700 dark:text-gray-100 font-medium">
+													PDF or DOC/DOCX up to 5MB each.
+												</span>
+											</span>
+											{uploadError && <p className="text-sm text-red-500 mt-1">{uploadError}</p>}
+											{renderUploads()}
+											<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
+												<label className="site-btn upload sm">
+													<input
+														type="file"
+														multiple
+														accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+														className="hidden"
+														ref={fileInputRef}
+														onChange={handleFileSelection}
+													/>
+													<img
+														src="/images/icons/upload-file-icon.svg"
+														alt=""
+														className="w-5 h-5"
+													/>
+													Upload files
+												</label>
+												{/* <button
+														type="button"
+														className="site-btn border-btn gray v2"
+														onClick={() => fileInputRef.current?.click()}
+														disabled={continueChat === 1 || isLoading || uploading}
+													>
+														Add files
+													</button> */}
+												<div className="flex flex-wrap gap-2">
+													{/* <button
+														type="button"
+														className="site-btn border-btn sm gray danger"
+													>
+														Skip
+													</button> */}
+													<button
+														type="button"
+														className="site-btn border-btn sm gray"
+														onClick={handleUploadAndSend}
+														disabled={
+															isLoading ||
+															uploading ||
+															!uploads.length ||
+															continueChat === 1
+														}
+													>
+														{uploading ? "Uploading..." : "Upload & continue"}
+													</button>
+												</div>
+											</div>
+										</div>
+									</div>
 								</div>
 							</div>
-							{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
-							{renderUploads()}
-						</div>
-					)}
+						)}
+					</div>
 
-					{fallbackQuestions.length > 0 && !fallbackLocked && (
-						<div className="rounded-[14px] border border-gray-200 bg-[#ebe9fb] p-4 shadow-sm space-y-3 mt-4">
-							<MessageShell>
-								<div className="space-y-3 text-sm text-gray-900 leading-6 w-full">
-									<p>
-										{fallbackLocked
-											? "Your saved fallback questions:"
-											: "Review and edit your fallback questions below."}
-									</p>
-									<div className="space-y-3">
-										{fallbackQuestions.map((question, index) => (
-											<div
-												key={question.id}
-												className="rounded-lg bg-white px-3 py-3 shadow-sm space-y-2"
-											>
-												{fallbackLocked ? (
-													<>
-														<p className="text-sm font-semibold text-gray-800">
-															{question.label}
-														</p>
-														<p className="text-sm text-gray-700">{question.question}</p>
-													</>
-												) : (
-													<>
-														<input
-															value={question.label}
-															onChange={(e) =>
-																handleFallbackChange(index, "label", e.target.value)
-															}
-															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
-															placeholder="Label"
-															disabled={continueChat === 1}
-														/>
-														<textarea
-															value={question.question}
-															onChange={(e) =>
-																handleFallbackChange(index, "question", e.target.value)
-															}
-															className="w-full rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-800"
-															placeholder="Question"
-															rows={2}
-															disabled={continueChat === 1}
-														/>
-													</>
-												)}
-											</div>
-										))}
-									</div>
-									{!fallbackLocked && (
-										<div className="flex justify-end">
-											<button
-												type="button"
-												className="site-btn"
-												onClick={handleSaveFallbackQuestions}
-												disabled={continueChat === 1 || isLoading}
-											>
-												Save & continue
-											</button>
-										</div>
-									)}
-								</div>
-							</MessageShell>
-						</div>
-					)}
+					{/* Fallback questions now rendered inside conversation loop */}
 
 					{isLoading && (
 						<div className="flex justify-center py-3">
@@ -988,14 +1095,11 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					)}
 				</div>
 
-				<div className="flex flex-wrap justify-between gap-3 mt-3">
-					<button type="button" className="site-btn border-btn gray" onClick={onClose}>
+				<div className="flex flex-wrap justify-end gap-3 mt-3">
+					{/* <button type="button" className="site-btn border-btn gray" onClick={onClose}>
 						Previous step
-					</button>
+					</button> */}
 					<div className="flex flex-wrap gap-3">
-						<button type="button" className="site-btn border-btn gray v2" onClick={onSaveForLater}>
-							Save for later
-						</button>
 						<button
 							type="button"
 							className="site-btn"

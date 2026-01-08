@@ -157,8 +157,6 @@ const LoginPage = () => {
 		}
 	};
 
-	console.log("03-12 build check");
-
 	return (
 		<>
 			<div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">

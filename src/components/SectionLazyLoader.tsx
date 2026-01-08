@@ -14,7 +14,7 @@ const SectionLazyLoader = () => {
 
 			{/* Subtitle */}
 			<p className="text-sm font-medium bg-gradient-to-r from-purple-400 to-indigo-500 bg-clip-text text-transparent animate-pulse text-center px-4">
-				Loading your no-code agent builder... Preparing workspace for you.
+				Loading your no-code agent builder... Preparing Bellagent Studio for you.
 			</p>
 		</div>
 	);

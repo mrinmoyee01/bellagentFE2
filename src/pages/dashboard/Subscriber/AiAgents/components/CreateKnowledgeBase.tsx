@@ -21,6 +21,7 @@ interface ModalProps {
 	onDelete: (file: string) => Promise<void>;
 	initialData?: { link?: string[]; prompt: string };
 	canModifyFiles?: boolean;
+	readOnly?: boolean;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -45,6 +46,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	onDelete,
 	initialData,
 	canModifyFiles = true,
+	readOnly = false,
 }) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 
@@ -85,10 +87,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	}, [open, initialData, reset]);
 
 	const validateFiles = (files: File[]) => {
+		const validExtensions = ["pdf", "doc", "docx", "txt"];
 		for (const file of files) {
 			const ext = file.name.split(".").pop()?.toLowerCase();
-			if (ext !== "pdf") {
-				return `${file.name} is not a PDF. Only PDF files are allowed.`;
+			if (!ext || !validExtensions.includes(ext)) {
+				return `${file.name} is not a valid format. Accepted formats: PDF, DOC, DOCX, TXT.`;
 			}
 			if (file.size > MAX_FILE_SIZE) {
 				return `${file.name} exceeds the 5MB size limit.`;
@@ -148,7 +151,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	// SUBMIT
 	const onFormSubmit = handleSubmit(async (data) => {
 		if (!hasFiles) {
-			setFileError("Please upload at least one PDF file.");
+			setFileError("Please upload at least one file.");
 			return;
 		}
 
@@ -219,12 +222,12 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							<input
 								type="file"
 								multiple
-								accept=".pdf,application/pdf"
+								accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
 								ref={(el) => {
 									fileInputRef.current = el;
 								}}
 								onChange={handleFileSelection}
-								disabled={isSubmitting || uploading || !canModifyFiles}
+								disabled={isSubmitting || uploading || !canModifyFiles || readOnly}
 								className="upload-input"
 							/>
 
@@ -233,11 +236,13 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 									<img src="/images/icons/upload-file-icon.svg" alt="" className="w-6" />
 								</span>
 								<span className="tl">Upload Documents</span>
-								<span className="txt-msg">Drag or upload up to {MAX_FILES} PDFs (max 5MB each)</span>
+								<span className="txt-msg">
+									Drag or upload up to {MAX_FILES} files (PDF, DOC, DOCX, TXT) (max 5MB each)
+								</span>
 							</div>
 						</label>
 						{!canModifyFiles && (
-							<p className="text-xs text-gray-500 mt-2">
+							<p className="text-xs text-red-500 mt-2">
 								Knowledge base files can only be managed while creating a new agent.
 							</p>
 						)}
@@ -313,12 +318,18 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							onClick={onClose}
 							disabled={isSubmitting || uploading}
 						>
-							Cancel
+							{readOnly ? "Close" : "Cancel"}
 						</button>
 
-						<button type="submit" className="site-btn md" disabled={isSubmitting || uploading || !hasFiles}>
-							{uploading ? "Processing…" : "Save"}
-						</button>
+						{!readOnly && (
+							<button
+								type="submit"
+								className="site-btn md"
+								disabled={isSubmitting || uploading || !hasFiles}
+							>
+								{uploading ? "Processing…" : "Save"}
+							</button>
+						)}
 					</div>
 				</form>
 			</DialogContent>

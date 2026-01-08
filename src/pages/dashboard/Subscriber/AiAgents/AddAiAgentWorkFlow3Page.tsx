@@ -249,7 +249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 0, y: 200 },
 			data: {
 				label: "Loads Prospects",
-				subtitle: "Lorem Ipsum has been ",
+				subtitle: "Upload or paste your lead list to clean, standardize, and preview your data.",
 				text: "",
 				disabled: false,
 				onThreeDots: () => {
@@ -264,7 +264,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 280, y: 200 },
 			data: {
 				label: "Build Your Criteria",
-				subtitle: "Lorem Ipsum ",
+				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
 				onThreeDots: () => {
 					// kept original guard check but those modals were removed, so user must complete
@@ -287,7 +287,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 560, y: 200 },
 			data: {
 				label: "View Results",
-				subtitle: "Lorem Ipsum has been",
+				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
 					setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
@@ -307,7 +307,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			position: { x: 840, y: 200 },
 			data: {
 				label: "Sync to CRM",
-				subtitle: "Lorem Ipsum ",
+				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
 					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
@@ -567,7 +567,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to your automation workspace</h2>
+											<h2>Welcome to your automation Bellagent Studio</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
@@ -1113,7 +1113,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList);
-						console.log(profileList);
+						// console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
 						// 	prev.map((n) =>
@@ -1160,12 +1160,12 @@ const AddAiAgentWorkFlow3Page = () => {
 						});
 
 						// auto-open next node modal
-						const nextNode = nodes.find((n) => n.id === "2");
-						const handler = (nextNode?.data as any)?.onThreeDots;
+						// const nextNode = nodes.find((n) => n.id === "2");
+						// const handler = (nextNode?.data as any)?.onThreeDots;
 
-						if (typeof handler === "function") {
-							handler();
-						}
+						// if (typeof handler === "function") {
+						// 	handler();
+						// }
 					}}
 				/>
 			)}

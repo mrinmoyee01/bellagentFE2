@@ -181,31 +181,38 @@ const AiAgentListPage = () => {
 	};
 
 	const jsonToCsvDynamic = (headers: string[], rows: any[]) => {
-		// const finalHeaders = ["row_id", ...headers];
-		const finalHeaders = [...headers];
-		const csvRows = [];
+		const csvRows: string[] = [];
 
-		// Add header row
-		csvRows.push(finalHeaders.join(","));
+		// Header row
+		csvRows.push(headers.join(","));
 
-		// Convert data rows
 		rows.forEach((row) => {
-			const csvRow = finalHeaders.map((header) => {
-				const key = header.toLowerCase(); // normalize header
+			const csvRow = headers.map((header) => {
+				// row_id special case
+				if (header === "Row") {
+					return row.row_id ?? "";
+				}
 
-				// if (header === "row_id") return row.row_id ?? "";
+				const key = header.toLowerCase();
 
 				// Direct fields (status, score, summary)
-				if (row[key] !== undefined) return row[key] ?? "";
+				if (row[key] !== undefined) {
+					return row[key] ?? "";
+				}
 
-				// Inside profile_data
+				// in profile_data
 				if (row.profile_data) {
-					// Try exact match
-					if (row.profile_data[header] !== undefined) return row.profile_data[header] ?? "";
+					// Exact match
+					if (row.profile_data[header] !== undefined) {
+						return row.profile_data[header] ?? "";
+					}
 
-					// Try lowercase match
+					// Case-insensitive match
 					const profileKey = Object.keys(row.profile_data).find((k) => k.toLowerCase() === key);
-					if (profileKey) return row.profile_data[profileKey] ?? "";
+
+					if (profileKey) {
+						return row.profile_data[profileKey] ?? "";
+					}
 				}
 
 				return "";
@@ -219,33 +226,27 @@ const AiAgentListPage = () => {
 
 	const handleDownload = async (agentId: string) => {
 		try {
-			// res = JSON (not blob)
 			const res = await downloadProfilePilotResults(agentId).unwrap();
 
-			console.log(res);
+			const headers = ["Row", ...(res?.result?.headers?.map((h: { key: string }) => h.key) || [])];
 
-			const headers = res?.result?.headers || [];
 			const rows = res?.result?.results || [];
 
-			// Convert JSON → CSV dynamically
 			const csvString = jsonToCsvDynamic(headers, rows);
 
-			// Convert CSV string to Blob
-			const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+			const blob = new Blob([csvString], {
+				type: "text/csv;charset=utf-8;",
+			});
 
-			// Create URL for Blob
 			const url = window.URL.createObjectURL(blob);
 
-			// Create <a> for download
 			const link = document.createElement("a");
 			link.href = url;
-			link.download = `profilepilot-results-${agentId}.csv`;
+			link.download = `score-results-${agentId}.csv`;
 
-			// Trigger download
 			document.body.appendChild(link);
 			link.click();
 
-			// Cleanup
 			link.remove();
 			window.URL.revokeObjectURL(url);
 		} catch (err) {
@@ -491,8 +492,9 @@ const AiAgentListPage = () => {
 																	</button>
 																</Tooltip>
 															)}
-															{(aa?.template?.slug === "template-1-chatbot" ||
-																aa?.template?.slug === "template-1-chatbot-v2") &&
+															{
+																// (aa?.template?.slug === "template-1-chatbot" ||
+																// aa?.template?.slug === "template-1-chatbot-v2") &&
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
@@ -512,7 +514,8 @@ const AiAgentListPage = () => {
 																			<span>Share</span>
 																		</button>
 																	</Tooltip>
-																)}
+																)
+															}
 															{aa?.template?.slug === "template-5" && (
 																<button
 																	type="button"

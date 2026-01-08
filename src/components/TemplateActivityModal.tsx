@@ -43,6 +43,9 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 				if (typeof value === "number") {
 					numericTotals[col.header] = (numericTotals[col.header] ?? 0) + value;
 				}
+				if (value === "No data yet") {
+					numericTotals[col.header] = numericTotals[col.header] ?? 0;
+				}
 			});
 		});
 	}
@@ -62,12 +65,12 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 			<DialogTitle className="border-b border-b-[#E9EAEB] dark:border-b-gray-600 !py-4">
 				<span className="text-lg leading-[18px]">{templateName}</span>
 				<div className="text-sm text-gray-600 dark:text-gray-300 font-normal mt-1">
-					Show how individual agents contribute to overall framework performance.
+					Show how individual agents contribute to overall flow performance.
 				</div>
 			</DialogTitle>
 
-			<DialogContent className="!pb-0">
-				<TableContainer>
+			<DialogContent className="!pb-0 flex flex-col">
+				<TableContainer className="w-full h-full overflow-x-auto">
 					<Table stickyHeader className="default v2">
 						{/* ---------- HEADER ---------- */}
 						<TableHead>
@@ -125,7 +128,10 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 
 							{/* ---------- TOTAL ROW ---------- */}
 							{config.showTotalRow && (
-								<TableRow className="font-semibold">
+								<TableRow
+									className="font-semibold sticky bottom-0
+								[&_.MuiTableCell-root]:relative [&_.MuiTableCell-root]:before:absolute [&_.MuiTableCell-root]:before:-top-0.25 [&_.MuiTableCell-root]:before:left-0 [&_.MuiTableCell-root]:before:w-full [&_.MuiTableCell-root]:before:h-0.25 [&_.MuiTableCell-root]:before:border-t-1 [&_.MuiTableCell-root]:before:border-t-gray-300 dark:[&_.MuiTableCell-root]:before:border-t-gray-700"
+								>
 									{config.columns.map((col, idx) => {
 										if (idx === 0) {
 											return (
@@ -165,6 +171,7 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 										// 	</TableCell>
 										// );
 									})}
+									<TableCell align="right">&nbsp;</TableCell>
 								</TableRow>
 							)}
 						</TableBody>

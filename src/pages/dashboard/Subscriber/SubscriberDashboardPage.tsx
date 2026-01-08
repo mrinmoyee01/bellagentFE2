@@ -81,20 +81,20 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
+			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
 				<h2 className="font-bold text-[24px] leading-[30px]">Welcome to Bellagent</h2>
 
 				{currentSubscription?.planKey === "starter" && (
 					<p>
-						Setup your first agent using your selected framework to start automating your workflow and see
+						Setup your first agent using your selected flow to start automating your workflow and see
 						results right away.
 					</p>
 				)}
 
 				{currentSubscription?.planKey !== "starter" && (
 					<p>
-						You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your
-						workflows and help you build your first agent with confidence.
+						You’re all set. Explore our ready-to-use flows to see how Bellagent can automate your workflows
+						and help you build your first agent with confidence.
 					</p>
 				)}
 
@@ -104,10 +104,16 @@ const SubscriberDashboardPage = () => {
 					</button>
 				) : currentSubscription ? (
 					<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-						Explore Agent Frameworks to Get Started
+						Explore Agent flows to Get Started
 					</button>
 				) : null}
 			</div>
+
+			{/* <div className="space-y-1 mt-8">
+				<h1 className="text-2xl font-semibold text-foreground tracking-tight">
+					Welcome, {user?.fullName?.split(" ")[0]}!
+				</h1>
+			</div> */}
 
 			{/* =======================
 			 *  Dynamic Summary Cards (Top KPI)

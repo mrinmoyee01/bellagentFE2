@@ -1,6 +1,5 @@
 import {
 	ReactFlow,
-	MiniMap,
 	Controls,
 	Background,
 	useReactFlow,
@@ -20,7 +19,7 @@ import TextNode from "./TextNode";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { themeColor } from "@/helpers/constants";
 
-export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5"]);
+export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5", "6"]);
 
 const modalBoxStyle = {
 	background: "#fff",
@@ -204,7 +203,7 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 					nodeTypes={{ dropdownNode: DropdownNode, textNode: TextNode }}
 				>
 					<Controls showInteractive={false} />
-					<MiniMap />
+					{/* <MiniMap /> */}
 					<Background gap={16} size={1} />
 				</ReactFlow>
 			</div>
