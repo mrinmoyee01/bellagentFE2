@@ -573,7 +573,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													key={text}
 													onClick={() => {
 														if (
-															text === "Admin" &&
+															text === "Team Members" &&
 															!isBusinessPlan &&
 															user?.roleWithPermission?.slug === "subscriber"
 														) {

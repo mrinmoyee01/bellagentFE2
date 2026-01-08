@@ -110,7 +110,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 				},
 			}}
 		>
-			<DialogTitle>{isEdit ? "Update Member" : "Invite Member"}</DialogTitle>
+			<DialogTitle>{isEdit ? "Update Team Member" : "Invite Team Member"}</DialogTitle>
 			<FormProvider {...methods}>
 				<form onSubmit={handleSubmit(onSubmit)}>
 					<DialogContent dividers>
