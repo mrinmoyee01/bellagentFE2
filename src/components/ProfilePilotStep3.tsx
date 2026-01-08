@@ -1,5 +1,15 @@
 // src/components/ProfilepilotStep3.tsx
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -977,7 +987,21 @@ export default function ProfilepilotStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
+			<DialogTitle className="!text-left relative pr-12">
+				Instruct Agent
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
+			</DialogTitle>
 
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
