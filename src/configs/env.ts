@@ -26,7 +26,7 @@ export const envConfig = {
 	DEBUG: import.meta.env.VITE_DEBUG === "true",
 	ENCRYPTION_KEY: import.meta.env.VITE_ENCRYPTION_KEY || "U29tZVNlY3JldEtleTIzNDU=",
 	SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || null,
-	CURRENT_URL: normalizeBaseUrl(import.meta.env.VITE_CURRENT_URL),
+	CURRENT_URL: normalizeBaseUrl(import.meta.env.VITE_CURRENT_URL || "https://app-dev.bellagent.ai/"),
 	SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || null,
 	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
 	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
