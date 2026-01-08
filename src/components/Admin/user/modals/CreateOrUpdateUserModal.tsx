@@ -90,6 +90,8 @@ const CreateOrUpdateUserModal = ({ onClose, onSave, user, roles, viewOnly = fals
 		if (isNew) {
 			if (!password) {
 				newErrors.password = "Password is required.";
+			} else if (password.length < 8) {
+				newErrors.password = "Password must be at least 8 characters.";
 			} else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/.test(password)) {
 				newErrors.password =
 					"Password must contain a lowercase letter, an uppercase letter, a number, and a special character";
