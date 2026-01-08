@@ -202,21 +202,6 @@ export default function ApiTesterModal({
 		const lastMessage = messages[messages.length - 1];
 		const disabledInput = lastMessage?.meta?.transfer_to_human === true;
 
-		const EMBED_TOOLTIP_CONTENT = (
-			<div className="max-w-[320px] text-sm leading-5">
-				<p className="font-semibold mb-2">How to embed the chat widget</p>
-				<ol className="list-decimal pl-4 space-y-1">
-					<li>Copy the embed code from the “Chat Widget” section.</li>
-					<li>
-						Paste it just before the closing <code>&lt;/body&gt;</code> tag.
-					</li>
-					<li>Works with HTML, React, Next.js, and other frameworks.</li>
-					<li>Reload the page to see the widget.</li>
-					<li>Use the share link to test or preview the experience.</li>
-				</ol>
-			</div>
-		);
-
 		return (
 			<div className="flex flex-col">
 				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
@@ -351,6 +336,21 @@ export default function ApiTesterModal({
 			</div>
 		);
 	};
+
+	const EMBED_TOOLTIP_CONTENT = (
+		<div className="max-w-[320px] text-sm leading-5">
+			<p className="font-semibold mb-2">How to embed the chat widget</p>
+			<ol className="list-decimal pl-4 space-y-1">
+				<li>Copy the embed code from the “Chat Widget” section.</li>
+				<li>
+					Paste it just before the closing <code>&lt;/body&gt;</code> tag.
+				</li>
+				<li>Works with HTML, React, Next.js, and other frameworks.</li>
+				<li>Reload the page to see the widget.</li>
+				<li>Use the share link to test or preview the experience.</li>
+			</ol>
+		</div>
+	);
 
 	return (
 		<Dialog
