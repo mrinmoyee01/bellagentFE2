@@ -25,17 +25,29 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 	const isPublished = !!agentInfo?.isPublished;
 	// Logic to detect if V2
 	const useV2 = agentInfo?.template?.slug === "template-1-chatbot-v2";
+	const isTemplate5 = agentInfo?.template?.slug === "template-5";
+
+	let scriptName = "embed.js";
+	let widgetPath = "/chat-bot/index.html";
+
+	if (useV2) {
+		scriptName = "web-chat-v2.js";
+		widgetPath = "/web-chat-v2/index.html";
+	} else if (isTemplate5) {
+		scriptName = "support-flow-chat.js";
+		widgetPath = "/support-flow-chat/index.html";
+	}
 
 	const chatEmbedCode = agentInfo
-		? `<script src="${EMBED_BASE}/${useV2 ? "web-chat-v2.js" : "embed.js"}" data-bot-slug="${
+		? `<script src="${EMBED_BASE}/${scriptName}" data-bot-slug="${
 				agentInfo.id
 			}" data-agent-id="${agentInfo.id}" data-agent-name="${
 				agentInfo.name || ""
-			}" data-widget-path="${useV2 ? "/web-chat-v2/index.html" : "/chat-bot/index.html"}"></script>`
+			}" data-widget-path="${widgetPath}"></script>`
 		: "";
 
 	const shareLinkCode = agentInfo
-		? `${EMBED_BASE}${useV2 ? "/web-chat-v2/index.html" : "/chat-bot/index.html"}?bot=${encodeURIComponent(
+		? `${EMBED_BASE}${widgetPath}?bot=${encodeURIComponent(
 				agentInfo.id
 			)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(
 				agentInfo.id
