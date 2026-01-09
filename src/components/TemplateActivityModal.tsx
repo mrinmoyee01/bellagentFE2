@@ -65,7 +65,7 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 			<DialogTitle className="border-b border-b-[#E9EAEB] dark:border-b-gray-600 !py-4">
 				<span className="text-lg leading-[18px]">{templateName}</span>
 				<div className="text-sm text-gray-600 dark:text-gray-300 font-normal mt-1">
-					Show how individual agents contribute to overall flow performance.
+					See how individual agents contribute to overall flow performance.
 				</div>
 			</DialogTitle>
 
