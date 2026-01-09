@@ -58,7 +58,7 @@ const SubscriberRolesPage = () => {
 		"view-subscriber-settings",
 		"manage-subscriber-settings",
 
-		// ✅ NEW: Remove Agent Performance completely (Subscriber side)
+		// ✅ Story requirement
 		"view-agent-performance",
 		"manage-agent-performance",
 	]);

@@ -51,11 +51,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	// Filter the role-filtered permission list down to only what the current user can grant
 	const grantablePermissions = useMemo(() => {
 		const canGrant = (p: iPermissions) => {
+			// ✅ Contact Sales – standalone, always grantable
+			if (p.slug === "contact-sales") {
+				return true;
+			}
+
 			const base = p.slug.replace(/^(view|manage)-/, "");
-			if (p.slug.startsWith("manage-")) return hasManagePermission(base);
-			if (p.slug.startsWith("view-")) return hasViewPermission(base) || hasManagePermission(base);
+
+			if (p.slug.startsWith("manage-")) {
+				return hasManagePermission(base);
+			}
+
+			if (p.slug.startsWith("view-")) {
+				return hasViewPermission(base) || hasManagePermission(base);
+			}
+
 			return false;
 		};
+
 		return roleFilteredPermissions.filter(canGrant);
 	}, [roleFilteredPermissions, hasManagePermission, hasViewPermission]);
 
@@ -63,11 +76,16 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	const groupedPermissions = grantablePermissions
 		.reduce<PermissionGroup[]>((acc, permission) => {
 			const baseCategory = permission.slug.replace(/^(view|manage)-/, "");
-			const action = permission.slug.startsWith("view-") ? "view" : "manage";
+			const isStandalone = permission.slug === "contact-sales";
+
+			const action = isStandalone ? "view" : permission.slug.startsWith("view-") ? "view" : "manage";
 
 			let group = acc.find((g) => g.category === baseCategory);
 			if (!group) {
-				group = { category: baseCategory, name: permission.name };
+				group = {
+					category: baseCategory,
+					name: permission.slug === "contact-sales" ? "Contact Sales" : permission.name,
+				};
 				acc.push(group);
 			}
 

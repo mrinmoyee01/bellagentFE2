@@ -10,7 +10,7 @@ import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
-import { UserCheck } from "lucide-react";
+import { CalendarCheck2, UserCheck } from "lucide-react";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
@@ -68,6 +68,23 @@ const AddAiAgentTemplatePage = () => {
 		);
 	}
 
+	const renderTemplateIcon = (templateSlug?: string) => {
+		switch (templateSlug) {
+			case "template-1-chatbot-v2":
+			case "template-1-chatbot":
+				return <UserCheck size={20} className="text-gray-700 dark:text-gray-200" />;
+
+			case "template-5":
+				return <img src="/images/icons/message-chat-circle.svg" alt="" className="h-5 w-5" />;
+
+			case "template-3":
+				return <CalendarCheck2 size={20} className="text-gray-700 dark:text-gray-200" />;
+
+			default:
+				return <UserCheck size={20} className="text-gray-700 dark:text-gray-200" />;
+		}
+	};
+
 	// ↓↓↓ where you rendered all templates earlier, render `visibleTemplates` instead of `templates`
 	return (
 		<>
@@ -86,7 +103,8 @@ const AddAiAgentTemplatePage = () => {
 									<div className="agent-box-c">
 										<span className="ico">
 											{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
-											<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+
+											{renderTemplateIcon(t?.slug)}
 										</span>
 										<h3>{t.name}</h3>
 										<span className="desc">{t.description}</span>
