@@ -72,10 +72,11 @@ export const userDataApi = apiSlice.injectEndpoints({
 			providesTags: (_res, _err, id) => [{ type: "User" as const, id }],
 		}),
 
-		completeInvite: builder.mutation<void, void>({
-			query: () => ({
+		completeInvite: builder.mutation<void, { token?: string } | void>({
+			query: (arg) => ({
 				url: API_USER_DATA_PATHS.USERS.COMPLETE_INVITE.path,
 				method: API_USER_DATA_PATHS.USERS.COMPLETE_INVITE.method,
+				headers: arg && "token" in arg && arg.token ? { Authorization: `Bearer ${arg.token}` } : undefined,
 			}),
 			transformResponse: (res: ApiResponse<null>) => {
 				if (!res.success) throw new Error(res.message);

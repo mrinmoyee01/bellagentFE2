@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, type SubmitHandler, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch } from "react-redux";
@@ -11,13 +11,22 @@ import { supabase } from "@/libs/supabaseClient";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { CustomInput } from "@/components";
-import { performLogout } from "@/store/authHelpers";
 
 // Zod schema for password validation
 const inviteSchema = z
 	.object({
-		password: z.string().min(6, "Password must be at least 6 characters"),
-		confirmPassword: z.string().min(6, "Password must be at least 6 characters"),
+		password: z.preprocess(
+			(val) => (typeof val === "string" ? val : val),
+			z
+				.string()
+				.min(1, "Password is required")
+				.min(8, "Password must be at least 8 characters")
+				.regex(
+					/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
+					"Password must contain a lowercase letter, an uppercase letter, a number, and a special character"
+				)
+		),
+		confirmPassword: z.string().min(1, "Confirm Password is required"),
 	})
 	.refine((data) => data.password === data.confirmPassword, {
 		message: "Passwords do not match",
@@ -32,6 +41,7 @@ const AcceptInvitePage: React.FC = () => {
 	const [isValidSession, setIsValidSession] = useState<boolean | null>(null);
 	const [sessionError, setSessionError] = useState<string | null>(null);
 	const [generalError, setGeneralError] = useState<string | null>(null);
+	const [accessToken, setAccessToken] = useState<string | null>(null);
 
 	const [completeInvite, { isLoading: isCompleting }] = useCompleteInviteMutation();
 
@@ -40,7 +50,7 @@ const AcceptInvitePage: React.FC = () => {
 		handleSubmit,
 		formState: { errors, isValid, isSubmitting },
 	} = useForm<InviteFormData>({
-		resolver: zodResolver(inviteSchema),
+		resolver: zodResolver(inviteSchema) as Resolver<InviteFormData>,
 		mode: "onChange",
 	});
 
@@ -61,8 +71,8 @@ const AcceptInvitePage: React.FC = () => {
 				}
 
 				setIsValidSession(true);
-				// Temporarily set token for the subsequent API call
-				dispatch(setUser({ user: null, token: session.access_token }));
+				setAccessToken(session.access_token);
+				// Do NOT dispatch to redux yet to prevent premature /me calls
 			} catch (err) {
 				console.error("Unexpected session check error:", err);
 				setIsValidSession(false);
@@ -86,14 +96,26 @@ const AcceptInvitePage: React.FC = () => {
 				return;
 			}
 
-			// 2. Call backend to complete invite
-			await completeInvite().unwrap();
+			// 2. Call backend to complete invite (fetching token from local state)
+			const tokenToUse = accessToken || (await supabase.auth.getSession()).data.session?.access_token;
+			if (!tokenToUse) throw new Error("Session expired. Please refresh.");
 
-			// 3. Sign out to ensure clean state for login
-			await supabase.auth.signOut();
+			await completeInvite({ token: tokenToUse }).unwrap();
 
-			// 4. Perform standard app logout cleanup and redirect
-			await performLogout(dispatch, navigate);
+			// 3. NOW dispatch to Redux and store in LS to activate the session
+			// The backend has ostensibly marked the user complete, so /me should be clean now.
+
+			// Get fresh user data (optional, or just set token and let AuthMiddleware fetch me)
+			const {
+				data: { user },
+			} = await supabase.auth.getUser();
+
+			dispatch(setUser({ user: user as any, token: tokenToUse })); // Cast might be needed if types mismatch slightly, but generally compatible
+			localStorage.setItem("bellagent_token", tokenToUse);
+			if (user) localStorage.setItem("bellagent_user", JSON.stringify(user));
+
+			// 4. Redirect to Dashboard (AuthMiddleware would do this, but explicit is good)
+			navigate(pagePaths.dashboard.root, { replace: true });
 		} catch (err: any) {
 			console.error("Invite completion failed:", err);
 			setGeneralError(err?.message || "Failed to complete account setup. Please try again.");
