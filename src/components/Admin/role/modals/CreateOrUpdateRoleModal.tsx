@@ -278,8 +278,6 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		}
 	};
 
-	console.log(groupedPermissions, "==groupedPermissions");
-
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
 			<div className="relative bg-white dark:bg-neutral-900 max-w-2xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
