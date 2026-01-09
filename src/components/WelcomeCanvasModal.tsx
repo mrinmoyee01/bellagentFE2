@@ -12,14 +12,14 @@ export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps)
 					<div className="flex flex-wrap">
 						<div className="w-full lg:w-[49%] lg:pr-8">
 							<div className="welcome-modal-left">
-								<h2>Welcome to Your Automation Bellagent Studio</h2>
+								<h2>Welcome to the Bellagent Automation Studio</h2>
 								<p>This is where you’ll configure your AI agent’s workflow.</p>
 								<p>Here’s how to get started:</p>
 								<ul className="list-disc pl-5">
 									<li>Click on any node to configure it.</li>
 									<li>Adjust settings as needed.</li>
 									<li>Preview your agent before going live.</li>
-									<li>Click "Tour Guide” for a quick refresher.</li>
+									<li>Click “Tour Guide” to see these tips again.</li>
 								</ul>
 							</div>
 						</div>
@@ -33,19 +33,19 @@ export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps)
 												<img src="/images/icons/arrow-block.svg" alt="" />
 											</span>
 										</span>
-										<button className="site-btn border-btn gray v2">
+										<span className="site-btn border-btn gray v2 view-only">
 											<img src="/images/icons/help-circle.svg" alt="" />
 											Tour Guide
-										</button>
+										</span>
 									</div>
 									<div className="instruct-box-row">
 										<div className="instruct-box-colm">
 											<div className="instruct-box">
 												<h2>Instruct AI Agent</h2>
 												<span className="sm-txt">Define how your agent responds.</span>
-												<button className="site-btn border-btn gray v2 mt-auto">
+												<span className="site-btn border-btn gray v2 view-only mt-auto">
 													Configure
-												</button>
+												</span>
 											</div>
 											<div className="flex flex-wrap justify-center gap-4">
 												<span className="tl-guide">
@@ -64,7 +64,9 @@ export default function WelcomeCanvasModal({ onClose }: WelcomeCanvasModalProps)
 											<div className="instruct-box">
 												<h2>Preview &amp; Test</h2>
 												<span className="sm-txt">Try your setup before launch.</span>
-												<button className="site-btn border-btn gray v2 mt-auto">Preview</button>
+												<span className="site-btn border-btn gray v2 view-only mt-auto">
+													Preview
+												</span>
 											</div>
 											<div className="flex flex-wrap justify-center gap-4">
 												<span className="tl-guide">
