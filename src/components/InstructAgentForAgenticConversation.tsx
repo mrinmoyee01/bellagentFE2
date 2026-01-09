@@ -1,5 +1,6 @@
 import { type FC, useEffect, useRef, useState } from "react";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -228,8 +229,20 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent for Agentic Conversations
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 				{/* <span className="step-text">Steps 2/6</span> */}
 			</DialogTitle>
 			<DialogContent>
