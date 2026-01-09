@@ -1589,9 +1589,7 @@ textarea.field {
 		}
 	}
 	&.coming-soon {
-		@apply border-gray-200 dark:border-[#373A41] 
-		/* opacity-60  */
-		cursor-not-allowed relative before:absolute before:top-0 before:left-0 before:w-full before:h-full before:z-1 before:rounded-2xl;
+		@apply border-gray-200 dark:border-[#373A41] opacity-80 cursor-not-allowed relative before:absolute before:top-0 before:left-0 before:w-full before:h-full before:z-1 before:rounded-2xl;
 	}
 }
 
