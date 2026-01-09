@@ -254,7 +254,7 @@ const RegisterWizard: React.FC = () => {
 				{/* noValidate disables native browser validation UI in favor of react-hook-form + zod */}
 				<form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={effectiveLoading}>
 					<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
-						<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-15">
+						<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-14">
 							<div className="w-full max-w-90 space-y-8">
 								<div className="text-center md:text-left">
 									<a className="inline-flex items-start space-x-2" href="/">
