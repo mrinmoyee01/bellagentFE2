@@ -314,6 +314,10 @@ const AddAiAgentInitializationPage = () => {
 							<div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
 								{nameValue.length}/50
 							</div>
+							<p className="text-sm text-gray-500 mt-2">
+								This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
+								customized to match your brand and edited anytime before deployment.
+							</p>
 						</div>
 						{fileError && <p className="text-red-600 text-sm mt-2">{fileError}</p>}
 						{/* --- Custom Dropdown for Color or Image --- */}

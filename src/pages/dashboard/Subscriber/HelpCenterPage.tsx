@@ -11,6 +11,7 @@ import {
 	MenuItem,
 	Chip,
 	type ChipProps,
+	Tooltip,
 } from "@mui/material";
 
 import AddHelpDialog from "@/components/ui/AddHelpDialog";
@@ -265,7 +266,14 @@ const HelpCenterPage = () => {
 							<TableCell>Subject</TableCell>
 							<TableCell>Status</TableCell>
 							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
-							<TableCell>Action</TableCell>
+							<TableCell>
+								Support Flow
+								<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
+									<button className="icon-btn sm">
+										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									</button>
+								</Tooltip>
+							</TableCell>
 						</TableRow>
 					</TableHead>
 					<TableBody>
