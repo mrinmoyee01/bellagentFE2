@@ -11,6 +11,7 @@ import { supabase } from "@/libs/supabaseClient";
 import { pagePaths } from "@/configs/pagePaths";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { CustomInput } from "@/components";
+import { performLogout } from "@/store/authHelpers";
 
 // Zod schema for password validation
 const inviteSchema = z
@@ -88,8 +89,11 @@ const AcceptInvitePage: React.FC = () => {
 			// 2. Call backend to complete invite
 			await completeInvite().unwrap();
 
-			// 3. Redirect to login
-			navigate(pagePaths.auth.login, { replace: true });
+			// 3. Sign out to ensure clean state for login
+			await supabase.auth.signOut();
+
+			// 4. Perform standard app logout cleanup and redirect
+			await performLogout(dispatch, navigate);
 		} catch (err: any) {
 			console.error("Invite completion failed:", err);
 			setGeneralError(err?.message || "Failed to complete account setup. Please try again.");
