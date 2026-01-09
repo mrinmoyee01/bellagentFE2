@@ -82,7 +82,8 @@ const AdminManagementPage = () => {
 							value="users"
 							label={
 								<span className="inline-flex items-center gap-2">
-									<UserIcon size={16} /> Users
+									<UserIcon size={16} />
+									Team Members
 								</span>
 							}
 						/>
