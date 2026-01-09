@@ -1,21 +1,38 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 
-import { useGetHelpByIdQuery, useSendMessageMutation, useUpdateHelpStatusMutation } from "@/store/api/helpCenterApi";
+import {
+	useGetHelpByIdQuery,
+	useMarkTicketAsReadMutation,
+	useSendMessageMutation,
+	useUpdateHelpStatusMutation,
+} from "@/store/api/helpCenterApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
 import type { RootState } from "@/store/store";
 
 const AdminHelpCenterChatPage = () => {
 	const { id } = useParams();
+	const [markTicketAsRead] = useMarkTicketAsReadMutation();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
 	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
 	const [inputValue, setInputValue] = useState("");
+
+	// Mark as  read
+
+	const hasMarkedRead = useRef(false);
+
+	useEffect(() => {
+		if (!id || hasMarkedRead.current) return;
+
+		markTicketAsRead(id);
+		hasMarkedRead.current = true;
+	}, [id, markTicketAsRead]);
 
 	// Get admin help center permissions
 	const adminHelpCenterPermissions = getResourcePermissions("admin-help-center");
