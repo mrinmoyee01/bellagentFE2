@@ -12,6 +12,7 @@ import {
 	Chip,
 	type ChipProps,
 	Tooltip,
+	TablePagination,
 } from "@mui/material";
 
 import AddHelpDialog from "@/components/ui/AddHelpDialog";
@@ -27,7 +28,12 @@ const STATUS_BADGE_STYLES: Record<iHelp["status"], ChipProps["color"]> = {
 
 const HelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
-	const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
+	const [page, setPage] = useState(1);
+	const [rowsPerPage, setRowsPerPage] = useState(10);
+	const { data, isLoading, isError } = useGetHelpsQuery({
+		page,
+		limit: rowsPerPage,
+	});
 	const [createHelpTicket] = useCreateHelpMutation();
 
 	// Get help center permissions
@@ -37,6 +43,9 @@ const HelpCenterPage = () => {
 	const [submitting, setSubmitting] = useState(false);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
+
+	const helps = data?.data ?? [];
+	const pagination = data?.pagination;
 
 	// Check if user has view permissions
 	if (!helpCenterPermissions.canView) {
@@ -297,14 +306,41 @@ const HelpCenterPage = () => {
 							</TableRow>
 						) : (
 							helps.map((help, index) => (
-								<TableRow key={help.id}>
+								<TableRow
+									key={help.id}
+									className={help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}
+								>
 									<TableCell>{index + 1}</TableCell>
 									{/* <TableCell>
 										<span className="block min-w-[160px]">{help.id}</span>
 									</TableCell> */}
 									<TableCell>
-										<span className="block min-w-[160px]">{help.subject}</span>
+										<div className="flex items-center gap-2 min-w-[180px]">
+											<span
+												className={
+													help.unreadForUser > 0
+														? "font-semibold text-gray-900 dark:text-white"
+														: "text-gray-800 dark:text-gray-200"
+												}
+											>
+												{help.subject}
+											</span>
+
+											{help.unreadForUser > 0 && (
+												<Chip
+													label={`${help.unreadForUser} new`}
+													size="small"
+													color="primary"
+													sx={{
+														height: 20,
+														fontSize: "11px",
+														fontWeight: 500,
+													}}
+												/>
+											)}
+										</div>
 									</TableCell>
+
 									<TableCell>
 										<Chip
 											label={
@@ -388,6 +424,24 @@ const HelpCenterPage = () => {
 					onClose={() => setDialogOpen(false)}
 					onSubmit={handleSubmit}
 					submitting={submitting}
+				/>
+			)}
+
+			{/* For pagination */}
+			{pagination && (
+				<TablePagination
+					component="div"
+					count={pagination.total}
+					page={page - 1} // MUI is 0-based
+					onPageChange={(_, newPage) => {
+						setPage(newPage + 1);
+					}}
+					rowsPerPage={rowsPerPage}
+					onRowsPerPageChange={(event) => {
+						setRowsPerPage(parseInt(event.target.value, 10));
+						setPage(1); // reset to first page
+					}}
+					rowsPerPageOptions={[10, 20, 50]}
 				/>
 			)}
 		</div>
