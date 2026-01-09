@@ -18,6 +18,7 @@ import {
 	Chip,
 	type ChipProps,
 	CircularProgress,
+	TablePagination,
 } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material";
 
@@ -34,7 +35,12 @@ const STATUS_BADGE_STYLES: Record<iHelp["status"], ChipProps["color"]> = {
 const AdminHelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const [updateHelpStatus] = useUpdateHelpStatusMutation();
-	const { data: helps = [], isLoading, isError } = useGetHelpsQuery();
+	const [page, setPage] = useState(1);
+	const [rowsPerPage, setRowsPerPage] = useState(10);
+	const { data, isLoading, isError } = useGetHelpsQuery({
+		page,
+		limit: rowsPerPage,
+	});
 	const [loading, setLoading] = useState(false);
 	const statusOptions = ["resolved", "open", "inprogress"];
 
@@ -47,6 +53,9 @@ const AdminHelpCenterPage = () => {
 
 	const [statusDialogOpen, setStatusDialogOpen] = useState(false);
 	const [currentStatus, setCurrentStatus] = useState<string>("");
+
+	const helps = data?.data ?? [];
+	const pagination = data?.pagination;
 
 	// Check if user has view permissions
 	if (!adminHelpCenterPermissions.canView) {
@@ -371,7 +380,12 @@ const AdminHelpCenterPage = () => {
 										// ];
 
 										return (
-											<TableRow key={help.id}>
+											<TableRow
+												key={help.id}
+												className={
+													help?.unreadForAdmin > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""
+												}
+											>
 												<TableCell>{index + 1}</TableCell>
 												<TableCell className="font-mono text-sm">
 													{help.id.slice(0, 8)}...
@@ -388,10 +402,36 @@ const AdminHelpCenterPage = () => {
 													</div>
 												</TableCell>
 												<TableCell className="max-w-xs">
-													<div className="truncate" title={help.subject}>
-														{help.subject}
+													<div
+														className="flex items-center gap-2 truncate"
+														title={help.subject}
+													>
+														<span
+															className={`truncate ${
+																help.unreadForAdmin > 0
+																	? "font-semibold text-gray-900 dark:text-white"
+																	: "text-gray-800 dark:text-gray-200"
+															}`}
+														>
+															{help.subject}
+														</span>
+
+														{help.unreadForAdmin > 0 && (
+															<Chip
+																label={`${help.unreadForAdmin}`}
+																size="small"
+																color="error"
+																sx={{
+																	height: 18,
+																	fontSize: "11px",
+																	fontWeight: 600,
+																	borderRadius: "999px",
+																}}
+															/>
+														)}
 													</div>
 												</TableCell>
+
 												{/* <TableCell>
 													<span
 														className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
@@ -520,6 +560,24 @@ const AdminHelpCenterPage = () => {
 					)}
 
 					{/* Admin-specific help features would go here */}
+
+					{/* For pagination */}
+					{pagination && (
+						<TablePagination
+							component="div"
+							count={pagination.total}
+							page={page - 1} // MUI is 0-based
+							onPageChange={(_, newPage) => {
+								setPage(newPage + 1);
+							}}
+							rowsPerPage={rowsPerPage}
+							onRowsPerPageChange={(event) => {
+								setRowsPerPage(parseInt(event.target.value, 10));
+								setPage(1); // reset to first page
+							}}
+							rowsPerPageOptions={[10, 20, 50]}
+						/>
+					)}
 				</div>
 			</div>
 		</>
