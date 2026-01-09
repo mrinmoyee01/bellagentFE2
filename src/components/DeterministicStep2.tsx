@@ -25,11 +25,11 @@ type ChipFieldKey =
 	| "key_buyer_roles"
 	| "key_influencers";
 
-const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
+/* const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
 	{ key: "key_buyer_roles", label: "Key buyer roles" },
 	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-];
+]; */
 
 const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
@@ -65,16 +65,16 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
-type TextAreaFieldProps = {
+/* type TextAreaFieldProps = {
 	label: string;
 	value: string[];
 	placeholder?: string;
 	disabled?: boolean;
 	error?: string;
 	onChange: (value: string[]) => void;
-};
+}; */
 
-const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
+/* const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
 	const handleChange = (val: string) => {
 		const items = val
 			.split(/\n/)
@@ -85,7 +85,6 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 
 	return (
 		<>
-			{/* <label className="field-label">{label}</label> */}
 			<textarea
 				className="field !h-[96px]"
 				placeholder={placeholder || "Add more if needed..."}
@@ -97,7 +96,7 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 			{error && <span className="text-sm text-red-500">{error}</span>}
 		</>
 	);
-};
+}; */
 
 type ChipInputProps = {
 	label: string;
