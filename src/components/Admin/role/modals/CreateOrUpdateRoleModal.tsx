@@ -208,12 +208,12 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		return !!(managePermission && selectedPermissions.has(managePermission.id));
 	};
 
-	const getCategoryDisplayName = (category: string) => {
-		return category
-			.split("-")
-			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-			.join(" ");
-	};
+	// const getCategoryDisplayName = (category: string) => {
+	// 	return category
+	// 		.split("-")
+	// 		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+	// 		.join(" ");
+	// };
 
 	const validateAndSave = async () => {
 		let hasError = false;
@@ -259,6 +259,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			setSubmitting(false);
 		}
 	};
+
+	console.log(groupedPermissions, "==groupedPermissions");
 
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">

@@ -57,6 +57,10 @@ const SubscriberRolesPage = () => {
 		"manage-credits",
 		"view-subscriber-settings",
 		"manage-subscriber-settings",
+
+		// ✅ NEW: Remove Agent Performance completely (Subscriber side)
+		"view-agent-performance",
+		"manage-agent-performance",
 	]);
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 
