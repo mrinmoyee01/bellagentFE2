@@ -1,5 +1,5 @@
-// import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -840,11 +840,20 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
