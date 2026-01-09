@@ -58,7 +58,7 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My Agents",
+		text: "My AI Agents",
 		icon: <User size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
@@ -82,7 +82,7 @@ const unifiedMenuList: MenuConfig[] = [
 	// 	permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
 	// },
 	{
-		text: "Admin",
+		text: "Team Members",
 		icon: <ShieldCheck size={20} />,
 		to: "/dashboard/admin",
 		// Show Admin menu if user can manage either Admin users/roles OR Subscriber users/roles

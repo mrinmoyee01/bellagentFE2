@@ -12,6 +12,7 @@ type PermissionGroup = {
 	category: string;
 	viewPermission?: iPermissions;
 	managePermission?: iPermissions;
+	name?: string;
 };
 
 type Props = {
@@ -66,7 +67,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 			let group = acc.find((g) => g.category === baseCategory);
 			if (!group) {
-				group = { category: baseCategory };
+				group = { category: baseCategory, name: permission.name };
 				acc.push(group);
 			}
 
@@ -207,12 +208,12 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		return !!(managePermission && selectedPermissions.has(managePermission.id));
 	};
 
-	const getCategoryDisplayName = (category: string) => {
+	/* const getCategoryDisplayName = (category: string) => {
 		return category
 			.split("-")
 			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 			.join(" ");
-	};
+	}; */
 
 	const validateAndSave = async () => {
 		let hasError = false;
@@ -361,7 +362,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 													}
 													label={
 														<span className="text-black dark:text-white text-sm font-medium">
-															{getCategoryDisplayName(group.category)}
+															{group.name}
 														</span>
 													}
 													className="checkbox-formlabel !items-center [&>.MuiCheckbox-root]:!top-0.25"
