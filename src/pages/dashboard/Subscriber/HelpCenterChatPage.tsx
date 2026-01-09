@@ -5,19 +5,31 @@ import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 import { useEffect, useRef, useState } from "react";
 
-import { useGetHelpByIdQuery, useSendMessageMutation } from "@/store/api/helpCenterApi";
+import { useGetHelpByIdQuery, useMarkTicketAsReadMutation, useSendMessageMutation } from "@/store/api/helpCenterApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
 import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
 	const { id } = useParams();
+	const [markTicketAsRead] = useMarkTicketAsReadMutation();
 	const messagesEndRef = useRef<HTMLDivElement | null>(null);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
 	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
 	const [inputValue, setInputValue] = useState("");
 	const user = useSelector((state: RootState) => state.auth.user);
+
+	// Mark as read
+
+	const hasMarkedRead = useRef(false);
+
+	useEffect(() => {
+		if (!id || hasMarkedRead.current) return;
+
+		markTicketAsRead(id);
+		hasMarkedRead.current = true;
+	}, [id, markTicketAsRead]);
 
 	// Get help center permissions
 	const helpCenterPermissions = getResourcePermissions("help-center");
