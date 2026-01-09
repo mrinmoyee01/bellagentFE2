@@ -84,7 +84,7 @@ const AddAiAgentDeploymentPage3 = () => {
 						<>
 							{/* --- Stepper Navigation --- */}
 							<div className="agentCreate-steps">
-								{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map(
+								{["1. Framework", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map(
 									(step, index) => (
 										<div key={index} className="step-btnset">
 											<span className={`step-btn ${index === 4 ? "active" : ""}`}>
