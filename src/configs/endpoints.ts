@@ -208,6 +208,10 @@ export const API_HELP_CENTER_PATHS = {
 	//     path: `/help-center/${id}`,
 	//     method: "DELETE",
 	//   }),
+	MARK_AS_READ: (id: string) => ({
+		path: `/ticket-management/${id}/read`,
+		method: "PATCH",
+	}),
 } as const;
 
 export const API_STATS_PATHS = {

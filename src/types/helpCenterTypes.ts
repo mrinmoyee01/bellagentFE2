@@ -3,6 +3,8 @@ export interface iHelp {
 	subject: string;
 	message: string;
 	status: "resolved" | "open" | "inprogress";
+	unreadForAdmin: number;
+	unreadForUser: number;
 	createdAt: Date;
 	updatedAt?: Date;
 	userId: string;
