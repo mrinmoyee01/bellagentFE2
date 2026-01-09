@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
 // import SubscriptionPage from "./SubscriptionPage";
 
@@ -12,20 +13,54 @@ import BillingTab from "@/components/mySettings/BillingTab";
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
 	const location = useLocation();
+	const navigate = useNavigate();
+	const [searchParams, setSearchParams] = useSearchParams();
+	const toastShownRef = useRef(false);
 
-	const [activeTab, setActiveTab] = useState("account");
+	// Tab state derived from URL
+	const activeTab = searchParams.get("tab")?.toLowerCase() || "account";
 	const [openCreditModal, setOpenCreditModal] = useState(false);
 
-	// 🔑 THIS IS THE FIX
+	const setActiveTab = (tab: string) => {
+		const newParams = new URLSearchParams(searchParams);
+		newParams.set("tab", tab);
+		setSearchParams(newParams, { replace: true });
+	};
+
+	// 🔐 ROLE GUARD
+	useEffect(() => {
+		if (!user) return;
+
+		if (user.roleWithPermission?.slug === "admin") {
+			navigate("/dashboard/settings", { replace: true });
+		}
+	}, [user, navigate]);
+
+	// Preserve state-based tab opening (Legacy support)
 	useEffect(() => {
 		if (location.state?.activeTab) {
-			setActiveTab(location.state.activeTab);
+			const newParams = new URLSearchParams(searchParams);
+			newParams.set("tab", location.state.activeTab);
+			setSearchParams(newParams, { replace: true });
+			// Clear state to prevent loop? React router handles state separately.
+			// But sticking to URL param is safer now.
 		}
 
 		if (location.state?.openCreditModal) {
 			setOpenCreditModal(true);
 		}
-	}, [location.state]);
+	}, [location.state, setSearchParams, searchParams]);
+
+	// Toast for payment failure
+	useEffect(() => {
+		const status = searchParams.get("payment_status");
+		const msg = searchParams.get("message");
+
+		if (status === "failed" && msg && !toastShownRef.current) {
+			toast.error(msg);
+			toastShownRef.current = true;
+		}
+	}, [searchParams]);
 
 	return (
 		<>
@@ -40,16 +75,14 @@ const MyProfilePage = () => {
 					{["account", "plan", "billing"].map((type) => (
 						<button
 							key={type}
-							onClick={() => setActiveTab(type)}
-							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 ${
-								activeTab === type
+							onClick={() => setActiveTab(type === "plan" ? "Plan" : type)} // Maintain casing if needed or normalize
+							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 capitalize ${
+								activeTab === type.toLowerCase()
 									? "text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default"
 									: "text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer"
 							}`}
 						>
-							{type === "account" && "Account"}
-							{type === "plan" && "Plan"}
-							{type === "billing" && "Billing"}
+							{type}
 							{/* {type === "subscription" && "Subscription"} */}
 						</button>
 					))}

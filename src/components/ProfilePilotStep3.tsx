@@ -248,7 +248,7 @@ export default function ProfilepilotStep3({
 			return;
 		}
 
-		if (Number(initialQualificationData.completeChat.length) > 0) {
+		if (Number(initialQualificationData?.completeChat?.length) > 0) {
 			loadSavedState(initialQualificationData);
 		} else {
 			void fetchInitialCase();

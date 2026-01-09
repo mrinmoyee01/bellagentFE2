@@ -512,12 +512,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									{isActive ? (
 										<PanelLeft
 											size={18}
-											className="relative z-1 -left-0.25 text-gray-800 dark:text-white"
+											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
 										/>
 									) : (
 										<PanelLeft
 											size={18}
-											className="relative z-1 -left-0.25 text-gray-500/80 dark:text-gray-400"
+											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
 										/>
 									)}
 								</button>
@@ -572,13 +572,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<button
 													key={text}
 													onClick={() => {
-														if (text === "Admin" && !isBusinessPlan) {
+														if (
+															text === "Admin" &&
+															!isBusinessPlan &&
+															user?.roleWithPermission?.slug === "subscriber"
+														) {
 															setShowBusinessGate(true);
 															return;
 														}
 														navigate(to);
 													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -704,7 +708,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 													href={to}
 													target="_blank"
 													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
 														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
 													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
 												>
@@ -727,7 +731,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											<button
 												key={text}
 												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative ${
+												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
 													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
 												} ${
 													location.pathname === to
@@ -806,12 +810,17 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<MenuItem
 										onClick={() => {
 											handleClose();
-											navigate("/dashboard/profile", {
-												state: {
-													activeTab: "account",
-													openCreditModal: false,
-												},
-											});
+
+											if (user?.roleWithPermission?.slug === "admin") {
+												navigate("/dashboard/settings");
+											} else {
+												navigate("/dashboard/profile", {
+													state: {
+														activeTab: "account",
+														openCreditModal: false,
+													},
+												});
+											}
 										}}
 									>
 										<img

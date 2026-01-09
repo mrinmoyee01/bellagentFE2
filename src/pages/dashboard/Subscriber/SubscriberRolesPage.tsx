@@ -161,18 +161,15 @@ const SubscriberRolesPage = () => {
 	return (
 		<>
 			{/* Header */}
-			<div className="flex items-center justify-between">
+			<div className="flex items-center justify-between gap-x-3 gap-y-3">
 				<div>
-					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Roles</h1>
+					<h2 className="text-2xl font-semibold text-foreground tracking-tight">Roles</h2>
 					<p className="text-sm text-muted-foreground">
 						Create and manage Bellagent Studio roles &amp; permissions.
 					</p>
 				</div>
 				{rolePermissions.canManage && (
-					<button
-						onClick={handleNew}
-						className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-					>
+					<button onClick={handleNew} className="site-btn sm !min-h-9.25 text-nowrap">
 						New Role
 					</button>
 				)}

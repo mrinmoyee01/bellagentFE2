@@ -14,7 +14,7 @@ import {
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, type Message, fetchCustomizeChat } from "./api";
+import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 
@@ -87,10 +87,11 @@ function useParams() {
 }
 
 export default function App() {
-	const { bot: botSlug, page: pageUrl, agentId, agentName } = useParams() as Record<string, string>;
+	const { bot: botSlug, page: pageUrl, agentId, agentName: initialAgentName } = useParams() as Record<string, string>;
 
 	// State
 	const [customize, setCustomize] = useState<any | null>(null);
+	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
@@ -105,7 +106,7 @@ export default function App() {
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
-	// Fetch Customization Effect
+	// Fetch Customization & Name Effect
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
@@ -115,11 +116,12 @@ export default function App() {
 				return;
 			}
 			try {
-				const cfg = await fetchCustomizeChat(agentId);
+				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
 				if (cancelled) return;
 				setCustomize(cfg);
+				if (name) setDynamicAgentName(name);
 			} catch (e) {
-				console.warn("customize-chat load error", e);
+				console.warn("customize-chat/name load error", e);
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
@@ -138,8 +140,7 @@ export default function App() {
 	useEffect(() => {
 		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
 		const t = setTimeout(() => {
-			setIsLoading(false);
-			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+			// Rely on the main loading effect if agentId exists
 		}, 800);
 		return () => clearTimeout(t);
 	}, []);
@@ -184,7 +185,7 @@ export default function App() {
 
 		try {
 			const payload = {
-				customer: { id: agentId || botSlug, name: agentName || "agent_id" },
+				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
 				sender_data: { email: e, phone: null, message: e },
 			};
@@ -210,7 +211,7 @@ export default function App() {
 
 		try {
 			const payload = {
-				customer: { id: agentId || botSlug, name: agentName || "agent_id" },
+				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
 				sender_data: { email, phone: null, message: text },
 			};
@@ -226,20 +227,7 @@ export default function App() {
 		}
 	}
 
-	const handleReset = () => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
-		setEmail("");
-
-		setInput("");
-		setIsBotTyping(false);
-		// Note: React Hook Form reset might be needed if I wanted to clear the form visually if it was showing,
-		// but since we switch view based on `email`, it re-mounts or re-renders.
-		// Actually, since `!email` renders the form again, the form state might persist if not reset.
-		// However, standard `useForm` behavior inside a conditional render usually resets if unmounted.
-		// But here `App` stays mounted. We should probably just let it be.
-	};
-
-	const headerTitle = agentName || "Assistant";
+	const headerTitle = dynamicAgentName || initialAgentName || "Assistant";
 
 	// --- Rendering ---
 
@@ -300,13 +288,7 @@ export default function App() {
 							<Typography variant="h6" fontWeight={600}>
 								{headerTitle}
 							</Typography>
-							<Typography variant="body2" color="inherit" sx={{ opacity: 0.9 }}>
-								Ask anything to get started.
-							</Typography>
 						</div>
-						<Button variant="outlined" color="inherit" size="small" onClick={handleReset}>
-							Reset
-						</Button>
 					</Box>
 
 					{/* <Divider /> */}
@@ -471,7 +453,7 @@ export default function App() {
 						}}
 					>
 						<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
-							Powered by {themeConfig.id}
+							Powered by
 						</Typography>
 						<img
 							// src="/images/bellagent-logo.svg"

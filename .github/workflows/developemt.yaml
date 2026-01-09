@@ -115,6 +115,7 @@ jobs:
                   echo "VITE_PUBLIC_APP_NAME=${{ vars.VITE_PUBLIC_APP_NAME }}" >> .env
                   echo "VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}" >> .env
                   echo "VITE_HOMEPAGE=${{ vars.VITE_HOMEPAGE }}" >> .env
+                  echo "VITE_ENABLE_PURCHASE=${{ vars.VITE_ENABLE_PURCHASE }}" >> .env
                   echo "VITE_PUBLIC_URL=${{ vars.VITE_PUBLIC_URL }}" >> .env
                   echo "VITE_ENVIRONMENT=${{ vars.VITE_ENVIRONMENT }}" >> .env
                   echo "VITE_DEBUG=${{ vars.VITE_DEBUG }}" >> .env

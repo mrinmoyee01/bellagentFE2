@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Skeleton } from "@mui/material";
+import { toast } from "react-toastify";
 
 import {
 	useGetPlansCatalogQuery,
@@ -17,6 +18,9 @@ import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 const CustomCheckout = () => {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
+	const toastShownRef = useRef(false);
+
 	const { data: plansCatalog, isLoading: isPlansLoading, isError: isPlansError } = useGetPlansCatalogQuery();
 
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -28,6 +32,18 @@ const CustomCheckout = () => {
 	// drive defaults from API (plan.isDefault + pricing.isDefault)
 	const [selectedPlanKey, setSelectedPlanKey] = useState<string>("");
 	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
+
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
+	// Handle Payment Failure Toast
+	useEffect(() => {
+		const status = searchParams.get("payment_status");
+		const msg = searchParams.get("message");
+
+		if (status === "failed" && msg && !toastShownRef.current) {
+			toast.error(msg);
+			toastShownRef.current = true;
+		}
+	}, [searchParams]);
 
 	const selectedPlan = useMemo(
 		() => plansCatalog?.find((p: any) => p?.key === selectedPlanKey),
@@ -366,13 +382,22 @@ const CustomCheckout = () => {
 				<div className="mt-10">
 					{/* Subscribe Button */}
 					<button
-						disabled={!selectedPlanKey || isCreatingIntent || isResolvingCheckout}
-						onClick={handleSubscribe}
+						disabled={!ENABLE_PURCHASE || !selectedPlanKey || isCreatingIntent || isResolvingCheckout}
+						onClick={() => {
+							if (!ENABLE_PURCHASE) return;
+							handleSubscribe();
+						}}
 						className={`site-btn md w-full ${
-							!selectedPlanKey ? "!bg-gray-400 dark:!bg-gray-800 cursor-not-allowed" : ""
+							!ENABLE_PURCHASE || !selectedPlanKey
+								? "!bg-gray-400 dark:!bg-gray-800 !cursor-not-allowed opacity-50"
+								: ""
 						}`}
 					>
-						{isCreatingIntent || isResolvingCheckout ? "Processing..." : "Subscribe Now"}
+						{!ENABLE_PURCHASE
+							? "Purchases Disabled"
+							: isCreatingIntent || isResolvingCheckout
+								? "Processing..."
+								: "Subscribe Now"}
 					</button>
 				</div>
 

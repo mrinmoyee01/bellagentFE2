@@ -64,7 +64,7 @@ const AdminManagementPage = () => {
 	}
 
 	return (
-		<div className="p-4">
+		<>
 			<div className="mb-4">
 				<Tabs value={tab} onChange={(_e, v) => setTab(v)} aria-label="Admin tabs">
 					{canViewRoles && (
@@ -90,17 +90,11 @@ const AdminManagementPage = () => {
 				</Tabs>
 			</div>
 
-			<div>
-				<div>
-					{tab === "roles" &&
-						canViewRoles &&
-						(isSubscriberMode ? <SubscriberRolesPage /> : <AdminRolePage />)}
-					{tab === "users" &&
-						canViewUsers &&
-						(isSubscriberMode ? <SubscriberUsersPage /> : <AdminUserPage />)}
-				</div>
-			</div>
-		</div>
+			<>
+				{tab === "roles" && canViewRoles && (isSubscriberMode ? <SubscriberRolesPage /> : <AdminRolePage />)}
+				{tab === "users" && canViewUsers && (isSubscriberMode ? <SubscriberUsersPage /> : <AdminUserPage />)}
+			</>
+		</>
 	);
 };
 

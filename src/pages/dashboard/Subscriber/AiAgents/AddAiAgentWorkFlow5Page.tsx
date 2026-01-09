@@ -279,11 +279,14 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
-					if (isEditWorkflow) {
-						toast.warning("Cannot modify launch settings in edit mode.");
+					const { API_TESTER } = modalStatusRef.current;
+					console.log(API_TESTER, "API_TESTER");
+					if (isEditWorkflow && API_TESTER) {
+						toast.info("Deployment already exists. Redirecting to the Agents page.");
+						navigate(pagePaths.aiAgent.list);
 						return;
 					}
-					const { API_TESTER } = modalStatusRef.current;
+
 					if (API_TESTER) {
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					} else {
@@ -844,7 +847,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				open={modal.type === ALL_MODAL_TYPES.SYNC_CRM}
 				options={[
 					...allIntegrationChannels
-						.filter((c) => ["zoho-crm"].includes(c.key))
+						.filter((c) => ["hubspot", "salesforce", "zoho-crm", "pipedrive"].includes(c.key))
 						.map((c) => ({
 							id: c.id,
 							value: c.key,
