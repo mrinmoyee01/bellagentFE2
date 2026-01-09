@@ -567,14 +567,14 @@ const AddAiAgentWorkFlow3Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to your automation Bellagent Studio</h2>
+											<h2>Welcome to the Bellagent Automation Studio</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
 												<li>Click on any node to configure it.</li>
 												<li>Adjust settings as needed.</li>
 												<li>Preview your agent before going live.</li>
-												<li>Click “Tour Guide” for a quick refresher.</li>
+												<li>Click “Tour Guide” to see these tips again.</li>
 											</ul>
 										</div>
 									</div>
@@ -588,22 +588,18 @@ const AddAiAgentWorkFlow3Page = () => {
 															<img src="/images/icons/arrow-block.svg" alt="" />
 														</span>
 													</span>
-													<button
-														type="button"
-														className="site-btn border-btn gray v2"
-														style={{ cursor: "default" }}
-													>
+													<span className="site-btn border-btn gray v2 view-only">
 														<img src="/images/icons/help-circle.svg" alt="" />
 														Tour Guide
-													</button>
+													</span>
 												</div>
 												<div className="instruct-box-row before:!top-14">
 													<div className="instruct-box-colm">
 														<div className="instruct-box !min-h-23.5">
 															<h2 className="mb-4">Loads Prospects</h2>
-															<button className="site-btn border-btn gray v2 mt-auto cursor-default">
+															<span className="site-btn border-btn gray v2 view-only mt-auto">
 																Configure
-															</button>
+															</span>
 														</div>
 														<div className="flex flex-wrap justify-center gap-4">
 															<span className="tl-guide">
@@ -621,9 +617,9 @@ const AddAiAgentWorkFlow3Page = () => {
 													<div className="instruct-box-colm">
 														<div className="instruct-box !min-h-23.5">
 															<h2 className="mb-4">Column Mapping</h2>
-															<button className="site-btn border-btn gray v2 mt-auto cursor-default">
+															<span className="site-btn border-btn gray v2 view-only mt-auto">
 																Preview
-															</button>
+															</span>
 														</div>
 														<div className="flex flex-wrap justify-center gap-4">
 															<span className="tl-guide">

@@ -8,6 +8,8 @@ interface BusinessPlanGateModalProps {
 }
 
 const BusinessPlanGateModal = ({ open, onClose, onUpgrade, loading = false }: BusinessPlanGateModalProps) => {
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
+
 	return (
 		<Dialog
 			open={open}
@@ -36,10 +38,12 @@ const BusinessPlanGateModal = ({ open, onClose, onUpgrade, loading = false }: Bu
 					</button>
 
 					<button
-						// variant="contained"
-						onClick={onUpgrade}
-						disabled={loading}
-						className="site-btn"
+						onClick={() => {
+							if (!ENABLE_PURCHASE) return;
+							onUpgrade();
+						}}
+						disabled={!ENABLE_PURCHASE || loading}
+						className={`site-btn ${!ENABLE_PURCHASE ? "opacity-50 !cursor-not-allowed" : ""}`}
 					>
 						{loading ? "Processing..." : "Upgrade to Business"}
 					</button>

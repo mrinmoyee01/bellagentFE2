@@ -60,7 +60,7 @@ const Subscription = () => {
 
 						<a
 							href=""
-							className="flex items-center p-3 transition-all duration-200 rounded rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800"
+							className="flex items-center p-3 rounded-[6px] text-gray-800 dark:text-white transition duration-300 hover:bg-gray-100 hover:dark:bg-gray-800"
 						>
 							<img src="/images/icons/ai-agent-icon.svg" className="inline-block w-5" />
 							<span className="text-sm font-medium transition-opacity duration-300 pl-2.5">

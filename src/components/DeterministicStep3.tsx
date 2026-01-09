@@ -5,10 +5,11 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	// IconButton,
+	IconButton,
 	MenuItem,
 	TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -719,12 +720,12 @@ export default function DeterministicStep3({
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
-						<div>
+						{/* <div>
 							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
 							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
-						</div>
+						</div> */}
 						{editingExamples ? (
 							<span className="text-sm text-brand-700 dark:text-[var(--brand-500)] font-medium">
 								Editing examples
@@ -734,7 +735,8 @@ export default function DeterministicStep3({
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-								Strong qualified lead
+								{/* Strong qualified lead */}
+								Score 100
 							</span>
 							<div className="space-y-3">
 								{strongFields.map((field, index) => (
@@ -765,7 +767,8 @@ export default function DeterministicStep3({
 						</div>
 						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-								Poor-fit lead
+								{/* Poor-fit lead */}
+								Score 10
 							</span>
 							<div className="space-y-3">
 								{poorFields.map((field, index) => (
@@ -938,14 +941,23 @@ export default function DeterministicStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 
 			<DialogContent>

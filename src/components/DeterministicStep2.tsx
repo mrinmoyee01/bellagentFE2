@@ -1,5 +1,5 @@
-// import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -352,11 +352,20 @@ export default function DeterministicStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton aria-label="Close" onClick={onClose} size="small">
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
 					<CloseIcon />
-				</IconButton> */}
+				</IconButton>
 			</DialogTitle>
 			<DialogContent>
 				<span className="text-gray-900 dark:text-white">
