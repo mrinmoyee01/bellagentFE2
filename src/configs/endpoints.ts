@@ -107,6 +107,7 @@ export const API_USER_DATA_PATHS = {
 		GET_ONE: (id: string) => ({ path: `/users/${id}`, method: "GET" }),
 		UPDATE: (id: string) => ({ path: `/users/${id}`, method: "PATCH" }),
 		DELETE: (id: string) => ({ path: `/users/${id}`, method: "DELETE" }),
+		COMPLETE_INVITE: { path: "/users/complete-invite", method: "POST" },
 	},
 
 	SUB_USERS: {

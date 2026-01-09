@@ -74,6 +74,14 @@ export const authRoutes: RouteObject[] = [
 				),
 			},
 			{
+				path: "accept-invite",
+				element: lazyLoader(
+					() => import("@/pages/auth/AcceptInvitePage"),
+					(Comp) =>
+						withPageMeta(Comp, AUTH_PAGE_META.ACCEPT_INVITE) as unknown as (props: unknown) => JSX.Element
+				),
+			},
+			{
 				path: "design",
 				element: lazyLoader(
 					() => import("@/pages/auth/design1Page.tsx"),

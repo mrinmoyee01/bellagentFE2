@@ -140,23 +140,13 @@ const AddAiAgentTemplatePage = () => {
 						</Fragment>
 					))}
 
-				<div className="agent-create-colm">
+				{/* <div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
 						<div className="agent-box-c">
 							<span className="ico">
-								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
 								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
 							</span>
 							<h3>Coming Soon!</h3>
-							{/* <span className="desc">{t.description}</span> */}
-							{/* <div className="btns !mt-4">
-								<button
-									type="button"
-									className="site-btn border-btn gray"
-								>
-									Use Framework
-								</button>
-							</div> */}
 						</div>
 
 						<div className="integrates-box">
@@ -184,67 +174,12 @@ const AddAiAgentTemplatePage = () => {
 								<span className="logo-ico">
 									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
 								</span>
-								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-								</button> */}
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
-				<div className="agent-create-colm">
-					<div className="agent-border-box coming-soon">
-						<div className="agent-box-c">
-							<span className="ico">
-								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
-								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
-							</span>
-							<h3>Coming Soon!</h3>
-							{/* <span className="desc">{t.description}</span> */}
-							{/* <div className="btns !mt-4">
-								<button
-									type="button"
-									className="site-btn border-btn gray"
-								>
-									Use Framework
-								</button>
-							</div> */}
-						</div>
-
-						<div className="integrates-box">
-							<span className="integrates">Integrates with</span>
-							<div className="integrate-logos">
-								<span className="logo-ico">
-									<img src="/images/icons/hubspot-logo-icon.svg" alt="" className="h-4.5" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/zoho.svg" alt="" className="h-3" />
-								</span>
-								<span className="logo-ico">
-									<img
-										src="/images/icons/pipedrive-icon.svg"
-										alt=""
-										className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-									/>
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
-								</span>
-								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-								</button> */}
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div className="agent-create-colm">
+				{/* <div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
 						<div className="agent-box-c">
 							<span className="ico">
@@ -281,7 +216,7 @@ const AddAiAgentTemplatePage = () => {
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 			</div>
 		</>
 	);

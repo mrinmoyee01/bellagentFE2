@@ -27,6 +27,10 @@ const AUTH_PAGE_META = {
 		title: "Verify Your Email",
 		description: "Confirm your email address to activate your account.",
 	},
+	ACCEPT_INVITE: {
+		title: "Accept Invitation",
+		description: "Set your password to accept the invitation.",
+	},
 };
 
 const PROTECTED_PAGE_META = {
