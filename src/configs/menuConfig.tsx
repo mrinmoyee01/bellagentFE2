@@ -116,7 +116,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Contact Sales",
 		icon: <UserCircle size={20} />,
 		to: `${envConfig.PUBLIC_URL}/calendly`,
-		// permissions: [],
+		permissions: [PERMISSION_SLUGS.CONTACT_SALES.MANAGE],
 	},
 	{
 		text: "Help Center", // was "Need Help"

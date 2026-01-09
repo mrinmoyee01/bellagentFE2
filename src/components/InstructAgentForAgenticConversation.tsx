@@ -48,13 +48,17 @@ const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
 		sender: "assistant",
-		text: `Hey 👋 I am here to help you figure out  how much control or autonomy you would like to power your inbound qualifier with.
-		
-To start, what kind of conversations do you want your agent to handle?
+		text: `Hi - I’m here to help you set up an inbound lead qualifier that follows a flexible set of rules you define.
 
-• Compliant, same text follows
-• Adaptive: same text follows
-• Still unsure? Let me know and I can assist further.`,
+To begin, how much autonomy should your agent have when answering questions and engaging with inbound leads?
+
+High - The agent can take assertive actions to maximize conversion of highly qualified leads.
+
+Medium - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
+
+Low - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+
+Select one and if we need to change this later on as we move through configuration, we can.`,
 	},
 ];
 

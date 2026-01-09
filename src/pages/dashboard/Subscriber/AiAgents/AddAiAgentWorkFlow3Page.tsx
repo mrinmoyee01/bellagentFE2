@@ -540,7 +540,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
-				{["1. Select Your Agent", "2. Select Template", "3. Configure & Review", "4. Success"].map(
+				{["1. Select Your Agent", "2. Select Framework", "3. Configure & Review", "4. Success"].map(
 					(step, index) => (
 						<div key={index} className="step-btnset">
 							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
