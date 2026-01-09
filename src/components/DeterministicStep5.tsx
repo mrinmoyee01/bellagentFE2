@@ -218,7 +218,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					});
 					console.log(mappedUploads);
 					setUploads(mappedUploads);
-					setShowUploadUI(true);
+					setShowUploadUI(false);
 				}
 				// setUploads([]);
 				// setShowUploadUI(true);
