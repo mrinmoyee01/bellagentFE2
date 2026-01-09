@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, type SubmitHandler, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useDispatch } from "react-redux";
@@ -15,8 +15,18 @@ import { CustomInput } from "@/components";
 // Zod schema for password validation
 const inviteSchema = z
 	.object({
-		password: z.string().min(6, "Password must be at least 6 characters"),
-		confirmPassword: z.string().min(6, "Password must be at least 6 characters"),
+		password: z.preprocess(
+			(val) => (typeof val === "string" ? val : val),
+			z
+				.string()
+				.min(1, "Password is required")
+				.min(8, "Password must be at least 8 characters")
+				.regex(
+					/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
+					"Password must contain a lowercase letter, an uppercase letter, a number, and a special character"
+				)
+		),
+		confirmPassword: z.string().min(1, "Confirm Password is required"),
 	})
 	.refine((data) => data.password === data.confirmPassword, {
 		message: "Passwords do not match",
@@ -40,7 +50,7 @@ const AcceptInvitePage: React.FC = () => {
 		handleSubmit,
 		formState: { errors, isValid, isSubmitting },
 	} = useForm<InviteFormData>({
-		resolver: zodResolver(inviteSchema),
+		resolver: zodResolver(inviteSchema) as Resolver<InviteFormData>,
 		mode: "onChange",
 	});
 
