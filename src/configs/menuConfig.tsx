@@ -58,13 +58,13 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My Agents",
+		text: "My AI Agents",
 		icon: <User size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Explore Flows",
+		text: "Explore Frameworks",
 		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
