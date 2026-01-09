@@ -199,4 +199,7 @@ export const PERMISSION_SLUGS = {
 		VIEW: "view-subscription-plans",
 		MANAGE: "manage-subscription-plans",
 	},
+	CONTACT_SALES: {
+		MANAGE: "contact-sales",
+	},
 } as const;

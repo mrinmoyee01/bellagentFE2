@@ -16,15 +16,25 @@ const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
+type ChipFieldKey =
+	| "buyer_intent_signals"
+	| "core_problems"
+	| "must_have_criteria"
+	| "red_flags"
+	| "customer_profiles"
+	| "key_buyer_roles"
+	| "key_influencers";
 
-const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
+/* const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
 	{ key: "key_buyer_roles", label: "Key buyer roles" },
 	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-];
+]; */
 
 const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
+	{ key: "key_buyer_roles", label: "Key buyer roles", placeholder: "Add more if needed..." },
+	{ key: "key_influencers", label: "Key influencers / stakeholders", placeholder: "Add more if needed..." },
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
@@ -55,16 +65,16 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
-type TextAreaFieldProps = {
+/* type TextAreaFieldProps = {
 	label: string;
 	value: string[];
 	placeholder?: string;
 	disabled?: boolean;
 	error?: string;
 	onChange: (value: string[]) => void;
-};
+}; */
 
-const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
+/* const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
 	const handleChange = (val: string) => {
 		const items = val
 			.split(/\n/)
@@ -75,7 +85,6 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 
 	return (
 		<>
-			{/* <label className="field-label">{label}</label> */}
 			<textarea
 				className="field !h-[96px]"
 				placeholder={placeholder || "Add more if needed..."}
@@ -87,7 +96,7 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 			{error && <span className="text-sm text-red-500">{error}</span>}
 		</>
 	);
-};
+}; */
 
 type ChipInputProps = {
 	label: string;
@@ -202,6 +211,9 @@ export default function DeterministicStep2({
 		core_problems: "",
 		must_have_criteria: "",
 		red_flags: "",
+		customer_profiles: "",
+		key_buyer_roles: "",
+		key_influencers: "",
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
@@ -300,6 +312,9 @@ export default function DeterministicStep2({
 				core_problems: "",
 				must_have_criteria: "",
 				red_flags: "",
+				customer_profiles: "",
+				key_buyer_roles: "",
+				key_influencers: "",
 			});
 			const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
 			const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
@@ -422,7 +437,7 @@ export default function DeterministicStep2({
 											)}
 
 											<div className="grid grid-cols-1 gap-4">
-												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
+												{/* {TEXT_FIELDS.map(({ key, label, placeholder }) => (
 													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
@@ -436,7 +451,7 @@ export default function DeterministicStep2({
 															disabled={isSaving}
 														/>
 													</div>
-												))}
+												))} */}
 
 												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
 													<div key={key}>
