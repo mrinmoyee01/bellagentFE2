@@ -45,7 +45,6 @@ import {
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
-import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
@@ -101,7 +100,6 @@ const AddAiAgentWorkFlow4Page = () => {
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
 		instructAgentForAgenticConversation: false,
-		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -118,7 +116,6 @@ const AddAiAgentWorkFlow4Page = () => {
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
-		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -326,7 +323,7 @@ const AddAiAgentWorkFlow4Page = () => {
 
 		switch (node.id) {
 			case "1":
-				setDialogStates((d) => ({ ...d, agentStyle: true }));
+				setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: true }));
 				break;
 
 			case "2":
@@ -781,13 +778,6 @@ const AddAiAgentWorkFlow4Page = () => {
 				onClose={() => setShowWelcomeModal(false)}
 				onPrimary={() => setShowWelcomeModal(false)}
 			/> */}
-			<AgentStyleModal
-				open={dialogStates?.agentStyle}
-				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
-				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
-				onSetAgentic={() => toast.warning("Under development")}
-				onSetDeterministic={() => toast.warning("Under development")}
-			/>
 
 			<InstructAgentForAgenticConversation
 				open={dialogStates?.instructAgentForAgenticConversation}
