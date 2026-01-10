@@ -1,13 +1,18 @@
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { useState, useMemo } from "react";
 import { X } from "lucide-react";
-
 // interface Pricing {
 // 	cadence: string;
 // 	currency: string;
 // 	pricingText: string;
 // 	discountPercent?: number | null;
 // }
+
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useEffect } from "react";
+import { IS_DEVELOPMENT } from "@/configs/env";
+
 interface ExtraAgentModalProps {
 	open: boolean;
 	onClose: () => void;
@@ -19,6 +24,16 @@ interface ExtraAgentModalProps {
 
 const PRICE_PER_AGENT = 49; // $27/month per additional agent
 
+const schema = z.object({
+	qty: z
+		.number({ invalid_type_error: "Must be a number" })
+		.int("Must be an integer")
+		.min(1, "Minimum 1 agent required")
+		.max(10, "Maximum 10 agents allowed"),
+});
+
+type FormValues = z.infer<typeof schema>;
+
 export default function AddExtraAgentModal({
 	open,
 	onClose,
@@ -27,10 +42,37 @@ export default function AddExtraAgentModal({
 	isRedirecting,
 	// pricing,
 }: ExtraAgentModalProps) {
-	const [qty, setQty] = useState(1);
+	const {
+		register,
+		handleSubmit,
+		control,
+		reset,
+		formState: { errors, isValid },
+	} = useForm<FormValues>({
+		resolver: zodResolver(schema),
+		defaultValues: {
+			qty: 1,
+		},
+		mode: "onChange",
+	});
 
-	const totalCost = useMemo(() => qty * PRICE_PER_AGENT, [qty]);
-	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
+	// Reset form when modal opens
+	useEffect(() => {
+		if (open) {
+			reset({ qty: 1 });
+		}
+	}, [open, reset]);
+
+	const qtyValue = useWatch({ control, name: "qty" });
+	const qty = isNaN(qtyValue) ? 0 : qtyValue; // Handle empty/NaN for display
+	const totalCost = (qty || 0) * PRICE_PER_AGENT;
+
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true" || IS_DEVELOPMENT;
+
+	const onSubmit = (data: FormValues) => {
+		if (!ENABLE_PURCHASE) return;
+		onCheckout(data.qty);
+	};
 
 	return (
 		<Dialog
@@ -67,63 +109,56 @@ export default function AddExtraAgentModal({
 					You will be charged $49 per agent per month.
 				</p>
 
-				{/* Quantity + Price */}
-				<div className="flex flex-wrap items-center gap-4 mt-2">
-					{/* Quantity Input */}
-					<div className="w-full sm:flex-1">
-						<label className="field-label">Quantity</label>
-						<input
-							type="number"
-							min={1}
-							value={qty}
-							disabled
-							onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-							className="field"
-						/>
+				<form onSubmit={handleSubmit(onSubmit)}>
+					{/* Quantity + Price */}
+					<div className="flex flex-col gap-4 mt-2">
+						<div className="flex flex-wrap gap-4">
+							{/* Quantity Input */}
+							<div className="w-full sm:flex-1">
+								<label className="field-label">Quantity</label>
+								<input
+									type="number"
+									{...register("qty", { valueAsNumber: true })}
+									className={`field ${errors.qty ? "border-red-500 focus:ring-red-500" : ""}`}
+								/>
+								{errors.qty && <p className="text-red-500 text-xs mt-1">{errors.qty.message}</p>}
+							</div>
+
+							{/* Price per agent */}
+							<div className="w-full sm:w-40">
+								<label className="field-label">Price per</label>
+								<input disabled value={`$${PRICE_PER_AGENT}/month`} className="field" />
+							</div>
+						</div>
+
+						{/* Total Cost */}
+						<div className="pt-3">
+							<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
+							<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
+								{qty || 0} agent{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_AGENT} each ={" "}
+								<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
+							</p>
+						</div>
+
+						<div className="flex flex-wrap justify-end gap-3 mt-10">
+							<button type="button" onClick={onClose} className="site-btn border-btn gray v2">
+								Cancel
+							</button>
+
+							<button
+								type="submit"
+								disabled={!ENABLE_PURCHASE || isPurchasing || isRedirecting || !isValid}
+								className={`site-btn ${
+									!ENABLE_PURCHASE || isPurchasing || isRedirecting || !isValid
+										? "opacity-50 !cursor-not-allowed"
+										: ""
+								}`}
+							>
+								{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
+							</button>
+						</div>
 					</div>
-
-					{/* Price per agent */}
-					<div className="w-full sm:w-40">
-						<label className="field-label">Price per</label>
-						<input disabled value={`$${PRICE_PER_AGENT}/month`} className="field" />
-					</div>
-				</div>
-
-				{/* Total Cost */}
-				<div className="pt-3">
-					<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
-					<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
-						{qty} agent{qty > 1 ? "s" : ""} × ${PRICE_PER_AGENT} each ={" "}
-						<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
-					</p>
-				</div>
-				<div className="flex flex-wrap justify-end gap-3 mt-10">
-					<button onClick={onClose} className="site-btn border-btn gray v2">
-						Cancel
-					</button>
-
-					{/* <button
-			className="px-6 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-md"
-			onClick={() => {
-				// Contact sales form submission logic (no checkout here)
-				alert(`Lead submitted for ${qty} extra agents ($${totalCost}/month)`);
-			}}
-			>
-			Contact Sales
-			</button> */}
-					<button
-						disabled={!ENABLE_PURCHASE || isPurchasing || isRedirecting}
-						className={`site-btn ${
-							!ENABLE_PURCHASE || isPurchasing || isRedirecting ? "opacity-50 !cursor-not-allowed" : ""
-						}`}
-						onClick={() => {
-							if (!ENABLE_PURCHASE) return;
-							onCheckout(qty);
-						}}
-					>
-						{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
-					</button>
-				</div>
+				</form>
 			</DialogContent>
 		</Dialog>
 	);
