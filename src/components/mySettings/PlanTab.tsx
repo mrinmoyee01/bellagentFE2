@@ -275,13 +275,22 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					<div className="mt-6">
 						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
 							Agents remaining:{" "}
-							<span className="text-[var(--error-600)] font-bold">
+							<span
+								className={`${
+									agentsPercent > 85
+										? "text-error-600 font-bold"
+										: "font-bold text-gray-900 dark:text-white"
+								}`}
+							>
 								{agentsUsed}/{agentsLimit}
 							</span>
 						</span>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div className={`h-2 rounded bg-error-600`} style={{ width: `${agentsPercent}%` }}></div>
+							<div
+								className={`h-2 rounded ${agentsPercent > 85 ? "bg-error-600" : "bg-brand-600"}`}
+								style={{ width: `${agentsPercent}%` }}
+							></div>
 						</div>
 					</div>
 
