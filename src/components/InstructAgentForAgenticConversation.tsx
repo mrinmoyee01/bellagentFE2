@@ -5,6 +5,8 @@ import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
 /**
@@ -67,7 +69,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	onClose,
 	onNext,
 	previousConversation,
-	stepLabels = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"],
+	stepLabels = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"],
 	currentStepIndex = 0,
 }) => {
 	const { id } = useParams<{ id: string }>();

@@ -13,6 +13,7 @@ import {
 	type KnowledgeFlowMessage,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import WorkflowStepper from "./WorkflowStepper";
 
 type DeterministConversationModalProps = {
 	open: boolean;
@@ -69,7 +70,7 @@ type UploadItem = {
 	processingError?: string;
 };
 
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;

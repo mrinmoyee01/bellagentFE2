@@ -59,7 +59,7 @@ import DeterministicStep1 from "@/components/DeterministicStep1";
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
-const WORKFLOW_STEPS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Knowledge"];
+const WORKFLOW_STEPS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 
 const AddAiAgentWorkFlow4Page = () => {
 	const { id } = useParams<{ id: string }>();
@@ -817,7 +817,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 						?.industry_flow ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={0}
+				currentStepIndex={1}
 			/>
 
 			<DeterministicStep2
@@ -835,7 +835,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 						?.generate_customer_icp?.final_icp_data ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={1}
+				currentStepIndex={2}
 			/>
 
 			<DeterministicStep3
@@ -855,7 +855,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 						?.qualifications_flow ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={2}
+				currentStepIndex={3}
 			/>
 
 			<DeterministicStep5
@@ -866,7 +866,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={3}
+				currentStepIndex={4}
 				onNextStep={async () => {
 					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
