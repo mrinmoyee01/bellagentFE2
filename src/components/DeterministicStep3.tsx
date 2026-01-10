@@ -19,12 +19,15 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import { type IcpData, useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
 type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
+	onBack?: () => void;
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
@@ -87,7 +90,7 @@ type QualificationsPayload = {
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 // const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
@@ -159,6 +162,7 @@ export default function DeterministicStep3({
 	open,
 	onClose,
 	onNextStep,
+	onBack,
 	industry,
 	subIndustry,
 	onFactorsResolved,
@@ -167,7 +171,7 @@ export default function DeterministicStep3({
 	icpData,
 	hideAdjustRegenerate,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 2,
+	currentStepIndex = 3,
 	skipFinalSubmission,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
@@ -181,6 +185,9 @@ export default function DeterministicStep3({
 	const [isSavingFactors, setIsSavingFactors] = useState(false);
 	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
 	const [factorsLocked, setFactorsLocked] = useState(false);
+	// Move isView definition up so it's accessible in renderChoices
+	const isView = Boolean(previousData?.continue_chat);
+
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
 	/* eslint-disable @typescript-eslint/no-unused-vars */
@@ -895,22 +902,37 @@ export default function DeterministicStep3({
 						)}
 
 						{(canProceed || isView || !hideAdjustRegenerate) && (
-							<button
-								type="button"
-								className="site-btn"
-								disabled={isProcessingChoice}
-								aria-disabled={!canProceed}
-								onClick={() => {
-									if (isView) {
-										onNextStep();
-										return;
-									}
-									setSelectedOption(3);
-									void submitFinal();
-								}}
-							>
-								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
-							</button>
+							<>
+								<button
+									type="button"
+									className="site-btn border-btn gray"
+									onClick={onBack}
+									disabled={isProcessingChoice}
+								>
+									Back
+								</button>
+								<button
+									type="button"
+									className="site-btn"
+									disabled={isProcessingChoice}
+									aria-disabled={!canProceed}
+									onClick={() => {
+										if (isView) {
+											onNextStep();
+											return;
+										}
+										setSelectedOption(3);
+										void submitFinal();
+									}}
+								>
+									{isProcessingChoice
+										? "Processing..."
+										: `Continue to ${
+												stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") ||
+												"Next Step"
+											}`}
+								</button>
+							</>
 						)}
 					</div>
 					{!canProceed && !isView && hideAdjustRegenerate && (
@@ -922,8 +944,6 @@ export default function DeterministicStep3({
 			</div>
 		</div>
 	);
-
-	const isView = Boolean(previousData?.continue_chat);
 
 	return (
 		<Dialog
@@ -964,19 +984,7 @@ export default function DeterministicStep3({
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{stepLabels.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
-								{index < currentStepIndex && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < stepLabels.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper steps={stepLabels} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box mt-4">
