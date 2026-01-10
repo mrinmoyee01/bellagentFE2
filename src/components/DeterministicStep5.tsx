@@ -19,6 +19,7 @@ type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep?: (finalResult?: any) => void;
+	onBack?: () => void;
 	onSaveForLater?: () => void;
 	industry?: string;
 	subIndustry?: string;
@@ -115,6 +116,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	open,
 	onClose,
 	onNextStep,
+	onBack,
 	industry,
 	subIndustry,
 	previousData,
@@ -859,19 +861,10 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-1 !mb-0">
-					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === (currentStepIndex ?? 4) ? "active" : ""}`}>
-								{index < (currentStepIndex ?? 4) && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper
+						steps={stepLabels || DEFAULT_STEP_LABELS}
+						currentStepIndex={currentStepIndex ?? 4}
+					/>
 				</div>
 
 				<div className="n-border-box">
@@ -1106,9 +1099,10 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-3 mt-3">
-					{/* <button type="button" className="site-btn border-btn gray" onClick={onClose}>
-						Previous step
-					</button> */}
+					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isLoading}>
+						Back
+					</button>
+
 					<div className="flex flex-wrap gap-3">
 						<button
 							type="button"

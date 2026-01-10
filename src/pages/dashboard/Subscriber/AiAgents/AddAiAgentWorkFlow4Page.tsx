@@ -801,6 +801,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onBack={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 				previousIndustry={
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
@@ -818,6 +819,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 					setQualificationContext((prev) => ({ ...prev, icpData }));
 					openOnly(setDialogStates, "deterministicStep3");
 				}}
+				onBack={() => openOnly(setDialogStates, "deterministicStep1")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				previousData={
@@ -836,6 +838,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep5")}
+				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				icpData={qualificationContext.icpData}
@@ -853,6 +856,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				stepLabels={WORKFLOW_STEPS}

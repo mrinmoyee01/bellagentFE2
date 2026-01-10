@@ -185,6 +185,7 @@ export default function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
+	onBack,
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	// initialConversation,
@@ -196,6 +197,7 @@ export default function DeterministicStep2({
 	open: boolean;
 	onClose: () => void;
 	onNextStep: (icpData?: IcpData) => void;
+	onBack?: () => void;
 	industry?: string;
 	subIndustry?: string;
 	previousData?: IcpData;
@@ -499,6 +501,9 @@ export default function DeterministicStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isSaving}>
+						Back
+					</button>
 					{isView ? (
 						<button
 							type="button"
