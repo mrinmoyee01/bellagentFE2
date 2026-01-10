@@ -973,14 +973,14 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
 						<div className="flex flex-wrap justify-end gap-4 mt-4">
-							<button
+							{/* <button
 								type="button"
 								className="site-btn border-btn gray v2"
 								onClick={onClose}
 								disabled={isLoading || fields.length === 0 || saveLoading}
 							>
 								Finish Later
-							</button>
+							</button> */}
 							<button
 								type="button"
 								className="site-btn"

@@ -851,12 +851,12 @@ export default function DeterministicStep3({
 
 	const renderChoices = (key: number) => (
 		<div className="chat-list justify-start pl-14" key={key}>
-			<div className="message-area w-full">
-				<div className="message-box ai w-full">
-					{optionsPrompt && <p>{optionsPrompt}</p>}
-					<div className="grid gap-3 sm:grid-cols-3 mt-4">
+			{optionsPrompt && !hideAdjustRegenerate && (
+				<div className="message-area w-full">
+					<div className="message-box ai w-full">
+						{optionsPrompt && <p>{optionsPrompt}</p>}
 						{!hideAdjustRegenerate && (
-							<>
+							<div className="grid gap-3 sm:grid-cols-3 mt-4">
 								<button
 									type="button"
 									className={`site-btn border-btn gray ${selectedOption === 1 ? "!border-brand-600" : ""}`}
@@ -898,50 +898,17 @@ export default function DeterministicStep3({
 								>
 									Regenerate
 								</button>
-							</>
+							</div>
 						)}
 
-						{(canProceed || isView || !hideAdjustRegenerate) && (
-							<>
-								<button
-									type="button"
-									className="site-btn border-btn gray"
-									onClick={onBack}
-									disabled={isProcessingChoice}
-								>
-									Back
-								</button>
-								<button
-									type="button"
-									className="site-btn"
-									disabled={isProcessingChoice}
-									aria-disabled={!canProceed}
-									onClick={() => {
-										if (isView) {
-											onNextStep();
-											return;
-										}
-										setSelectedOption(3);
-										void submitFinal();
-									}}
-								>
-									{isProcessingChoice
-										? "Processing..."
-										: `Continue to ${
-												stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") ||
-												"Next Step"
-											}`}
-								</button>
-							</>
+						{!canProceed && !isView && hideAdjustRegenerate && (
+							<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
+								Next step unlocks once the assistant marks this conversation complete.
+							</p>
 						)}
 					</div>
-					{!canProceed && !isView && hideAdjustRegenerate && (
-						<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
-							Next step unlocks once the assistant marks this conversation complete.
-						</p>
-					)}
 				</div>
-			</div>
+			)}
 		</div>
 	);
 
@@ -1009,8 +976,16 @@ export default function DeterministicStep3({
 						</div>
 					</div>
 				</div>
-				{/* {(canProceed || isView || !hideAdjustRegenerate) && (
+				{(canProceed || isView || !hideAdjustRegenerate) && (
 					<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<button
+							type="button"
+							className="site-btn border-btn gray"
+							onClick={onBack}
+							disabled={isProcessingChoice}
+						>
+							Back
+						</button>
 						<button
 							type="button"
 							className="site-btn"
@@ -1025,10 +1000,14 @@ export default function DeterministicStep3({
 								void submitFinal();
 							}}
 						>
-							{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+							{isProcessingChoice
+								? "Processing..."
+								: `Continue to ${
+										stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"
+									}`}
 						</button>
 					</div>
-				)} */}
+				)}
 			</DialogContent>
 		</Dialog>
 	);
