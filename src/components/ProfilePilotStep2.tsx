@@ -4,28 +4,25 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import {
 	type IcpData,
 	type profilePilotGenerateCustomerIcpRequest,
 	useProfilePilotGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-import WorkflowStepper from "./WorkflowStepper";
-
 // const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
+type ChipFieldKey = FieldKey; // All fields are now chip inputs
 
-const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
-	{ key: "customer_profiles", label: "Customer profiles" },
-	{ key: "key_buyer_roles", label: "Key buyer roles" },
-	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-];
-
-const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+const ALL_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
+	{ key: "key_buyer_roles", label: "Key buyer roles", placeholder: "Add more if needed..." },
+	{ key: "key_influencers", label: "Key influencers / stakeholders", placeholder: "Add more if needed..." },
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
@@ -55,42 +52,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 });
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
-
-type TextAreaFieldProps = {
-	label: string;
-	value: string[];
-	placeholder?: string;
-	disabled?: boolean;
-	error?: string;
-	onChange: (value: string[]) => void;
-};
-
-const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
-	const handleChange = (val: string) => {
-		const items = val
-			.split(/\n/)
-			.map((item) => item.trim())
-			.filter(Boolean);
-		onChange(items);
-	};
-
-	return (
-		<div className="flex flex-col items-start">
-			<label htmlFor="" className="field-label">
-				{label}
-			</label>
-			<textarea
-				className="field !h-24"
-				placeholder={placeholder || "Add more if needed..."}
-				value={value.join("\n")}
-				onChange={(e) => handleChange(e.target.value)}
-				disabled={disabled}
-				rows={2}
-			/>
-			{error && <span className="text-xs text-red-500 mt-1">{error}</span>}
-		</div>
-	);
-};
 
 type ChipInputProps = {
 	label: string;
@@ -201,6 +162,9 @@ export function ProfilepilotStep2({
 	const [icpData, setIcpData] = useState<IcpData>(EMPTY_ICP_DATA);
 	const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
 	const [chipDrafts, setChipDrafts] = useState<Record<ChipFieldKey, string>>({
+		customer_profiles: "",
+		key_buyer_roles: "",
+		key_influencers: "",
 		buyer_intent_signals: "",
 		core_problems: "",
 		must_have_criteria: "",
@@ -223,6 +187,9 @@ export function ProfilepilotStep2({
 		setIntroMessage("");
 		setIcpData(EMPTY_ICP_DATA);
 		setChipDrafts({
+			customer_profiles: "",
+			key_buyer_roles: "",
+			key_influencers: "",
 			buyer_intent_signals: "",
 			core_problems: "",
 			must_have_criteria: "",
@@ -420,19 +387,7 @@ export function ProfilepilotStep2({
 											)}
 
 											<div className="grid grid-cols-1 gap-4">
-												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
-													<TextAreaField
-														key={key}
-														label={label}
-														value={icpData[key]}
-														onChange={(val) => updateField(key, val)}
-														placeholder={placeholder}
-														error={errors[key]}
-														disabled={isSaving}
-													/>
-												))}
-
-												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
+												{ALL_FIELDS.map(({ key, label, placeholder }) => (
 													<ChipInput
 														key={key}
 														label={label}
