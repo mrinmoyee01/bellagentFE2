@@ -27,6 +27,7 @@ type DeterministicStep3Props = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: () => void;
+	onBack?: () => void;
 	industry?: string;
 	subIndustry?: string;
 	onFactorsResolved?: (factors: Factor[]) => void;
@@ -161,6 +162,7 @@ export default function DeterministicStep3({
 	open,
 	onClose,
 	onNextStep,
+	onBack,
 	industry,
 	subIndustry,
 	onFactorsResolved,
@@ -183,6 +185,9 @@ export default function DeterministicStep3({
 	const [isSavingFactors, setIsSavingFactors] = useState(false);
 	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
 	const [factorsLocked, setFactorsLocked] = useState(false);
+	// Move isView definition up so it's accessible in renderChoices
+	const isView = Boolean(previousData?.continue_chat);
+
 	const [editingExamples, setEditingExamples] = useState(false);
 	const [selectedOption, setSelectedOption] = useState<1 | 2 | 3 | null>(null);
 	/* eslint-disable @typescript-eslint/no-unused-vars */
@@ -897,26 +902,37 @@ export default function DeterministicStep3({
 						)}
 
 						{(canProceed || isView || !hideAdjustRegenerate) && (
-							<button
-								type="button"
-								className="site-btn"
-								disabled={isProcessingChoice}
-								aria-disabled={!canProceed}
-								onClick={() => {
-									if (isView) {
-										onNextStep();
-										return;
-									}
-									setSelectedOption(3);
-									void submitFinal();
-								}}
-							>
-								{isProcessingChoice
-									? "Processing..."
-									: `Continue to ${
-											stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"
-										}`}
-							</button>
+							<>
+								<button
+									type="button"
+									className="site-btn border-btn gray"
+									onClick={onBack}
+									disabled={isProcessingChoice}
+								>
+									Back
+								</button>
+								<button
+									type="button"
+									className="site-btn"
+									disabled={isProcessingChoice}
+									aria-disabled={!canProceed}
+									onClick={() => {
+										if (isView) {
+											onNextStep();
+											return;
+										}
+										setSelectedOption(3);
+										void submitFinal();
+									}}
+								>
+									{isProcessingChoice
+										? "Processing..."
+										: `Continue to ${
+												stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") ||
+												"Next Step"
+											}`}
+								</button>
+							</>
 						)}
 					</div>
 					{!canProceed && !isView && hideAdjustRegenerate && (
@@ -928,8 +944,6 @@ export default function DeterministicStep3({
 			</div>
 		</div>
 	);
-
-	const isView = Boolean(previousData?.continue_chat);
 
 	return (
 		<Dialog
