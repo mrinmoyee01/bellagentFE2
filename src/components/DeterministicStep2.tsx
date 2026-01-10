@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import {
 	type GenerateCustomerIcpRequest,
 	type IcpData,
 	useGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
@@ -183,17 +185,19 @@ export default function DeterministicStep2({
 	open,
 	onClose,
 	onNextStep,
+	onBack,
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	// initialConversation,
 	previousData,
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 1,
+	currentStepIndex = 2,
 }: {
 	open: boolean;
 	onClose: () => void;
 	onNextStep: (icpData?: IcpData) => void;
+	onBack?: () => void;
 	industry?: string;
 	subIndustry?: string;
 	previousData?: IcpData;
@@ -388,19 +392,10 @@ export default function DeterministicStep2({
 				</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === (currentStepIndex ?? 1) ? "active" : ""}`}>
-								{index < 1 && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper
+						steps={stepLabels || DEFAULT_STEP_LABELS}
+						currentStepIndex={currentStepIndex ?? 0}
+					/>
 				</div>
 
 				<div className="n-border-box mt-4">
@@ -491,7 +486,11 @@ export default function DeterministicStep2({
 											>
 												{isSaving
 													? "Saving..."
-													: "Save Profile and Continue to Step 3: Qualification"}
+													: `Save Profile and Continue to ${
+															(stepLabels || DEFAULT_STEP_LABELS)[
+																(currentStepIndex ?? 0) + 1
+															]?.replace(/^\d+\.\s*/, "") || "Next Step"
+														}`}
 											</button>
 										</div>
 									</div>
@@ -502,13 +501,21 @@ export default function DeterministicStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isSaving}>
+						Back
+					</button>
 					{isView ? (
 						<button
 							type="button"
 							className="site-btn border-btn gray v2"
 							onClick={() => onNextStep(icpData)}
 						>
-							Next
+							{`Continue to ${
+								(stepLabels || DEFAULT_STEP_LABELS)[(currentStepIndex ?? 0) + 1]?.replace(
+									/^\d+\.\s*/,
+									""
+								) || "Next Step"
+							}`}
 						</button>
 					) : (
 						<></>
