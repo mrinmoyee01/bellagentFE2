@@ -66,6 +66,8 @@ const ALL_MODAL_TYPES = {
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
 
+const WORKFLOW_STEPS = ["1. Industry", "2. Customer", "3. Scoring"]; // Define steps
+
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
 // -----------------------------
@@ -1171,6 +1173,10 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={dialogStates?.deterministicStep1}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					// No onBack for the first step
+					// onBack={() => {}}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={0}
 					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
 					flowRunId={flowRunId}
 					initialMessages={(() => {
@@ -1208,6 +1214,9 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
+					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={1}
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					flowRunId={flowRunId}
@@ -1222,6 +1231,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ProfilepilotStep3
 					open={dialogStates?.deterministicStep3}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+					onBack={() => openOnly(setDialogStates, "deterministicStep2")} // added
+					stepLabels={WORKFLOW_STEPS} // added
+					currentStepIndex={2} // added
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					initialQualificationData={
