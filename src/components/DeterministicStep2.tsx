@@ -18,22 +18,9 @@ const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey =
-	| "buyer_intent_signals"
-	| "core_problems"
-	| "must_have_criteria"
-	| "red_flags"
-	| "customer_profiles"
-	| "key_buyer_roles"
-	| "key_influencers";
+type ChipFieldKey = FieldKey;
 
-/* const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
-	{ key: "customer_profiles", label: "Customer profiles" },
-	{ key: "key_buyer_roles", label: "Key buyer roles" },
-	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-]; */
-
-const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+const ALL_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
 	{ key: "key_buyer_roles", label: "Key buyer roles", placeholder: "Add more if needed..." },
 	{ key: "key_influencers", label: "Key influencers / stakeholders", placeholder: "Add more if needed..." },
@@ -67,39 +54,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
-/* type TextAreaFieldProps = {
-	label: string;
-	value: string[];
-	placeholder?: string;
-	disabled?: boolean;
-	error?: string;
-	onChange: (value: string[]) => void;
-}; */
-
-/* const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
-	const handleChange = (val: string) => {
-		const items = val
-			.split(/\n/)
-			.map((item) => item.trim())
-			.filter(Boolean);
-		onChange(items);
-	};
-
-	return (
-		<>
-			<textarea
-				className="field !h-[96px]"
-				placeholder={placeholder || "Add more if needed..."}
-				value={value.join("\n")}
-				onChange={(e) => handleChange(e.target.value)}
-				disabled={disabled}
-				rows={2}
-			/>
-			{error && <span className="text-sm text-red-500">{error}</span>}
-		</>
-	);
-}; */
-
 type ChipInputProps = {
 	label: string;
 	value: string[];
@@ -112,7 +66,7 @@ type ChipInputProps = {
 };
 
 const ChipInput = ({
-	// label,
+	label,
 	value,
 	draft,
 	placeholder = "Add more if needed...",
@@ -138,8 +92,8 @@ const ChipInput = ({
 	};
 
 	return (
-		<>
-			{/* <label className="text-sm font-medium text-gray-800">{label}</label> */}
+		<div className="flex flex-col items-start">
+			<label className="field-label">{label}</label>
 			<div className="field !h-auto">
 				<div className="flex flex-wrap items-center gap-2">
 					{value.map((chip) => (
@@ -177,7 +131,7 @@ const ChipInput = ({
 				</div>
 			</div>
 			{error && <span className="text-sm text-red-500">{error}</span>}
-		</>
+		</div>
 	);
 };
 
@@ -333,6 +287,7 @@ export default function DeterministicStep2({
 				void fetchInitialIcp(nextIndustry, nextSubIndustry);
 			}
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, agentId, industryFromStep1, subIndustryFromStep1, previousData]);
 
 	const introParagraphs = introMessage
@@ -351,6 +306,7 @@ export default function DeterministicStep2({
 				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 			}, 100);
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [open, introMessage]);
 
 	const isView = previousData ? true : false;
@@ -432,43 +388,23 @@ export default function DeterministicStep2({
 											)}
 
 											<div className="grid grid-cols-1 gap-4">
-												{/* {TEXT_FIELDS.map(({ key, label, placeholder }) => (
-													<div key={key}>
-														<label htmlFor="" className="field-label">
-															{label}
-														</label>
-														<TextAreaField
-															label=""
-															value={icpData[key]}
-															onChange={(val) => updateField(key, val)}
-															placeholder={placeholder}
-															error={errors[key]}
-															disabled={isSaving}
-														/>
-													</div>
-												))} */}
-
-												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
-													<div key={key}>
-														<label htmlFor="" className="field-label">
-															{label}
-														</label>
-														<ChipInput
-															label=""
-															value={icpData[key]}
-															draft={chipDrafts[key]}
-															onChange={(val) => updateField(key, val)}
-															onDraftChange={(val) =>
-																setChipDrafts((prev) => ({
-																	...prev,
-																	[key]: val,
-																}))
-															}
-															placeholder={placeholder}
-															error={errors[key]}
-															disabled={isSaving}
-														/>
-													</div>
+												{ALL_FIELDS.map(({ key, label, placeholder }) => (
+													<ChipInput
+														key={key}
+														label={label}
+														value={icpData[key]}
+														draft={chipDrafts[key]}
+														onChange={(val) => updateField(key, val)}
+														onDraftChange={(val) =>
+															setChipDrafts((prev) => ({
+																...prev,
+																[key]: val,
+															}))
+														}
+														placeholder={placeholder}
+														error={errors[key]}
+														disabled={isSaving}
+													/>
 												))}
 											</div>
 
