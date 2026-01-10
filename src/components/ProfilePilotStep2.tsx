@@ -10,7 +10,9 @@ import {
 	useProfilePilotGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
+import WorkflowStepper from "./WorkflowStepper";
+
+// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
@@ -175,6 +177,9 @@ export function ProfilepilotStep2({
 	open,
 	onClose,
 	onNextStep,
+	onBack, // added
+	stepLabels, // added
+	currentStepIndex = 1, // added, default 1
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	flowRunId,
@@ -183,6 +188,9 @@ export function ProfilepilotStep2({
 	open: boolean;
 	onClose: () => void;
 	onNextStep: (icp: IcpData) => void;
+	onBack?: () => void;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 	industry?: string;
 	subIndustry?: string;
 	flowRunId: string;
@@ -376,17 +384,9 @@ export function ProfilepilotStep2({
 			<DialogContent>
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
-					{STEP_LABELS.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-								{step}
-								{index === 1 && <span className="sr-only">Current step</span>}
-							</span>
-							{index < STEP_LABELS.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
+						<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
+					</div>
 				</div>
 
 				<div className="n-border-box mt-4">
@@ -466,7 +466,7 @@ export function ProfilepilotStep2({
 											>
 												{isSaving
 													? "Saving..."
-													: "Save Profile and Continue to Step 3: Scoring"}
+													: `Save Profile and Continue to ${stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
 											</button>
 										</div>
 									)}
@@ -477,6 +477,16 @@ export function ProfilepilotStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					{onBack && (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={onBack}
+							disabled={isSaving}
+						>
+							Back
+						</button>
+					)}
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
 						Cancel
 					</button>
