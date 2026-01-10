@@ -7,16 +7,25 @@ import type {
 import type { ApiResponse } from "@/types";
 import { API_HELP_CENTER_PATHS } from "@/configs/endpoints";
 
+type GetHelpsParams = {
+	page: number;
+	limit: number;
+};
+
 export const helpCenterApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
-		getHelps: builder.query<iHelp[], void>({
-			query: () => ({
+		getHelps: builder.query<{ data: iHelp[]; pagination: any }, GetHelpsParams>({
+			query: ({ page, limit }) => ({
 				url: API_HELP_CENTER_PATHS.GET_ALL.path,
 				method: API_HELP_CENTER_PATHS.GET_ALL.method,
+				params: {
+					page,
+					limit,
+				},
 			}),
 			transformResponse: (res: ApiResponse<{ data: iHelp[]; pagination: any }>) => {
 				if (!res.success) throw new Error(res.message);
-				return res.data.data;
+				return res.data;
 			},
 			providesTags: ["Help"],
 		}),
@@ -86,6 +95,22 @@ export const helpCenterApi = apiSlice.injectEndpoints({
 		//     },
 		//     invalidatesTags: (_res, _err, id) => [{ type: "Help" as const, id }],
 		// }),
+
+		markTicketAsRead: builder.mutation<void, string>({
+			query: (ticketId) => ({
+				url: API_HELP_CENTER_PATHS.MARK_AS_READ(ticketId).path,
+				method: API_HELP_CENTER_PATHS.MARK_AS_READ(ticketId).method,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<any>) => {
+				if (!res.success) throw new Error(res.message);
+				return;
+			},
+			invalidatesTags: (_res, _err, ticketId) => [
+				{ type: "Help" as const, id: ticketId },
+				"Help", // list refetch → unread count update হবে
+			],
+		}),
 	}),
 });
 
@@ -97,4 +122,5 @@ export const {
 	useSendMessageMutation,
 	useUpdateHelpStatusMutation,
 	// useDeleteHelpMutation,
+	useMarkTicketAsReadMutation,
 } = helpCenterApi;

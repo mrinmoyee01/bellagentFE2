@@ -291,7 +291,7 @@ const AiAgentListPage = () => {
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
 				<div className="relative">
 					{/* <BackButton /> */}
-					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">My AI agents</h2>
+					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">My Agents</h2>
 				</div>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={handleAddAgent}>
@@ -329,16 +329,16 @@ const AiAgentListPage = () => {
 					</div>
 					<div className="w-full sm:w-1/3 lg:w-1/5 p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Template</InputLabel>
+							<InputLabel>Frameworks</InputLabel>
 							<Select
 								value={templateId}
-								label="Template"
+								label="Frameworks"
 								onChange={(e) => {
 									setTemplateId(e.target.value as string);
 									setPage(1);
 								}}
 							>
-								<MenuItem value="">All Templates</MenuItem>
+								<MenuItem value="">All Frameworks</MenuItem>
 								{(templates || []).map((t: any) => (
 									<MenuItem key={t.id} value={t.id}>
 										{t.name}
@@ -492,8 +492,9 @@ const AiAgentListPage = () => {
 																	</button>
 																</Tooltip>
 															)}
-															{(aa?.template?.slug === "template-1-chatbot" ||
-																aa?.template?.slug === "template-1-chatbot-v2") &&
+															{
+																// (aa?.template?.slug === "template-1-chatbot" ||
+																// aa?.template?.slug === "template-1-chatbot-v2") &&
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
@@ -513,7 +514,8 @@ const AiAgentListPage = () => {
 																			<span>Share</span>
 																		</button>
 																	</Tooltip>
-																)}
+																)
+															}
 															{aa?.template?.slug === "template-5" && (
 																<button
 																	type="button"

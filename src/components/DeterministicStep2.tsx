@@ -1,8 +1,10 @@
-// import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+
+import WorkflowStepper from "./WorkflowStepper";
 
 import {
 	type GenerateCustomerIcpRequest,
@@ -10,21 +12,31 @@ import {
 	useGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
+type ChipFieldKey =
+	| "buyer_intent_signals"
+	| "core_problems"
+	| "must_have_criteria"
+	| "red_flags"
+	| "customer_profiles"
+	| "key_buyer_roles"
+	| "key_influencers";
 
-const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
+/* const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
 	{ key: "customer_profiles", label: "Customer profiles" },
 	{ key: "key_buyer_roles", label: "Key buyer roles" },
 	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-];
+]; */
 
 const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
+	{ key: "key_buyer_roles", label: "Key buyer roles", placeholder: "Add more if needed..." },
+	{ key: "key_influencers", label: "Key influencers / stakeholders", placeholder: "Add more if needed..." },
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
@@ -55,16 +67,16 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
-type TextAreaFieldProps = {
+/* type TextAreaFieldProps = {
 	label: string;
 	value: string[];
 	placeholder?: string;
 	disabled?: boolean;
 	error?: string;
 	onChange: (value: string[]) => void;
-};
+}; */
 
-const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
+/* const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
 	const handleChange = (val: string) => {
 		const items = val
 			.split(/\n/)
@@ -75,7 +87,6 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 
 	return (
 		<>
-			{/* <label className="field-label">{label}</label> */}
 			<textarea
 				className="field !h-[96px]"
 				placeholder={placeholder || "Add more if needed..."}
@@ -87,7 +98,7 @@ const TextAreaField = ({ value, onChange, placeholder, disabled, error }: TextAr
 			{error && <span className="text-sm text-red-500">{error}</span>}
 		</>
 	);
-};
+}; */
 
 type ChipInputProps = {
 	label: string;
@@ -180,7 +191,7 @@ export default function DeterministicStep2({
 	previousData,
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 1,
+	currentStepIndex = 2,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -202,6 +213,9 @@ export default function DeterministicStep2({
 		core_problems: "",
 		must_have_criteria: "",
 		red_flags: "",
+		customer_profiles: "",
+		key_buyer_roles: "",
+		key_influencers: "",
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
@@ -300,6 +314,9 @@ export default function DeterministicStep2({
 				core_problems: "",
 				must_have_criteria: "",
 				red_flags: "",
+				customer_profiles: "",
+				key_buyer_roles: "",
+				key_influencers: "",
 			});
 			const nextIndustry = industryFromStep1 || DEFAULT_INDUSTRY;
 			const nextSubIndustry = subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY;
@@ -352,11 +369,20 @@ export default function DeterministicStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton aria-label="Close" onClick={onClose} size="small">
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
 					<CloseIcon />
-				</IconButton> */}
+				</IconButton>
 			</DialogTitle>
 			<DialogContent>
 				<span className="text-gray-900 dark:text-white">
@@ -364,19 +390,10 @@ export default function DeterministicStep2({
 				</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === (currentStepIndex ?? 1) ? "active" : ""}`}>
-								{index < 1 && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper
+						steps={stepLabels || DEFAULT_STEP_LABELS}
+						currentStepIndex={currentStepIndex ?? 0}
+					/>
 				</div>
 
 				<div className="n-border-box mt-4">
@@ -413,7 +430,7 @@ export default function DeterministicStep2({
 											)}
 
 											<div className="grid grid-cols-1 gap-4">
-												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
+												{/* {TEXT_FIELDS.map(({ key, label, placeholder }) => (
 													<div key={key}>
 														<label htmlFor="" className="field-label">
 															{label}
@@ -427,7 +444,7 @@ export default function DeterministicStep2({
 															disabled={isSaving}
 														/>
 													</div>
-												))}
+												))} */}
 
 												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
 													<div key={key}>
@@ -467,7 +484,11 @@ export default function DeterministicStep2({
 											>
 												{isSaving
 													? "Saving..."
-													: "Save Profile and Continue to Step 3: Qualification"}
+													: `Save Profile and Continue to ${
+															(stepLabels || DEFAULT_STEP_LABELS)[
+																(currentStepIndex ?? 0) + 1
+															]?.replace(/^\d+\.\s*/, "") || "Next Step"
+														}`}
 											</button>
 										</div>
 									</div>
@@ -484,7 +505,12 @@ export default function DeterministicStep2({
 							className="site-btn border-btn gray v2"
 							onClick={() => onNextStep(icpData)}
 						>
-							Next
+							{`Continue to ${
+								(stepLabels || DEFAULT_STEP_LABELS)[(currentStepIndex ?? 0) + 1]?.replace(
+									/^\d+\.\s*/,
+									""
+								) || "Next Step"
+							}`}
 						</button>
 					) : (
 						<></>

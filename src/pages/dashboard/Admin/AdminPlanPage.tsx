@@ -22,7 +22,7 @@ const AdminPlanPage = () => {
 	const [, setSelectedPlan] = useState<any>(null);
 
 	// Get plan permissions
-	const planPermissions = getResourcePermissions("plans");
+	const planPermissions = getResourcePermissions("user-subscriptions");
 
 	// Check if user has view permissions
 	if (!planPermissions.canView) {

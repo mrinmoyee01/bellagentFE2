@@ -266,7 +266,7 @@ const AddAiAgentInitializationPage = () => {
 		<>
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Select Your Agent", "2. Select Template", "3. Configure & Review", "4. Success"].map(
+				{["1. Select Your Agent", "2. Select Framework", "3. Configure & Review", "4. Success"].map(
 					(step, index) => (
 						<div key={index} className="step-btnset">
 							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
@@ -314,6 +314,10 @@ const AddAiAgentInitializationPage = () => {
 							<div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
 								{nameValue.length}/50
 							</div>
+							<p className="text-sm text-gray-500 mt-2">
+								This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
+								customized to match your brand and edited anytime before deployment.
+							</p>
 						</div>
 						{fileError && <p className="text-red-600 text-sm mt-2">{fileError}</p>}
 						{/* --- Custom Dropdown for Color or Image --- */}
@@ -485,7 +489,7 @@ const AddAiAgentInitializationPage = () => {
 						<div className="flex flex-col items-center gap-2">
 							<span className="text-sm text-gray-700 dark:text-gray-100 mb-3">Preview of agent</span>
 							<div
-								className="new-user-circle w-[122px] h-[122px]"
+								className="new-user-circle w-[122px] h-[122px] "
 								style={{
 									backgroundColor: selectedColor
 										? selectedColor
@@ -493,7 +497,7 @@ const AddAiAgentInitializationPage = () => {
 											? "transparent"
 											: "#F4F4F5", // subtle neutral background for first time
 									// borderColor: selectedColor ? selectedColor : "#D1D5DB",
-									color: selectedColor ? "#FFFFFF" : "#6B7280", // white text for colored, gray for neutral
+									color: selectedColor ? "#181d27" : "#6B7280", // white text for colored, gray for neutral
 								}}
 							>
 								{selectedColor ? (

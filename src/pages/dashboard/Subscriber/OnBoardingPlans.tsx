@@ -87,7 +87,7 @@ const OnBoardingPlans = () => {
 	const handleCloseManageAddons = () => setManageAddonsOpen(false);
 
 	const [upcomingModalOpen, setUpcomingModalOpen] = React.useState(false);
-	const handleOpenUpcomingModal = () => setUpcomingModalOpen(true);
+	// const handleOpenUpcomingModal = () => setUpcomingModalOpen(true);
 	const handleCloseUpcomingModal = () => setUpcomingModalOpen(false);
 
 	const [isNavigating, setIsNavigating] = React.useState(false);
@@ -228,6 +228,8 @@ const OnBoardingPlans = () => {
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
 	const [checkoutResolve, { isLoading: isResolvingCheckout }] = useCheckoutResolveMutation();
+
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true";
 
 	// Helper functions
 	const formatDate = (dateString: string) => {
@@ -1511,7 +1513,7 @@ const OnBoardingPlans = () => {
 								My Current Plan
 							</h3>
 							{/* Upcoming changes trigger */}
-							{(() => {
+							{/* {(() => {
 								const up = currentSubscription?.subscription?.upcoming;
 								const hasDrafts = (up?.drafts?.filter((d) => d.action === "switch")?.length ?? 0) > 0;
 								const hasCancel = !!up?.cancelAtPeriodEnd;
@@ -1546,7 +1548,7 @@ const OnBoardingPlans = () => {
 										</button>
 									)
 								);
-							})()}
+							})()} */}
 
 							{currentSubscription?.subscription?.status && (
 								<span
@@ -1910,8 +1912,21 @@ const OnBoardingPlans = () => {
 											</p>
 										)}
 										<button
-											className={`${isCustom ? " " : ""} ${isCustom ? "min-w-[180px]" : " "} py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none`}
+											className={`${isCustom ? "" : ""} ${
+												isCustom ? "min-w-[180px]" : ""
+											} py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition outline-none ${
+												!ENABLE_PURCHASE ? "opacity-50 !cursor-not-allowed" : "cursor-pointer"
+											}`}
+											disabled={
+												!ENABLE_PURCHASE ||
+												isChangingPlan ||
+												isRestartingPlan ||
+												isCreatingIntent ||
+												isResolvingCheckout
+											}
 											onClick={() => {
+												if (!ENABLE_PURCHASE) return;
+
 												if (isCustom) {
 													showNotificationModal({
 														title: "Contact Sales",

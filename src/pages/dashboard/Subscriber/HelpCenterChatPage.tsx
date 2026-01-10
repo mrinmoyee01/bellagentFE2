@@ -3,23 +3,45 @@ import { Avatar, CircularProgress } from "@mui/material";
 import { useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
+import { useEffect, useRef, useState } from "react";
 
-import { useGetHelpByIdQuery } from "@/store/api/helpCenterApi";
+import { useGetHelpByIdQuery, useMarkTicketAsReadMutation, useSendMessageMutation } from "@/store/api/helpCenterApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import BackButton from "@/components/ui/BackButton";
 import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
 	const { id } = useParams();
+	const [markTicketAsRead] = useMarkTicketAsReadMutation();
+	const messagesEndRef = useRef<HTMLDivElement | null>(null);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
-	// const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
-	// const [inputValue, setInputValue] = useState("");
+	const [sendMessage, { isLoading: isSending }] = useSendMessageMutation();
+	const [inputValue, setInputValue] = useState("");
 	const user = useSelector((state: RootState) => state.auth.user);
+
+	// Mark as read
+
+	const hasMarkedRead = useRef(false);
+
+	useEffect(() => {
+		if (!id || hasMarkedRead.current) return;
+
+		markTicketAsRead(id);
+		hasMarkedRead.current = true;
+	}, [id, markTicketAsRead]);
 
 	// Get help center permissions
 	const helpCenterPermissions = getResourcePermissions("help-center");
 	const loggedInUserId = user?.sub;
+
+	useEffect(() => {
+		if (!helpData?.messages?.length) return;
+
+		messagesEndRef.current?.scrollIntoView({
+			behavior: "smooth",
+		});
+	}, [helpData?.messages]);
 
 	// Check if user has view permissions
 	if (!helpCenterPermissions.canView) {
@@ -67,15 +89,15 @@ const HelpCenterChatPage = () => {
 		);
 	}
 
-	// const handleSend = async () => {
-	// 	if (!inputValue.trim()) return;
-	// 	try {
-	// 		await sendMessage({ ticketId: id!, message: inputValue }).unwrap();
-	// 		setInputValue("");
-	// 	} catch (err) {
-	// 		console.error("Failed to send message", err);
-	// 	}
-	// };
+	const handleSend = async () => {
+		if (!inputValue.trim()) return;
+		try {
+			await sendMessage({ ticketId: id!, message: inputValue }).unwrap();
+			setInputValue("");
+		} catch (err) {
+			console.error("Failed to send message", err);
+		}
+	};
 
 	return (
 		<>
@@ -168,12 +190,13 @@ const HelpCenterChatPage = () => {
 								</div>
 							);
 						})}
+						<div ref={messagesEndRef} />
 					</div>
 
 					<div className="mt-auto pt-4">
 						{helpCenterPermissions.canManage ? (
 							<div className="relative">
-								{/* <textarea
+								<textarea
 									className="w-full px-3 py-2 pr-11 border rounded-md text-sm bg-white dark:bg-neutral-800 h-11 outline-[var(--brand-500)] border-gray-300 dark:border-neutral-700 resize-none"
 									placeholder="Type your message..."
 									value={inputValue}
@@ -184,8 +207,8 @@ const HelpCenterChatPage = () => {
 											handleSend();
 										}
 									}}
-								></textarea> */}
-								{/* <button
+								></textarea>
+								<button
 									className={`absolute top-0 right-1 p-2 outline-none ${
 										isSending || inputValue.trim().length === 0
 											? "cursor-not-allowed opacity-50"
@@ -222,7 +245,7 @@ const HelpCenterChatPage = () => {
 											className="w-6 h-auto dark:filter dark:brightness-0 dark:invert"
 										/>
 									)}
-								</button> */}
+								</button>
 							</div>
 						) : (
 							<div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">

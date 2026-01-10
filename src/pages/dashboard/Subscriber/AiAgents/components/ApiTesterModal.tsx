@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Dialog, DialogContent, DialogTitle, TextField, Tab, Tabs, DialogActions } from "@mui/material";
+import { Box, Dialog, DialogContent, DialogTitle, TextField, Tab, Tabs, DialogActions, Tooltip } from "@mui/material";
 import { Loader2 } from "lucide-react";
 
 import { envConfig } from "@/configs/env";
@@ -220,6 +220,11 @@ export default function ApiTesterModal({
 									className="h-5 w-auto absolute top-0.5 left-0"
 								/>
 								Chat Widget
+								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
+									<button className="icon-btn sm">
+										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									</button>
+								</Tooltip>
 							</h3>
 							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
 								Embed your agent as a chat widget on any landing page.
@@ -332,6 +337,20 @@ export default function ApiTesterModal({
 		);
 	};
 
+	const EMBED_TOOLTIP_CONTENT = (
+		<div className="max-w-[260px] text-sm leading-5">
+			<p className="font-semibold mb-2">Chat Widget Embedding Guidelines</p>
+			<a
+				href="https://docs.google.com/document/d/1vwQq1CUrvYjb_cNuO1NDtcRWWw2SGL_ytyXjN7W3KMY/edit?tab=t.0#heading=h.3g6zhcn5r7nb"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-[var(--brand-600)] hover:underline font-medium"
+			>
+				View detailed documentation
+			</a>
+		</div>
+	);
+
 	return (
 		<Dialog
 			open={open}
@@ -344,7 +363,10 @@ export default function ApiTesterModal({
 				},
 			}}
 		>
-			<DialogTitle>API Tester</DialogTitle>
+			<DialogTitle>
+				<span>API Tester</span>
+			</DialogTitle>
+
 			<DialogContent>
 				<Tabs value={activeTab} onChange={(_, val) => setActiveTab(val)} className="mb-6">
 					<Tab label="Basic" value="basic" />

@@ -5,10 +5,11 @@ import {
 	Dialog,
 	DialogContent,
 	DialogTitle,
-	// IconButton,
+	IconButton,
 	MenuItem,
 	TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +18,8 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import WorkflowStepper from "./WorkflowStepper";
 
 import { type IcpData, useQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
@@ -86,7 +89,7 @@ type QualificationsPayload = {
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 // const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
@@ -166,7 +169,7 @@ export default function DeterministicStep3({
 	icpData,
 	hideAdjustRegenerate,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 2,
+	currentStepIndex = 3,
 	skipFinalSubmission,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
@@ -719,12 +722,12 @@ export default function DeterministicStep3({
 			<div className="message-area w-full">
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
-						<div>
+						{/* <div>
 							<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
 							<p className="text-sm text-gray-600 dark:text-gray-200">
 								Examples of a strong qualified lead vs. a poor-fit lead.
 							</p>
-						</div>
+						</div> */}
 						{editingExamples ? (
 							<span className="text-sm text-brand-700 dark:text-[var(--brand-500)] font-medium">
 								Editing examples
@@ -734,7 +737,8 @@ export default function DeterministicStep3({
 					<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 						<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-								Strong qualified lead
+								{/* Strong qualified lead */}
+								Score 100
 							</span>
 							<div className="space-y-3">
 								{strongFields.map((field, index) => (
@@ -765,7 +769,8 @@ export default function DeterministicStep3({
 						</div>
 						<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 							<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-								Poor-fit lead
+								{/* Poor-fit lead */}
+								Score 10
 							</span>
 							<div className="space-y-3">
 								{poorFields.map((field, index) => (
@@ -906,7 +911,11 @@ export default function DeterministicStep3({
 									void submitFinal();
 								}}
 							>
-								{isProcessingChoice ? "Processing..." : isView ? "Proceed to Next" : "Proceed to next"}
+								{isProcessingChoice
+									? "Processing..."
+									: `Continue to ${
+											stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"
+										}`}
 							</button>
 						)}
 					</div>
@@ -938,33 +947,30 @@ export default function DeterministicStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Qualification Flow
 				<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 					Step {currentStepIndex + 1}/{stepLabels.length}
 				</span>
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close modal">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{stepLabels.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
-								{index < currentStepIndex && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < stepLabels.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper steps={stepLabels} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box mt-4">

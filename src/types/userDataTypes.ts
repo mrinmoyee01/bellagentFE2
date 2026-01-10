@@ -60,15 +60,12 @@ export interface QuerySubUsers {
 export interface CreateSubUserRequest {
 	email: string;
 	fullName: string;
-	password: string;
-	phone?: string;
-	roleId: string; // IMPORTANT: backend expects roleId (uuid)
+	roleId?: string; // Optional
 }
 
 export interface UpdateSubUserRequest {
 	fullName?: string;
 	email?: string;
-	phone?: string;
 	roleId?: string;
 	metadata?: Record<string, unknown>; // e.g., { isActive: boolean }
 }

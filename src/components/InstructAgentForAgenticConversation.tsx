@@ -1,8 +1,11 @@
 import { type FC, useEffect, useRef, useState } from "react";
-import { Avatar, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+import WorkflowStepper from "./WorkflowStepper";
 
 import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
@@ -47,13 +50,17 @@ const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
 		sender: "assistant",
-		text: `Hey 👋 I am here to help you figure out  how much control or autonomy you would like to power your inbound qualifier with.
-		
-To start, what kind of conversations do you want your agent to handle?
+		text: `Hi - I’m here to help you set up an inbound lead qualifier that follows a flexible set of rules you define.
 
-• Compliant, same text follows
-• Adaptive: same text follows
-• Still unsure? Let me know and I can assist further.`,
+To begin, how much autonomy should your agent have when answering questions and engaging with inbound leads?
+
+High - The agent can take assertive actions to maximize conversion of highly qualified leads.
+
+Medium - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
+
+Low - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+
+Select one and if we need to change this later on as we move through configuration, we can.`,
 	},
 ];
 
@@ -62,7 +69,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	onClose,
 	onNext,
 	previousConversation,
-	stepLabels = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"],
+	stepLabels = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"],
 	currentStepIndex = 0,
 }) => {
 	const { id } = useParams<{ id: string }>();
@@ -228,8 +235,20 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex flex-wrap items-center gap-2">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent for Agentic Conversations
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 				{/* <span className="step-text">Steps 2/6</span> */}
 			</DialogTitle>
 			<DialogContent>

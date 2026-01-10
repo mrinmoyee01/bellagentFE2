@@ -48,7 +48,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Plans",
 		icon: <Users size={20} />,
 		to: "/dashboard/plans",
-		permissions: [PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE],
+		permissions: [PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE],
 	},
 	{
 		text: "Audit Logs",
@@ -58,13 +58,13 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My Agents",
+		text: "My AI Agents",
 		icon: <User size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	{
-		text: "Explore Flows",
+		text: "Explore Frameworks",
 		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
@@ -82,7 +82,7 @@ const unifiedMenuList: MenuConfig[] = [
 	// 	permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
 	// },
 	{
-		text: "Admin",
+		text: "Team Members",
 		icon: <ShieldCheck size={20} />,
 		to: "/dashboard/admin",
 		// Show Admin menu if user can manage either Admin users/roles OR Subscriber users/roles
@@ -116,7 +116,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Contact Sales",
 		icon: <UserCircle size={20} />,
 		to: `${envConfig.PUBLIC_URL}/calendly`,
-		// permissions: [],
+		permissions: [PERMISSION_SLUGS.CONTACT_SALES.MANAGE],
 	},
 	{
 		text: "Help Center", // was "Need Help"

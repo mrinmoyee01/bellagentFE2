@@ -28,7 +28,7 @@ const EmailVerificationPage: React.FC = () => {
 	return (
 		<div className="min-h-screen flex flex-nowrap items-center justify-center md:[align-items:normal] md:justify-normal gap-8 p-4 pt-15 md:pt-4">
 			<ThemeSwitcher2 className="fixed top-2 md:top-7 right-2 md:right-7" />
-			<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-15">
+			<div className="max-w-90 md:max-w-1/2 w-full md:w-1/2 flex items-center justify-center md:py-14">
 				<div className="w-full max-w-90 space-y-8">
 					<div className="w-full max-w-90 space-y-8">
 						<div className="text-center md:text-left">

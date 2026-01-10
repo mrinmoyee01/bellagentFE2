@@ -107,6 +107,7 @@ export const API_USER_DATA_PATHS = {
 		GET_ONE: (id: string) => ({ path: `/users/${id}`, method: "GET" }),
 		UPDATE: (id: string) => ({ path: `/users/${id}`, method: "PATCH" }),
 		DELETE: (id: string) => ({ path: `/users/${id}`, method: "DELETE" }),
+		COMPLETE_INVITE: { path: "/users/complete-invite", method: "POST" },
 	},
 
 	SUB_USERS: {
@@ -208,6 +209,10 @@ export const API_HELP_CENTER_PATHS = {
 	//     path: `/help-center/${id}`,
 	//     method: "DELETE",
 	//   }),
+	MARK_AS_READ: (id: string) => ({
+		path: `/ticket-management/${id}/read`,
+		method: "PATCH",
+	}),
 } as const;
 
 export const API_STATS_PATHS = {

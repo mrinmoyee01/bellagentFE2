@@ -1,5 +1,15 @@
 // src/components/ProfilepilotStep3.tsx
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, MenuItem, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -248,7 +258,7 @@ export default function ProfilepilotStep3({
 			return;
 		}
 
-		if (Number(initialQualificationData.completeChat.length) > 0) {
+		if (Number(initialQualificationData?.completeChat?.length) > 0) {
 			loadSavedState(initialQualificationData);
 		} else {
 			void fetchInitialCase();
@@ -767,16 +777,17 @@ export default function ProfilepilotStep3({
 	// Static (non-editable) comparison render
 	const renderStaticComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => (
 		<Fragment key={(entry as any).uid}>
-			<div className="flex flex-wrap items-center justify-between mb-4 mt-4">
+			{/* <div className="flex flex-wrap items-center justify-between mb-4 mt-4">
 				<p className="text-base font-semibold text-gray-900 dark:text-white">Lead comparison</p>
 				<p className="text-sm text-gray-600 dark:text-gray-200">
 					Examples of a strong qualified lead vs. a poor-fit lead.
 				</p>
-			</div>
+			</div> */}
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
 				<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 					<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-						Strong qualified lead
+						{/* Strong qualified lead */}
+						Score 100
 					</span>
 					<div className="space-y-3">
 						{entry.strong.map((field, idx) => (
@@ -791,7 +802,8 @@ export default function ProfilepilotStep3({
 				</div>
 				<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 					<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-						Poor-fit lead
+						{/* Poor-fit lead */}
+						score 10
 					</span>
 					<div className="space-y-3">
 						{entry.poor.map((field, idx) => (
@@ -975,7 +987,21 @@ export default function ProfilepilotStep3({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Instruct Agent</DialogTitle>
+			<DialogTitle className="!text-left relative pr-12">
+				Instruct Agent
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
+			</DialogTitle>
 
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>

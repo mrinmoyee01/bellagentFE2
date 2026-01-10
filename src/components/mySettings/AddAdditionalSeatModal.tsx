@@ -1,13 +1,18 @@
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { useMemo } from "react";
 import { X } from "lucide-react";
-
 // interface Pricing {
 // 	cadence: string;
 // 	currency: string;
 // 	pricingText: string;
 // 	discountPercent?: number | null;
 // }
+
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useEffect } from "react";
+import { IS_DEVELOPMENT } from "@/configs/env";
+
 interface AdditionalSeatModalProps {
 	open: boolean;
 	onClose: () => void;
@@ -19,6 +24,16 @@ interface AdditionalSeatModalProps {
 
 const PRICE_PER_SEAT = 19; // $19 per additional seat
 
+const schema = z.object({
+	qty: z
+		.number({ invalid_type_error: "Must be a number" })
+		.int("Must be an integer")
+		.min(1, "Minimum 1 seat required")
+		.max(10, "Maximum 10 seats allowed"),
+});
+
+type FormValues = z.infer<typeof schema>;
+
 export default function AddAdditionalSeatModal({
 	open,
 	onClose,
@@ -27,9 +42,37 @@ export default function AddAdditionalSeatModal({
 	isRedirecting,
 	// pricing,
 }: AdditionalSeatModalProps) {
-	// const [qty, setQty] = useState(1);
-	const qty = 1;
-	const totalCost = useMemo(() => qty * PRICE_PER_SEAT, [qty]);
+	const {
+		register,
+		handleSubmit,
+		control,
+		reset,
+		formState: { errors, isValid },
+	} = useForm<FormValues>({
+		resolver: zodResolver(schema),
+		defaultValues: {
+			qty: 1,
+		},
+		mode: "onChange",
+	});
+
+	// Reset form when modal opens
+	useEffect(() => {
+		if (open) {
+			reset({ qty: 1 });
+		}
+	}, [open, reset]);
+
+	const qtyValue = useWatch({ control, name: "qty" });
+	const qty = isNaN(qtyValue) ? 0 : qtyValue; // Handle empty/NaN for display
+	const totalCost = (qty || 0) * PRICE_PER_SEAT;
+
+	const ENABLE_PURCHASE = import.meta.env.VITE_ENABLE_PURCHASE === "true" || IS_DEVELOPMENT;
+
+	const onSubmit = (data: FormValues) => {
+		if (!ENABLE_PURCHASE) return;
+		onCheckout(data.qty);
+	};
 
 	return (
 		<Dialog
@@ -62,49 +105,55 @@ export default function AddAdditionalSeatModal({
 					log in, collaborate, and access all permitted features instantly.
 				</p>
 
-				{/* Quantity + Price */}
-				<div className="flex flex-wrap items-center gap-4 mt-2">
-					{/* Quantity Input */}
-					<div className="w-full sm:flex-1">
-						<label className="field-label">Number of Additional Seats</label>
-						<input
-							type="number"
-							min={1}
-							value={qty}
-							disabled
-							// onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-							className="field"
-						/>
+				<form onSubmit={handleSubmit(onSubmit)}>
+					<div className="flex flex-col gap-4 mt-2">
+						<div className="flex flex-wrap gap-4">
+							{/* Quantity Input */}
+							<div className="w-full sm:flex-1">
+								<label className="field-label">Number of Additional Seats</label>
+								<input
+									type="number"
+									{...register("qty", { valueAsNumber: true })}
+									className={`field ${errors.qty ? "border-red-500 focus:ring-red-500" : ""}`}
+								/>
+								{errors.qty && <p className="text-red-500 text-xs mt-1">{errors.qty.message}</p>}
+							</div>
+
+							{/* Price per seat */}
+							<div className="w-full sm:w-40">
+								<label className="field-label">Price per</label>
+								<input disabled value={`$${PRICE_PER_SEAT}/month`} className="field" />
+							</div>
+						</div>
+
+						{/* Total Cost */}
+						<div className="pt-3">
+							<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
+							<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
+								{qty || 0} seat{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_SEAT} each ={" "}
+								<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
+							</p>
+						</div>
+
+						<div className="flex flex-wrap justify-end gap-3 mt-10">
+							<button type="button" onClick={onClose} className="site-btn border-btn gray v2">
+								Cancel
+							</button>
+
+							<button
+								type="submit"
+								disabled={!ENABLE_PURCHASE || isPurchasing || isRedirecting || !isValid}
+								className={`site-btn ${
+									!ENABLE_PURCHASE || isPurchasing || isRedirecting || !isValid
+										? "opacity-50 !cursor-not-allowed"
+										: ""
+								}`}
+							>
+								{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
+							</button>
+						</div>
 					</div>
-
-					{/* Price per seat */}
-					<div className="w-full sm:w-40">
-						<label className="field-label">Price per</label>
-						<input disabled value={`$${PRICE_PER_SEAT}/month`} className="field" />
-					</div>
-				</div>
-
-				{/* Total Cost */}
-				<div className="pt-3">
-					<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
-					<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
-						{qty} seat{qty > 1 ? "s" : ""} × ${PRICE_PER_SEAT} each ={" "}
-						<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
-					</p>
-				</div>
-				<div className="flex flex-wrap justify-end gap-3 mt-10">
-					<button onClick={onClose} className="site-btn border-btn gray v2">
-						Cancel
-					</button>
-
-					<button
-						disabled={isPurchasing || isRedirecting}
-						className={`site-btn ${isPurchasing || isRedirecting ? "disabled" : " "}`}
-						onClick={() => onCheckout(qty)}
-					>
-						{isPurchasing || isRedirecting ? "Processing..." : "Go to checkout"}
-					</button>
-				</div>
+				</form>
 			</DialogContent>
 		</Dialog>
 	);

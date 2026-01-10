@@ -1,4 +1,3 @@
-// import CloseIcon from "@mui/icons-material/Close";
 import {
 	Avatar,
 	Dialog,
@@ -6,19 +5,22 @@ import {
 	DialogTitle,
 	FormControl,
 	FormControlLabel,
-	// IconButton,
+	IconButton,
 	Radio,
 	RadioGroup,
 	TextField,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useParams } from "react-router-dom";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 type ConversationItem = {
@@ -299,11 +301,20 @@ export default function DeterministicStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton aria-label="Close" onClick={onClose} size="small">
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
 					<CloseIcon />
-				</IconButton> */}
+				</IconButton>
 			</DialogTitle>
 			<DialogContent>
 				<span className="text-gray-900 dark:text-white">
@@ -311,17 +322,10 @@ export default function DeterministicStep1({
 				</span>
 
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{(stepLabels || DEFAULT_STEP_LABELS).map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === (currentStepIndex ?? 0) ? "active" : ""}`}>
-								{step}
-								{index === 0 && <span className="sr-only">Current step</span>}
-							</span>
-							{index < (stepLabels || DEFAULT_STEP_LABELS).length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper
+						steps={stepLabels || DEFAULT_STEP_LABELS}
+						currentStepIndex={currentStepIndex ?? 0}
+					/>
 				</div>
 
 				<div className="n-border-box mt-4">

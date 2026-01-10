@@ -1,5 +1,5 @@
-// import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import {
 	type KnowledgeFlowMessage,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import WorkflowStepper from "./WorkflowStepper";
 
 type DeterministConversationModalProps = {
 	open: boolean;
@@ -69,7 +70,7 @@ type UploadItem = {
 	processingError?: string;
 };
 
-const DEFAULT_STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -218,7 +219,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					});
 					console.log(mappedUploads);
 					setUploads(mappedUploads);
-					setShowUploadUI(true);
+					setShowUploadUI(false);
 				}
 				// setUploads([]);
 				// setShowUploadUI(true);
@@ -840,11 +841,20 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>

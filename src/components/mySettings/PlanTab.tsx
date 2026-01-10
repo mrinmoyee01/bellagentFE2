@@ -17,6 +17,7 @@ import {
 	usePurchaseAddonsMutation,
 } from "@/store/api/subscriptionApi";
 import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 interface AddonSelection {
 	selected: boolean;
@@ -38,9 +39,13 @@ interface PlanTabProps {
 const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsumed }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
+
+	const { hasPermission } = usePermissions();
 	const [showCreditModal, setShowCreditModal] = useState(false);
 	const [showAgentModal, setShowAgentModal] = useState(false);
 	const [moreLicenseModal, setMoreLicenseModal] = useState(false);
+
+	const canManagePlansBtn = hasPermission(PERMISSION_SLUGS.PLANS.MANAGE);
 
 	// Addon Logic
 	const [selectedAddons, setSelectedAddons] = useState<Record<string, AddonSelection>>({});
@@ -270,13 +275,22 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					<div className="mt-6">
 						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
 							Agents remaining:{" "}
-							<span className="text-[var(--error-600)] font-bold">
+							<span
+								className={`${
+									agentsPercent > 85
+										? "text-error-600 font-bold"
+										: "font-bold text-gray-900 dark:text-white"
+								}`}
+							>
 								{agentsUsed}/{agentsLimit}
 							</span>
 						</span>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div className={`h-2 rounded bg-error-600`} style={{ width: `${agentsPercent}%` }}></div>
+							<div
+								className={`h-2 rounded ${agentsPercent > 85 ? "bg-error-600" : "bg-brand-600"}`}
+								style={{ width: `${agentsPercent}%` }}
+							></div>
 						</div>
 					</div>
 
@@ -310,10 +324,12 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{/* Upgrade Link */}
 					<div className="mt-8 -mx-5">
 						<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-							<Link to="/dashboard/subscription-plans" className="link-text">
-								Upgrade plan{" "}
-								<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
-							</Link>
+							{canManagePlansBtn && (
+								<Link to="/dashboard/subscription-plans" className="link-text">
+									Upgrade plan{" "}
+									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
+								</Link>
+							)}
 						</div>
 					</div>
 				</div>
@@ -339,12 +355,14 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
 								Keep running without interruptions
 							</p>
-							<button
-								className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-								onClick={() => setShowCreditModal(true)}
-							>
-								Buy More Credits
-							</button>
+							{canManagePlansBtn && (
+								<button
+									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
+									onClick={() => setShowCreditModal(true)}
+								>
+									Buy More Credits
+								</button>
+							)}
 						</div>
 
 						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
@@ -358,12 +376,14 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
 								Scale as you grow
 							</p>
-							<button
-								className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-								onClick={() => setShowAgentModal(true)}
-							>
-								Add More Agents
-							</button>
+							{canManagePlansBtn && (
+								<button
+									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
+									onClick={() => setShowAgentModal(true)}
+								>
+									Add More Agents
+								</button>
+							)}
 						</div>
 
 						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
@@ -379,12 +399,14 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 									Add seats for your growing team
 								</p>
 
-								<button
-									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-									onClick={() => setMoreLicenseModal(true)}
-								>
-									Buy More Licenses
-								</button>
+								{canManagePlansBtn && (
+									<button
+										className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
+										onClick={() => setMoreLicenseModal(true)}
+									>
+										Buy More Licenses
+									</button>
+								)}
 							</div>
 						)}
 					</div>
@@ -405,9 +427,9 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 							</span>
 						</div>
 						{/* Upgrade Link */}
-						<div className="mt-8 -mx-5">
-							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-								{/* <button
+						{/* <div className="mt-8 -mx-5">
+							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700"> */}
+						{/* <button
 									className="link-text"
 									// onClick={() => {
 									// 	const fullAddon = activeAddons.find((a) => a.name === "Extra Agent");
@@ -418,8 +440,8 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 									Managed add-on
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
 								</button> */}
-							</div>
-						</div>
+						{/* </div>
+						</div> */}
 					</div>
 				)}
 
@@ -441,9 +463,9 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 							</span>
 						</div>
 						{/* Upgrade Link */}
-						<div className="mt-8 -mx-5">
-							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-								{/* <button
+						{/* <div className="mt-8 -mx-5">
+							<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700"> */}
+						{/* <button
 									className="link-text"
 									// onClick={() => {
 									// 	const fullAddon = activeAddons.find((a) => a.name === "Additional User Seat");
@@ -454,8 +476,8 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 									Managed seats
 									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
 								</button> */}
-							</div>
-						</div>
+						{/* </div>
+						</div> */}
 					</div>
 				)}
 			</div>
