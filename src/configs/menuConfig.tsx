@@ -48,7 +48,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Plans",
 		icon: <Users size={20} />,
 		to: "/dashboard/plans",
-		permissions: [PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE],
+		permissions: [PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE],
 	},
 	{
 		text: "Audit Logs",
