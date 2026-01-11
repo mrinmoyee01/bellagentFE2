@@ -358,23 +358,27 @@ export function ProfilepilotStep2({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container space-y-4">
-						<div className="chat-list justify-start pl-14">
-							<Avatar
-								src="/images/bellagent-logo-icon2.svg"
-								sx={{ width: 40, height: 40 }}
-								className="chat-avatar left-0"
-							/>
-							<div className="message-area">
-								<div className="message-top">
-									<span className="nm">Bellagent</span>
+						{isLoading ? (
+							<div className="flex flex-col items-center justify-center w-full h-full min-h-[300px]">
+								<div className="flex items-center gap-3">
+									<img src="/images/bellagent-logo-icon.svg" alt="Bellagent" className="w-10 h-10" />
+									<span className="text-brand-600 text-xl font-medium animate-loop-opacity">
+										Analyzing your responses ...
+									</span>
 								</div>
-								<div className="message-box ai">
-									{isLoading && (
-										<div className="flex justify-center py-3">
-											<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-										</div>
-									)}
-									{!isLoading && (
+							</div>
+						) : (
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
+									</div>
+									<div className="message-box ai">
 										<div className="flex flex-col gap-4 text-left">
 											{introParagraphs.length > 0 && (
 												<>
@@ -424,10 +428,10 @@ export function ProfilepilotStep2({
 													: `Save Profile and Continue to ${stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
 											</button>
 										</div>
-									)}
+									</div>
 								</div>
 							</div>
-						</div>
+						)}
 					</div>
 				</div>
 
