@@ -361,8 +361,7 @@ export default function DeterministicStep2({
 								<div className="flex items-center gap-3">
 									<img src="/images/bellagent-logo-icon.svg" alt="Bellagent" className="w-10 h-10" />
 									<span className="text-brand-600 text-xl font-medium animate-loop-opacity">
-										Analyzing your responses to generate qualification factors unique to your
-										business...
+										Analyzing your responses ...
 									</span>
 								</div>
 							</div>
