@@ -86,7 +86,7 @@ export const PasteLinkModal: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 
 					{/* PROMPT INPUT */}
 					<div className="mb-4">
-						<label className="field-label">Instructon</label>
+						<label className="field-label">Instructions</label>
 						<textarea
 							{...register("prompt")}
 							placeholder="Enter a description..."

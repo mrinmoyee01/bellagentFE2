@@ -434,7 +434,7 @@ export default function DeterministicStep1({
 								className="site-btn border-btn gray v2"
 								onClick={onNext}
 							>
-								Continue to Step 2
+								Continue to next step
 							</button>
 						</div>
 					) : (
