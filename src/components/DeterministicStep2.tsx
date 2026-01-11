@@ -1,4 +1,4 @@
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -357,8 +357,14 @@ export default function DeterministicStep2({
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
 						{isLoading ? (
-							<div className="flex items-center justify-center py-8">
-								<CircularProgress size={28} />
+							<div className="flex flex-col items-center justify-center w-full h-full min-h-[300px]">
+								<div className="flex items-center gap-3">
+									<img src="/images/bellagent-logo-icon.svg" alt="Bellagent" className="w-10 h-10" />
+									<span className="text-brand-600 text-xl font-medium animate-loop-opacity">
+										Analyzing your responses to generate qualification factors unique to your
+										business...
+									</span>
+								</div>
 							</div>
 						) : (
 							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
