@@ -276,6 +276,7 @@ const AddAiAgentWorkFlow5Page = () => {
 			className: "deploy",
 			data: {
 				label: "Launch",
+				buttonLabel: "Launch",
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {

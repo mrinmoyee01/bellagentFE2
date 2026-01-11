@@ -32,7 +32,7 @@ interface MenuConfig {
 
 const unifiedMenuList: MenuConfig[] = [
 	{
-		text: "My Agent Activity",
+		text: "My Activity",
 		icon: <TrendingUp size={20} />,
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
@@ -82,7 +82,7 @@ const unifiedMenuList: MenuConfig[] = [
 	// 	permissions: [PERMISSION_SLUGS.SUBSCRIPTION_PLANS.VIEW, PERMISSION_SLUGS.SUBSCRIPTION_PLANS.MANAGE],
 	// },
 	{
-		text: "Team Members",
+		text: "Admin",
 		icon: <ShieldCheck size={20} />,
 		to: "/dashboard/admin",
 		// Show Admin menu if user can manage either Admin users/roles OR Subscriber users/roles
