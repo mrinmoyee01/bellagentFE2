@@ -16,7 +16,7 @@ import {
 	useGetSubscriberActiveAddonsQuery,
 	usePurchaseAddonsMutation,
 } from "@/store/api/subscriptionApi";
-import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { envConfig, getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 interface AddonSelection {
@@ -324,12 +324,31 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{/* Upgrade Link */}
 					<div className="mt-8 -mx-5">
 						<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-							{canManagePlansBtn && (
-								<Link to="/dashboard/subscription-plans" className="link-text">
-									Upgrade plan{" "}
-									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
-								</Link>
-							)}
+							{canManagePlansBtn &&
+								(currentPlanKey === "business" ? (
+									<a
+										href={`${envConfig.PUBLIC_URL}/calendly`}
+										className="link-text"
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										Upgrade plan{" "}
+										<img
+											src="/images/icons/arrow-up-right-blue.svg"
+											alt=""
+											className="h-5 w-auto"
+										/>
+									</a>
+								) : (
+									<Link to="/dashboard/subscription-plans" className="link-text">
+										Upgrade plan{" "}
+										<img
+											src="/images/icons/arrow-up-right-blue.svg"
+											alt=""
+											className="h-5 w-auto"
+										/>
+									</Link>
+								))}
 						</div>
 					</div>
 				</div>

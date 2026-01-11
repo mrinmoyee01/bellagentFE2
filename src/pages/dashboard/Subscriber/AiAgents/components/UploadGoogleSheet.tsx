@@ -173,7 +173,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 					{/* PROMPT */}
 					<div className="mb-4">
 						<label htmlFor="" className="field-label">
-							Instructon
+							Instructions
 						</label>
 						<textarea
 							placeholder="Enter a description..."
