@@ -15,6 +15,7 @@ import { useGetTemplateQuery } from "@/store/api/templateApi";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
+import { Tooltip } from "@mui/material";
 
 const colorOptions = [
 	{ label: "Purple", code: "#D6D3FF" },
@@ -266,19 +267,15 @@ const AddAiAgentInitializationPage = () => {
 		<>
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Select Your Agent", "2. Select Framework", "3. Configure & Review", "4. Success"].map(
-					(step, index) => (
-						<div key={index} className="step-btnset">
-							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-								{index < 1 && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < 3 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
-						</div>
-					)
-				)}
+				{["1. Framework", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+					<div key={index} className="step-btnset">
+						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
+							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+							{step}
+						</span>
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+					</div>
+				))}
 			</div>
 			<div className="agent-create-header">
 				<h2>
@@ -293,31 +290,41 @@ const AddAiAgentInitializationPage = () => {
 				<div className="flex flex-wrap align-start">
 					<div className="flex flex-col w-full flex-1 sm:max-w-[calc(100%-240px)]">
 						{/* Agent Name */}
-						<div className="mb-6">
-							<label className="field-label">
+						<div className="mb-0">
+							<label className="field-label required">
 								Add a name for your agent that fits your use case
-								<span className="text-red-600 ml-1">*</span>
 							</label>
-							<CustomInput
-								label={""}
-								{...register("agentName")}
-								errMsg={errors.agentName?.message}
-								maxLength={MAX_NAME_CHARS}
-								onBlur={(e) => {
-									const sanitized = sanitizeFreeText(e.target.value);
-									if (sanitized !== e.target.value)
-										setValue("agentName", sanitized, { shouldValidate: true, shouldDirty: true });
-								}}
-								placeholder="Enter agent name"
-								disabled={isLocked}
-							/>
-							<div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
-								{nameValue.length}/50
+							<div className="relative [&_input]:!pr-9 [&_input]:!min-h-[62px]">
+								<CustomInput
+									label={""}
+									{...register("agentName")}
+									errMsg={errors.agentName?.message}
+									maxLength={MAX_NAME_CHARS}
+									onBlur={(e) => {
+										const sanitized = sanitizeFreeText(e.target.value);
+										if (sanitized !== e.target.value)
+											setValue("agentName", sanitized, {
+												shouldValidate: true,
+												shouldDirty: true,
+											});
+									}}
+									placeholder="Enter agent name"
+									disabled={isLocked}
+								/>
+								<Tooltip
+									arrow
+									placement="top"
+									title="This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
+									customized to match your brand and edited anytime before deployment."
+								>
+									<span className="icon-btn sm absolute top-4 right-1">
+										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									</span>
+								</Tooltip>
 							</div>
-							<p className="text-sm text-gray-500 mt-2">
-								This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
-								customized to match your brand and edited anytime before deployment.
-							</p>
+							{/* <div className={`field-character ${getCounterColor(nameValue.length, MAX_NAME_CHARS)}`}>
+								{nameValue.length}/50
+							</div> */}
 						</div>
 						{fileError && <p className="text-red-600 text-sm mt-2">{fileError}</p>}
 						{/* --- Custom Dropdown for Color or Image --- */}
