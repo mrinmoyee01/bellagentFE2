@@ -5,6 +5,8 @@ import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import { useConversationFlowMutation } from "@/store/api/aiApisViaBackend";
 
 /**
@@ -48,13 +50,17 @@ const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
 		sender: "assistant",
-		text: `Hey 👋 I am here to help you figure out  how much control or autonomy you would like to power your inbound qualifier with.
-		
-To start, what kind of conversations do you want your agent to handle?
+		text: `Hi - I’m here to help you set up an inbound lead qualifier that follows a flexible set of rules you define.
 
-• Compliant, same text follows
-• Adaptive: same text follows
-• Still unsure? Let me know and I can assist further.`,
+To begin, how much autonomy should your agent have when answering questions and engaging with inbound leads?
+
+High - The agent can take assertive actions to maximize conversion of highly qualified leads.
+
+Medium - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
+
+Low - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+
+Select one and if we need to change this later on as we move through configuration, we can.`,
 	},
 ];
 
@@ -63,7 +69,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 	onClose,
 	onNext,
 	previousConversation,
-	stepLabels = ["1. Instruct", "2. Qualifiers", "3. Identity", "4. Output", "5. Finalize"],
+	stepLabels = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"],
 	currentStepIndex = 0,
 }) => {
 	const { id } = useParams<{ id: string }>();
@@ -260,19 +266,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				</Box> */}
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0">
-					{stepLabels.map((step, index) => (
-						<div key={index} className="step-btnset">
-							<span className={`step-btn ${index === currentStepIndex ? "active" : ""}`}>
-								{index < currentStepIndex && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < stepLabels.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<WorkflowStepper steps={stepLabels} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box">
@@ -390,7 +384,7 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 				{/* Footer actions */}
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button disabled={!chatEnd} type="button" className="site-btn" onClick={() => onNext()}>
-						Next step
+						{`Continue to ${stepLabels[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
 					</button>
 				</div>
 			</DialogContent>
