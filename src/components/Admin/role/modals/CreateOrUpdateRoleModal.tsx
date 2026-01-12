@@ -12,6 +12,7 @@ type PermissionGroup = {
 	category: string;
 	viewPermission?: iPermissions;
 	managePermission?: iPermissions;
+	name?: string;
 };
 
 type Props = {
@@ -50,11 +51,24 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	// Filter the role-filtered permission list down to only what the current user can grant
 	const grantablePermissions = useMemo(() => {
 		const canGrant = (p: iPermissions) => {
+			// ✅ Contact Sales – standalone, always grantable
+			if (p.slug === "contact-sales") {
+				return true;
+			}
+
 			const base = p.slug.replace(/^(view|manage)-/, "");
-			if (p.slug.startsWith("manage-")) return hasManagePermission(base);
-			if (p.slug.startsWith("view-")) return hasViewPermission(base) || hasManagePermission(base);
+
+			if (p.slug.startsWith("manage-")) {
+				return hasManagePermission(base);
+			}
+
+			if (p.slug.startsWith("view-")) {
+				return hasViewPermission(base) || hasManagePermission(base);
+			}
+
 			return false;
 		};
+
 		return roleFilteredPermissions.filter(canGrant);
 	}, [roleFilteredPermissions, hasManagePermission, hasViewPermission]);
 
@@ -62,11 +76,16 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 	const groupedPermissions = grantablePermissions
 		.reduce<PermissionGroup[]>((acc, permission) => {
 			const baseCategory = permission.slug.replace(/^(view|manage)-/, "");
-			const action = permission.slug.startsWith("view-") ? "view" : "manage";
+			const isStandalone = permission.slug === "contact-sales";
+
+			const action = isStandalone ? "view" : permission.slug.startsWith("view-") ? "view" : "manage";
 
 			let group = acc.find((g) => g.category === baseCategory);
 			if (!group) {
-				group = { category: baseCategory };
+				group = {
+					category: baseCategory,
+					name: permission.slug === "contact-sales" ? "Contact Sales" : permission.name,
+				};
 				acc.push(group);
 			}
 
@@ -207,12 +226,12 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		return !!(managePermission && selectedPermissions.has(managePermission.id));
 	};
 
-	const getCategoryDisplayName = (category: string) => {
+	/* const getCategoryDisplayName = (category: string) => {
 		return category
 			.split("-")
 			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
 			.join(" ");
-	};
+	}; */
 
 	const validateAndSave = async () => {
 		let hasError = false;
@@ -361,7 +380,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 													}
 													label={
 														<span className="text-black dark:text-white text-sm font-medium">
-															{getCategoryDisplayName(group.category)}
+															{group.name}
 														</span>
 													}
 													className="checkbox-formlabel !items-center [&>.MuiCheckbox-root]:!top-0.25"

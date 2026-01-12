@@ -276,14 +276,18 @@ const AddAiAgentWorkFlow5Page = () => {
 			className: "deploy",
 			data: {
 				label: "Launch",
+				buttonLabel: "Launch",
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
-					if (isEditWorkflow) {
-						toast.warning("Cannot modify launch settings in edit mode.");
+					const { API_TESTER } = modalStatusRef.current;
+					console.log(API_TESTER, "API_TESTER");
+					if (isEditWorkflow && API_TESTER) {
+						toast.info("Deployment already exists. Redirecting to the Agents page.");
+						navigate(pagePaths.aiAgent.list);
 						return;
 					}
-					const { API_TESTER } = modalStatusRef.current;
+
 					if (API_TESTER) {
 						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 					} else {
@@ -388,7 +392,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		<ReactFlowProvider>
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+				{["1. Framework", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
 					<div key={index} className="step-btnset">
 						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
 							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
@@ -412,7 +416,7 @@ const AddAiAgentWorkFlow5Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to the Bellagent Automation Studio</h2>
+											<h2>Welcome to the Bellagent Studio</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">

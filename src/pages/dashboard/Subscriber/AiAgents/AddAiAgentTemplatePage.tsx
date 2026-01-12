@@ -10,7 +10,7 @@ import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
-import { UserCheck } from "lucide-react";
+import { CalendarCheck2, UserCheck } from "lucide-react";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
@@ -68,6 +68,23 @@ const AddAiAgentTemplatePage = () => {
 		);
 	}
 
+	const renderTemplateIcon = (templateSlug?: string) => {
+		switch (templateSlug) {
+			case "template-1-chatbot-v2":
+			case "template-1-chatbot":
+				return <UserCheck size={20} className="text-gray-700 dark:text-gray-200" />;
+
+			case "template-5":
+				return <img src="/images/icons/message-chat-circle.svg" alt="" className="h-5 w-5" />;
+
+			case "template-3":
+				return <CalendarCheck2 size={20} className="text-gray-700 dark:text-gray-200" />;
+
+			default:
+				return <UserCheck size={20} className="text-gray-700 dark:text-gray-200" />;
+		}
+	};
+
 	// ↓↓↓ where you rendered all templates earlier, render `visibleTemplates` instead of `templates`
 	return (
 		<>
@@ -86,7 +103,8 @@ const AddAiAgentTemplatePage = () => {
 									<div className="agent-box-c">
 										<span className="ico">
 											{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
-											<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
+
+											{renderTemplateIcon(t?.slug)}
 										</span>
 										<h3>{t.name}</h3>
 										<span className="desc">{t.description}</span>
@@ -94,7 +112,7 @@ const AddAiAgentTemplatePage = () => {
 											<button
 												onClick={() => handleSelectTemplate(t)}
 												type="button"
-												className="site-btn border-btn gray"
+												className="site-btn dark"
 											>
 												Use Framework
 											</button>
@@ -140,23 +158,13 @@ const AddAiAgentTemplatePage = () => {
 						</Fragment>
 					))}
 
-				<div className="agent-create-colm">
+				{/* <div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
 						<div className="agent-box-c">
 							<span className="ico">
-								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
 								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
 							</span>
 							<h3>Coming Soon!</h3>
-							{/* <span className="desc">{t.description}</span> */}
-							{/* <div className="btns !mt-4">
-								<button
-									type="button"
-									className="site-btn border-btn gray"
-								>
-									Use Framework
-								</button>
-							</div> */}
 						</div>
 
 						<div className="integrates-box">
@@ -184,67 +192,12 @@ const AddAiAgentTemplatePage = () => {
 								<span className="logo-ico">
 									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
 								</span>
-								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-								</button> */}
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
-				<div className="agent-create-colm">
-					<div className="agent-border-box coming-soon">
-						<div className="agent-box-c">
-							<span className="ico">
-								{/* <img src="/images/icons/inbound-icon.svg" alt="" /> */}
-								<UserCheck size={20} className="text-gray-700 dark:text-gray-200" />
-							</span>
-							<h3>Coming Soon!</h3>
-							{/* <span className="desc">{t.description}</span> */}
-							{/* <div className="btns !mt-4">
-								<button
-									type="button"
-									className="site-btn border-btn gray"
-								>
-									Use Framework
-								</button>
-							</div> */}
-						</div>
-
-						<div className="integrates-box">
-							<span className="integrates">Integrates with</span>
-							<div className="integrate-logos">
-								<span className="logo-ico">
-									<img src="/images/icons/hubspot-logo-icon.svg" alt="" className="h-4.5" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/salesforce.svg" alt="" className="h-3" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/zoho.svg" alt="" className="h-3" />
-								</span>
-								<span className="logo-ico">
-									<img
-										src="/images/icons/pipedrive-icon.svg"
-										alt=""
-										className="h-5.5 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-									/>
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/slack-icon.svg" alt="" className="h-4.5" />
-								</span>
-								<span className="logo-ico">
-									<img src="/images/icons/drive-icon.svg" alt="" className="h-4.5" />
-								</span>
-								{/* <button disabled className="site-btn gray-fill xs !p-0 w-6 h-6 !min-h-6">
-									<img src="/images/icons/plus-icon.svg" alt="" className="!w-4 !h-auto" />
-								</button> */}
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<div className="agent-create-colm">
+				{/* <div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
 						<div className="agent-box-c">
 							<span className="ico">
@@ -281,7 +234,7 @@ const AddAiAgentTemplatePage = () => {
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 			</div>
 		</>
 	);

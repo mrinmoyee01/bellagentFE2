@@ -21,19 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useProfilePilotQualificationsFlowMutation } from "@/store/api/aiApisViaBackend";
 
-type DeterministicStep3Props = {
-	open: boolean;
-	onClose: () => void;
-	onNextStep: (data?: { flowRunId?: string; nodeRunId?: string }) => void;
-	industry?: string;
-	subIndustry?: string;
-	onFactorsResolved?: (factors: Factor[]) => void;
-
-	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
-	flowRunId: string;
-	initialQualificationData?: any;
-	initialScoringData?: any; // Config for view_results node
-};
+import WorkflowStepper from "./WorkflowStepper";
 
 export type QualificationFactor = {
 	name: string;
@@ -46,6 +34,22 @@ type Factor = QualificationFactor;
 type LeadExample = {
 	factor_name: string;
 	example: string;
+};
+
+type DeterministicStep3Props = {
+	open: boolean;
+	onClose: () => void;
+	onNextStep: (data?: { flowRunId?: string; nodeRunId?: string }) => void;
+	onBack?: () => void; // added
+	stepLabels?: string[]; // added
+	currentStepIndex?: number; // added
+	industry?: string;
+	subIndustry?: string;
+	onFactorsResolved?: (factors: Factor[]) => void;
+	onExamplesResolved?: (strong: LeadExample[], poor: LeadExample[]) => void;
+	flowRunId: string;
+	initialQualificationData?: any;
+	initialScoringData?: any;
 };
 
 type AiQualificationResponse = {
@@ -83,8 +87,8 @@ type ScoresPayload = {
 };
 
 const FLOW_CATALOG_KEY = "template_3_chat_with_ai";
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
-const CURRENT_STEP_INDEX = 2;
+// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
+// const CURRENT_STEP_INDEX = 2; // REMOVED
 
 const factorSchema = z.object({
 	name: z.string(),
@@ -149,6 +153,9 @@ export default function ProfilepilotStep3({
 	open,
 	onClose,
 	onNextStep,
+	onBack,
+	stepLabels = [],
+	currentStepIndex = 2,
 	industry,
 	subIndustry,
 	onFactorsResolved,
@@ -1006,20 +1013,8 @@ export default function ProfilepilotStep3({
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
-					{STEP_LABELS.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
-								{index < CURRENT_STEP_INDEX && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < STEP_LABELS.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box mt-4">
@@ -1062,18 +1057,27 @@ export default function ProfilepilotStep3({
 					</div>
 				</div>
 
-				{finalized && (
-					<div className="flex justify-end mt-4">
-						<button
-							type="button"
-							className="site-btn"
-							onClick={() => {
-								// onClose();      // modal close
-								onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
-							}}
-						>
-							Next Step
-						</button>
+				{(finalized || onBack) && (
+					<div className={`flex ${finalized ? "justify-end gap-4" : "justify-between"} mt-4`}>
+						{onBack && (
+							<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
+								Back
+							</button>
+						)}
+						{finalized && (
+							<button
+								type="button"
+								className="site-btn"
+								onClick={() => {
+									// onClose();      // modal close
+									onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
+								}}
+							>
+								{stepLabels?.[(currentStepIndex || 0) + 1]
+									? `Continue to ${stepLabels[(currentStepIndex || 0) + 1].replace(/^\d+\.\s*/, "")}`
+									: "Finish & Generate Scores"}
+							</button>
+						)}
 					</div>
 				)}
 			</DialogContent>

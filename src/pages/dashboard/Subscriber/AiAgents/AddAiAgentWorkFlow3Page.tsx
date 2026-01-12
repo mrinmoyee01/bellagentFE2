@@ -66,6 +66,8 @@ const ALL_MODAL_TYPES = {
 	PROGRESS_LOADER: "PROGRESS_LOADER",
 } as const;
 
+const WORKFLOW_STEPS = ["1. Industry", "2. Customer", "3. Scoring"]; // Define steps
+
 export type ModalTypes = (typeof ALL_MODAL_TYPES)[keyof typeof ALL_MODAL_TYPES];
 
 // -----------------------------
@@ -540,7 +542,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
-				{["1. Select Your Agent", "2. Select Template", "3. Configure & Review", "4. Success"].map(
+				{["1. Select Your Agent", "2. Select Framework", "3. Configure & Review", "4. Success"].map(
 					(step, index) => (
 						<div key={index} className="step-btnset">
 							<span className={`step-btn ${index === 2 ? "active" : ""}`}>
@@ -567,7 +569,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								<div className="flex flex-wrap">
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
-											<h2>Welcome to the Bellagent Automation Studio</h2>
+											<h2>Welcome to the Bellagent Studio</h2>
 											<p>This is where you’ll configure your AI agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
@@ -1171,6 +1173,10 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={dialogStates?.deterministicStep1}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					// No onBack for the first step
+					// onBack={() => {}}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={0}
 					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
 					flowRunId={flowRunId}
 					initialMessages={(() => {
@@ -1208,6 +1214,9 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
+					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={1}
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					flowRunId={flowRunId}
@@ -1222,6 +1231,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ProfilepilotStep3
 					open={dialogStates?.deterministicStep3}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+					onBack={() => openOnly(setDialogStates, "deterministicStep2")} // added
+					stepLabels={WORKFLOW_STEPS} // added
+					currentStepIndex={2} // added
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
 					initialQualificationData={

@@ -24,7 +24,9 @@ import {
 import TypingIndicator from "./TypingIndicator";
 import type { ApiResponse } from "@/types";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
+import WorkflowStepper from "./WorkflowStepper";
+
+// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
@@ -56,6 +58,9 @@ export default function ProfilepilotStep1({
 	open,
 	onClose,
 	onNext,
+	// onBack, // unused in step 1
+	stepLabels,
+	currentStepIndex = 0,
 	onIndustryResolved,
 	flowRunId,
 	initialMessages,
@@ -65,6 +70,9 @@ export default function ProfilepilotStep1({
 	open: boolean;
 	onClose: () => void;
 	onNext: () => void;
+	onBack?: () => void;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 	onIndustryResolved?: (industry: string, subIndustry: string) => void;
 	flowRunId: string; // initial flowRunId
 	initialMessages?: ConversationFlowTurn[];
@@ -324,18 +332,8 @@ export default function ProfilepilotStep1({
 			</DialogTitle>
 			<DialogContent className="!pt-0">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
-					{STEP_LABELS.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 0 ? "active" : ""}`}>
-								{step}
-								{index === 0 && <span className="sr-only">Current step</span>}
-							</span>
-							{index < STEP_LABELS.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box mt-4">
@@ -444,7 +442,8 @@ export default function ProfilepilotStep1({
 								Profile.
 							</span>
 							<button type="button" className="site-btn" onClick={onNext}>
-								Continue to Step 2: Customer
+								Continue to{" "}
+								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
 							</button>
 						</div>
 					) : (

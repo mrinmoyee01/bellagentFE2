@@ -1350,6 +1350,9 @@ button {
 	.btn-spin {
 		@apply inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin;
 	}
+	&.dark {
+		@apply relative !border-1 !border-[var(--brand-700)] before:absolute before:top-0 before:left-0 before:w-full before:h-full before:rounded-lg before:border-1 before:border-white/20 hover:bg-[var(--brand-700)];
+	}
 }
 .site-btn.upload {
 	@apply relative overflow-hidden;
@@ -1440,7 +1443,7 @@ button {
 .field-label {
 	@apply block text-sm font-medium text-gray-700 dark:text-white mb-2;
 	&.required {
-		@apply after:content-['*'] after:text-red-500;
+		@apply after:content-['*'] after:text-red-500 after:ml-0.25;
 	}
 }
 .field-character {
@@ -1520,7 +1523,7 @@ textarea.field {
 
 .agent-create-header {
 	@apply flex flex-col items-center mb-15;
-	h2 {
+	/* h2 {
 		@apply block text-center text-gray-900 dark:text-white 
 		text-[26px] 
 		leading-[36px]
@@ -1534,9 +1537,32 @@ textarea.field {
 		span {
 			@apply font-normal;
 		}
+	} */
+	h2 {
+		@apply flex flex-col items-center text-center text-gray-900 dark:text-white 
+		text-[24px] 
+		leading-[32px]
+		sm:text-[26px] 
+		sm:leading-[34px] 
+		md:text-[28px] 
+		md:leading-[36px] 
+		lg:text-[30px] 
+		lg:leading-[38px] 
+		font-medium;
+		span {
+			@apply font-normal mb-3 md:mb-4
+			text-[18px] 
+			leading-[26px]
+			sm:text-[20px] 
+			sm:leading-[28px] 
+			md:text-[22px] 
+			md:leading-[30px]
+			lg:text-[24px] 
+			lg:leading-[32px];
+		}
 	}
 	.sm-txt {
-		@apply block text-center text-gray-900 dark:text-gray-200 text-[16px] leading-[24px] mt-4 max-w-[800px];
+		@apply block text-center text-gray-600 dark:text-gray-200 text-[16px] leading-[24px] mt-4 md:mt-4.5 max-w-[672px];
 	}
 }
 
@@ -1917,4 +1943,54 @@ label.upload-box {
 }
 .link-text {
 	@apply inline-flex items-center text-sm leading-[18px] text-[var(--brand-700)] font-semibold gap-1 hover:underline;
+}
+
+@keyframes item1Anim {
+	0% {
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	60% {
+		opacity: 1;
+	}
+	70% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@keyframes item2Anim {
+	0% {
+		opacity: 0;
+	}
+	25% {
+		opacity: 0;
+	}
+	35% {
+		opacity: 1;
+	}
+	60% {
+		opacity: 1;
+	}
+	70% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+.animate-loop-opacity {
+	animation-duration: 6s;
+	animation-iteration-count: infinite;
+	animation-name: item1Anim;
+}
+.animate-loop-opacity2 {
+	animation-duration: 6s;
+	animation-iteration-count: infinite;
+	animation-name: item2Anim;
 }

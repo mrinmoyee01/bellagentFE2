@@ -27,6 +27,7 @@ import type { SubUserRow, QuerySubUsers, CreateSubUserRequest, UpdateSubUserRequ
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 
 const SubscriberUsersPage: React.FC = () => {
 	// query params (basic search/pagination – expand later if needed)
@@ -38,6 +39,10 @@ const SubscriberUsersPage: React.FC = () => {
 	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
 	const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
 	const total = list?.meta?.total ?? 0;
+
+	// subscription data for seat limits
+	const { data: subscriptionData } = useGetCurrentSubscriptionQuery();
+	const seatLimit = subscriptionData?.subscription?.limits?.seatLimit ?? 0;
 
 	// roles (optional role assignment in modal)
 	const { data: roles = [] } = useGetRolesQuery();
@@ -123,8 +128,10 @@ const SubscriberUsersPage: React.FC = () => {
 		<>
 			<div className="flex flex-col sm:flex-row flex-wrap sm:items-center justify-between gap-x-3 gap-y-3">
 				<div>
-					<h2 className="text-2xl font-semibold text-foreground tracking-tight">My Team</h2>
-					<p className="text-sm text-muted-foreground">Manage your team. Total: {total}</p>
+					<h2 className="text-2xl font-semibold text-foreground tracking-tight">Team Members</h2>
+					<p className="text-sm text-muted-foreground">
+						Manage your team members. Total Team Member Seats Consumed: {total}/{seatLimit}
+					</p>
 				</div>
 				<div className="flex w-full sm:w-auto gap-2">
 					{/* Debounced search input (calls onChange after debounceMs) */}
@@ -137,7 +144,7 @@ const SubscriberUsersPage: React.FC = () => {
 					/>
 					{canManageUsers && (
 						<button className="site-btn sm text-nowrap" onClick={handleNew}>
-							Invite Member
+							Invite Team Member
 						</button>
 					)}
 				</div>
@@ -151,7 +158,6 @@ const SubscriberUsersPage: React.FC = () => {
 								<TableCell>Name</TableCell>
 								<TableCell>Role</TableCell>
 								<TableCell>Email</TableCell>
-								<TableCell>Phone</TableCell>
 								<TableCell>Active</TableCell>
 								<TableCell>Created</TableCell>
 								{canManageUsers && <TableCell align="right">Actions</TableCell>}
@@ -160,7 +166,7 @@ const SubscriberUsersPage: React.FC = () => {
 						<TableBody>
 							{isLoading || isFetching ? (
 								<TableRow>
-									<TableCell colSpan={7} className="!align-middle">
+									<TableCell colSpan={6} className="!align-middle">
 										<div className="flex items-center justify-center py-8">
 											<CircularProgress size={24} />
 										</div>
@@ -168,7 +174,7 @@ const SubscriberUsersPage: React.FC = () => {
 								</TableRow>
 							) : rows.length === 0 ? (
 								<TableRow>
-									<TableCell colSpan={7} className="!align-middle">
+									<TableCell colSpan={6} className="!align-middle">
 										<div className="flex items-center justify-center py-10 text-muted-foreground">
 											No sub-users found.
 										</div>
@@ -178,7 +184,6 @@ const SubscriberUsersPage: React.FC = () => {
 								rows.map((u) => {
 									const name = u.user?.fullName ?? "—";
 									const email = u.user?.email ?? "—";
-									const phone = u.user?.phone ?? "—";
 									const isActive = (u.user?.isActive ?? true) ? "Yes" : "No";
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
@@ -186,7 +191,6 @@ const SubscriberUsersPage: React.FC = () => {
 											<TableCell className="!align-middle">{name}</TableCell>
 											<TableCell className="!align-middle">{u.role?.name ?? "—"}</TableCell>
 											<TableCell className="!align-middle">{email}</TableCell>
-											<TableCell className="!align-middle">{phone}</TableCell>
 											<TableCell className="!align-middle">{isActive}</TableCell>
 											<TableCell className="!align-middle">{created}</TableCell>
 											{canManageUsers && (
@@ -226,7 +230,7 @@ const SubscriberUsersPage: React.FC = () => {
 				onClose={() => setConfirmDeleteOpen(false)}
 				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
 			>
-				<DialogTitle>Delete this sub-user?</DialogTitle>
+				<DialogTitle>Delete this Team Member?</DialogTitle>
 				<DialogContent className="!pb-10">
 					<Typography>This action cannot be undone.</Typography>
 				</DialogContent>

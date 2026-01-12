@@ -32,7 +32,7 @@ interface MenuConfig {
 
 const unifiedMenuList: MenuConfig[] = [
 	{
-		text: "My Agent Activity",
+		text: "My Activity",
 		icon: <TrendingUp size={20} />,
 		to: "/dashboard",
 		permissions: [PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN, PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER],
@@ -48,7 +48,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Plans",
 		icon: <Users size={20} />,
 		to: "/dashboard/plans",
-		permissions: [PERMISSION_SLUGS.PLANS.VIEW, PERMISSION_SLUGS.PLANS.MANAGE],
+		permissions: [PERMISSION_SLUGS.USER_SUBSCRIPTIONS.VIEW, PERMISSION_SLUGS.USER_SUBSCRIPTIONS.MANAGE],
 	},
 	{
 		text: "Audit Logs",
@@ -58,7 +58,7 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	// Subscriber Menu Items
 	{
-		text: "My Agents",
+		text: "My AI Agents",
 		icon: <User size={20} />,
 		to: "/dashboard/ai-agents",
 		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
@@ -116,7 +116,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Contact Sales",
 		icon: <UserCircle size={20} />,
 		to: `${envConfig.PUBLIC_URL}/calendly`,
-		// permissions: [],
+		permissions: [PERMISSION_SLUGS.CONTACT_SALES.MANAGE],
 	},
 	{
 		text: "Help Center", // was "Need Help"

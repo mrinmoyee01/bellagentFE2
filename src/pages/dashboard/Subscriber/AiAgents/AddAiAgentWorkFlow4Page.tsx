@@ -45,7 +45,6 @@ import {
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
-import AgentStyleModal from "@/components/AgentStyleModal";
 import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
@@ -59,7 +58,7 @@ import DeterministicStep1 from "@/components/DeterministicStep1";
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
-const WORKFLOW_STEPS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Knowledge"];
+const WORKFLOW_STEPS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
 
 const AddAiAgentWorkFlow4Page = () => {
 	const { id } = useParams<{ id: string }>();
@@ -101,7 +100,6 @@ const AddAiAgentWorkFlow4Page = () => {
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
 		instructAgentForAgenticConversation: false,
-		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -118,7 +116,6 @@ const AddAiAgentWorkFlow4Page = () => {
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		instructAgentForAgenticConversation: false,
-		agentStyle: false,
 		inputChannel: false,
 		configure: false,
 		crm: false,
@@ -326,7 +323,7 @@ const AddAiAgentWorkFlow4Page = () => {
 
 		switch (node.id) {
 			case "1":
-				setDialogStates((d) => ({ ...d, agentStyle: true }));
+				setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: true }));
 				break;
 
 			case "2":
@@ -386,7 +383,7 @@ const AddAiAgentWorkFlow4Page = () => {
 			{/* </div> */}
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Template", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
+				{["1. Framework", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
 					<div key={index} className="step-btnset">
 						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
 							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
@@ -781,13 +778,6 @@ const AddAiAgentWorkFlow4Page = () => {
 				onClose={() => setShowWelcomeModal(false)}
 				onPrimary={() => setShowWelcomeModal(false)}
 			/> */}
-			<AgentStyleModal
-				open={dialogStates?.agentStyle}
-				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
-				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
-				onSetAgentic={() => toast.warning("Under development")}
-				onSetDeterministic={() => toast.warning("Under development")}
-			/>
 
 			<InstructAgentForAgenticConversation
 				open={dialogStates?.instructAgentForAgenticConversation}
@@ -811,13 +801,14 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onBack={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 				previousIndustry={
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
 						?.industry_flow ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={0}
+				currentStepIndex={1}
 			/>
 
 			<DeterministicStep2
@@ -828,6 +819,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 					setQualificationContext((prev) => ({ ...prev, icpData }));
 					openOnly(setDialogStates, "deterministicStep3");
 				}}
+				onBack={() => openOnly(setDialogStates, "deterministicStep1")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				previousData={
@@ -835,7 +827,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 						?.generate_customer_icp?.final_icp_data ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={1}
+				currentStepIndex={2}
 			/>
 
 			<DeterministicStep3
@@ -846,6 +838,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
 				onNextStep={() => openOnly(setDialogStates, "deterministicStep5")}
+				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				icpData={qualificationContext.icpData}
@@ -855,7 +848,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 						?.qualifications_flow ?? undefined
 				}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={2}
+				currentStepIndex={3}
 			/>
 
 			<DeterministicStep5
@@ -863,10 +856,11 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				// open={true}
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={3}
+				currentStepIndex={4}
 				onNextStep={async () => {
 					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 					setDialogStates((d) => ({ ...d, deterministicStep5: false }));

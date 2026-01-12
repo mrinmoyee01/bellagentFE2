@@ -338,17 +338,16 @@ export default function ApiTesterModal({
 	};
 
 	const EMBED_TOOLTIP_CONTENT = (
-		<div className="max-w-[320px] text-sm leading-5">
-			<p className="font-semibold mb-2">How to embed the chat widget</p>
-			<ol className="list-decimal pl-4 space-y-1">
-				<li>Copy the embed code from the “Chat Widget” section.</li>
-				<li>
-					Paste it just before the closing <code>&lt;/body&gt;</code> tag.
-				</li>
-				<li>Works with HTML, React, Next.js, and other frameworks.</li>
-				<li>Reload the page to see the widget.</li>
-				<li>Use the share link to test or preview the experience.</li>
-			</ol>
+		<div className="max-w-[260px] text-sm leading-5">
+			<p className="font-semibold mb-2">Chat Widget Embedding Guidelines</p>
+			<a
+				href="https://docs.google.com/document/d/1vwQq1CUrvYjb_cNuO1NDtcRWWw2SGL_ytyXjN7W3KMY/edit?tab=t.0#heading=h.3g6zhcn5r7nb"
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-[var(--brand-600)] hover:underline font-medium"
+			>
+				View detailed documentation
+			</a>
 		</div>
 	);
 
@@ -365,7 +364,7 @@ export default function ApiTesterModal({
 			}}
 		>
 			<DialogTitle>
-				<span>API Tester</span>
+				<span>Preview</span>
 			</DialogTitle>
 
 			<DialogContent>
