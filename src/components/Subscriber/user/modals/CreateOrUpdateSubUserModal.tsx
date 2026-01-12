@@ -136,7 +136,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 							</div>
 							<div>
 								<label htmlFor="email" className="field-label required">
-									Email
+									Company Email
 								</label>
 								<Controller
 									name="email"

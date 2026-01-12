@@ -230,7 +230,7 @@ const SubscriberUsersPage: React.FC = () => {
 				onClose={() => setConfirmDeleteOpen(false)}
 				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
 			>
-				<DialogTitle>Delete this sub-user?</DialogTitle>
+				<DialogTitle>Delete this Team Member?</DialogTitle>
 				<DialogContent className="!pb-10">
 					<Typography>This action cannot be undone.</Typography>
 				</DialogContent>
