@@ -16,7 +16,7 @@ import {
 	useGetSubscriberActiveAddonsQuery,
 	usePurchaseAddonsMutation,
 } from "@/store/api/subscriptionApi";
-import { getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
+import { envConfig, getBillingSuccessUrl, getDashboardBillingCancelUrl } from "@/configs/env";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 interface AddonSelection {
@@ -275,13 +275,22 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					<div className="mt-6">
 						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
 							Agents remaining:{" "}
-							<span className="text-[var(--error-600)] font-bold">
+							<span
+								className={`${
+									agentsPercent > 85
+										? "text-error-600 font-bold"
+										: "font-bold text-gray-900 dark:text-white"
+								}`}
+							>
 								{agentsUsed}/{agentsLimit}
 							</span>
 						</span>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div className={`h-2 rounded bg-error-600`} style={{ width: `${agentsPercent}%` }}></div>
+							<div
+								className={`h-2 rounded ${agentsPercent > 85 ? "bg-error-600" : "bg-brand-600"}`}
+								style={{ width: `${agentsPercent}%` }}
+							></div>
 						</div>
 					</div>
 
@@ -315,12 +324,31 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{/* Upgrade Link */}
 					<div className="mt-8 -mx-5">
 						<div className="flex flex-wrap justify-end pt-4 px-5 border-t border-t-gray-200 dark:border-gray-700">
-							{canManagePlansBtn && (
-								<Link to="/dashboard/subscription-plans" className="link-text">
-									Upgrade plan{" "}
-									<img src="/images/icons/arrow-up-right-blue.svg" alt="" className="h-5 w-auto" />
-								</Link>
-							)}
+							{canManagePlansBtn &&
+								(currentPlanKey === "business" ? (
+									<a
+										href={`${envConfig.PUBLIC_URL}/calendly`}
+										className="link-text"
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										Upgrade plan{" "}
+										<img
+											src="/images/icons/arrow-up-right-blue.svg"
+											alt=""
+											className="h-5 w-auto"
+										/>
+									</a>
+								) : (
+									<Link to="/dashboard/subscription-plans" className="link-text">
+										Upgrade plan{" "}
+										<img
+											src="/images/icons/arrow-up-right-blue.svg"
+											alt=""
+											className="h-5 w-auto"
+										/>
+									</Link>
+								))}
 						</div>
 					</div>
 				</div>

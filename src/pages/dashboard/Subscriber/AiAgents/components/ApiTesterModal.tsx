@@ -364,7 +364,7 @@ export default function ApiTesterModal({
 			}}
 		>
 			<DialogTitle>
-				<span>API Tester</span>
+				<span>Preview</span>
 			</DialogTitle>
 
 			<DialogContent>

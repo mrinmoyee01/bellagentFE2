@@ -4,26 +4,25 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
+import WorkflowStepper from "./WorkflowStepper";
+
 import {
 	type IcpData,
 	type profilePilotGenerateCustomerIcpRequest,
 	useProfilePilotGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"];
+// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
 
 type FieldKey = keyof IcpData;
-type ChipFieldKey = "buyer_intent_signals" | "core_problems" | "must_have_criteria" | "red_flags";
+type ChipFieldKey = FieldKey; // All fields are now chip inputs
 
-const TEXT_FIELDS: Array<{ key: FieldKey; label: string; placeholder?: string }> = [
-	{ key: "customer_profiles", label: "Customer profiles" },
-	{ key: "key_buyer_roles", label: "Key buyer roles" },
-	{ key: "key_influencers", label: "Key influencers / stakeholders" },
-];
-
-const CHIP_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+const ALL_FIELDS: Array<{ key: ChipFieldKey; label: string; placeholder?: string }> = [
+	{ key: "customer_profiles", label: "Customer profiles", placeholder: "Add more if needed..." },
+	{ key: "key_buyer_roles", label: "Key buyer roles", placeholder: "Add more if needed..." },
+	{ key: "key_influencers", label: "Key influencers / stakeholders", placeholder: "Add more if needed..." },
 	{ key: "buyer_intent_signals", label: "Top 3 buyer intent signals", placeholder: "Add more if needed..." },
 	{ key: "core_problems", label: "Core problems you solve", placeholder: "Add more if needed..." },
 	{ key: "must_have_criteria", label: "Must-have criteria (non-negotiables)", placeholder: "Add more if needed..." },
@@ -53,42 +52,6 @@ const normalizeIcpData = (icp?: Partial<IcpData>): IcpData => ({
 });
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
-
-type TextAreaFieldProps = {
-	label: string;
-	value: string[];
-	placeholder?: string;
-	disabled?: boolean;
-	error?: string;
-	onChange: (value: string[]) => void;
-};
-
-const TextAreaField = ({ label, value, onChange, placeholder, disabled, error }: TextAreaFieldProps) => {
-	const handleChange = (val: string) => {
-		const items = val
-			.split(/\n/)
-			.map((item) => item.trim())
-			.filter(Boolean);
-		onChange(items);
-	};
-
-	return (
-		<div className="flex flex-col items-start">
-			<label htmlFor="" className="field-label">
-				{label}
-			</label>
-			<textarea
-				className="field !h-24"
-				placeholder={placeholder || "Add more if needed..."}
-				value={value.join("\n")}
-				onChange={(e) => handleChange(e.target.value)}
-				disabled={disabled}
-				rows={2}
-			/>
-			{error && <span className="text-xs text-red-500 mt-1">{error}</span>}
-		</div>
-	);
-};
 
 type ChipInputProps = {
 	label: string;
@@ -175,6 +138,9 @@ export function ProfilepilotStep2({
 	open,
 	onClose,
 	onNextStep,
+	onBack, // added
+	stepLabels, // added
+	currentStepIndex = 1, // added, default 1
 	industry: industryFromStep1,
 	subIndustry: subIndustryFromStep1,
 	flowRunId,
@@ -183,6 +149,9 @@ export function ProfilepilotStep2({
 	open: boolean;
 	onClose: () => void;
 	onNextStep: (icp: IcpData) => void;
+	onBack?: () => void;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 	industry?: string;
 	subIndustry?: string;
 	flowRunId: string;
@@ -193,6 +162,9 @@ export function ProfilepilotStep2({
 	const [icpData, setIcpData] = useState<IcpData>(EMPTY_ICP_DATA);
 	const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
 	const [chipDrafts, setChipDrafts] = useState<Record<ChipFieldKey, string>>({
+		customer_profiles: "",
+		key_buyer_roles: "",
+		key_influencers: "",
 		buyer_intent_signals: "",
 		core_problems: "",
 		must_have_criteria: "",
@@ -215,6 +187,9 @@ export function ProfilepilotStep2({
 		setIntroMessage("");
 		setIcpData(EMPTY_ICP_DATA);
 		setChipDrafts({
+			customer_profiles: "",
+			key_buyer_roles: "",
+			key_influencers: "",
 			buyer_intent_signals: "",
 			core_problems: "",
 			must_have_criteria: "",
@@ -376,38 +351,34 @@ export function ProfilepilotStep2({
 			<DialogContent>
 				<span>Follow the steps below to configure your agent</span>
 				<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
-					{STEP_LABELS.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-								{step}
-								{index === 1 && <span className="sr-only">Current step</span>}
-							</span>
-							{index < STEP_LABELS.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+					<div className="agentCreate-steps mt-4 !mb-0 !justify-start">
+						<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
+					</div>
 				</div>
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container space-y-4">
-						<div className="chat-list justify-start pl-14">
-							<Avatar
-								src="/images/bellagent-logo-icon2.svg"
-								sx={{ width: 40, height: 40 }}
-								className="chat-avatar left-0"
-							/>
-							<div className="message-area">
-								<div className="message-top">
-									<span className="nm">Bellagent</span>
+						{isLoading ? (
+							<div className="flex flex-col items-center justify-center w-full h-full min-h-[300px]">
+								<div className="flex items-center gap-3">
+									<img src="/images/bellagent-logo-icon.svg" alt="Bellagent" className="w-10 h-10" />
+									<span className="text-brand-600 text-xl font-medium animate-loop-opacity">
+										Analyzing your responses ...
+									</span>
 								</div>
-								<div className="message-box ai">
-									{isLoading && (
-										<div className="flex justify-center py-3">
-											<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin"></div>
-										</div>
-									)}
-									{!isLoading && (
+							</div>
+						) : (
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
+									</div>
+									<div className="message-box ai">
 										<div className="flex flex-col gap-4 text-left">
 											{introParagraphs.length > 0 && (
 												<>
@@ -420,19 +391,7 @@ export function ProfilepilotStep2({
 											)}
 
 											<div className="grid grid-cols-1 gap-4">
-												{TEXT_FIELDS.map(({ key, label, placeholder }) => (
-													<TextAreaField
-														key={key}
-														label={label}
-														value={icpData[key]}
-														onChange={(val) => updateField(key, val)}
-														placeholder={placeholder}
-														error={errors[key]}
-														disabled={isSaving}
-													/>
-												))}
-
-												{CHIP_FIELDS.map(({ key, label, placeholder }) => (
+												{ALL_FIELDS.map(({ key, label, placeholder }) => (
 													<ChipInput
 														key={key}
 														label={label}
@@ -466,17 +425,27 @@ export function ProfilepilotStep2({
 											>
 												{isSaving
 													? "Saving..."
-													: "Save Profile and Continue to Step 3: Scoring"}
+													: `Save Profile and Continue to ${stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
 											</button>
 										</div>
-									)}
+									</div>
 								</div>
 							</div>
-						</div>
+						)}
 					</div>
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
+					{onBack && (
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={onBack}
+							disabled={isSaving}
+						>
+							Back
+						</button>
+					)}
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
 						Cancel
 					</button>
