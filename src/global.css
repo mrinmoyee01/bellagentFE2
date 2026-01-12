@@ -1520,7 +1520,7 @@ textarea.field {
 
 .agent-create-header {
 	@apply flex flex-col items-center mb-15;
-	h2 {
+	/* h2 {
 		@apply block text-center text-gray-900 dark:text-white 
 		text-[26px] 
 		leading-[36px]
@@ -1534,9 +1534,32 @@ textarea.field {
 		span {
 			@apply font-normal;
 		}
+	} */
+	h2 {
+		@apply flex flex-col items-center text-center text-gray-900 dark:text-white 
+		text-[24px] 
+		leading-[32px]
+		sm:text-[26px] 
+		sm:leading-[34px] 
+		md:text-[28px] 
+		md:leading-[36px] 
+		lg:text-[30px] 
+		lg:leading-[38px] 
+		font-medium;
+		span {
+			@apply font-normal mb-3 md:mb-4
+			text-[18px] 
+			leading-[26px]
+			sm:text-[20px] 
+			sm:leading-[28px] 
+			md:text-[22px] 
+			md:leading-[30px]
+			lg:text-[24px] 
+			lg:leading-[32px];
+		}
 	}
 	.sm-txt {
-		@apply block text-center text-gray-900 dark:text-gray-200 text-[16px] leading-[24px] mt-4 max-w-[800px];
+		@apply block text-center text-gray-600 dark:text-gray-200 text-[16px] leading-[24px] mt-4 md:mt-4.5 max-w-[800px];
 	}
 }
 
