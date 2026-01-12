@@ -106,13 +106,13 @@ const AddAiAgentInitializationPage = () => {
 		defaultValues: { agentName: "" },
 	});
 
-	const nameValue = watch("agentName") ?? "";
+	// const nameValue = watch("agentName") ?? "";
 
-	const getCounterColor = (length: number, max: number) => {
+	/* const getCounterColor = (length: number, max: number) => {
 		if (length >= max) return "text-red-600";
 		if (length >= max * 0.9) return "text-yellow-600";
 		return "text-gray-500";
-	};
+	}; */
 
 	const navigateToWorkflow = (agentId: string, templateSlug: string, templateId: string, isEdit = false) => {
 		const step = TEMPLATE_WORKFLOW_STEPS[templateSlug];
