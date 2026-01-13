@@ -535,9 +535,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		return null;
 	};
 
-	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
-		if (continueChat === 1) return;
-		const list = event.target.files ? Array.from(event.target.files) : [];
+	const processFiles = (list: File[]) => {
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
@@ -566,6 +564,25 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			progress: 0,
 		}));
 		setUploads((prev) => [...prev, ...newItems]);
+	};
+
+	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (continueChat === 1) return;
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		processFiles(list);
+	};
+
+	const handleDragOver = (e: React.DragEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+	};
+
+	const handleDrop = (e: React.DragEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (continueChat === 1) return;
+		const list = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+		processFiles(list);
 	};
 
 	const removeUpload = (id: string) => {
@@ -723,7 +740,18 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 								<div className="flex flex-col gap-1 w-full">
 									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
-										{file.name}
+										{file.url ? (
+											<a
+												href={file.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="hover:underline text-[var(--brand-600)]"
+											>
+												{file.name}
+											</a>
+										) : (
+											file.name
+										)}
 									</span>
 									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
 										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
@@ -820,6 +848,13 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		if (!fallbackQuestions.length || fallbackLocked) return;
 		await sendConversation("save & continue", { includeFallback: true });
 	};
+
+	const lastMsg2 = useMemo(() => {
+		for (let i = conversation.length - 1; i >= 0; i--) {
+			if (conversation[i].msg_2) return conversation[i].msg_2;
+		}
+		return null;
+	}, [conversation]);
 
 	const visibleConversationItems = conversation
 		.map((turn, index) => ({ turn, index }))
@@ -982,22 +1017,37 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 											<span className="nm">Bellagent</span>
 										</div>
 										<div className="message-box ai">
-											<p>
-												<strong>Please, add your documents for the knowledge hub below.</strong>{" "}
-												Don’t have the files ready? Add your website and edit and add documents
-												later. You can edit this anytime, before or after deployment.{" "}
-											</p>
+											{lastMsg2 ? (
+												<div className="mb-2">
+													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														{lastMsg2}
+													</ReactMarkdown>
+												</div>
+											) : (
+												<p>
+													<strong>
+														Please, add your documents for the knowledge hub below.
+													</strong>{" "}
+													Don’t have the files ready? Add your website and edit and add
+													documents later. You can edit this anytime, before or after
+													deployment.{" "}
+												</p>
+											)}
 											{/* UPLOAD */}
-											<label className="upload-box v2 mt-2 first:mt-0">
+											{renderUploads()}
+
+											<label
+												className="upload-box v2 mt-2 first:mt-0 cursor-pointer"
+												onDragOver={handleDragOver}
+												onDrop={handleDrop}
+											>
 												<input
 													type="file"
 													multiple
 													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-													// ref={(el) => {
-													// 	fileInputRef.current = el;
-													// }}
-													// onChange={handleFileSelection}
-													// disabled={isSubmitting || uploading || !canModifyFiles || readOnly}
+													ref={fileInputRef}
+													onChange={handleFileSelection}
+													disabled={uploading || continueChat === 1}
 													className="upload-input"
 												/>
 
@@ -1013,75 +1063,22 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 													<span className="txt-msg">Drag or upload files (max 5 MB)</span>
 												</div>
 											</label>
-										</div>
-									</div>
-								</div>
 
-								{/* OLD CODE  */}
-								<div className="chat-list justify-start pl-14 !hidden">
-									<div className="message-area">
-										<div className="message-box">
-											<div className="flex-col  !hidden">
-												<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
-													Upload documents (max 5 files)
-												</h3>
-												<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
-													Supported:{" "}
-													<span className="text-gray-700 dark:text-gray-100 font-medium">
-														PDF or DOC/DOCX up to 5MB each.
-													</span>
-												</span>
-												{uploadError && (
-													<p className="text-sm text-red-500 mt-1">{uploadError}</p>
-												)}
-												{renderUploads()}
-												<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
-													<label className="site-btn upload sm">
-														<input
-															type="file"
-															multiple
-															accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-															className="hidden"
-															ref={fileInputRef}
-															onChange={handleFileSelection}
-														/>
-														<img
-															src="/images/icons/upload-file-icon.svg"
-															alt=""
-															className="w-5 h-5"
-														/>
-														Upload files
-													</label>
-													{/* <button
-															type="button"
-															className="site-btn border-btn gray v2"
-															onClick={() => fileInputRef.current?.click()}
-															disabled={continueChat === 1 || isLoading || uploading}
-														>
-															Add files
-														</button> */}
-													<div className="flex flex-wrap gap-2">
-														{/* <button
-															type="button"
-															className="site-btn border-btn sm gray danger"
-														>
-															Skip
-														</button> */}
-														<button
-															type="button"
-															className="site-btn border-btn sm gray"
-															onClick={handleUploadAndSend}
-															disabled={
-																isLoading ||
-																uploading ||
-																!uploads.length ||
-																continueChat === 1
-															}
-														>
-															{uploading ? "Uploading..." : "Upload & continue"}
-														</button>
-													</div>
-												</div>
+											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
+
+											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
+
+											<div className="flex flex-wrap gap-3 items-center mt-4">
+												<button
+													type="button"
+													className="site-btn border-btn sm gray"
+													onClick={handleUploadAndSend}
+													disabled={
+														isLoading || uploading || !uploads.length || continueChat === 1
+													}
+												>
+													{uploading ? "Uploading..." : "Upload & continue"}
+												</button>
 											</div>
 										</div>
 									</div>
