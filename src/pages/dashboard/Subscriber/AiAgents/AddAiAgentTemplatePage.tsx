@@ -5,7 +5,7 @@ import { Fragment } from "react/jsx-runtime";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
-import { useGetSelectedTemplatesQuery } from "@/store/api/subscriptionApi";
+import { useGetAccessibleTemplatesQuery } from "@/store/api/subscriptionApi";
 import type { iTemplate } from "@/types/templateTypes";
 import BackButton from "@/components/ui/BackButton";
 import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
@@ -14,23 +14,32 @@ import { CalendarCheck2, UserCheck } from "lucide-react";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
-	const { canCreate, used, limit, subscription } = useAgentCreationAllowance();
+	const { canCreate, used, limit } = useAgentCreationAllowance();
 
 	// If templateLimit is null => unlimited access => skip fetching selected templates
-	const isUnlimitedTemplates = subscription?.limits?.templateLimit === null;
+	// const isUnlimitedTemplates = subscription?.limits?.templateLimit === null;
 
 	const { data: templates, isLoading: isLoadingAll } = useGetTemplatesQuery(); // all templates
-	const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery(undefined, {
-		skip: isUnlimitedTemplates,
-	});
+	// const { data: selectedTemplatesData, isLoading: isLoadingSelected } = useGetSelectedTemplatesQuery(undefined, {
+	// 	skip: isUnlimitedTemplates,
+	// });
+
+	const { data: accessibleTemplatesData, isLoading: isLoadingAccessible } = useGetAccessibleTemplatesQuery();
+
+	const accessibleTemplateIds = accessibleTemplatesData?.accessibleTemplateIds;
+	const hasFullAccess = accessibleTemplateIds === null;
 
 	// Build a Set of selected template IDs for O(1) lookup
-	const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
+	// const selectedIds = new Set(selectedTemplatesData?.templates?.map((t) => t.id) ?? []);
 
 	// Filter only selected templates
-	const visibleTemplates: iTemplate[] = isUnlimitedTemplates
+	// const visibleTemplates: iTemplate[] = isUnlimitedTemplates
+	// 	? (templates ?? [])
+	// 	: (templates ?? []).filter((t) => selectedIds.has(t.id));
+
+	const visibleTemplates: iTemplate[] = hasFullAccess
 		? (templates ?? [])
-		: (templates ?? []).filter((t) => selectedIds.has(t.id));
+		: (templates?.filter((t) => accessibleTemplateIds?.includes(t.id)) ?? []);
 
 	const handleSelectTemplate = (template: iTemplate) => {
 		if (!canCreate) {
@@ -41,7 +50,7 @@ const AddAiAgentTemplatePage = () => {
 	};
 
 	// Combine loaders
-	if (isLoadingAll || isLoadingSelected) {
+	if (isLoadingAll || isLoadingAccessible) {
 		return (
 			<div className="min-h-[400px] flex items-center justify-center">
 				<SectionLazyLoader />

@@ -390,6 +390,12 @@ interface SelectTemplatesResponse {
 	message: string;
 }
 
+interface AccessibleTemplatesResponse {
+	profileId: string;
+	targetProfileId: string;
+	accessibleTemplateIds: string[];
+}
+
 export const subscriptionApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// ✅ Get current subscription details for subscriber
@@ -752,6 +758,18 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["Subscription", "Template"],
 		}),
+
+		getAccessibleTemplates: builder.query<AccessibleTemplatesResponse, void>({
+			query: () => ({
+				url: "/subscription/subscriber/me/accessible-templates",
+				method: "GET",
+			}),
+			transformResponse: (res: ApiResponse<AccessibleTemplatesResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			providesTags: ["Template", "Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -780,4 +798,5 @@ export const {
 	useCancelSubscriberAddonsMutation,
 	useCancelUpcomingEventMutation,
 	useSelectPlanTemplatesMutation,
+	useGetAccessibleTemplatesQuery,
 } = subscriptionApi;
