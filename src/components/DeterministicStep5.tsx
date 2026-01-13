@@ -137,6 +137,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
 	const [lastSystemContext, setLastSystemContext] = useState("");
 	const [showUploadUI, setShowUploadUI] = useState(false);
+	const [showControllerUI, setShowControllerUI] = useState(false);
 	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
 	const fallbackCacheRef = useRef<FallbackQuestion[]>([]);
 	const [fallbackLocked, setFallbackLocked] = useState(false);
@@ -169,6 +170,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			setIsInitialLoading(false);
 			setLastSystemContext("");
 			setShowUploadUI(false);
+			setShowControllerUI(false);
 			setFallbackQuestions([]);
 			fallbackCacheRef.current = [];
 			setFallbackLocked(false);
@@ -253,7 +255,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
 				: undefined;
 
-		if (normalizedStatus === "completed") {
+		if (normalizedStatus === "completed" || normalizedStatus === "partially_completed") {
 			setProcessingProgress(100);
 			setUploads((prev) =>
 				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
@@ -414,6 +416,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 
 		setConversation(mergedFromPrevious);
 		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
+		setShowControllerUI(Boolean(aiResponse.show_controller_ui));
 		setFallbackQuestions(questionsForCache);
 		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
 		setContinueChat(continueValue);
@@ -1066,8 +1069,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 
 											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
 
-											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
-
 											<div className="flex flex-wrap gap-3 items-center mt-4">
 												<button
 													type="button"
@@ -1085,6 +1086,51 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								</div>
 							</>
 						)}
+
+						{showControllerUI && (
+							<div className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								/>
+								<div className="message-area max-w-[760px] w-full">
+									<div className="message-top">
+										<span className="nm">Bellagent</span>
+									</div>
+									<div className="message-box ai">
+										<div className="space-y-4">
+											{lastMsg2 && (
+												<div className="mb-2">
+													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														{lastMsg2}
+													</ReactMarkdown>
+												</div>
+											)}
+											<div className="w-full max-w-md">
+												<select
+													className="field w-full"
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													defaultValue=""
+													disabled={isLoading || continueChat === 1}
+												>
+													<option value="" disabled>
+														Select Mode
+													</option>
+													<option value="Controller Mode: ON">Controller Mode: ON</option>
+													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
+												</select>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						)}
+
 						<div className="m-0" ref={messagesEndRef} />
 					</div>
 
