@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Tabs, Tab } from "@mui/material";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ShieldCheck, User as UserIcon } from "lucide-react";
+import { useSelector } from "react-redux";
 
 import { usePermissions } from "@/hooks/usePermissions";
 import AdminRolePage from "@/pages/dashboard/Admin/AdminRolePage";
 import AdminUserPage from "@/pages/dashboard/Admin/AdminUserPage";
 import SubscriberRolesPage from "@/pages/dashboard/Subscriber/SubscriberRolesPage";
 import SubscriberUsersPage from "@/pages/dashboard/Subscriber/SubscriberUsersPage";
+import type { RootState } from "@/store/store";
 
 // A single Admin page with two tabs: Roles (default) and Users
 const AdminManagementPage = () => {
+	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { hasViewPermission } = usePermissions();
 
@@ -26,6 +29,9 @@ const AdminManagementPage = () => {
 	const canViewUsers = canViewUsersAdmin || canViewUsersSub;
 	// Decide which set of pages to render
 	const isSubscriberMode = !canViewRolesAdmin && !canViewUsersAdmin && (canViewRolesSub || canViewUsersSub);
+	const isAdmin = canViewRolesAdmin || canViewUsersAdmin;
+	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
+	const isBusinessPlan = currentSubscription?.planKey === "business";
 
 	// derive initial tab: respect ?tab=..., else default to "roles" if allowed, otherwise "users"
 	const initialTab = useMemo(() => {
@@ -48,6 +54,13 @@ const AdminManagementPage = () => {
 			setSearchParams(params, { replace: true });
 		}
 	}, [tab, searchParams, setSearchParams]);
+
+	useEffect(() => {
+		// Block ONLY subscribers without Business plan
+		if (!isAdmin && !isBusinessPlan) {
+			navigate("/dashboard", { replace: true });
+		}
+	}, [isAdmin, isBusinessPlan, navigate]);
 
 	// handle no access at all
 	if (!canViewRoles && !canViewUsers) {
