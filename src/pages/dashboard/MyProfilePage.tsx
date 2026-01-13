@@ -21,6 +21,8 @@ const MyProfilePage = () => {
 	const activeTab = searchParams.get("tab")?.toLowerCase() || "account";
 	const [openCreditModal, setOpenCreditModal] = useState(false);
 
+	const isSubscriber = user?.roleWithPermission?.slug === "subscriber";
+
 	const setActiveTab = (tab: string) => {
 		const newParams = new URLSearchParams(searchParams);
 		newParams.set("tab", tab);
@@ -72,20 +74,27 @@ const MyProfilePage = () => {
 			{/* Tabs */}
 			<div className="border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] mb-8">
 				<nav className="flex gap-1">
-					{["account", "plan", "billing"].map((type) => (
-						<button
-							key={type}
-							onClick={() => setActiveTab(type === "plan" ? "Plan" : type)} // Maintain casing if needed or normalize
-							className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 capitalize ${
-								activeTab === type.toLowerCase()
-									? "text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default"
-									: "text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer"
-							}`}
-						>
-							{type}
-							{/* {type === "subscription" && "Subscription"} */}
-						</button>
-					))}
+					{["account", "plan", "billing"]
+						.filter((type) => {
+							if (type === "plan" || type === "billing") {
+								return isSubscriber;
+							}
+							return true; // account always visible
+						})
+						.map((type) => (
+							<button
+								key={type}
+								onClick={() => setActiveTab(type === "plan" ? "Plan" : type)}
+								className={`text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 -my-0.25 px-3.5 transition-all duration-500 capitalize ${
+									activeTab === type.toLowerCase()
+										? "text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default"
+										: "text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer"
+								}`}
+							>
+								{type}
+								{/* {type === "subscription" && "Subscription"} */}
+							</button>
+						))}
 				</nav>
 			</div>
 

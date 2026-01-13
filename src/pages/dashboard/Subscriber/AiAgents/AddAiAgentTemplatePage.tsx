@@ -112,7 +112,7 @@ const AddAiAgentTemplatePage = () => {
 											<button
 												onClick={() => handleSelectTemplate(t)}
 												type="button"
-												className="site-btn border-btn gray"
+												className="site-btn dark"
 											>
 												Use Framework
 											</button>
