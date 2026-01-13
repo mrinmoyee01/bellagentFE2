@@ -17,6 +17,7 @@ import type { RootState } from "@/store/store";
 const AdminHelpCenterChatPage = () => {
 	const { id } = useParams();
 	const [markTicketAsRead] = useMarkTicketAsReadMutation();
+	const messagesEndRef = useRef<HTMLDivElement | null>(null);
 	const user = useSelector((state: RootState) => state.auth.user);
 	const { getResourcePermissions } = usePermissions();
 	const { data: helpData, isLoading, isError, error } = useGetHelpByIdQuery(id || "");
@@ -49,6 +50,14 @@ const AdminHelpCenterChatPage = () => {
 	const [updateHelpStatus] = useUpdateHelpStatusMutation();
 
 	const loggedInUserId = user?.sub;
+
+	useEffect(() => {
+		if (!helpData?.messages?.length) return;
+
+		messagesEndRef.current?.scrollIntoView({
+			behavior: "smooth",
+		});
+	}, [helpData?.messages]);
 
 	// Check if user has view permissions
 	if (!adminHelpCenterPermissions.canView) {
@@ -209,6 +218,7 @@ const AdminHelpCenterChatPage = () => {
 								</div>
 							);
 						})}
+						<div ref={messagesEndRef} />
 					</div>
 
 					<div className="mt-auto pt-4">

@@ -968,76 +968,127 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
 							</div>
 						))}
-						<div className="m-0" ref={messagesEndRef} />
 
 						{showUploadUI && (
-							<div className="chat-list justify-end">
-								<div className="message-area">
-									<div className="message-box">
-										<div className="flex flex-col">
-											<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
-												Upload documents (max 5 files)
-											</h3>
-											<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
-												Supported:{" "}
-												<span className="text-gray-700 dark:text-gray-100 font-medium">
-													PDF or DOC/DOCX up to 5MB each.
+							<>
+								<div className="chat-list justify-start pl-14">
+									<Avatar
+										src="/images/bellagent-logo-icon2.svg"
+										sx={{ width: 40, height: 40 }}
+										className="chat-avatar left-0"
+									/>
+									<div className="message-area max-w-[760px] w-full">
+										<div className="message-top">
+											<span className="nm">Bellagent</span>
+										</div>
+										<div className="message-box ai">
+											<p>
+												<strong>Please, add your documents for the knowledge hub below.</strong>{" "}
+												Don’t have the files ready? Add your website and edit and add documents
+												later. You can edit this anytime, before or after deployment.{" "}
+											</p>
+											{/* UPLOAD */}
+											<label className="upload-box v2 mt-2 first:mt-0">
+												<input
+													type="file"
+													multiple
+													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+													// ref={(el) => {
+													// 	fileInputRef.current = el;
+													// }}
+													// onChange={handleFileSelection}
+													// disabled={isSubmitting || uploading || !canModifyFiles || readOnly}
+													className="upload-input"
+												/>
+
+												<div className="inner-box">
+													<span className="ico">
+														<img
+															src="/images/icons/upload-file-icon.svg"
+															alt=""
+															className="w-6"
+														/>
+													</span>
+													<span className="tl">Upload Documents</span>
+													<span className="txt-msg">Drag or upload files (max 5 MB)</span>
+												</div>
+											</label>
+										</div>
+									</div>
+								</div>
+
+								{/* OLD CODE  */}
+								<div className="chat-list justify-start pl-14 !hidden">
+									<div className="message-area">
+										<div className="message-box">
+											<div className="flex-col  !hidden">
+												<h3 className="text-gray-900 dark:text-white text-sm leading-[20px] font-semibold">
+													Upload documents (max 5 files)
+												</h3>
+												<span className="text-gray-600 dark:text-gray-200 text-sm leading-[20px] mt-1.5">
+													Supported:{" "}
+													<span className="text-gray-700 dark:text-gray-100 font-medium">
+														PDF or DOC/DOCX up to 5MB each.
+													</span>
 												</span>
-											</span>
-											{uploadError && <p className="text-sm text-red-500 mt-1">{uploadError}</p>}
-											{renderUploads()}
-											<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
-												<label className="site-btn upload sm">
-													<input
-														type="file"
-														multiple
-														accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-														className="hidden"
-														ref={fileInputRef}
-														onChange={handleFileSelection}
-													/>
-													<img
-														src="/images/icons/upload-file-icon.svg"
-														alt=""
-														className="w-5 h-5"
-													/>
-													Upload files
-												</label>
-												{/* <button
-														type="button"
-														className="site-btn border-btn gray v2"
-														onClick={() => fileInputRef.current?.click()}
-														disabled={continueChat === 1 || isLoading || uploading}
-													>
-														Add files
-													</button> */}
-												<div className="flex flex-wrap gap-2">
+												{uploadError && (
+													<p className="text-sm text-red-500 mt-1">{uploadError}</p>
+												)}
+												{renderUploads()}
+												<div className="flex flex-wrap gap-3 justify-between items-center mt-3">
+													<label className="site-btn upload sm">
+														<input
+															type="file"
+															multiple
+															accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+															className="hidden"
+															ref={fileInputRef}
+															onChange={handleFileSelection}
+														/>
+														<img
+															src="/images/icons/upload-file-icon.svg"
+															alt=""
+															className="w-5 h-5"
+														/>
+														Upload files
+													</label>
 													{/* <button
-														type="button"
-														className="site-btn border-btn sm gray danger"
-													>
-														Skip
-													</button> */}
-													<button
-														type="button"
-														className="site-btn border-btn sm gray"
-														onClick={handleUploadAndSend}
-														disabled={
-															isLoading ||
-															uploading ||
-															!uploads.length ||
-															continueChat === 1
-														}
-													>
-														{uploading ? "Uploading..." : "Upload & continue"}
-													</button>
+															type="button"
+															className="site-btn border-btn gray v2"
+															onClick={() => fileInputRef.current?.click()}
+															disabled={continueChat === 1 || isLoading || uploading}
+														>
+															Add files
+														</button> */}
+													<div className="flex flex-wrap gap-2">
+														{/* <button
+															type="button"
+															className="site-btn border-btn sm gray danger"
+														>
+															Skip
+														</button> */}
+														<button
+															type="button"
+															className="site-btn border-btn sm gray"
+															onClick={handleUploadAndSend}
+															disabled={
+																isLoading ||
+																uploading ||
+																!uploads.length ||
+																continueChat === 1
+															}
+														>
+															{uploading ? "Uploading..." : "Upload & continue"}
+														</button>
+													</div>
 												</div>
 											</div>
 										</div>
 									</div>
 								</div>
-							</div>
+							</>
 						)}
+						<div className="m-0" ref={messagesEndRef} />
 					</div>
 
 					{/* Fallback questions now rendered inside conversation loop */}
