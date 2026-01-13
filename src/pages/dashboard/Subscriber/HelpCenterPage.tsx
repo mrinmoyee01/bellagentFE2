@@ -278,8 +278,12 @@ const HelpCenterPage = () => {
 							<TableCell>
 								Support Flow
 								<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
-									<button className="icon-btn sm">
-										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
+										<img
+											src="/images/icons/help-circle.svg"
+											alt="help"
+											className="default !w-4 filter"
+										/>
 									</button>
 								</Tooltip>
 							</TableCell>
