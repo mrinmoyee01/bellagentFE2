@@ -383,13 +383,13 @@ const AddAiAgentWorkFlow4Page = () => {
 			{/* </div> */}
 			{/* --- Stepper Navigation --- */}
 			<div className="agentCreate-steps">
-				{["1. Setup", "2. Configure", "3. Review", "4. Launch"].map((step, index) => (
+				{["1. Framework", "2. Setup", "3. Configure", "4. Review", "5. Launch"].map((step, index) => (
 					<div key={index} className="step-btnset">
-						<span className={`step-btn ${index === 1 ? "active" : ""}`}>
-							{index < 1 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
+						<span className={`step-btn ${index === 2 ? "active" : ""}`}>
+							{index < 2 && <img src="/images/icons/check-circle.svg" alt="" className="step-check" />}
 							{step}
 						</span>
-						{index < 3 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
+						{index < 4 && <img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />}
 					</div>
 				))}
 			</div>
