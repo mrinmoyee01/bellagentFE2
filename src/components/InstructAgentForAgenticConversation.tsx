@@ -1,5 +1,5 @@
 import { type FC, useEffect, useRef, useState } from "react";
-import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -50,17 +50,19 @@ const sampleMessages: Message[] = [
 	{
 		id: Date.now().toString(),
 		sender: "assistant",
-		text: `Hi - I’m here to help you set up an inbound lead qualifier that follows a flexible set of rules you define.
+		text: `Hi — I’ll help you set up an inbound lead qualifier that follows your rules while adapting naturally to real conversations.
 
-To begin, how much autonomy should your agent have when answering questions and engaging with inbound leads?
+To get started, choose how much judgment and flexibility your agent should apply when answering questions and engaging inbound leads.
 
-High - The agent can take assertive actions to maximize conversion of highly qualified leads.
+**We recommend setting this to High for most teams. This controls how adaptive your agent is, not whether it follows your rules, and you can change it at any time.**
 
-Medium - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
+**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads..
 
-Low - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+**Set as Medium**  - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
 
-Select one and if we need to change this later on as we move through configuration, we can.`,
+**Set as Low** - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+
+**Please select one of the options below to continue.**`,
 	},
 ];
 
@@ -314,6 +316,25 @@ const InstructAgentForAgenticConversation: FC<AgentSetupModalProps> = ({
 										</div>
 										<div className={`message-box ${isAssistant ? "ai" : ""}`}>
 											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+											<div className="mt-2 w-[128px] max-w-full">
+												<TextField
+													select
+													size="small"
+													fullWidth
+													className="field"
+													value="Medium"
+												>
+													<MenuItem value="">Select</MenuItem>
+													<MenuItem value="Low">Low</MenuItem>
+													<MenuItem value="Medium">Medium</MenuItem>
+													<MenuItem value="High">High</MenuItem>
+												</TextField>
+											</div>
+											<div className="flex justify-start mt-2">
+												<button type="button" className="site-btn border-btn gray v2 w-full">
+													Save & Continue
+												</button>
+											</div>
 										</div>
 									</div>
 								</div>
