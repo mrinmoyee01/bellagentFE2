@@ -90,7 +90,7 @@ type QualificationsPayload = {
 };
 
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 // const CURRENT_STEP_INDEX = 2; // REMOVED
 const sanitizeFactors = (factors?: QualificationFactor[] | null): QualificationFactor[] =>
 	Array.isArray(factors)
@@ -171,7 +171,7 @@ export default function DeterministicStep3({
 	icpData,
 	hideAdjustRegenerate,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 3,
+	currentStepIndex = 2,
 	skipFinalSubmission,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
