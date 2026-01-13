@@ -390,53 +390,70 @@ export default function DeterministicStep1({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container space-y-4">
-						{/* --- PHASE 1 RENDER --- */}
-						{showInstructionPhase &&
-							SAMPLE_STATIC_MESSAGES.map((msg) => (
-								<div key={msg.id} className="chat-list justify-start pl-14">
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className="chat-avatar left-0"
-									>
-										B
-									</Avatar>
-									<div className="message-area">
-										<div className="message-top">
-											<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-												Bellagent
-											</span>
+						{/* --- PHASE 1 RENDER (Always Visible, Disabled when !showInstructionPhase) --- */}
+						{SAMPLE_STATIC_MESSAGES.map((msg) => (
+							<div key={msg.id} className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								>
+									B
+								</Avatar>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Bellagent
+										</span>
+									</div>
+									<div className="message-box ai">
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+										<div className="mt-2 w-[128px] max-w-full">
+											<TextField
+												select
+												size="small"
+												fullWidth
+												className="field"
+												value={instructionLevel}
+												onChange={(e) => setInstructionLevel(e.target.value)}
+												disabled={!showInstructionPhase}
+											>
+												<MenuItem value="">Select</MenuItem>
+												<MenuItem value="Low">Low</MenuItem>
+												<MenuItem value="Medium">Medium</MenuItem>
+												<MenuItem value="High">High</MenuItem>
+											</TextField>
 										</div>
-										<div className="message-box ai">
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
-											<div className="mt-2 w-[128px] max-w-full">
-												<TextField
-													select
-													size="small"
-													fullWidth
-													className="field"
-													value={instructionLevel}
-													onChange={(e) => setInstructionLevel(e.target.value)}
-												>
-													<MenuItem value="">Select</MenuItem>
-													<MenuItem value="Low">Low</MenuItem>
-													<MenuItem value="Medium">Medium</MenuItem>
-													<MenuItem value="High">High</MenuItem>
-												</TextField>
-											</div>
-											<div className="flex justify-start mt-2">
-												<button
-													type="button"
-													className="site-btn border-btn gray v2 w-full"
-													onClick={handleInstructionSave}
-												>
-													Save & Continue
-												</button>
-											</div>
+										<div className="flex justify-start mt-2">
+											<button
+												type="button"
+												className="site-btn border-btn gray v2 w-full"
+												onClick={handleInstructionSave}
+												disabled={!showInstructionPhase}
+											>
+												{showInstructionPhase ? "Save & Continue" : "Saved"}
+											</button>
 										</div>
 									</div>
 								</div>
-							))}
+							</div>
+						))}
+
+						{/* --- USER SELECTION MESSAGE (Visible when !showInstructionPhase) --- */}
+						{!showInstructionPhase && (
+							<div className="chat-list justify-end mt-4">
+								<div className="message-area max-w-[620px] w-full ml-auto">
+									<div className="message-top">
+										<span className="nm">You</span>
+									</div>
+									<div className="message-box">
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>
+											{`**Selected Level:** ${instructionLevel || "Medium"}`}
+										</ReactMarkdown>
+									</div>
+								</div>
+							</div>
+						)}
 
 						{/* --- PHASE 2 RENDER --- */}
 						{!showInstructionPhase &&
