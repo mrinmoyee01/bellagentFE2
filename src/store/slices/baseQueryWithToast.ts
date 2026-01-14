@@ -262,7 +262,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						: "An unexpected error occurred";
 
 			// Any error on /auth/me => hard logout
-			if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
+			// FIX: Only hard logout if it is explicitly a 401. CORS errors (status=0 or undefined) should NOT log out.
+			if (
+				url &&
+				(url.includes("/auth/me") || url.endsWith("/me")) &&
+				status === 401 &&
+				!window.location.pathname.includes("/auth/login")
+			) {
 				if ((window as any)._loggingOut) {
 					// Prevent multiple logout attempts
 					if (message && !skipErrToast) toast.error(message);

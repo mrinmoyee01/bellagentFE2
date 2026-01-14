@@ -633,7 +633,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						<div className="mt-auto p-2.75 pt-0">
 							{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
 							{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
-								!(currentSubscription === null && user?.roleWithPermission?.slug === "subscriber") && (
+								user?.roleWithPermission?.slug === "subscriber" && (
 									<div
 										className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "md:hidden" : ""}`}
 									>

@@ -1,9 +1,9 @@
-import { Dialog, DialogTitle, DialogContent, Tooltip } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState, type ChangeEvent, type FC } from "react";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+// import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import { getUserFriendlyName } from "@/helpers/utils";
@@ -201,11 +201,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 		>
 			<DialogTitle className="flex items-center justify-between">
 				<span>Create Your Knowledge Base</span>
-				<Tooltip title="Read Documentation">
+				{/* <Tooltip title="Read Documentation">
 					<button className="icon-btn md" onClick={() => window.open("https://docs.google.com/", "_blank")}>
 						<DescriptionOutlinedIcon fontSize="medium" />
 					</button>
-				</Tooltip>
+				</Tooltip> */}
 			</DialogTitle>
 
 			<DialogContent>
