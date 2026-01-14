@@ -356,6 +356,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			questionsToDisplay = aiResponse.fallback_questions;
 		}
 
+		// Fix: If the user has already saved the fallback questions, do NOT attach them to subsequent new messages.
+		const hasCompletedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasCompletedFallback) {
+			questionsToDisplay = [];
+		}
+
 		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
 		// We use either the current response's questions OR the final result's questions.
 		// Note: We do NOT use the cache to populate 'questionsToDisplay' to avoid propagating old questions to new messages.
@@ -917,7 +925,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversationItems.map(({ turn, index: originalIndex }) => (
+						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => (
 							<div key={originalIndex} className="space-y-4">
 								{turn.system_msg && (
 									<MessageShell>
@@ -1001,6 +1009,52 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 												)}
 											</div>
 										)}
+										{/* CONTROLLER UI INJECTED HERE */}
+										{index === visibleConversationItems.length - 1 && showControllerUI && (
+											<div className="w-full max-w-md mt-4 relative">
+												<select
+													className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[var(--brand-600)] focus:border-[var(--brand-600)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-600)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													defaultValue=""
+													disabled={isLoading || continueChat === 1}
+												>
+													<option className="bg-white dark:bg-gray-900" value="" disabled>
+														Select Mode
+													</option>
+													<option
+														value="Controller Mode: ON"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: ON
+													</option>
+													<option
+														value="Controller Mode: OFF"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: OFF
+													</option>
+												</select>
+												<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
+													<svg
+														className="h-5 w-5"
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														aria-hidden="true"
+													>
+														<path
+															fillRule="evenodd"
+															d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+															clipRule="evenodd"
+														/>
+													</svg>
+												</div>
+											</div>
+										)}
 									</MessageShell>
 								)}
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
@@ -1063,7 +1117,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														/>
 													</span>
 													<span className="tl">Upload Documents</span>
-													<span className="txt-msg">Drag or upload files (max 5 MB)</span>
+													<span className="txt-msg">
+														Drag & drop up to 5 files (max 5MB per file)
+													</span>
 												</div>
 											</label>
 
@@ -1085,50 +1141,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</div>
 								</div>
 							</>
-						)}
-
-						{showControllerUI && (
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
-										<div className="space-y-4">
-											{lastMsg2 && (
-												<div className="mb-2">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											)}
-											<div className="w-full max-w-md">
-												<select
-													className="field w-full"
-													onChange={(e) => {
-														if (e.target.value) {
-															void sendConversation(e.target.value);
-														}
-													}}
-													defaultValue=""
-													disabled={isLoading || continueChat === 1}
-												>
-													<option value="" disabled>
-														Select Mode
-													</option>
-													<option value="Controller Mode: ON">Controller Mode: ON</option>
-													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
-												</select>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
 						)}
 
 						<div className="m-0" ref={messagesEndRef} />
