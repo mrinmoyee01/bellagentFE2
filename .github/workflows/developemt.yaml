@@ -12,20 +12,16 @@ jobs:
         name: ESLint Check
         runs-on: ubuntu-latest
         environment: development
-
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
-
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
                   node-version: 20
                   cache: "npm"
-
             - name: Install dependencies
               run: npm ci
-
             - name: Run ESLint
               run: npm run lint
 
@@ -35,20 +31,16 @@ jobs:
         needs: eslint
         if: success()
         environment: development
-
         steps:
             - name: Checkout Repository
               uses: actions/checkout@v4
-
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:
                   node-version: 20
                   cache: "npm"
-
             - name: Install Dependencies
               run: npm ci
-
             - name: Run ESLint Security Scan
               run: npm run lint
 
@@ -90,7 +82,7 @@ jobs:
                   npm ci
                   npm run build
 
-            - name: Prepare server and set permissions
+            - name: Prepare server directory
               uses: appleboy/ssh-action@v1.0.3
               with:
                   host: ${{ vars.SERVER_IP }}
@@ -98,25 +90,22 @@ jobs:
                   port: ${{ vars.SERVER_PORT }}
                   key: ${{ secrets.SERVER_SSH_KEY }}
                   script: |
-                      # Create the directory if it doesn't exist
                       sudo mkdir -p /var/www/html/BELLAGENT_FE2
-                      # Wipe existing contents
                       sudo rm -rf /var/www/html/BELLAGENT_FE2/*
-                      # IMPORTANT: Change ownership to the SSH user so SCP can write to it
                       sudo chown -R ${{ vars.SERVER_UNAME }}:${{ vars.SERVER_UNAME }} /var/www/html/BELLAGENT_FE2
 
-            - name: Deploy via SCP to Development
+            - name: Deploy via SCP
               uses: appleboy/scp-action@v0.1.7
               with:
                   host: ${{ vars.SERVER_IP }}
                   username: ${{ vars.SERVER_UNAME }}
                   port: ${{ vars.SERVER_PORT }}
                   key: ${{ secrets.SERVER_SSH_KEY }}
-                  source: "dist/**"
+                  source: "dist/*"
                   target: "/var/www/html/BELLAGENT_FE2/"
                   strip_components: 1
 
-            - name: Reset Web Server Permissions (Optional)
+            - name: Finalize Permissions and Nginx reload
               uses: appleboy/ssh-action@v1.0.3
               with:
                   host: ${{ vars.SERVER_IP }}
@@ -125,3 +114,8 @@ jobs:
                   key: ${{ secrets.SERVER_SSH_KEY }}
                   script: |
                       sudo chown -R www-data:www-data /var/www/html/BELLAGENT_FE2
+                      
+                      sudo find /var/www/html/BELLAGENT_FE2 -type d -exec chmod 755 {} +
+                      sudo find /var/www/html/BELLAGENT_FE2 -type f -exec chmod 644 {} +
+                      
+                      sudo systemctl reload nginx
