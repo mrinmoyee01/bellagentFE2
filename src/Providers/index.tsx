@@ -10,7 +10,7 @@ import { CookieConsentProvider } from "@/contexts/CookieConsentContext.tsx";
 import { NotificationSocketProvider } from "@/Providers/NotificationSocketProvider";
 
 export const Providers = ({ children }: { children: ReactNode }) => {
-	console.log("last update on jan 14 3:17PM");
+	console.log("last update on jan 14 10:16PM");
 	return (
 		<ThemeProvider>
 			<Provider store={store}>
