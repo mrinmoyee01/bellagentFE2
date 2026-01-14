@@ -138,7 +138,7 @@ jobs:
                   username: ${{ vars.SERVER_UNAME }}
                   port: ${{ vars.SERVER_PORT }}
                   key: ${{ secrets.SERVER_SSH_KEY }}
-                  script: rm -rf /var/www/html/BELLAGENT_FE2/*
+                  script: sudo rm -rf /var/www/html/BELLAGENT_FE2/*
 
             - name: Deploy via SCP to Development
               uses: appleboy/scp-action@master
