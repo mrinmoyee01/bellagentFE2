@@ -97,8 +97,8 @@ const SubscriberDashboardPage = () => {
 
 				{currentSubscription?.planKey !== "starter" && isPreDeploy && (
 					<p>
-						You’re all set. Explore our ready-to-use flows to see how Bellagent can automate your workflows
-						and help you build your first agent with confidence.
+						You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your
+						workflows and help you build your first agent with confidence.
 					</p>
 				)}
 
@@ -116,7 +116,7 @@ const SubscriberDashboardPage = () => {
 						</button>
 					) : currentSubscription ? (
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-							Explore Agent flows to Get Started
+							Explore AI Agent Frameworks to Get Started
 						</button>
 					) : null
 				) : (
