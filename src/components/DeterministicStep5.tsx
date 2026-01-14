@@ -1003,9 +1003,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										)}
 										{/* CONTROLLER UI INJECTED HERE */}
 										{index === visibleConversationItems.length - 1 && showControllerUI && (
-											<div className="w-full max-w-md mt-4">
+											<div className="w-full max-w-md mt-4 relative">
 												<select
-													className="field w-full"
+													className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[var(--brand-600)] focus:border-[var(--brand-600)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-600)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
 													onChange={(e) => {
 														if (e.target.value) {
 															void sendConversation(e.target.value);
@@ -1014,12 +1014,37 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 													defaultValue=""
 													disabled={isLoading || continueChat === 1}
 												>
-													<option value="" disabled>
+													<option className="bg-white dark:bg-gray-900" value="" disabled>
 														Select Mode
 													</option>
-													<option value="Controller Mode: ON">Controller Mode: ON</option>
-													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
+													<option
+														value="Controller Mode: ON"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: ON
+													</option>
+													<option
+														value="Controller Mode: OFF"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: OFF
+													</option>
 												</select>
+												<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
+													<svg
+														className="h-5 w-5"
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														aria-hidden="true"
+													>
+														<path
+															fillRule="evenodd"
+															d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+															clipRule="evenodd"
+														/>
+													</svg>
+												</div>
 											</div>
 										)}
 									</MessageShell>
