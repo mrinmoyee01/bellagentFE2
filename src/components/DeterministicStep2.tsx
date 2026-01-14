@@ -12,7 +12,7 @@ import {
 	useGenerateCustomerIcpMutation,
 } from "@/store/api/aiApisViaBackend";
 
-const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 const FLOW_NODES_CATALOG = "inbound_lead_qualifier_ai_instruction";
 const DEFAULT_INDUSTRY = "";
 const DEFAULT_SUB_INDUSTRY = "";
@@ -146,7 +146,7 @@ export default function DeterministicStep2({
 	previousData,
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
-	currentStepIndex = 2,
+	currentStepIndex = 1,
 }: {
 	open: boolean;
 	onClose: () => void;
