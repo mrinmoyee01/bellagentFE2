@@ -1063,7 +1063,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														/>
 													</span>
 													<span className="tl">Upload Documents</span>
-													<span className="txt-msg">Drag or upload files (max 5 MB)</span>
+													<span className="txt-msg">
+														Drag & drop up to 5 files (max 5MB per file)
+													</span>
 												</div>
 											</label>
 
