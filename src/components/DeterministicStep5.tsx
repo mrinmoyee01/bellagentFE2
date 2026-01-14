@@ -356,6 +356,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			questionsToDisplay = aiResponse.fallback_questions;
 		}
 
+		// Fix: If the user has already saved the fallback questions, do NOT attach them to subsequent new messages.
+		const hasCompletedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasCompletedFallback) {
+			questionsToDisplay = [];
+		}
+
 		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
 		// We use either the current response's questions OR the final result's questions.
 		// Note: We do NOT use the cache to populate 'questionsToDisplay' to avoid propagating old questions to new messages.
