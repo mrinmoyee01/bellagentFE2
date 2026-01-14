@@ -917,7 +917,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversationItems.map(({ turn, index: originalIndex }) => (
+						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => (
 							<div key={originalIndex} className="space-y-4">
 								{turn.system_msg && (
 									<MessageShell>
@@ -999,6 +999,27 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														</button>
 													</div>
 												)}
+											</div>
+										)}
+										{/* CONTROLLER UI INJECTED HERE */}
+										{index === visibleConversationItems.length - 1 && showControllerUI && (
+											<div className="w-full max-w-md mt-4">
+												<select
+													className="field w-full"
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													defaultValue=""
+													disabled={isLoading || continueChat === 1}
+												>
+													<option value="" disabled>
+														Select Mode
+													</option>
+													<option value="Controller Mode: ON">Controller Mode: ON</option>
+													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
+												</select>
 											</div>
 										)}
 									</MessageShell>
@@ -1087,50 +1108,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</div>
 								</div>
 							</>
-						)}
-
-						{showControllerUI && (
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
-										<div className="space-y-4">
-											{lastMsg2 && (
-												<div className="mb-2">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											)}
-											<div className="w-full max-w-md">
-												<select
-													className="field w-full"
-													onChange={(e) => {
-														if (e.target.value) {
-															void sendConversation(e.target.value);
-														}
-													}}
-													defaultValue=""
-													disabled={isLoading || continueChat === 1}
-												>
-													<option value="" disabled>
-														Select Mode
-													</option>
-													<option value="Controller Mode: ON">Controller Mode: ON</option>
-													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
-												</select>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
 						)}
 
 						<div className="m-0" ref={messagesEndRef} />
