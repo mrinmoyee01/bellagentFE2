@@ -58,7 +58,7 @@ import DeterministicStep1 from "@/components/DeterministicStep1";
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
 
-const WORKFLOW_STEPS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
+const WORKFLOW_STEPS = ["1. Market Definition", "2. Ideal Buyer", "3. Qualification Signals", "4. AI Engine"];
 
 const AddAiAgentWorkFlow4Page = () => {
 	const { id } = useParams<{ id: string }>();
