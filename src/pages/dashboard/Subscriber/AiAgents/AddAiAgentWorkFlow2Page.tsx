@@ -39,7 +39,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 
 import AgentStyleModal from "@/components/AgentStyleModal";
-import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
+// import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
@@ -93,7 +93,7 @@ const AddAiAgentWorkFlow1Page = () => {
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [dialogStates, setDialogStates] = useState({
-		instructAgentForAgenticConversation: false,
+		// instructAgentForAgenticConversation: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,
@@ -110,7 +110,7 @@ const AddAiAgentWorkFlow1Page = () => {
 		customizeChatModal: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
-		instructAgentForAgenticConversation: false,
+		// instructAgentForAgenticConversation: false,
 		agentStyle: false,
 		inputChannel: false,
 		configure: false,
@@ -576,7 +576,7 @@ const AddAiAgentWorkFlow1Page = () => {
 				break;
 
 			case "2":
-				if (!status.instructAgentForAgenticConversation) {
+				if (!status.deterministicStep1) {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
@@ -1019,20 +1019,20 @@ const AddAiAgentWorkFlow1Page = () => {
 			<AgentStyleModal
 				open={dialogStates?.agentStyle}
 				onClose={() => setDialogStates((d) => ({ ...d, agentStyle: false }))}
-				onGetStarted={() => openOnly(setDialogStates, "instructAgentForAgenticConversation")}
+				onGetStarted={() => openOnly(setDialogStates, "deterministicStep1")}
 				onSetAgentic={() => toast.warning("Under development")}
 				onSetDeterministic={() => toast.warning("Under development")}
 			/>
 
-			<InstructAgentForAgenticConversation
+			{/* <InstructAgentForAgenticConversation
 				open={dialogStates?.instructAgentForAgenticConversation}
 				onClose={() => setDialogStates((d) => ({ ...d, instructAgentForAgenticConversation: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep1")}
-				/* initialConversation={
-	allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-		?.conversation_flow?.converstation ?? []
+			/* initialConversation={
+allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
+	?.conversation_flow?.converstation ?? []
 } */
-			/>
+			/* /> */}
 
 			<DeterministicStep1
 				open={dialogStates?.deterministicStep1}

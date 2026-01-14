@@ -182,7 +182,7 @@ const HelpCenterPage = () => {
 						</div>
 						<div className="ml-2 sm:ml-4">
 							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
-							<p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white">{pagination?.total}</p>
 						</div>
 					</div>
 				</div>
@@ -278,8 +278,12 @@ const HelpCenterPage = () => {
 							<TableCell>
 								Support Flow
 								<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
-									<button className="icon-btn sm">
-										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
+									<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
+										<img
+											src="/images/icons/help-circle.svg"
+											alt="help"
+											className="default !w-4 filter"
+										/>
 									</button>
 								</Tooltip>
 							</TableCell>
