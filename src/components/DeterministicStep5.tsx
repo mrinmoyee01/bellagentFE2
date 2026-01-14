@@ -898,7 +898,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-1 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 4}
