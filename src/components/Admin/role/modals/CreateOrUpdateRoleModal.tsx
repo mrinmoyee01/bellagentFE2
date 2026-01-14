@@ -74,6 +74,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 	const getGroupDisplayName = (category: string) => {
 		// Custom UI labels
+		if (category === "ai-agents") return "AI Agents";
 		if (category === "profile") return "Account";
 		if (category === "contact-sales") return "Contact Sales";
 		if (category === "subscriber-users") return "Subscriber Team Members";
