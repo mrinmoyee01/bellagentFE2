@@ -98,7 +98,7 @@ const AddAiAgentTemplatePage = () => {
 	return (
 		<>
 			<div className="agent-create-header">
-				<h2>Build from a Ready-to-Run Flow</h2>
+				<h2>Build from a Ready-to-Run Frameworks</h2>
 				<span className="sm-txt">
 					Choose a starting point from our automation flow designed for common workflows.
 				</span>

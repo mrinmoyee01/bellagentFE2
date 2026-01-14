@@ -47,9 +47,9 @@ const SubscriberDashboardOverviewPage = ({
 				<div className="p-6">
 					<div className="flex flex-col gap-0.5 text-gray-600 dark:text-gray-400 text-sm leading-[18px] font-normal">
 						<h3 className="text-gray-900 dark:text-white text-lg leading-[24px] font-semibold">
-							Recent Activity by Flow
+							Recent Activity by Framework
 						</h3>
-						<span>Latest performance metrics across active flows</span>
+						<span>Latest performance metrics across active frameworks</span>
 					</div>
 					<div className="flex flex-wrap items-center gap-2 pt-5 text-gray-500 dark:text-gray-200 text-md leading-[28px] font-semibold">
 						<span>Filter by</span>
