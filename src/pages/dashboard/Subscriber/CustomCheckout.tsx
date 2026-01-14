@@ -170,18 +170,14 @@ const CustomCheckout = () => {
 		}
 	}, [selectedPlanKey, selectedPlan, getDefaultPricing]);
 
-	const normalizePriceValue = (value: string) => {
-		const num = Number(value);
-
-		if (Number.isNaN(num)) return value;
-
-		const fractional = num % 1;
-
-		if (fractional !== 0 && fractional < 0.01) {
-			return Math.floor(num);
-		}
-
-		return num;
+	const formatPrice = (value: number, currencySymbol: string = "$") => {
+		return (
+			currencySymbol +
+			new Intl.NumberFormat("en-US", {
+				minimumFractionDigits: 0,
+				maximumFractionDigits: 2,
+			}).format(value)
+		);
 	};
 
 	const handleLogout = async () => {
@@ -301,10 +297,16 @@ const CustomCheckout = () => {
 											<span className="font-semibold text-gray-700 dark:text-white">
 												{plan.name}
 											</span>{" "}
-											{pricingForSelectedPlan.currency?.toLowerCase() === "usd"
-												? "$"
-												: pricingForSelectedPlan.currency}
-											{normalizePriceValue(pricingForSelectedPlan.pricingText)}
+											{(() => {
+												const currencySymbol =
+													pricingForSelectedPlan.currency?.toUpperCase() === "USD"
+														? "$"
+														: (pricingForSelectedPlan.currency ?? "");
+
+												const rawPrice = Number(pricingForSelectedPlan.pricingText);
+
+												return formatPrice(rawPrice, currencySymbol);
+											})()}
 											<span className="text-gray-500">
 												&nbsp;/
 												{pricingForSelectedPlan.cadence === "annual" ? "year" : "month"}
