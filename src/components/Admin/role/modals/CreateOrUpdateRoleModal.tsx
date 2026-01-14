@@ -72,6 +72,19 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		return roleFilteredPermissions.filter(canGrant);
 	}, [roleFilteredPermissions, hasManagePermission, hasViewPermission]);
 
+	const getGroupDisplayName = (category: string) => {
+		// Custom UI labels
+		if (category === "ai-agents") return "AI Agents";
+		if (category === "profile") return "Account";
+		if (category === "contact-sales") return "Contact Sales";
+		if (category === "subscriber-users") return "Subscriber Team Members";
+
+		return category
+			.split("-")
+			.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+			.join(" ");
+	};
+
 	// Group permissions by category
 	const groupedPermissions = grantablePermissions
 		.reduce<PermissionGroup[]>((acc, permission) => {
@@ -81,10 +94,17 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			const action = isStandalone ? "view" : permission.slug.startsWith("view-") ? "view" : "manage";
 
 			let group = acc.find((g) => g.category === baseCategory);
+			// if (!group) {
+			// 	group = {
+			// 		category: baseCategory,
+			// 		name: permission.slug === "contact-sales" ? "Contact Sales" : permission.name,
+			// 	};
+			// 	acc.push(group);
+			// }
 			if (!group) {
 				group = {
 					category: baseCategory,
-					name: permission.slug === "contact-sales" ? "Contact Sales" : permission.name,
+					name: baseCategory === "contact-sales" ? "Contact Sales" : getGroupDisplayName(baseCategory),
 				};
 				acc.push(group);
 			}
@@ -277,6 +297,8 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			setSubmitting(false);
 		}
 	};
+
+	// console.log(groupedPermissions, "==groupedPermissions")
 
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
