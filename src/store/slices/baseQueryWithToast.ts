@@ -249,7 +249,29 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						return await rawBase(realArgs as any, api, extraOptions);
 					}
 				} catch {
-					// fall through to normal error handling
+					// If refresh fails, the session is dead. Force logout immediately.
+					if (!(window as any)._loggingOut) {
+						(window as any)._loggingOut = true;
+
+						try {
+							// Clear all possible auth storage
+							await cookieStorage.removeItem("auth");
+							localStorage.removeItem("bellagent_token");
+							localStorage.removeItem("bellagent_user");
+							localStorage.removeItem("bellagent_refresh_token");
+							localStorage.removeItem("persist:auth");
+							localStorage.removeItem("persist:root");
+							sessionStorage.clear();
+							api.dispatch(logout());
+
+							setTimeout(() => {
+								window.location.replace("/auth/login");
+							}, 100);
+						} catch {
+							window.location.replace("/auth/login");
+						}
+					}
+					return res;
 				}
 			}
 
@@ -262,7 +284,13 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						: "An unexpected error occurred";
 
 			// Any error on /auth/me => hard logout
-			if (url && (url.includes("/auth/me") || url.endsWith("/me"))) {
+			// FIX: Only hard logout if it is explicitly a 401. CORS errors (status=0 or undefined) should NOT log out.
+			if (
+				url &&
+				(url.includes("/auth/me") || url.endsWith("/me")) &&
+				status === 401 &&
+				!window.location.pathname.includes("/auth/login")
+			) {
 				if ((window as any)._loggingOut) {
 					// Prevent multiple logout attempts
 					if (message && !skipErrToast) toast.error(message);
