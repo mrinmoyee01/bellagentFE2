@@ -388,7 +388,7 @@ export default function DeterministicStep2({
 													/>
 												</span>
 											</span>
-											<span className="text-brand-700 text-xs leading-[16px] italic">
+											<span className="text-brand-700 dark:text-[var(--brand-500)] text-xs leading-[16px] italic">
 												Analyzing your responses to generate qualification factors unique to
 												your business…
 											</span>
