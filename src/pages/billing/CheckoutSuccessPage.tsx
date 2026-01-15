@@ -82,7 +82,12 @@ export default function CheckoutSuccessPage() {
 				<div className="rounded-lg border border-gray-200 dark:border-gray-700 p-4 mb-4">
 					<div className="text-sm text-gray-500 dark:text-gray-400">Subscription Status</div>
 					<div className="text-lg font-semibold">
-						{subscription.subscription ? subscription.subscription.status : "No subscription"}
+						{subscription?.subscription
+							? `${subscription.subscription.planName} – ${
+									subscription.subscription.status.charAt(0).toUpperCase() +
+									subscription.subscription.status.slice(1)
+								}`
+							: "No subscription"}
 					</div>
 				</div>
 			)}
