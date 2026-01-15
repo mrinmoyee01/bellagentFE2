@@ -281,7 +281,7 @@ const AddAiAgentInitializationPage = () => {
 				<h2>
 					<span>Selected Framework:</span> {templateData?.name}
 				</h2>
-				<span className="sm-txt text-gray-600 dark:text-gray-200">{templateData?.description}</span>
+				<span className="sm-txt text-gray-600 dark:text-gray-200">{templateData?.longDescription}</span>
 			</div>
 			{/* <p className="text-center text-gray-500 mb-10">{templateData?.description}</p> */}
 
@@ -312,8 +312,9 @@ const AddAiAgentInitializationPage = () => {
 								<Tooltip
 									arrow
 									placement="top"
-									title="This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
-									customized to match your brand and edited anytime before deployment."
+									// title="This will be the final deployed agent name (e.g., “AI Service Agent”). It can be
+									// customized to match your brand and edited anytime before deployment."
+									title="Displayed when your agent is shared or embedded. May be changed at any time."
 								>
 									<span className="icon-btn sm absolute top-4 right-1">
 										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
