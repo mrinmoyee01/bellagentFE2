@@ -558,8 +558,7 @@ export default function DeterministicStep1({
 							{chatComplete ? (
 								<div className="flex flex-col gap-4 w-full mt-6">
 									<span className="step-success">
-										Your industry and audience are now set. Let’s move on to defining your Ideal
-										Customer Profile.
+										Your industry and audience are now set. Let’s move on to next step
 									</span>
 									<button
 										disabled={previousIndustry?.continue_chat === 1}
