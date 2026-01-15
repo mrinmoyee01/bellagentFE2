@@ -248,7 +248,9 @@ const AdminHelpCenterPage = () => {
 							</div>
 							<div className="ml-4">
 								<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
-								<p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
+								<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+									{pagination?.total}
+								</p>
 							</div>
 						</div>
 					</div>
