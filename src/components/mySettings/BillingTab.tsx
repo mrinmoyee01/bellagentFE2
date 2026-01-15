@@ -139,10 +139,9 @@ const BillingTab = () => {
 						<label className="field-label xl:!mb-0">Invoice History</label>
 					</div>
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
-						<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
+						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
 							<TableContainer>
-								{/* mobile-view */}
-								<Table className="default v2">
+								<Table className="default v2 mobile-view">
 									<TableHead>
 										<TableRow>
 											<TableCell>Invoice</TableCell>
