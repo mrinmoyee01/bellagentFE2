@@ -6,6 +6,7 @@ import {
 	FormControl,
 	FormControlLabel,
 	IconButton,
+	MenuItem,
 	Radio,
 	RadioGroup,
 	TextField,
@@ -20,7 +21,37 @@ import WorkflowStepper from "./WorkflowStepper";
 
 import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
 
-const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Industry", "3. Customer", "4. Qualifications", "5. Knowledge"];
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
+
+/* --- Phase 1: Static Instruction Data --- */
+type Sender = "assistant" | "user";
+type StaticMessage = {
+	id: string;
+	sender: Sender;
+	text: string;
+};
+
+const SAMPLE_STATIC_MESSAGES: StaticMessage[] = [
+	{
+		id: "static-msg-1",
+		sender: "assistant",
+		text: `Hi — I’ll help you set up an inbound lead qualifier that follows your rules while adapting naturally to real conversations.
+
+To get started, choose how much judgment and flexibility your agent should apply when answering questions and engaging inbound leads.
+
+**We recommend setting this to High for most teams. This controls how adaptive your agent is, not whether it follows your rules, and you can change it at any time.**
+
+**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads..
+
+**Set as Medium**  - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
+
+**Set as Low** - The agent prioritizes compliance and consistency at all times to meet regulatory standards during lead engagement.
+
+**Please select one of the options below to continue.**`,
+	},
+];
+
+/* --- Phase 2: Chat Data --- */
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 type ConversationItem = {
@@ -85,6 +116,17 @@ export default function DeterministicStep1({
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
+
+	// -- Phase 1 State --
+	// If previousIndustry data indicates chat progress, we might want to skip Phase 1,
+	// but the requirement says "Instruction" step logic is UI-only.
+	// We'll default to showing instructions unless we are resuming a completed/in-progress chat?
+	// The prompt implies "InstructAgentForAgenticConversation" was a separate step before.
+	// Let's assume on a fresh load it shows Phase 1.
+	const [showInstructionPhase, setShowInstructionPhase] = useState(true);
+	const [instructionLevel, setInstructionLevel] = useState("Medium"); // default or empty
+
+	// -- Phase 2 State --
 	const [conversation, setConversation] = useState<ConversationFlowTurn[]>([...INITIAL_CONVERSATION]);
 	const [userInput, setUserInput] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -100,6 +142,69 @@ export default function DeterministicStep1({
 	const [defaultMutation] = useIndustryFlowMutation();
 	const industryFlow = customMutationFn || defaultMutation;
 
+	// Scroll Ref
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [conversation, showInstructionPhase]);
+
+	// Initialize / Resume logic
+	function convertConversationToMessages(data: IndustryFlow["converstation"]): ConversationFlowTurn[] {
+		const messages: ConversationFlowTurn[] = [];
+		for (const item of data) {
+			messages.push({
+				user_msg: item.user_msg,
+				system_msg: item.system_msg,
+			});
+		}
+		return messages;
+	}
+
+	useEffect(() => {
+		if (open) {
+			if (previousIndustry?.continue_chat === 1) {
+				// Resuming an existing chat
+				setShowInstructionPhase(false);
+				setChatComplete(true);
+				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
+				setConversation(data);
+				onIndustryResolved?.(
+					previousIndustry.final_result?.industry ?? "",
+					previousIndustry.final_result?.sub_industry ?? ""
+				);
+			} else {
+				// Starting fresh
+				// NOTE: Maybe we should check if they already 'saved' the instruction locally?
+				// For now, per requirements: "When DeterministicStep1 loads: Phase 1 -> Static Instruction"
+				setShowInstructionPhase(true);
+				setConversation([...INITIAL_CONVERSATION]);
+				setUserInput("");
+				setErrorText("");
+				setChatComplete(false);
+				setSubIndustryMeta(null);
+				setSelectedSubIndustry("");
+				// Do NOT fetch initial message yet
+			}
+		}
+	}, [previousIndustry, open]);
+
+	// -- Phase 1 Handlers --
+	const handleInstructionSave = () => {
+		// "Store the selected value only in the frontend (state...)"
+		// We have `instructionLevel` state.
+		// "This step is UI-only and for now has no backend impact"
+		setShowInstructionPhase(false);
+		// Start Phase 2
+		void fetchInitialMessage();
+	};
+
+	// -- Phase 2 Logic --
+
 	const hasPendingPrompt = useMemo(
 		() =>
 			conversation.some(
@@ -110,52 +215,6 @@ export default function DeterministicStep1({
 			),
 		[conversation]
 	);
-
-	function convertConversationToMessages(data: IndustryFlow["converstation"]): ConversationFlowTurn[] {
-		const messages: ConversationFlowTurn[] = [];
-
-		for (const item of data) {
-			messages.push({
-				user_msg: item.user_msg,
-				system_msg: item.system_msg,
-			});
-		}
-
-		return messages;
-	}
-
-	useEffect(() => {
-		if (open) {
-			if (previousIndustry?.continue_chat === 1) {
-				setChatComplete(true);
-				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
-				// console.log(data, "test");
-				setConversation(data);
-				onIndustryResolved?.(
-					previousIndustry.final_result?.industry ?? "",
-					previousIndustry.final_result?.sub_industry ?? ""
-				);
-			} else {
-				setConversation([...INITIAL_CONVERSATION]);
-				setUserInput("");
-				setErrorText("");
-				setChatComplete(false);
-				setSubIndustryMeta(null);
-				setSelectedSubIndustry("");
-				void fetchInitialMessage();
-			}
-		}
-	}, [previousIndustry, open]);
-
-	const messagesEndRef = useRef<HTMLDivElement>(null);
-
-	const scrollToBottom = () => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-	};
-
-	useEffect(() => {
-		scrollToBottom();
-	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
 		setIsSubmitting(true);
@@ -193,8 +252,6 @@ export default function DeterministicStep1({
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
 			setSelectedSubIndustry("");
-			// CHANGE: Don't bake the list in yet. Just show the prompt message.
-			// The RadioGroup below will render the options.
 			if (nextConversation.length) {
 				const lastIdx = nextConversation.length - 1;
 				const lastTurn = nextConversation[lastIdx];
@@ -210,7 +267,6 @@ export default function DeterministicStep1({
 		} else if (msg) {
 			setSelectedSubIndustry("");
 			setSubIndustryMeta(null);
-			// Only push if it's a new message
 			if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
 				nextConversation.push({ system_msg: msg });
 			}
@@ -243,8 +299,6 @@ export default function DeterministicStep1({
 		setIsSubmitting(true);
 		setErrorText("");
 
-		// If we are submitting from a sub-industry selection state,
-		// bake the list into the history NOW so it persists as text.
 		const conversationToUpdate = [...conversation];
 		if (subIndustryMeta && subIndustryMeta.turnIndex >= 0) {
 			const turnToUpdate = conversationToUpdate[subIndustryMeta.turnIndex];
@@ -287,6 +341,8 @@ export default function DeterministicStep1({
 		void submitConversation();
 	};
 
+	// -- Render --
+
 	return (
 		<Dialog
 			open={open}
@@ -304,7 +360,7 @@ export default function DeterministicStep1({
 			}}
 		>
 			<DialogTitle className="!text-left relative pr-12">
-				Instruct Agent
+				{showInstructionPhase ? "Instruct Agent for Agentic Conversations" : "Instruct Agent"}
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
@@ -320,10 +376,12 @@ export default function DeterministicStep1({
 			</DialogTitle>
 			<DialogContent>
 				<span className="text-gray-900 dark:text-white">
-					Tell us about your business to help the AI understand your market and competitors.
+					{showInstructionPhase
+						? "Follow the steps below to configure your agent"
+						: "Tell us about your business to help the AI understand your market and competitors."}
 				</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 0}
@@ -332,160 +390,249 @@ export default function DeterministicStep1({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container space-y-4">
-						{conversation.map((turn, index) => {
-							const isInitial =
-								index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
-							if (isInitial) return null;
+						{/* --- PHASE 1 RENDER (Always Visible, Disabled when !showInstructionPhase) --- */}
+						{SAMPLE_STATIC_MESSAGES.map((msg) => (
+							<div key={msg.id} className="chat-list justify-start pl-14">
+								<Avatar
+									src="/images/bellagent-logo-icon2.svg"
+									sx={{ width: 40, height: 40 }}
+									className="chat-avatar left-0"
+								>
+									B
+								</Avatar>
+								<div className="message-area">
+									<div className="message-top">
+										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+											Bellagent
+										</span>
+									</div>
+									<div className="message-box ai">
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+										<div className="mt-2 w-[128px] max-w-full">
+											<TextField
+												select
+												size="small"
+												fullWidth
+												className="field"
+												value={instructionLevel}
+												onChange={(e) => setInstructionLevel(e.target.value)}
+												disabled={!showInstructionPhase}
+											>
+												<MenuItem value="">Select</MenuItem>
+												<MenuItem value="Low">Low</MenuItem>
+												<MenuItem value="Medium">Medium</MenuItem>
+												<MenuItem value="High">High</MenuItem>
+											</TextField>
+										</div>
+										<div className="flex justify-start mt-2">
+											<button
+												type="button"
+												className="site-btn border-btn gray v2 w-full"
+												onClick={handleInstructionSave}
+												disabled={!showInstructionPhase}
+											>
+												{showInstructionPhase ? "Save & Continue" : "Saved"}
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						))}
 
-							return (
-								<Fragment key={index}>
-									{turn.system_msg && (
-										<div
-											key={`system-${index}`}
-											className="chat-list justify-start pl-14"
-											aria-label="Assistant message"
-										>
-											<Avatar
-												src="/images/bellagent-logo-icon2.svg"
-												sx={{ width: 40, height: 40 }}
-												className="chat-avatar left-0"
-											/>
-											<div className="message-area max-w-[760px] w-full">
-												<div className="message-top">
-													<span className="nm">Bellagent</span>
-												</div>
-												<div className="message-box ai">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
-														{turn.system_msg}
-													</ReactMarkdown>
-													{subIndustryMeta && subIndustryMeta.turnIndex === index && (
-														<div className="mt-4 flex flex-col gap-3">
-															<FormControl component="fieldset">
-																<RadioGroup
-																	value={selectedSubIndustry}
-																	onChange={(e) => {
-																		setSelectedSubIndustry(e.target.value);
-																		setUserInput(e.target.value);
-																		setErrorText("");
-																	}}
-																>
-																	{subIndustryMeta.options.map((option) => (
-																		<FormControlLabel
-																			key={option}
-																			value={option}
-																			control={<Radio color="primary" />}
-																			label={option}
-																			className="bg-radio"
-																		/>
-																	))}
-																</RadioGroup>
-															</FormControl>
-															{subIndustryMeta.msg2 && (
-																<p className="text-sm text-gray-700 dark:text-gray-300">
-																	{subIndustryMeta.msg2}
-																</p>
-															)}
-														</div>
-													)}
+						{/* --- USER SELECTION MESSAGE (Visible when !showInstructionPhase) --- */}
+						{!showInstructionPhase && (
+							<div className="chat-list justify-end mt-4">
+								<div className="message-area max-w-[620px] w-full ml-auto">
+									<div className="message-top">
+										<span className="nm">You</span>
+									</div>
+									<div className="message-box">
+										<ReactMarkdown remarkPlugins={[remarkGfm]}>
+											{`**Selected Level:** ${instructionLevel || "Medium"}`}
+										</ReactMarkdown>
+									</div>
+								</div>
+							</div>
+						)}
+
+						{/* --- PHASE 2 RENDER --- */}
+						{!showInstructionPhase &&
+							conversation.map((turn, index) => {
+								const isInitial =
+									index === 0 &&
+									turn.system_msg === INITIAL_CONVERSATION[0].system_msg &&
+									!turn.user_msg;
+								if (isInitial) return null;
+
+								return (
+									<Fragment key={index}>
+										{turn.system_msg && (
+											<div
+												key={`system-${index}`}
+												className="chat-list justify-start pl-14"
+												aria-label="Assistant message"
+											>
+												<Avatar
+													src="/images/bellagent-logo-icon2.svg"
+													sx={{ width: 40, height: 40 }}
+													className="chat-avatar left-0"
+												>
+													B
+												</Avatar>
+												<div className="message-area max-w-[760px] w-full">
+													<div className="message-top">
+														<span className="nm">Bellagent</span>
+													</div>
+													<div className="message-box ai">
+														<ReactMarkdown remarkPlugins={[remarkGfm]}>
+															{turn.system_msg}
+														</ReactMarkdown>
+														{subIndustryMeta && subIndustryMeta.turnIndex === index && (
+															<div className="mt-4 flex flex-col gap-3">
+																<FormControl component="fieldset">
+																	<RadioGroup
+																		value={selectedSubIndustry}
+																		onChange={(e) => {
+																			setSelectedSubIndustry(e.target.value);
+																			setUserInput(e.target.value);
+																			setErrorText("");
+																		}}
+																	>
+																		{subIndustryMeta.options.map((option) => (
+																			<FormControlLabel
+																				key={option}
+																				value={option}
+																				control={<Radio color="primary" />}
+																				label={option}
+																				className="bg-radio"
+																			/>
+																		))}
+																	</RadioGroup>
+																</FormControl>
+																{subIndustryMeta.msg2 && (
+																	<p className="text-sm text-gray-700 dark:text-gray-300">
+																		{subIndustryMeta.msg2}
+																	</p>
+																)}
+															</div>
+														)}
+													</div>
 												</div>
 											</div>
-										</div>
-									)}
+										)}
 
-									{turn.user_msg && (
-										<div
-											key={`user-${index}`}
-											className="chat-list justify-end mt-4"
-											aria-label="User message"
-										>
-											<div className="message-area max-w-[620px] w-full ml-auto">
-												<div className="message-top">
-													<span className="nm">You</span>
-												</div>
-												<div className="message-box">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
-														{turn.user_msg}
-													</ReactMarkdown>
+										{turn.user_msg && (
+											<div
+												key={`user-${index}`}
+												className="chat-list justify-end mt-4"
+												aria-label="User message"
+											>
+												<div className="message-area max-w-[620px] w-full ml-auto">
+													<div className="message-top">
+														<span className="nm">You</span>
+													</div>
+													<div className="message-box">
+														<ReactMarkdown remarkPlugins={[remarkGfm]}>
+															{turn.user_msg}
+														</ReactMarkdown>
+													</div>
 												</div>
 											</div>
-										</div>
-									)}
-								</Fragment>
-							);
-						})}
+										)}
+									</Fragment>
+								);
+							})}
+
 						<div ref={messagesEndRef} />
 					</div>
 
-					{isSubmitting && (
-						<div className="flex justify-center py-3">
-							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
-						</div>
-					)}
-
-					{chatComplete ? (
-						<div className="flex flex-col gap-4 w-full mt-6">
-							<span className="step-success">
-								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
-								Profile.
-							</span>
-							<button
-								disabled={previousIndustry?.continue_chat === 1}
-								type="button"
-								className="site-btn border-btn gray v2"
-								onClick={onNext}
-							>
-								Continue to next step
-							</button>
-						</div>
-					) : (
-						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-							<TextField
-								placeholder="Type your answer..."
-								value={userInput}
-								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										void submitConversation();
-									}
-								}}
-								disabled={isSubmitting || !hasPendingPrompt}
-								fullWidth
-								multiline
-								minRows={3}
-								size="small"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-							/>
-							{errorText && (
-								<p className="text-red-500 text-sm mt-2" role="alert">
-									{errorText}
-								</p>
+					{/* Phase 2 Input Area */}
+					{!showInstructionPhase && (
+						<>
+							{isSubmitting && (
+								<div className="flex justify-center py-3">
+									<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
+								</div>
 							)}
-							<button
-								type="submit"
-								disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-									isSubmitting || !userInput.trim() || !hasPendingPrompt
-										? "opacity-60 cursor-not-allowed"
-										: ""
-								}`}
-							>
-								{isSubmitting && (
-									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-								)}
-								<span>{isSubmitting ? "Loading..." : "Continue"}</span>
-							</button>
-						</form>
+
+							{chatComplete ? (
+								<div className="flex flex-col gap-4 w-full">
+									<span className="step-success">
+										Your industry and audience are now set. Let’s move on to defining your Ideal
+										Customer Profile.
+									</span>
+									<button
+										disabled={previousIndustry?.continue_chat === 1}
+										type="button"
+										className="site-btn border-btn gray v2"
+										onClick={onNext}
+									>
+										Continue to next step
+									</button>
+								</div>
+							) : (
+								<form className="w-full relative mt-6" onSubmit={handleSubmit}>
+									<TextField
+										placeholder="Type your answer..."
+										value={userInput}
+										onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												void submitConversation();
+											}
+										}}
+										disabled={isSubmitting || !hasPendingPrompt}
+										fullWidth
+										multiline
+										minRows={3}
+										size="small"
+										className="[&>.MuiInputBase-root]:!pb-13.5"
+									/>
+									{errorText && (
+										<p className="text-red-500 text-sm mt-2" role="alert">
+											{errorText}
+										</p>
+									)}
+									<button
+										type="submit"
+										disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+										className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+											isSubmitting || !userInput.trim() || !hasPendingPrompt
+												? "opacity-60 cursor-not-allowed"
+												: ""
+										}`}
+									>
+										{isSubmitting && (
+											<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+										)}
+										<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+									</button>
+								</form>
+							)}
+						</>
 					)}
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
-						Back
-					</button>
-					<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
-						{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
-					</button>
+					{/* Back button logic: if in chat phase, maybe we want back to go to instruction? 
+					    For now, onBack goes to previous node in the parent flow. */}
+					{onBack && (
+						<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
+							Back
+						</button>
+					)}
+
+					{/* Next button for manual navigation if not using internal continue buttons */}
+					{showInstructionPhase ? (
+						<button type="button" className="site-btn" onClick={handleInstructionSave}>
+							Save & Continue
+						</button>
+					) : (
+						<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
+							{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
+						</button>
+					)}
 				</div>
 			</DialogContent>
 		</Dialog>

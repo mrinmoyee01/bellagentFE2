@@ -219,7 +219,15 @@ export const DASHBOARD_TEMPLATE_MODAL_CONFIG: DashboardTemplateModalConfig[] = [
 			{
 				header: "CRM Sync",
 				align: "right",
-				value: (a) => a.crmSync ?? "",
+				value: (a) => {
+					const count = a.crmSyncCount;
+
+					if (!count || count === 0) {
+						return "";
+					}
+
+					return "successful";
+				},
 			},
 		],
 	},
