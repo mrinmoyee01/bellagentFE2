@@ -1,4 +1,13 @@
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -906,7 +915,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-1 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 4}
@@ -1011,8 +1020,29 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										)}
 										{/* CONTROLLER UI INJECTED HERE */}
 										{index === visibleConversationItems.length - 1 && showControllerUI && (
-											<div className="w-full max-w-md mt-4 relative">
-												<select
+											<div className="w-full max-w-[130px] mt-4 relative">
+												<TextField
+													select
+													size="small"
+													fullWidth
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													disabled={isLoading || continueChat === 1}
+													defaultValue="Select"
+													value="Select"
+													className="field"
+												>
+													<MenuItem value="Select" disabled>
+														Select
+													</MenuItem>
+													<MenuItem value="ON">ON</MenuItem>
+													<MenuItem value="OFF">OFF</MenuItem>
+												</TextField>
+
+												{/* <select
 													className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[var(--brand-600)] focus:border-[var(--brand-600)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-600)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
 													onChange={(e) => {
 														if (e.target.value) {
@@ -1037,8 +1067,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 													>
 														Controller Mode: OFF
 													</option>
-												</select>
-												<div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
+												</select> */}
+												{/* <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
 													<svg
 														className="h-5 w-5"
 														xmlns="http://www.w3.org/2000/svg"
@@ -1052,7 +1082,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 															clipRule="evenodd"
 														/>
 													</svg>
-												</div>
+												</div> */}
 											</div>
 										)}
 									</MessageShell>
