@@ -119,12 +119,14 @@ const AdminPlanPage = () => {
 			<div className="py-4 hidden sm:block">
 				<div className="flex flex-wrap -m-2">
 					{planStats.map((stat, index) => (
-						<div key={index} className="sm:w-1/3 md:w-1/2 lg:w-1/4 p-2 flex flex-col">
+						<div key={index} className="sm:w-1/3 md:w-1/2 lg:w-1/3 xl:w-1/4 p-2 flex flex-col">
 							<div className="card-box">
 								<span className="icon">{stat.icon}</span>
 								<Box>
-									<Typography variant="h6">{stat.value}</Typography>
-									<Typography variant="body2" className="sub-nm">
+									<Typography variant="h6" className="!text-[20px] !mt-0">
+										{stat.value}
+									</Typography>
+									<Typography variant="body2" className="sub-nm !mt-1">
 										{stat.title}
 									</Typography>
 									<Typography variant="body2" className="sub-sub-nm">
