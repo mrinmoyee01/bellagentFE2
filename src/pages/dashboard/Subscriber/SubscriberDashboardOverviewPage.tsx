@@ -44,7 +44,7 @@ const SubscriberDashboardOverviewPage = ({
 		<>
 			{/* NEW DESIGN START */}
 			<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] mt-6">
-				<div className="p-6">
+				<div className="p-4 md:p-6">
 					<div className="flex flex-col gap-0.5 text-gray-600 dark:text-gray-400 text-sm leading-[18px] font-normal">
 						<h3 className="text-gray-900 dark:text-white text-lg leading-[24px] font-semibold">
 							Recent Activity by Framework
@@ -110,7 +110,7 @@ const SubscriberDashboardOverviewPage = ({
 					</div>
 				) : (
 					/* ================= IN-FLIGHT ================= */
-					<div className="bg-[#F5F5F5] dark:bg-gray-900/50 p-6">
+					<div className="bg-[#F5F5F5] dark:bg-gray-900/50 p-3 sm:p-4 md:p-6">
 						<div className="flex flex-wrap -mx-1">
 							{agentActivity.map((item) => (
 								<TemplateMetricCard key={item.template.id} item={item} />

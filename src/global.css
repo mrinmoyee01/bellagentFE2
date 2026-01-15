@@ -1035,6 +1035,20 @@ button:disabled {
 	@apply border-0;
 }
 
+/* MOBILE VIEW */
+.MuiTable-root.mobile-view .MuiTableHead-root {
+	@apply hidden sm:table-header-group;
+}
+.MuiTable-root.mobile-view .MuiTableBody-root {
+	@apply block sm:table-row-group;
+}
+.MuiTable-root.mobile-view .MuiTableBody-root .MuiTableRow-root {
+	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
+}
+.MuiTable-root.mobile-view .MuiTableRow-root .MuiTableCell-body {
+	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-b-0 sm:border-b-1 !py-1 sm:!py-5;
+}
+
 .table-head {
 	@apply flex flex-wrap gap-3 items-start pb-1;
 }
@@ -1361,13 +1375,13 @@ button {
 	}
 }
 .site-btn.lg {
-	@apply min-h-[62px] text-[20px] leading-[24px];
+	@apply min-h-[62px] text-[20px] leading-[24px] font-semibold;
 }
 .site-btn.md {
-	@apply min-h-11 text-[16px] leading-[20px];
+	@apply min-h-11 text-[16px] leading-[20px] font-semibold;
 }
 .site-btn.md2 {
-	@apply min-h-12 text-[16px] leading-[20px];
+	@apply min-h-12 text-[16px] leading-[20px] font-semibold;
 }
 .site-btn.sm {
 	@apply min-h-[34px] text-[12px] leading-[16px];
@@ -1588,7 +1602,7 @@ textarea.field {
 .agent-border-box {
 	@apply flex flex-col border-2 border-gray-300 dark:border-gray-700 rounded-2xl items-center min-h-full;
 	.agent-box-c {
-		@apply flex flex-col w-full items-center px-4 py-6;
+		@apply flex flex-col flex-1 w-full items-center px-4 py-6;
 	}
 	.ico {
 		@apply inline-flex justify-center items-center w-[46px] h-[46px] rounded-full bg-[var(--brand-50)] dark:bg-[var(--brand-50)]/15;
@@ -1744,7 +1758,7 @@ label.upload-box {
 		@apply absolute inset-0 w-full h-full opacity-0 cursor-pointer;
 	}
 	.inner-box {
-		@apply flex flex-col items-center;
+		@apply flex flex-col items-center text-center;
 		.ico {
 			@apply inline-flex justify-center items-center w-11.5 h-11.5 pointer-events-none bg-[var(--brand-300)] dark:bg-[var(--brand-800)]/70 rounded-full;
 		}

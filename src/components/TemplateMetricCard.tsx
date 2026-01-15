@@ -34,7 +34,7 @@ const TemplateMetricCard = ({ item }: TemplateMetricCardProps) => {
 				<div className="flex flex-col bg-white dark:bg-gray-800 border border-[#E9EAEB] dark:border-gray-700 rounded-[10px] min-h-full shadow-sm">
 					{/* Header */}
 					<div className="flex items-center px-3.75 py-4 border-b border-b-[#E9EAEB] dark:border-b-gray-700">
-						<h3 className="flex-1 text-lg font-semibold text-gray-900 dark:text-white">
+						<h3 className="flex-1 text-lg leading-[20px] font-semibold text-gray-900 dark:text-white">
 							{item.template.name}
 						</h3>
 
