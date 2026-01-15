@@ -82,7 +82,7 @@ const SelectMenu = ({ selected, setSelected, options }: SelectMenuProps) => {
 			>
 				<span className="leading-[26px] flex items-center w-full gap-2 [&_img]:h-5 [&_img]:w-auto dark:[&_img]:filter dark:[&_img]:brightness-0 dark:[&_img]:invert">
 					{selected ? options.find((o) => o.key === selected)?.icon : ""}
-					{selected ? options.find((o) => o.key === selected)?.label : "Select a database"}
+					{selected ? options.find((o) => o.key === selected)?.label : "Select entry type"}
 				</span>
 				<svg
 					className="w-8.5 h-8.5 absolute top-1/2 right-0 transform -translate-y-1/2 dark:fill-white"
