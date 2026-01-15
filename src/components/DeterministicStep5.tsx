@@ -1020,7 +1020,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										)}
 										{/* CONTROLLER UI INJECTED HERE */}
 										{index === visibleConversationItems.length - 1 && showControllerUI && (
-											<div className="w-full max-w-md mt-4 relative">
+											<div className="w-full max-w-[200px] mt-4 relative">
 												<TextField
 													select
 													size="small"
@@ -1031,12 +1031,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														}
 													}}
 													disabled={isLoading || continueChat === 1}
-													// disabled={factorsLocked || isInitialLoading || isSavingFactors}
-													// {...registerFactors(`factors.${index}.influence` as const)}
 													defaultValue="Select Mode"
 													value="Select Mode"
-													// error={Boolean(factorErrors.factors?.[index]?.influence)}
-													// helperText={factorErrors.factors?.[index]?.influence?.message || ""}
 													className="field"
 												>
 													<MenuItem value="Select Mode" disabled>
