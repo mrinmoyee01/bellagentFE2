@@ -1035,6 +1035,20 @@ button:disabled {
 	@apply border-0;
 }
 
+/* MOBILE VIEW */
+.MuiTable-root.mobile-view .MuiTableHead-root {
+	@apply hidden sm:table-header-group;
+}
+.MuiTable-root.mobile-view .MuiTableBody-root {
+	@apply block sm:table-row-group;
+}
+.MuiTable-root.mobile-view .MuiTableBody-root .MuiTableRow-root {
+	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
+}
+.MuiTable-root .MuiTableRow-root .MuiTableCell-body {
+	@apply before:content-[attr(data-th)] before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-b-0 sm:border-b-1 !py-1 sm:!py-5;
+}
+
 .table-head {
 	@apply flex flex-wrap gap-3 items-start pb-1;
 }
