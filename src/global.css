@@ -1505,7 +1505,7 @@ textarea.field {
 }
 
 .agentCreate-steps {
-	@apply flex flex-wrap items-center justify-center gap-1.5 md:gap-3 lg:gap-4 mb-12;
+	@apply flex flex-wrap items-center justify-center gap-1.5 md:gap-3 lg:gap-4 mb-6 sm:mb-8 md:mb-12;
 	.step-btnset {
 		@apply inline-flex items-center gap-1.5 md:gap-3 lg:gap-4;
 		.step-arrow {
@@ -1687,7 +1687,7 @@ textarea.field {
 	}
 }
 .canvas-area {
-	@apply flex flex-col min-h-full w-full relative flex-1 px-8  bg-[#F7F7F7] dark:bg-[#1e1e1e] 
+	@apply flex flex-col min-h-full w-full relative flex-1 sm:px-4 md:px-8 bg-[#F7F7F7] dark:bg-[#1e1e1e] 
 	before:w-full before:h-full before:absolute before:top-0 before:left-0 before:bg-[url('/images/canvas-bg.png')] before:bg-repeat before:bg-left-top before:opacity-40 dark:before:opacity-30;
 }
 .canvas-success {

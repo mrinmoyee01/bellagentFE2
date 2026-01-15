@@ -246,6 +246,10 @@ const AddAiAgentWorkFlow4Page = () => {
 			if (modalType in nodeStatus) {
 				handleDialogSubmit(modalType as keyof typeof nodeStatus);
 			}
+			// Fix: Map backward-compatible or different key names
+			if (modalType === "instructAgentForAgenticConversation") {
+				handleDialogSubmit("deterministicStep1");
+			}
 		});
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
