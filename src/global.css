@@ -1375,13 +1375,13 @@ button {
 	}
 }
 .site-btn.lg {
-	@apply min-h-[62px] text-[20px] leading-[24px];
+	@apply min-h-[62px] text-[20px] leading-[24px] font-semibold;
 }
 .site-btn.md {
-	@apply min-h-11 text-[16px] leading-[20px];
+	@apply min-h-11 text-[16px] leading-[20px] font-semibold;
 }
 .site-btn.md2 {
-	@apply min-h-12 text-[16px] leading-[20px];
+	@apply min-h-12 text-[16px] leading-[20px] font-semibold;
 }
 .site-btn.sm {
 	@apply min-h-[34px] text-[12px] leading-[16px];

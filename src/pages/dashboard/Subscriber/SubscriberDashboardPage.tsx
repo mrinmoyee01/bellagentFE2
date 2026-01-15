@@ -120,7 +120,7 @@ const SubscriberDashboardPage = () => {
 						</button>
 					) : null
 				) : (
-					<div className="w-full flex flex-wrap justify-center gap-3">
+					<div className="w-full flex flex-wrap justify-center sm:justify-start gap-3">
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
 							Create Another Agent
 						</button>

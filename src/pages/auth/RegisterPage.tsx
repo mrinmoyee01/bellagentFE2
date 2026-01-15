@@ -313,7 +313,7 @@ const RegisterWizard: React.FC = () => {
 										disabled={effectiveLoading || !isValid}
 										aria-disabled={effectiveLoading || !isValid}
 										aria-busy={effectiveLoading}
-										className={`inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] transition cursor-pointer outline-none mt-2 ${
+										className={`site-btn md w-full mt-2 ${
 											effectiveLoading || !isValid ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>
