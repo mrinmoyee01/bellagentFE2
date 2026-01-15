@@ -53,7 +53,6 @@ It uses **Vite 6**, **React 19**, **TypeScript 5**, **Tailwind CSS 4**, **Materi
 > Versions are pinned in `package.json` for deterministic builds.
 
 ---
-
 ## Project Structure
 
 ```
