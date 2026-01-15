@@ -1020,7 +1020,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 										)}
 										{/* CONTROLLER UI INJECTED HERE */}
 										{index === visibleConversationItems.length - 1 && showControllerUI && (
-											<div className="w-full max-w-[200px] mt-4 relative">
+											<div className="w-full max-w-[130px] mt-4 relative">
 												<TextField
 													select
 													size="small"
@@ -1031,17 +1031,15 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														}
 													}}
 													disabled={isLoading || continueChat === 1}
-													defaultValue="Select Mode"
-													value="Select Mode"
+													defaultValue="Select"
+													value="Select"
 													className="field"
 												>
-													<MenuItem value="Select Mode" disabled>
-														Select Mode
+													<MenuItem value="Select" disabled>
+														Select
 													</MenuItem>
-													<MenuItem value="Controller Mode: ON">Controller Mode: ON</MenuItem>
-													<MenuItem value="Controller Mode: OFF">
-														Controller Mode: OFF
-													</MenuItem>
+													<MenuItem value="ON">ON</MenuItem>
+													<MenuItem value="OFF">OFF</MenuItem>
 												</TextField>
 
 												{/* <select
