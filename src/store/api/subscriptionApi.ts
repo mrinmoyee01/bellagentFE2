@@ -403,6 +403,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			query: () => ({
 				url: "/subscription/subscriber/me",
 				method: "GET",
+				skipErrToast: true,
 			}),
 			transformResponse: (response: ApiResponse<CurrentSubscriptionResponse>) => {
 				if (!response.success) throw new Error(response.message);
@@ -709,6 +710,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			query: () => ({
 				url: "/subscriber/addons",
 				method: "GET",
+				skipErrToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ActiveAddon[]>) => {
 				if (!res.success) throw new Error(res.message);
