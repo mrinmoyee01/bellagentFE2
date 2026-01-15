@@ -42,6 +42,7 @@ import { Connection, IntegrationAppClient, type Integration } from "@integration
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 import MapCrmModal3 from "./components/MapCrmModal3";
 import SyncFilterModal, { type SyncFilterValue } from "./components/SyncFilterModal";
+import NoDataFoundDialog from "./components/NoDataFoundDialog";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 // import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -64,6 +65,7 @@ const ALL_MODAL_TYPES = {
 	MAP_WITH_CRM: "MAP_WITH_CRM",
 
 	PROGRESS_LOADER: "PROGRESS_LOADER",
+	NO_DATA_FOUND: "NO_DATA_FOUND",
 } as const;
 
 const WORKFLOW_STEPS = ["1. Industry", "2. Customer", "3. Scoring"]; // Define steps
@@ -184,6 +186,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [, setMapping] = useState<any>([]);
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
 	const [syncFilterData, setSyncFilterData] = useState<SyncFilterValue | null>(null);
+	const columnMappingDataRef = useRef<any[][]>([]);
 
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
@@ -271,8 +274,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					// kept original guard check but those modals were removed, so user must complete
 					// column mapping or upload step manually via UI to proceed
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
+					// const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
+					// if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
+					if (columnMappingDataRef.current.length > 0) {
 						// instead of toast → open DeterministicStep1
 						setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 					} else {
@@ -292,13 +296,14 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
-					setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
-					/* const { COLUMN_MAPPING } = modalStatusRef.current;
-					if (COLUMN_MAPPING) {
-						toast.warning("Please complete previous steps before proceeding.");
+					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
+					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
+						// instead of toast → open DeterministicStep1
+						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
-					} */
+						// toast.warning("Please complete Column Mapping or Upload first.");
+					}
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -312,10 +317,9 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET) {
-						// toast.info("Open CRM sync (CRM integration flow removed in this cleaned file).");
-						toast.warning("Please complete previous steps before proceeding.");
+					const { COLUMN_MAPPING, VIEW_RESULTS } = modalStatusRef.current;
+					if (COLUMN_MAPPING || VIEW_RESULTS) {
+						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
 					}
@@ -410,47 +414,65 @@ const AddAiAgentWorkFlow3Page = () => {
 	// 	);
 	// };
 
+	const normalizeHeaders = (headers: any[]) => {
+		const seen = new Set<string>();
+		return headers.filter((h) => {
+			const k = h.key.toLowerCase();
+			if (seen.has(k)) return false;
+			seen.add(k);
+			return true;
+		});
+	};
+
+	const reorderHeaders = (headers: any[]) => {
+		const rowHeader = headers.find((h) => h.key.toLowerCase() === "row");
+
+		const rest = headers.filter((h) => h.key.toLowerCase() !== "row");
+
+		return rowHeader ? [rowHeader, ...rest] : rest;
+	};
+
 	const convertProfilePilotData = (response: any) => {
-		const headers = response.headers;
+		const headers = reorderHeaders(normalizeHeaders(response.headers));
+
 		const rows = response.results;
 
 		return rows.map((item: any) =>
-			headers.map((header: { key: string; type: string; value: string }) => {
+			headers.map((header: { key: string }) => {
 				const key = header.key.toLowerCase();
 
-				// 1️⃣ Direct fields (status, score, summary etc.)
+				// direct field
 				if (item[key] !== undefined) {
 					return {
 						key,
-						label: header.value || header.key,
-						value: item[key] ?? "",
+						label: header.key,
+						value: item[key] === "nan" ? "" : item[key],
 					};
 				}
 
-				// 2️⃣ profile_data exact key match
-				if (item.profile_data && item.profile_data[header.key] !== undefined) {
+				// profile_data exact match
+				if (item.profile_data?.[header.key] !== undefined) {
 					return {
 						key,
-						label: header.value || header.key,
+						label: header.key,
 						value: item.profile_data[header.key] ?? "",
 					};
 				}
 
-				// 3️⃣ profile_data lowercase match
+				// profile_data lowercase match
 				const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
 
 				if (matchedKey) {
 					return {
-						key: matchedKey.toLowerCase(),
-						label: header.value || header.key,
+						key,
+						label: header.key,
 						value: item.profile_data[matchedKey] ?? "",
 					};
 				}
 
-				// 4️⃣ fallback
 				return {
 					key,
-					label: header.value || header.key,
+					label: header.key,
 					value: "",
 				};
 			})
@@ -640,7 +662,7 @@ const AddAiAgentWorkFlow3Page = () => {
 											</div>
 										</div>
 									</div>
-									<div className="flex w-full justify-center sm:justify-items-start mt-4">
+									<div className="flex w-full justify-center sm:justify-start mt-4">
 										<button
 											className="site-btn border-btn gray v2"
 											onClick={() => setShowCanvasModal(false)}
@@ -736,7 +758,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					onSubmit={async (response) => {
 						// response should contain { s3Url, prompt } per your UploadGoogleSheet change requirement
 						setTaskProgress(0);
-						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						// setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }));
 
 						const nodePayload = {
@@ -821,6 +843,17 @@ const AddAiAgentWorkFlow3Page = () => {
 							}
 						}
 
+						/* ============================
+						✅ HERE IS THE VALIDATION
+						============================ */
+						if (!profileList || profileList.length === 0) {
+							setTaskProgress(0);
+
+							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
+							return;
+						}
+
 						if (isCompleted) {
 							// 3️⃣ Fetch latest nodes to get the one we need to update
 							const { data: nodesResponse } = await getAllNodes();
@@ -857,6 +890,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList as any[][]);
+						columnMappingDataRef.current = profileList;
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
 						setNodes((prev) =>
@@ -968,6 +1002,17 @@ const AddAiAgentWorkFlow3Page = () => {
 							}
 						}
 
+						/* ============================
+						✅ HERE IS THE VALIDATION
+						============================ */
+						if (!profileList || profileList.length === 0) {
+							setTaskProgress(0);
+
+							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
+							return;
+						}
+
 						if (isCompleted) {
 							// 3️⃣ Fetch latest nodes to get the one we need to update
 							const { data: nodesResponse } = await getAllNodes();
@@ -996,6 +1041,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList as any[][]);
+						columnMappingDataRef.current = profileList;
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
 						// 	prev.map((n) =>
@@ -1111,6 +1157,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						setColumnMappingData(profileList);
+						columnMappingDataRef.current = profileList;
 						// console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						// setNodes((prev) =>
@@ -1556,6 +1603,16 @@ const AddAiAgentWorkFlow3Page = () => {
 				onClose={() => {}}
 				progress={taskProgress}
 			/>
+
+			{modal.type === ALL_MODAL_TYPES.NO_DATA_FOUND && (
+				<NoDataFoundDialog
+					open={true}
+					onClose={() => {
+						setModal({});
+						setTaskProgress(0);
+					}}
+				/>
+			)}
 		</ReactFlowProvider>
 	);
 };
