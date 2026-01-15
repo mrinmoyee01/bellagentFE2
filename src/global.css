@@ -1758,7 +1758,7 @@ label.upload-box {
 		@apply absolute inset-0 w-full h-full opacity-0 cursor-pointer;
 	}
 	.inner-box {
-		@apply flex flex-col items-center;
+		@apply flex flex-col items-center text-center;
 		.ico {
 			@apply inline-flex justify-center items-center w-11.5 h-11.5 pointer-events-none bg-[var(--brand-300)] dark:bg-[var(--brand-800)]/70 rounded-full;
 		}

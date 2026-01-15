@@ -211,11 +211,34 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 			<DialogContent>
 				<form onSubmit={onFormSubmit} noValidate>
 					<div className="mb-4">
-						<label className="field-label">
-							{/* Add documents, FAQs, or guides your agent can reference. */}
+						<div className="flex flex-col gap-2 mb-3 text-[12px] dark:text-gray-100 leading-[16px] p-4 bg-gray-100/50 dark:bg-gray-700/50 border border-gray-300 dark:border-gray-600 rounded-[10px]">
+							<p>We power your agent with knowledge from your own sources.</p>
+							<p>
+								Documents you upload (files, notes, or reference materials) which the agent can use
+								dynamically to stay up to date.
+							</p>
+							<p>Please follow the step carefully.</p>
+							<p>
+								Upload any documentation that will help the agent better understand your business and
+								use information that supports conversion.
+							</p>
+							<p className="mt-1.5">
+								<strong>Examples of helpful materials include:</strong>
+							</p>
+							<ul className="list-disc list-inside flex flex-col gap-1">
+								<li>Case studies or testimonials</li>
+								<li>Messaging that explains your value proposition, products, or services</li>
+								<li>Sales scripts, FAQs, or internal talking points</li>
+							</ul>
+							<p>
+								The information does not need to be organized. The agent will structure and learn from
+								it automatically.
+							</p>
+						</div>
+						{/* <label className="field-label">
 							Provide as much data in the form of documents, FAQs, or guides your agent can reference to
 							answer questions accurately.
-						</label>
+						</label> */}
 
 						{/* UPLOAD */}
 						<label className="upload-box">
