@@ -381,7 +381,7 @@ export default function DeterministicStep1({
 						: "Tell us about your business to help the AI understand your market and competitors."}
 				</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 0}
