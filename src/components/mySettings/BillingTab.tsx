@@ -139,9 +139,9 @@ const BillingTab = () => {
 						<label className="field-label xl:!mb-0">Invoice History</label>
 					</div>
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
-						<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
+						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
 							<TableContainer>
-								<Table className="default v2">
+								<Table className="default v2 mobile-view">
 									<TableHead>
 										<TableRow>
 											<TableCell>Invoice</TableCell>
@@ -184,13 +184,13 @@ const BillingTab = () => {
 													<span className="font-medium">Invoice #{inv.id}</span>
 												</TableCell>
 
-												<TableCell>
+												<TableCell data-th={`Billing Date: `}>
 													<span className="text-nowrap font-normal">
 														{formatDate(inv.created)}
 													</span>
 												</TableCell>
 
-												<TableCell>
+												<TableCell data-th={`Amount: `}>
 													<span className="text-nowrap font-normal">
 														${(inv.total / 100).toFixed(2)} {inv.currency.toUpperCase()}
 													</span>
