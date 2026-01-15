@@ -227,28 +227,40 @@ const AdminHelpCenterPage = () => {
 					)} */}
 				</div>
 
-				{/* Admin Help Center Statistics */}
-				<div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-					<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-						<div className="flex items-center">
-							<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-								<svg
-									className="w-5 h-5 text-blue-600 dark:text-blue-400"
-									fill="none"
-									stroke="currentColor"
-									viewBox="0 0 24 24"
-								>
-									<path
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										strokeWidth={2}
-										d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-									/>
-								</svg>
+				<div className="wh-box mt-4">
+					{/* Admin Help Center Statistics */}
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+						<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+							<div className="flex items-center">
+								<div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+									<svg
+										className="w-5 h-5 text-blue-600 dark:text-blue-400"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											strokeWidth={2}
+											d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+										/>
+									</svg>
+								</div>
+								<div className="ml-4">
+									<p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+										Total Tickets
+									</p>
+									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+										{pagination.total}
+									</p>
+								</div>
 							</div>
 							<div className="ml-4">
 								<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
-								<p className="text-2xl font-semibold text-gray-900 dark:text-white">{helps.length}</p>
+								<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+									{pagination?.total}
+								</p>
 							</div>
 						</div>
 					</div>
