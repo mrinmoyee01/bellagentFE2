@@ -252,7 +252,7 @@ const AdminHelpCenterPage = () => {
 										Total Tickets
 									</p>
 									<p className="text-2xl font-semibold text-gray-900 dark:text-white">
-										{pagination.total}
+										{pagination?.total}
 									</p>
 								</div>
 							</div>
