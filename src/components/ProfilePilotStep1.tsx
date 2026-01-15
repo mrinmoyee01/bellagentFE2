@@ -438,8 +438,7 @@ export default function ProfilepilotStep1({
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
-								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
-								Profile.
+								Your industry and audience are now set. Let’s move on to next step
 							</span>
 							<button type="button" className="site-btn" onClick={onNext}>
 								Continue to{" "}
