@@ -83,8 +83,8 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
-				<h2 className="font-bold text-[24px] leading-[30px]">
+			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px] text-center sm:text-left">
+				<h2 className="font-bold text-[24px] leading-[30px] w-full">
 					{isPreDeploy ? "Welcome to Bellagent" : "Keep Building with Bellagent"}
 				</h2>
 
@@ -120,7 +120,7 @@ const SubscriberDashboardPage = () => {
 						</button>
 					) : null
 				) : (
-					<div className="flex gap-3">
+					<div className="w-full flex flex-wrap justify-center gap-3">
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
 							Create Another Agent
 						</button>
