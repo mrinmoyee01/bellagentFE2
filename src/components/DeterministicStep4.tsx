@@ -141,6 +141,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry;
 
 	const [conversation, setConversation] = useState<KnowledgeTurn[]>([]);
+	const conversationRef = useRef<KnowledgeTurn[]>([]); // Ref to track latest conversation state
 	const [userInput, setUserInput] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
@@ -170,6 +171,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
 	});
+
+	// Keep ref in sync with state
+	useEffect(() => {
+		conversationRef.current = conversation;
+	}, [conversation]);
 
 	useEffect(() => {
 		if (open) {
@@ -333,15 +339,19 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			? (data.updated_converstation as KnowledgeFlowMessage[]).map((turn) => ({ ...turn }))
 			: fallbackConversation.map((turn) => ({ ...turn }));
 
+		// Use ref to check against current conversation state to avoid stale closure issues
+		const currentConversation = conversationRef.current;
+
 		const mergedFromPrevious = baseConversation.map((turn) => {
-			const match = conversation.find(
+			const match = currentConversation.find(
 				(prev) => (prev.raw_system_msg || prev.system_msg || "").trim() === (turn.system_msg || "").trim()
 			);
 			if (match?.msg_2) {
-				const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
+				// Prevent combining logic for display to avoid duplication
+				// const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
 				return {
 					...turn,
-					system_msg: combinedPrev || turn.system_msg,
+					system_msg: match.system_msg || turn.system_msg,
 					raw_system_msg: match.raw_system_msg || turn.system_msg,
 					msg_2: match.msg_2,
 					user_msg: turn.user_msg,
@@ -387,39 +397,46 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		}
 		fallbackCacheRef.current = questionsForCache;
 
-		const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
-		if (combinedMsg) {
+		// Issue 2 Fix: Do not combine messages. Keep them separate.
+		// const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		const newMsg1 = aiResponse.msg;
+		const newMsg2 = aiResponse.msg_2;
+		const hasNewMessage = newMsg1 || newMsg2;
+
+		if (hasNewMessage) {
 			if (mergedFromPrevious.length) {
 				const lastIdx = mergedFromPrevious.length - 1;
 				const lastTurn = mergedFromPrevious[lastIdx];
 				// Check if we are updating the last turn or adding a new one
-				if ((lastTurn.system_msg || "").trim() === (aiResponse.msg || "").trim()) {
+				// We compare against the raw system message we just received
+				if ((lastTurn.raw_system_msg || lastTurn.system_msg || "").trim() === (newMsg1 || "").trim()) {
 					mergedFromPrevious[lastIdx] = {
 						...lastTurn,
-						system_msg: combinedMsg,
-						raw_system_msg: aiResponse.msg || lastTurn.system_msg,
-						msg_2: aiResponse.msg_2,
+						system_msg: newMsg1 || lastTurn.system_msg,
+						raw_system_msg: newMsg1 || lastTurn.system_msg,
+						msg_2: newMsg2,
 						// If this response brought fallback questions, attach them here. Otherwise keep existing.
 						fallback_questions_data:
 							questionsToDisplay.length > 0 ? questionsToDisplay : lastTurn.fallback_questions_data,
 					};
 				} else {
 					mergedFromPrevious.push({
-						system_msg: combinedMsg,
-						raw_system_msg: aiResponse.msg || combinedMsg,
-						msg_2: aiResponse.msg_2,
+						system_msg: newMsg1,
+						raw_system_msg: newMsg1,
+						msg_2: newMsg2,
 						fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 					});
 				}
 			} else {
 				mergedFromPrevious.push({
-					system_msg: combinedMsg,
-					raw_system_msg: aiResponse.msg || combinedMsg,
-					msg_2: aiResponse.msg_2,
+					system_msg: newMsg1,
+					raw_system_msg: newMsg1,
+					msg_2: newMsg2,
 					fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 				});
 			}
-			setLastSystemContext(combinedMsg);
+			// Use msg1 as the context for fallback logic if needed
+			setLastSystemContext(newMsg1 ? combineMessages(newMsg1, newMsg2) : "");
 		} else {
 			// If no new message but we have fallback questions (edge case), attach to last system message
 			if (questionsToDisplay.length > 0 && mergedFromPrevious.length > 0) {
