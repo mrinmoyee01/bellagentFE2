@@ -155,6 +155,7 @@ export const authApi = apiSlice.injectEndpoints({
 			query: () => ({
 				url: API_AUTH_PATHS.GET_ME.path,
 				method: API_AUTH_PATHS.GET_ME.method,
+				skipErrToast: true,
 			}),
 			providesTags: ["User"],
 			// Keep the result cached for 5 minutes
