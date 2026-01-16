@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Info } from "lucide-react";
-import { Checkbox, FormControlLabel, Tooltip } from "@mui/material";
+import { Checkbox, FormControlLabel } from "@mui/material";
 import { useSelector } from "react-redux";
 
 import { useLazyGetRoleQuery } from "@/store/api/rolePermissionApi";
@@ -74,6 +74,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 	const getGroupDisplayName = (category: string) => {
 		// Custom UI labels
+		if (category === "ai-agents") return "AI Agents";
 		if (category === "profile") return "Account";
 		if (category === "contact-sales") return "Contact Sales";
 		if (category === "subscriber-users") return "Subscriber Team Members";
@@ -408,15 +409,15 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 												/>
 												{(group.viewPermission?.description ||
 													group.managePermission?.description) && (
-													<Tooltip
-														title={
-															group.viewPermission?.description ||
-															group.managePermission?.description ||
-															""
-														}
-													>
-														<Info size={14} className="text-gray-400 cursor-help" />
-													</Tooltip>
+													// <Tooltip
+													// 	title={
+													// 		group.viewPermission?.description ||
+													// 		group.managePermission?.description ||
+													// 		""
+													// 	}
+													// >
+													<Info size={14} className="text-gray-400 cursor-help" />
+													// </Tooltip>
 												)}
 											</div>
 										</div>

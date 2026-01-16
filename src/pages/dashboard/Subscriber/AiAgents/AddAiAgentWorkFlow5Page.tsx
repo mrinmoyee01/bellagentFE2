@@ -503,7 +503,7 @@ const AddAiAgentWorkFlow5Page = () => {
 											</div>
 										</div>
 									</div>
-									<div className="mt-4">
+									<div className="flex w-full justify-center sm:justify-start mt-4">
 										<button
 											className="site-btn border-btn gray v2"
 											onClick={() => setShowCanvasModal(false)}

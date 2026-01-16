@@ -203,10 +203,10 @@ const LoginPage = () => {
 								<button className="icon-btn" onClick={() => setSuccessMsg(false)}>
 									<img src="/images/icons/cross-icon-2.svg" alt="" />
 								</button>
-								<h2>{dynamicSuccessContent?.title || "Email Verified! Welcome to Bellagent"}</h2>
+								<h2>{dynamicSuccessContent?.title || "Welcome to Bellagent"}</h2>
 								<p>
 									{dynamicSuccessContent?.description ||
-										"Your account is now confirmed. Login to start exploring Bellagent and build your first automation in just a few clicks."}
+										"Login to start exploring Bellagent and build your first automation in just a few clicks."}
 								</p>
 							</div>
 						)}
@@ -293,11 +293,7 @@ const LoginPage = () => {
 											Forgot password?{" "}
 										</Link>
 									</div>
-									<button
-										type="submit"
-										className="inline-flex items-center justify-center w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-										disabled={isLoading}
-									>
+									<button type="submit" className="site-btn md w-full" disabled={isLoading}>
 										{isLoading && (
 											<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
 										)}

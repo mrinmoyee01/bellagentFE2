@@ -381,7 +381,7 @@ export default function DeterministicStep1({
 						: "Tell us about your business to help the AI understand your market and competitors."}
 				</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 0}
@@ -556,10 +556,9 @@ export default function DeterministicStep1({
 							)}
 
 							{chatComplete ? (
-								<div className="flex flex-col gap-4 w-full mt-6">
+								<div className="flex flex-col gap-4 w-full">
 									<span className="step-success">
-										Your industry and audience are now set. Let’s move on to defining your Ideal
-										Customer Profile.
+										Your industry and audience are now set. Let’s move on to next step
 									</span>
 									<button
 										disabled={previousIndustry?.continue_chat === 1}

@@ -126,7 +126,7 @@ const ResetPasswordPage = () => {
 									<button
 										disabled={isLoading || !isValid}
 										type="submit"
-										className={`w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none ${
+										className={`site-btn md w-full ${
 											isLoading || !isValid ? "opacity-70 pointer-events-none" : ""
 										}`}
 									>

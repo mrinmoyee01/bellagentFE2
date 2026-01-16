@@ -1,4 +1,13 @@
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -354,6 +363,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 		let questionsToDisplay: FallbackQuestion[] = [];
 		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
 			questionsToDisplay = aiResponse.fallback_questions;
+		}
+
+		// Fix: If the user has already saved the fallback questions, do NOT attach them to subsequent new messages.
+		const hasCompletedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasCompletedFallback) {
+			questionsToDisplay = [];
 		}
 
 		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
@@ -758,7 +775,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</span>
 									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
 										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
-											{formatFileSize(file.size)} of {formatFileSize(file.size)}
+											File size : {formatFileSize(file.size)}
 										</span>
 										<span
 											className={`inline-flex items-center font-medium ${
@@ -898,7 +915,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-1 !mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 4}
@@ -917,7 +934,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversationItems.map(({ turn, index: originalIndex }) => (
+						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => (
 							<div key={originalIndex} className="space-y-4">
 								{turn.system_msg && (
 									<MessageShell>
@@ -1001,6 +1018,73 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 												)}
 											</div>
 										)}
+										{/* CONTROLLER UI INJECTED HERE */}
+										{index === visibleConversationItems.length - 1 && showControllerUI && (
+											<div className="w-full max-w-[130px] mt-4 relative">
+												<TextField
+													select
+													size="small"
+													fullWidth
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													disabled={isLoading || continueChat === 1}
+													defaultValue="Select"
+													value="Select"
+													className="field"
+												>
+													<MenuItem value="Select" disabled>
+														Select
+													</MenuItem>
+													<MenuItem value="ON">ON</MenuItem>
+													<MenuItem value="OFF">OFF</MenuItem>
+												</TextField>
+
+												{/* <select
+													className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[var(--brand-600)] focus:border-[var(--brand-600)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-600)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													defaultValue=""
+													disabled={isLoading || continueChat === 1}
+												>
+													<option className="bg-white dark:bg-gray-900" value="" disabled>
+														Select Mode
+													</option>
+													<option
+														value="Controller Mode: ON"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: ON
+													</option>
+													<option
+														value="Controller Mode: OFF"
+														className="bg-white dark:bg-gray-900"
+													>
+														Controller Mode: OFF
+													</option>
+												</select> */}
+												{/* <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
+													<svg
+														className="h-5 w-5"
+														xmlns="http://www.w3.org/2000/svg"
+														viewBox="0 0 20 20"
+														fill="currentColor"
+														aria-hidden="true"
+													>
+														<path
+															fillRule="evenodd"
+															d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+															clipRule="evenodd"
+														/>
+													</svg>
+												</div> */}
+											</div>
+										)}
 									</MessageShell>
 								)}
 								{turn.user_msg && <UserMessage text={turn.user_msg} />}
@@ -1063,7 +1147,9 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 														/>
 													</span>
 													<span className="tl">Upload Documents</span>
-													<span className="txt-msg">Drag or upload files (max 5 MB)</span>
+													<span className="txt-msg">
+														Drag & drop up to 5 files (max 5MB per file)
+													</span>
 												</div>
 											</label>
 
@@ -1085,50 +1171,6 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</div>
 								</div>
 							</>
-						)}
-
-						{showControllerUI && (
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
-										<div className="space-y-4">
-											{lastMsg2 && (
-												<div className="mb-2">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											)}
-											<div className="w-full max-w-md">
-												<select
-													className="field w-full"
-													onChange={(e) => {
-														if (e.target.value) {
-															void sendConversation(e.target.value);
-														}
-													}}
-													defaultValue=""
-													disabled={isLoading || continueChat === 1}
-												>
-													<option value="" disabled>
-														Select Mode
-													</option>
-													<option value="Controller Mode: ON">Controller Mode: ON</option>
-													<option value="Controller Mode: OFF">Controller Mode: OFF</option>
-												</select>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
 						)}
 
 						<div className="m-0" ref={messagesEndRef} />

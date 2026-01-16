@@ -75,7 +75,7 @@ export const QualifiedDialog: FC<QualifiedDialogProps> = ({ onClose, onSubmit, o
 					<button
 						type="submit"
 						// disabled={!isValid}
-						className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
+						className="site-btn md w-full"
 					>
 						Submit
 					</button>

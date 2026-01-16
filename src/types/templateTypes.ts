@@ -3,6 +3,7 @@ export interface iTemplate {
 	name: string;
 	slug: string;
 	description?: string;
+	longDescription?: string;
 	createdAt: string;
 	updatedAt: string;
 }

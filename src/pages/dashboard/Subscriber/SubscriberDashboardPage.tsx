@@ -83,8 +83,8 @@ const SubscriberDashboardPage = () => {
 				</div>
 			)}
 
-			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px]">
-				<h2 className="font-bold text-[24px] leading-[30px]">
+			<div className="flex flex-col items-start bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 sm:p-6 md:p-8 gap-5 mt-6 text-gray-900 dark:text-gray-200 text-md leading-[24px] text-center sm:text-left">
+				<h2 className="font-bold text-[24px] leading-[30px] w-full">
 					{isPreDeploy ? "Welcome to Bellagent" : "Keep Building with Bellagent"}
 				</h2>
 
@@ -97,8 +97,8 @@ const SubscriberDashboardPage = () => {
 
 				{currentSubscription?.planKey !== "starter" && isPreDeploy && (
 					<p>
-						You’re all set. Explore our ready-to-use flows to see how Bellagent can automate your workflows
-						and help you build your first agent with confidence.
+						You’re all set. Explore our ready-to-use frameworks to see how Bellagent can automate your
+						workflows and help you build your first agent with confidence.
 					</p>
 				)}
 
@@ -116,11 +116,11 @@ const SubscriberDashboardPage = () => {
 						</button>
 					) : currentSubscription ? (
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-							Explore Agent flows to Get Started
+							Explore AI Agent Frameworks to Get Started
 						</button>
 					) : null
 				) : (
-					<div className="flex gap-3">
+					<div className="w-full flex flex-wrap justify-center sm:justify-start gap-3">
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
 							Create Another Agent
 						</button>

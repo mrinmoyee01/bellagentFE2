@@ -8,8 +8,10 @@ import { ImageCacheProvider } from "@/contexts/ImageCacheContext.tsx";
 import { IntegrationProvider } from "@/Providers/IntegrationProvider.tsx";
 import { CookieConsentProvider } from "@/contexts/CookieConsentContext.tsx";
 import { NotificationSocketProvider } from "@/Providers/NotificationSocketProvider";
+// import { envConfig } from "@/configs/env";
 
 export const Providers = ({ children }: { children: ReactNode }) => {
+	console.log("last update on jan 16 11:58AM");
 	return (
 		<ThemeProvider>
 			<Provider store={store}>

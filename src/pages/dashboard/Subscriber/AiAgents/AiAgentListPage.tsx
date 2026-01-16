@@ -267,7 +267,7 @@ const AiAgentListPage = () => {
 	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
 
 	const SkeletonCard = () => (
-		<div className="flex flex-col w-1/3 p-4 animate-pulse">
+		<div className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4 animate-pulse">
 			<div className="flex flex-col border border-gray-300 rounded-[10px] p-5.5">
 				<div className="flex items-center mb-4">
 					<div className="w-12 h-12 rounded-full bg-gray-300"></div>
@@ -295,10 +295,7 @@ const AiAgentListPage = () => {
 				</div>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={handleAddAgent}>
-						<button
-							type="button"
-							className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-						>
+						<button type="button" className="site-btn md">
 							+ New Agent
 						</button>
 					</div>
@@ -400,7 +397,7 @@ const AiAgentListPage = () => {
 						? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
 						: agents.map((aa) => (
 								<div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
+									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5 h-full">
 										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
 											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
 												{/* <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
@@ -436,7 +433,7 @@ const AiAgentListPage = () => {
 													<img src="/images/icons/dots-vertical.svg" alt="" className="w-5" />
 												</span>
 												{openMenuId === aa.id && (
-													<div className="min-w-21 bg-white dark:bg-gray-800 rounded rounded-[10px] shadow-lg absolute top-0 right-0">
+													<div className="min-w-21 bg-white dark:bg-gray-800 rounded-[10px] shadow-lg absolute top-0 right-0">
 														<div className="">
 															{aiAgentsPermissions.canManage &&
 																aa?.template?.slug !== "template-3" && (
