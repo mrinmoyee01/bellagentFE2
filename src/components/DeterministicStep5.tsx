@@ -775,7 +775,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</span>
 									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
 										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
-											{formatFileSize(file.size)} of {formatFileSize(file.size)}
+											File size : {formatFileSize(file.size)}
 										</span>
 										<span
 											className={`inline-flex items-center font-medium ${
