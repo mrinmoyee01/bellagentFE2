@@ -1,4 +1,4 @@
-import { Avatar, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -357,44 +357,8 @@ export default function DeterministicStep2({
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
 						{isLoading ? (
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
-										<p>
-											Next, we’ll generate qualification factors so that precise scores are
-											generated for individual leads using your ideal customer profile as a
-											baseline.
-										</p>
-										<div className="flex items-start mt-4">
-											<span className="inline-flex justify-center items-center w-13.5">
-												<span className="w-[29px] h-[22px] relative">
-													<img
-														src="/images/icons/logo-part-left.svg"
-														alt="Bellagent"
-														className="w-full h-full absolute top-0 left-0 z-0 animate-loop-opacity"
-													/>
-													<img
-														src="/images/icons/logo-part-right.svg"
-														alt="Bellagent"
-														className="w-full h-full absolute top-0 left-0 z-1 animate-loop-opacity2"
-													/>
-												</span>
-											</span>
-											<span className="text-brand-700 dark:text-[var(--brand-500)] text-xs leading-[16px] italic">
-												Analyzing your responses to generate qualification factors unique to
-												your business…
-											</span>
-										</div>
-									</div>
-								</div>
+							<div className="flex justify-center py-8 w-full">
+								<CircularProgress size={32} />
 							</div>
 						) : (
 							<div className="chat-list justify-start pl-14" ref={messageStartRef}>
