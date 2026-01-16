@@ -203,10 +203,10 @@ const LoginPage = () => {
 								<button className="icon-btn" onClick={() => setSuccessMsg(false)}>
 									<img src="/images/icons/cross-icon-2.svg" alt="" />
 								</button>
-								<h2>{dynamicSuccessContent?.title || "Email Verified! Welcome to Bellagent"}</h2>
+								<h2>{dynamicSuccessContent?.title || "Welcome to Bellagent"}</h2>
 								<p>
 									{dynamicSuccessContent?.description ||
-										"Your account is now confirmed. Login to start exploring Bellagent and build your first automation in just a few clicks."}
+										"Login to start exploring Bellagent and build your first automation in just a few clicks."}
 								</p>
 							</div>
 						)}
