@@ -389,7 +389,7 @@ export default function DeterministicStep1({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container space-y-4">
+					<div className="ai-chat-container">
 						{/* --- PHASE 1 RENDER (Always Visible, Disabled when !showInstructionPhase) --- */}
 						{SAMPLE_STATIC_MESSAGES.map((msg) => (
 							<div key={msg.id} className="chat-list justify-start pl-14">
@@ -441,7 +441,7 @@ export default function DeterministicStep1({
 
 						{/* --- USER SELECTION MESSAGE (Visible when !showInstructionPhase) --- */}
 						{!showInstructionPhase && (
-							<div className="chat-list justify-end mt-4">
+							<div className="chat-list justify-end">
 								<div className="message-area max-w-[620px] w-full ml-auto">
 									<div className="message-top">
 										<span className="nm">You</span>
@@ -524,7 +524,7 @@ export default function DeterministicStep1({
 										{turn.user_msg && (
 											<div
 												key={`user-${index}`}
-												className="chat-list justify-end mt-4"
+												className="chat-list justify-end"
 												aria-label="User message"
 											>
 												<div className="message-area max-w-[620px] w-full ml-auto">
@@ -542,9 +542,8 @@ export default function DeterministicStep1({
 									</Fragment>
 								);
 							})}
-
-						<div ref={messagesEndRef} />
 					</div>
+					<div ref={messagesEndRef} />
 
 					{/* Phase 2 Input Area */}
 					{!showInstructionPhase && (
