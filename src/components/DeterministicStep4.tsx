@@ -302,6 +302,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setShouldPollDocStatus(false);
 	}, [documentStatusError]);
 
+	// Removed auto-next useEffect to allow manual "Complete" action
+	/*
 	useEffect(() => {
 		if (continueChat === 1 && (!previousData || previousData.continue_chat === 0)) {
 			if (!completionTriggeredRef.current) {
@@ -310,6 +312,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			}
 		}
 	}, [continueChat, finalResult, onNextStep, previousData]);
+	*/
 
 	const fetchInitialMessage = async () => {
 		setIsInitialLoading(true);
@@ -1203,7 +1206,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<span className="step-success">
 								Setup completed. Final responses captured for your agent’s knowledge flow.
 							</span>
-							<button type="button" className="site-btn" onClick={onNextStep} disabled={viewMode}>
+							<button
+								type="button"
+								className="site-btn"
+								onClick={() => onNextStep?.(finalResult)}
+								disabled={viewMode}
+							>
 								Complete Instruct Agent Setup
 							</button>
 						</div>
@@ -1256,7 +1264,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 									onClose();
 								} else {
 									if (onNextStep) {
-										onNextStep();
+										onNextStep(finalResult);
 									}
 								}
 							}}
