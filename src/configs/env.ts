@@ -34,8 +34,8 @@ export const envConfig = {
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
-export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "development";
-export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
+export const IS_STAGING = envConfig.ENVIRONMENT === "staging";
+export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "dev";
 
 // Billing URL helpers
 export const getBillingSuccessUrl = (addonKey?: string) => {
