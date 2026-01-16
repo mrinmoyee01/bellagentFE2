@@ -836,7 +836,7 @@ const AddAiAgentWorkFlow4Page = () => {
 				open={dialogStates?.deterministicStep3}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep5")}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
