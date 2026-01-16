@@ -778,7 +778,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					return (
 						<div
 							key={file.id}
-							className="message-box border !border-gray-300 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+							className="message-box border !border-gray-400 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
 						>
 							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 								<div className="flex flex-col gap-1 w-full">
@@ -827,11 +827,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										className="icon-btn absolute -top-1 -right-1"
 										aria-label="Remove file"
 									>
-										<img
-											src="/images/icons/delete-icon-3.svg"
-											alt=""
-											className="default dark:!brightness-0 dark:!invert dark:opacity-70"
-										/>
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
 									</button>
 								)}
 							</div>
@@ -1133,7 +1129,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</p>
 											)}
 											{/* UPLOAD */}
-											{renderUploads()}
 
 											<label
 												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
@@ -1166,6 +1161,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											</label>
 
 											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
+
+											{renderUploads()}
 
 											<div className="flex flex-wrap gap-3 items-center mt-4">
 												<button
