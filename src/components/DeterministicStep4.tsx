@@ -64,6 +64,7 @@ type FallbackQuestion = { id: number; label: string; question: string };
 type KnowledgeTurn = KnowledgeFlowMessage & {
 	raw_system_msg?: string;
 	msg_2?: string | null;
+	msg_3?: string | null;
 	fallback_questions_data?: FallbackQuestion[];
 };
 
@@ -93,8 +94,8 @@ const formatFileSize = (bytes: number) => {
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
 	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
-const combineMessages = (msg?: string | null, msg2?: string | null) =>
-	[msg?.trim(), msg2?.trim()].filter(Boolean).join("\n\n");
+const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: string | null) =>
+	[msg?.trim(), msg2?.trim(), msg3?.trim()].filter(Boolean).join("\n\n");
 
 const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="chat-list justify-start pl-14">
@@ -346,7 +347,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			const match = currentConversation.find(
 				(prev) => (prev.raw_system_msg || prev.system_msg || "").trim() === (turn.system_msg || "").trim()
 			);
-			if (match?.msg_2) {
+			if (match?.msg_2 || match?.msg_3) {
 				// Prevent combining logic for display to avoid duplication
 				// const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
 				return {
@@ -354,6 +355,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					system_msg: match.system_msg || turn.system_msg,
 					raw_system_msg: match.raw_system_msg || turn.system_msg,
 					msg_2: match.msg_2,
+					msg_3: match.msg_3,
 					user_msg: turn.user_msg,
 					// Preserve fallback data from previous local state if exists
 					fallback_questions_data: match.fallback_questions_data,
@@ -401,7 +403,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		// const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
 		const newMsg1 = aiResponse.msg;
 		const newMsg2 = aiResponse.msg_2;
-		const hasNewMessage = newMsg1 || newMsg2;
+		const newMsg3 = aiResponse.msg_3;
+		const hasNewMessage = newMsg1 || newMsg2 || newMsg3;
 
 		if (hasNewMessage) {
 			if (mergedFromPrevious.length) {
@@ -415,6 +418,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 						system_msg: newMsg1 || lastTurn.system_msg,
 						raw_system_msg: newMsg1 || lastTurn.system_msg,
 						msg_2: newMsg2,
+						msg_3: newMsg3,
 						// If this response brought fallback questions, attach them here. Otherwise keep existing.
 						fallback_questions_data:
 							questionsToDisplay.length > 0 ? questionsToDisplay : lastTurn.fallback_questions_data,
@@ -424,6 +428,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 						system_msg: newMsg1,
 						raw_system_msg: newMsg1,
 						msg_2: newMsg2,
+						msg_3: newMsg3,
 						fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 					});
 				}
@@ -432,11 +437,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					system_msg: newMsg1,
 					raw_system_msg: newMsg1,
 					msg_2: newMsg2,
+					msg_3: newMsg3,
 					fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
 				});
 			}
 			// Use msg1 as the context for fallback logic if needed
-			setLastSystemContext(newMsg1 ? combineMessages(newMsg1, newMsg2) : "");
+			setLastSystemContext(newMsg1 ? combineMessages(newMsg1, newMsg2, newMsg3) : "");
 		} else {
 			// If no new message but we have fallback questions (edge case), attach to last system message
 			if (questionsToDisplay.length > 0 && mergedFromPrevious.length > 0) {
@@ -951,20 +957,18 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<p className="text-sm text-gray-600">Waiting for the first response…</p>
 						)}
 
-						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => (
-							<div key={originalIndex} className="space-y-4">
-								{turn.system_msg && (
-									<MessageShell>
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>
-											{turn.raw_system_msg || turn.system_msg}
-										</ReactMarkdown>
-										{turn.msg_2 && (
-											<div className="mt-3">
-												<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2}</ReactMarkdown>
-											</div>
-										)}
+						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => {
+							const hasMsg2 = !!turn.msg_2;
+							const hasMsg3 = !!turn.msg_3;
+							const isLastItem = index === visibleConversationItems.length - 1;
+
+							// Helper to render controller/fallback at the correct place
+							const renderExtras = (isLastMessageInTurn: boolean) => {
+								if (!isLastMessageInTurn) return null;
+								return (
+									<>
 										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
-											<div className="space-y-4 mt-4 first:mt-0">
+											<div className="space-y-4 mt-4 text-left">
 												<p>
 													{fallbackLocked
 														? "Your saved fallback questions:"
@@ -1036,7 +1040,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											</div>
 										)}
 										{/* CONTROLLER UI INJECTED HERE */}
-										{index === visibleConversationItems.length - 1 && showControllerUI && (
+										{isLastItem && showControllerUI && (
 											<div className="w-full max-w-[130px] mt-4 relative">
 												<TextField
 													select
@@ -1058,55 +1062,44 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													<MenuItem value="ON">ON</MenuItem>
 													<MenuItem value="OFF">OFF</MenuItem>
 												</TextField>
-
-												{/* <select
-													className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-10 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-[var(--brand-600)] focus:border-[var(--brand-600)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-600)] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-													onChange={(e) => {
-														if (e.target.value) {
-															void sendConversation(e.target.value);
-														}
-													}}
-													defaultValue=""
-													disabled={isLoading || continueChat === 1}
-												>
-													<option className="bg-white dark:bg-gray-900" value="" disabled>
-														Select Mode
-													</option>
-													<option
-														value="Controller Mode: ON"
-														className="bg-white dark:bg-gray-900"
-													>
-														Controller Mode: ON
-													</option>
-													<option
-														value="Controller Mode: OFF"
-														className="bg-white dark:bg-gray-900"
-													>
-														Controller Mode: OFF
-													</option>
-												</select> */}
-												{/* <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500 dark:text-gray-400">
-													<svg
-														className="h-5 w-5"
-														xmlns="http://www.w3.org/2000/svg"
-														viewBox="0 0 20 20"
-														fill="currentColor"
-														aria-hidden="true"
-													>
-														<path
-															fillRule="evenodd"
-															d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-															clipRule="evenodd"
-														/>
-													</svg>
-												</div> */}
 											</div>
 										)}
-									</MessageShell>
-								)}
-								{turn.user_msg && <UserMessage text={turn.user_msg} />}
-							</div>
-						))}
+									</>
+								);
+							};
+
+							return (
+								<div key={originalIndex} className="space-y-4">
+									{/* MAIN MESSAGE */}
+									{turn.system_msg && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>
+												{turn.raw_system_msg || turn.system_msg}
+											</ReactMarkdown>
+											{renderExtras(!hasMsg2 && !hasMsg3)}
+										</MessageShell>
+									)}
+
+									{/* MSG 2 */}
+									{hasMsg2 && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2!}</ReactMarkdown>
+											{renderExtras(!hasMsg3)}
+										</MessageShell>
+									)}
+
+									{/* MSG 3 */}
+									{hasMsg3 && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_3!}</ReactMarkdown>
+											{renderExtras(true)}
+										</MessageShell>
+									)}
+
+									{turn.user_msg && <UserMessage text={turn.user_msg} />}
+								</div>
+							);
+						})}
 
 						{showUploadUI && (
 							<>
