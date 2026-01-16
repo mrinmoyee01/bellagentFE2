@@ -923,7 +923,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				</div>
 
 				<div className="n-border-box">
-					<div className="ai-chat-container space-y-4">
+					<div className="ai-chat-container">
 						{isInitialLoading && (
 							<div className="flex justify-center py-4">
 								<CircularProgress size={24} />
@@ -1172,9 +1172,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								</div>
 							</>
 						)}
-
-						<div className="m-0" ref={messagesEndRef} />
 					</div>
+					<div className="m-0" ref={messagesEndRef} />
 
 					{/* Fallback questions now rendered inside conversation loop */}
 
