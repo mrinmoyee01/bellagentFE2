@@ -13,8 +13,9 @@ export default function PublicSuccess() {
 	useEffect(() => {
 		const doLogout = async () => {
 			try {
-				const successTitle = searchParams.get("successTitle");
-				const successDescription = searchParams.get("successDescription");
+				const successTitle = searchParams.get("successTitle") ?? "Your Payment was Successful!";
+
+				const successDescription = searchParams.get("successDescription") ?? "Your account is now confirmed.";
 
 				// clear tokens, redux user, cookies etc.
 				await performLogout(dispatch, navigate, {
