@@ -48,7 +48,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 // import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
-import { DeterministicStep5 } from "@/components/DeterministicStep5";
+import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
@@ -836,7 +836,7 @@ const AddAiAgentWorkFlow4Page = () => {
 				open={dialogStates?.deterministicStep3}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep5")}
+				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
 				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
@@ -850,11 +850,13 @@ const AddAiAgentWorkFlow4Page = () => {
 				currentStepIndex={2}
 			/>
 
-			<DeterministicStep5
+			<DeterministicStep4
 				customMutationFn={knowledgeFlowV2}
 				// open={true}
-				open={dialogStates?.deterministicStep5}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				// open={dialogStates?.deterministicStep5}
+				open={dialogStates?.deterministicStep4}
+				// onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
@@ -862,7 +864,8 @@ const AddAiAgentWorkFlow4Page = () => {
 				currentStepIndex={3}
 				onNextStep={async () => {
 					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-					setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+					// setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+					setDialogStates((d) => ({ ...d, deterministicStep4: false }));
 					const refetched = await getAllNodes().unwrap();
 					showSuccessMessage();
 					const node1 = refetched?.find((n) => n.nodeOrder == 1);
