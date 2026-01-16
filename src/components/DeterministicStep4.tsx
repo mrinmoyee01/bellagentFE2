@@ -958,9 +958,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 						)}
 
 						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => {
-							const hasMsg2 = !!turn.msg_2;
-							const hasMsg3 = !!turn.msg_3;
 							const isLastItem = index === visibleConversationItems.length - 1;
+							// Deduplicate msg_2: If we are showing the Upload UI for the last item,
+							// the Upload UI block (rendered below) handles msg_2. We hide it here.
+							const hasMsg2 = !!turn.msg_2 && !(isLastItem && showUploadUI);
+							const hasMsg3 = !!turn.msg_3;
 
 							// Helper to render controller/fallback at the correct place
 							const renderExtras = (isLastMessageInTurn: boolean) => {
