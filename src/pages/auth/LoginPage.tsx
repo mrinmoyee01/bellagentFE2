@@ -205,8 +205,8 @@ const LoginPage = () => {
 								</button>
 								<h2>
 									{dynamicSuccessContent?.title
-										? `${dynamicSuccessContent.title} Welcome to Bellagent`
-										: "Welcome to Bellagent"}
+										? `${dynamicSuccessContent.title} Welcome to Bellagent.`
+										: "Welcome to Bellagent."}
 								</h2>
 								<p>
 									{dynamicSuccessContent?.description
