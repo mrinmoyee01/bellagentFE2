@@ -302,6 +302,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setShouldPollDocStatus(false);
 	}, [documentStatusError]);
 
+	// Removed auto-next useEffect to allow manual "Complete" action
+	/*
 	useEffect(() => {
 		if (continueChat === 1 && (!previousData || previousData.continue_chat === 0)) {
 			if (!completionTriggeredRef.current) {
@@ -310,6 +312,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			}
 		}
 	}, [continueChat, finalResult, onNextStep, previousData]);
+	*/
 
 	const fetchInitialMessage = async () => {
 		setIsInitialLoading(true);
@@ -496,7 +499,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 	const buildPayloadMessages = (turns: KnowledgeTurn[]): KnowledgeFlowMessage[] =>
 		turns.map((turn) => ({
-			system_msg: turn.system_msg ?? "",
+			system_msg: combineMessages(turn.raw_system_msg || turn.system_msg, turn.msg_2, turn.msg_3),
 			user_msg: turn.user_msg ?? "",
 		}));
 
@@ -778,7 +781,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					return (
 						<div
 							key={file.id}
-							className="message-box border !border-gray-300 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+							className="message-box border !border-gray-400 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
 						>
 							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 								<div className="flex flex-col gap-1 w-full">
@@ -827,11 +830,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										className="icon-btn absolute -top-1 -right-1"
 										aria-label="Remove file"
 									>
-										<img
-											src="/images/icons/delete-icon-3.svg"
-											alt=""
-											className="default dark:!brightness-0 dark:!invert dark:opacity-70"
-										/>
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
 									</button>
 								)}
 							</div>
@@ -903,7 +902,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		.map((turn, index) => ({ turn, index }))
 		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
 	const canSend = !isLoading && !uploading && continueChat === 0;
-	const viewMode = continueChat === 1;
 
 	return (
 		<Dialog
@@ -1133,7 +1131,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</p>
 											)}
 											{/* UPLOAD */}
-											{renderUploads()}
 
 											<label
 												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
@@ -1166,6 +1163,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											</label>
 
 											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
+
+											{renderUploads()}
 
 											<div className="flex flex-wrap gap-3 items-center mt-4">
 												<button
@@ -1206,7 +1205,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<span className="step-success">
 								Setup completed. Final responses captured for your agent’s knowledge flow.
 							</span>
-							<button type="button" className="site-btn" onClick={onNextStep} disabled={viewMode}>
+							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
 								Complete Instruct Agent Setup
 							</button>
 						</div>
@@ -1249,25 +1248,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isLoading}>
 						Back
 					</button>
-
-					<div className="flex flex-wrap gap-3">
-						<button
-							type="button"
-							className="site-btn"
-							onClick={() => {
-								if (viewMode) {
-									onClose();
-								} else {
-									if (onNextStep) {
-										onNextStep();
-									}
-								}
-							}}
-							disabled={continueChat === 0}
-						>
-							{viewMode ? "Close" : "Complete Instruct Agent Setup"}
-						</button>
-					</div>
 				</div>
 			</DialogContent>
 		</Dialog>
