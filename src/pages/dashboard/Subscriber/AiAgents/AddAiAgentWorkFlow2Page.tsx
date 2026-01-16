@@ -42,8 +42,8 @@ import AgentStyleModal from "@/components/AgentStyleModal";
 // import InstructAgentForAgenticConversation from "@/components/InstructAgentForAgenticConversation";
 import DeterministicStep2 from "@/components/DeterministicStep2";
 import DeterministicStep3, { type QualificationFactor } from "@/components/DeterministicStep3";
+import { DeterministicStep4_Backup } from "@/components/DeterministicStep4_Backup";
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
-import { DeterministicStep5 } from "@/components/DeterministicStep5";
 import CustomizeEmailModal from "@/components/CustomizeEmailModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
@@ -1058,7 +1058,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				subIndustry={qualificationContext.subIndustry}
 				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
 			/>
-			<DeterministicStep4
+			<DeterministicStep4_Backup
 				open={dialogStates?.deterministicStep4}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep5")}
@@ -1067,7 +1067,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 				factors={qualificationContext.factors}
 			/>
 
-			<DeterministicStep5
+			<DeterministicStep4
 				open={dialogStates?.deterministicStep5}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 				industry={qualificationContext.industry}
