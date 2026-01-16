@@ -21,9 +21,9 @@ export const envConfig = {
 	ENVIRONMENT,
 };
 
-export const IS_PRODUCTION = ENVIRONMENT === "production";
-export const IS_DEVELOPMENT = ENVIRONMENT === "development";
-export const IS_LOCAL = !IS_PRODUCTION && !IS_DEVELOPMENT;
+export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
+export const IS_STAGING = envConfig.ENVIRONMENT === "staging";
+export const IS_DEVELOPMENT = envConfig.ENVIRONMENT === "dev";
 
 // Join helper to avoid double slashes when building endpoints
 export function apiUrl(path: string): string {
