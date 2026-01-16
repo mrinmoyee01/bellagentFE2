@@ -1206,12 +1206,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<span className="step-success">
 								Setup completed. Final responses captured for your agent’s knowledge flow.
 							</span>
-							<button
-								type="button"
-								className="site-btn"
-								onClick={() => onNextStep?.(finalResult)}
-								disabled={viewMode}
-							>
+							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
 								Complete Instruct Agent Setup
 							</button>
 						</div>
