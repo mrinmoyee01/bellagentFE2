@@ -496,7 +496,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 	const buildPayloadMessages = (turns: KnowledgeTurn[]): KnowledgeFlowMessage[] =>
 		turns.map((turn) => ({
-			system_msg: turn.system_msg ?? "",
+			system_msg: combineMessages(turn.raw_system_msg || turn.system_msg, turn.msg_2, turn.msg_3),
 			user_msg: turn.user_msg ?? "",
 		}));
 
