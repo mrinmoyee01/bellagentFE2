@@ -955,26 +955,23 @@ export default function DeterministicStep3({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-4 pb-4" ref={chatContainerRef}>
-							{isInitialLoading && (
-								<div className="flex justify-center py-8">
-									<CircularProgress size={32} />
-								</div>
-							)}
+					<div className="ai-chat-container" ref={chatContainerRef}>
+						{isInitialLoading && (
+							<div className="flex justify-center py-8">
+								<CircularProgress size={32} />
+							</div>
+						)}
 
-							{!isInitialLoading &&
-								timeline.map((entry, key) => {
-									if (entry.type === "message") return renderMessage(entry);
-									if (entry.type === "factors") return renderFactorsTable();
-									if (entry.type === "comparison")
-										return renderComparisonTables(entry.side ?? "ai", key);
-									if (entry.type === "choices") return renderChoices(key);
-									return null;
-								})}
-							<div ref={messagesEndRef} />
-						</div>
+						{!isInitialLoading &&
+							timeline.map((entry, key) => {
+								if (entry.type === "message") return renderMessage(entry);
+								if (entry.type === "factors") return renderFactorsTable();
+								if (entry.type === "comparison") return renderComparisonTables(entry.side ?? "ai", key);
+								if (entry.type === "choices") return renderChoices(key);
+								return null;
+							})}
 					</div>
+					<div ref={messagesEndRef} />
 				</div>
 				{(canProceed || isView || !hideAdjustRegenerate) && (
 					<div className="flex flex-wrap justify-end gap-4 mt-4">

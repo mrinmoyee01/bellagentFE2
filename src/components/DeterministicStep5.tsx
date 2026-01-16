@@ -755,11 +755,11 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 					return (
 						<div
 							key={file.id}
-							className="message-box shadow-sm border !border-gray-200 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900"
+							className="message-box border !border-gray-300 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
 						>
 							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 								<div className="flex flex-col gap-1 w-full">
-									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
+									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-semibold !truncate">
 										{file.url ? (
 											<a
 												href={file.url}
@@ -773,7 +773,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 											file.name
 										)}
 									</span>
-									<span className="flex flex-wrap items-center gap-x-1.75 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
+									<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-[14px] text-gray-600 dark:text-gray-300">
 										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
 											{formatFileSize(file.size)} of {formatFileSize(file.size)}
 										</span>
@@ -812,14 +812,14 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 									</button>
 								)}
 							</div>
-							<div className="w-full mt-1.5 relative pr-14 pt-1.5">
-								<div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+							<div className="w-full mt-0.75 relative pr-10 pt-1.5">
+								<div className="w-full h-1.25 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
 									<div
 										className={`${progressColor} h-full rounded-full transition-all duration-300`}
 										style={{ width: `${progress}%` }}
 									/>
 								</div>
-								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 font-sm leading-[20px] font-medium text-right">
+								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 text-[12px] leading-[14px] font-semibold text-right">
 									{`${progress}%`}
 								</span>
 							</div>
@@ -923,7 +923,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 				</div>
 
 				<div className="n-border-box">
-					<div className="ai-chat-container space-y-4">
+					<div className="ai-chat-container">
 						{isInitialLoading && (
 							<div className="flex justify-center py-4">
 								<CircularProgress size={24} />
@@ -1124,7 +1124,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 											{renderUploads()}
 
 											<label
-												className="upload-box v2 mt-2 first:mt-0 cursor-pointer"
+												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
 												onDragOver={handleDragOver}
 												onDrop={handleDrop}
 											>
@@ -1158,7 +1158,7 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 											<div className="flex flex-wrap gap-3 items-center mt-4">
 												<button
 													type="button"
-													className="site-btn border-btn sm gray"
+													className="site-btn sm w-full"
 													onClick={handleUploadAndSend}
 													disabled={
 														isLoading || uploading || !uploads.length || continueChat === 1
@@ -1172,9 +1172,8 @@ export const DeterministicStep5: React.FC<DeterministConversationModalProps> = (
 								</div>
 							</>
 						)}
-
-						<div className="m-0" ref={messagesEndRef} />
 					</div>
+					<div className="m-0" ref={messagesEndRef} />
 
 					{/* Fallback questions now rendered inside conversation loop */}
 
