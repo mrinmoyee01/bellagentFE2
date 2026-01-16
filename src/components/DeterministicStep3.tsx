@@ -999,8 +999,8 @@ export default function DeterministicStep3({
 									if (entry.type === "choices") return renderChoices(key);
 									return null;
 								})}
-							<div ref={messagesEndRef} />
 						</div>
+						<div ref={messagesEndRef} />
 					</div>
 				</div>
 				{(canProceed || isView || !hideAdjustRegenerate) && (
