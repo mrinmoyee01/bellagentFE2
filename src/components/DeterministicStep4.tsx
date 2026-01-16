@@ -902,7 +902,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		.map((turn, index) => ({ turn, index }))
 		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
 	const canSend = !isLoading && !uploading && continueChat === 0;
-	const viewMode = continueChat === 1;
 
 	return (
 		<Dialog
@@ -1249,25 +1248,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isLoading}>
 						Back
 					</button>
-
-					<div className="flex flex-wrap gap-3">
-						<button
-							type="button"
-							className="site-btn"
-							onClick={() => {
-								if (viewMode) {
-									onClose();
-								} else {
-									if (onNextStep) {
-										onNextStep(finalResult);
-									}
-								}
-							}}
-							disabled={continueChat === 0}
-						>
-							{viewMode ? "Close" : "Complete Instruct Agent Setup"}
-						</button>
-					</div>
 				</div>
 			</DialogContent>
 		</Dialog>
