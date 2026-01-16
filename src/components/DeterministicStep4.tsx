@@ -827,11 +827,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										className="icon-btn absolute -top-1 -right-1"
 										aria-label="Remove file"
 									>
-										<img
-											src="/images/icons/delete-icon-3.svg"
-											alt=""
-											className="default dark:!brightness-0 dark:!invert dark:opacity-70"
-										/>
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
 									</button>
 								)}
 							</div>
