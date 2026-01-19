@@ -1,14 +1,5 @@
 // src/components/ProfilepilotStep3.tsx
-import {
-	Avatar,
-	CircularProgress,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	MenuItem,
-	TextField,
-} from "@mui/material";
+import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -1013,7 +1004,7 @@ export default function ProfilepilotStep3({
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 
@@ -1031,11 +1022,33 @@ export default function ProfilepilotStep3({
 								</div>
 								<div className="message-box ai w-full">
 									{isInitialLoading && (
-										<div className="message-box ai w-full">
-											<div className="flex justify-center py-8">
-												<CircularProgress size={32} />
+										<>
+											<p>
+												Next, we’ll generate qualification factors so that precise scores are
+												generated for individual leads using your ideal customer profile as a
+												baseline.
+											</p>
+											<div className="flex items-start mt-4">
+												<span className="inline-flex justify-center items-center w-13.5">
+													<span className="w-[29px] h-[22px] relative">
+														<img
+															src="/images/icons/logo-part-left.svg"
+															alt="Bellagent"
+															className="w-full h-full absolute top-0 left-0 z-0 animate-loop-opacity"
+														/>
+														<img
+															src="/images/icons/logo-part-right.svg"
+															alt="Bellagent"
+															className="w-full h-full absolute top-0 left-0 z-1 animate-loop-opacity2"
+														/>
+													</span>
+												</span>
+												<span className="text-brand-700 dark:text-[var(--brand-500)] text-xs leading-[16px] italic">
+													Analyzing your responses to generate qualification factors unique to
+													your business…
+												</span>
 											</div>
-										</div>
+										</>
 									)}
 									<div ref={chatContainerRef}>
 										{!isInitialLoading &&

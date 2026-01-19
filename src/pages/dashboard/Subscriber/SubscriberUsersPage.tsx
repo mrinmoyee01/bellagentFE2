@@ -176,7 +176,7 @@ const SubscriberUsersPage: React.FC = () => {
 								<TableRow>
 									<TableCell colSpan={6} className="!align-middle">
 										<div className="flex items-center justify-center py-10 text-muted-foreground">
-											No team members added yet.
+											No member accounts are live.
 										</div>
 									</TableCell>
 								</TableRow>

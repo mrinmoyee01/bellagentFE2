@@ -8,5 +8,5 @@ const xor = (d: string) =>
 		.map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ k.charCodeAt(i % k.length)))
 		.join("");
 
-export const encrypt = (d: string) => btoa(xor(d));
-export const decrypt = (d: string) => xor(atob(d));
+export const encrypt = (d: string) => btoa(xor(encodeURIComponent(d)));
+export const decrypt = (d: string) => decodeURIComponent(xor(atob(d)));
