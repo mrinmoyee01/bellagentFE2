@@ -570,42 +570,45 @@ export default function DeterministicStep1({
 								</div>
 							) : (
 								<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-									<TextField
-										placeholder="Type your answer..."
-										value={userInput}
-										onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" && !e.shiftKey) {
-												e.preventDefault();
-												void submitConversation();
-											}
-										}}
-										disabled={isSubmitting || !hasPendingPrompt}
-										fullWidth
-										multiline
-										minRows={3}
-										size="small"
-										className="[&>.MuiInputBase-root]:!pb-13.5"
-									/>
+									<div className="w-full relative">
+										<TextField
+											placeholder="Type your answer..."
+											value={userInput}
+											onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" && !e.shiftKey) {
+													e.preventDefault();
+													void submitConversation();
+												}
+											}}
+											disabled={isSubmitting || !hasPendingPrompt}
+											fullWidth
+											multiline
+											minRows={3}
+											size="small"
+											className="[&>.MuiInputBase-root]:!pb-13.5"
+										/>
+										<button
+											type="submit"
+											disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+											className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+												isSubmitting || !userInput.trim() || !hasPendingPrompt
+													? "opacity-60 cursor-not-allowed"
+													: ""
+											}`}
+										>
+											{isSubmitting && (
+												<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+											)}
+											<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+										</button>
+									</div>
+
 									{errorText && (
-										<p className="text-red-500 text-sm mt-2" role="alert">
+										<p className="text-red-500 text-[12px] mt-2 text-left" role="alert">
 											{errorText}
 										</p>
 									)}
-									<button
-										type="submit"
-										disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-										className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-											isSubmitting || !userInput.trim() || !hasPendingPrompt
-												? "opacity-60 cursor-not-allowed"
-												: ""
-										}`}
-									>
-										{isSubmitting && (
-											<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-										)}
-										<span>{isSubmitting ? "Loading..." : "Continue"}</span>
-									</button>
 								</form>
 							)}
 						</>
