@@ -45,7 +45,14 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 	// Filter permissions based on current user's role
 	const roleFilteredPermissions = useMemo(() => {
-		return availablePermissions;
+		const EXCLUDED_PERMISSION_SLUGS = [
+			"manage-subscriber-roles",
+			"view-subscriber-roles",
+			"view-roles",
+			"manage-roles",
+		];
+
+		return availablePermissions.filter((p) => !EXCLUDED_PERMISSION_SLUGS.includes(p.slug));
 	}, [availablePermissions, user?.roleWithPermission?.slug]);
 
 	// Filter the role-filtered permission list down to only what the current user can grant
