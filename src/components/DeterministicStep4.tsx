@@ -1,712 +1,907 @@
-// import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, CircularProgress, Dialog, DialogContent, DialogTitle, TextField } from "@mui/material";
-import { zodResolver } from "@hookform/resolvers/zod";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { z } from "zod";
 
-import type { QualificationFactor } from "./DeterministicStep3";
-import { useQuestionsFlowMutation } from "@/store/api/aiApisViaBackend";
+import {
+	useCheckDocumentStatusQuery,
+	useKnowledgeFlowMutation,
+	useProcessAgentDocumentsMutation,
+	type KnowledgeFlowMessage,
+} from "@/store/api/aiApisViaBackend";
+import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+import WorkflowStepper from "./WorkflowStepper";
 
-type OutputStepProps = {
+type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
-	onNext: () => void;
+	onNextStep?: (finalResult?: any) => void;
+	onBack?: () => void;
 	onSaveForLater?: () => void;
 	industry?: string;
 	subIndustry?: string;
-	factors?: QualificationFactor[];
 	previousData?: {
-		data: {
-			index: number;
-			industry: string;
-			sub_industry: string;
-			action_type: "next" | "finalize";
-			factors: QualificationFactor[];
-			all_questions: QuestionGroup[];
-			current_question_group: QuestionGroup;
-		};
 		final_result: {
-			all_questions: QuestionGroup[];
+			pdf_urls: string[];
+			meeting_link: string;
+			website_urls: string[];
+			qualified_msg: string;
+			controller_mode: string;
+			unqualified_msg: string;
+			fallback_questions: FallbackQuestion[];
 		};
 		continue_chat: number;
-		converstation: { system_msg?: string; user_msg?: string }[];
+		converstation: (
+			| {
+					user_msg: string;
+					system_msg: string;
+			  }
+			| {
+					system_msg: string;
+					user_msg?: undefined;
+			  }
+		)[];
 	};
+	customMutationFn?: any;
+	stepLabels?: string[];
+	currentStepIndex?: number;
 };
 
-type QuestionGroup = {
-	factor: string;
-	primary_questions: string[];
-	follow_up_questions: string[];
+type FallbackQuestion = { id: number; label: string; question: string };
+
+type KnowledgeTurn = KnowledgeFlowMessage & {
+	raw_system_msg?: string;
+	msg_2?: string | null;
+	msg_3?: string | null;
+	fallback_questions_data?: FallbackQuestion[];
 };
 
-type AiQuestionFlowResponse = {
-	msg?: string;
-	current_question_group?: QuestionGroup | null;
-	all_questions?: QuestionGroup[];
-	index?: number;
-	continue_chat?: 0 | 1;
-	final_result?: { all_questions?: QuestionGroup[] };
+type UploadItem = {
+	id: string;
+	file: File;
+	name: string;
+	size: number;
+	uploadStatus: "pending" | "uploading" | "uploaded" | "error";
+	processingStatus: "idle" | "processing" | "processed" | "failed";
+	progress: number;
+	url?: string;
+	error?: string;
+	processingError?: string;
 };
 
-type QuestionsFlowPayload = {
-	agent_id: string;
-	flow_nodes_catalog: string;
-	industry: string;
-	sub_industry: string;
-	factors: QualificationFactor[];
-	current_question_group: QuestionGroup | null;
-	all_questions: QuestionGroup[];
-	index: number;
-	action_type: "next" | "finalize";
-};
-
-type AllQuestionsFormValues = {
-	questionSets: QuestionGroup[];
-};
-
+const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-const STEP_LABELS = ["1. Industry", "2. Customer", "3. Qualifications", "4. Questions", "5. Knowledge"];
-const CURRENT_STEP_INDEX = 3;
+const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILES = 5;
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
 
-type ChatItem = { role: "ai"; content: string } | { role: "user"; group: QuestionGroup };
-
-const defaultGroup: QuestionGroup = {
-	factor: "",
-	primary_questions: [""],
-	follow_up_questions: [""],
+const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
+const formatFileSize = (bytes: number) => {
+	if (!bytes) return "0 KB";
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
+const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: string | null) =>
+	[msg?.trim(), msg2?.trim(), msg3?.trim()].filter(Boolean).join("\n\n");
 
-const baseQuestionSchema = z.object({
-	factor: z.string().trim().min(1, "Factor is required"),
-	primary_questions: z
-		.array(z.string().trim().min(1, "Primary question is required"))
-		.min(1, "Add at least one primary question"),
-	follow_up_questions: z
-		.array(z.string().trim().min(1, "Follow-up question is required"))
-		.min(1, "Add at least one follow-up question"),
-});
+const MessageShell = ({ children }: { children: React.ReactNode }) => (
+	<div className="chat-list justify-start pl-14">
+		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
+		<div className="message-area max-w-[760px] w-full">
+			<div className="message-top">
+				<span className="nm">Bellagent</span>
+			</div>
+			<div className="message-box ai">{children}</div>
+		</div>
+	</div>
+);
 
-const singleSchema = baseQuestionSchema;
-const allQuestionsSchema = z.object({
-	questionSets: z.array(baseQuestionSchema),
-});
+const UserMessage = ({ text }: { text: string }) => (
+	<div className="chat-list justify-end">
+		<div className="message-area max-w-[620px] w-full ml-auto">
+			<div className="message-top">
+				<span className="nm">You</span>
+			</div>
+			<div className="message-box">
+				<ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+			</div>
+		</div>
+	</div>
+);
 
-const cleanGroup = (group?: QuestionGroup | null): QuestionGroup => ({
-	factor: group?.factor?.trim() || "",
-	primary_questions:
-		group?.primary_questions?.length && group.primary_questions.some((q) => q?.trim())
-			? group.primary_questions.map((q) => q || "")
-			: [""],
-	follow_up_questions:
-		group?.follow_up_questions?.length && group.follow_up_questions.some((q) => q?.trim())
-			? group.follow_up_questions.map((q) => q || "")
-			: [""],
-});
-
-const normalizeQuestions = (list?: QuestionGroup[] | null) =>
-	Array.isArray(list) && list.length
-		? list.map((item) => cleanGroup(item)).filter((item) => item.factor || item.primary_questions.some((q) => q))
-		: [];
-
-// const MessageShell = ({ children }: { children: React.ReactNode }) => <>{children}</>;
-
-// const InputLabel = ({ text }: { text: string }) => <p className="text-sm font-semibold text-gray-800">{text}</p>;
-
-export const DeterministicStep4: React.FC<OutputStepProps> = ({
+export const DeterministicStep4: React.FC<DeterministConversationModalProps> = ({
 	open,
 	onClose,
-	onNext,
+	onNextStep,
+	onBack,
 	industry,
 	subIndustry,
-	factors = [],
 	previousData,
-}) => {
+	customMutationFn,
+	stepLabels = DEFAULT_STEP_LABELS,
+	currentStepIndex = 3,
+}: DeterministConversationModalProps & { customMutationFn?: any }) => {
+	// Changed function body start to match existing arrow function or function declaration
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
 	const resolvedIndustry = industry || "";
 	const resolvedSubIndustry = subIndustry || "";
-	const resolvedFactors = factors || [];
-	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry || resolvedFactors.length === 0;
+	const missingContext = !agentId || !resolvedIndustry || !resolvedSubIndustry;
 
-	const [questionsFlow] = useQuestionsFlowMutation();
-
-	const [aiMessage, setAiMessage] = useState("");
-	const [allQuestions, setAllQuestions] = useState<QuestionGroup[]>([]);
-	const [currentIndex, setCurrentIndex] = useState(0);
-	const [continueChat, setContinueChat] = useState<0 | 1>(0);
-	const [isReviewMode, setIsReviewMode] = useState(false);
+	const [conversation, setConversation] = useState<KnowledgeTurn[]>([]);
+	const conversationRef = useRef<KnowledgeTurn[]>([]); // Ref to track latest conversation state
+	const [userInput, setUserInput] = useState("");
+	const [isLoading, setIsLoading] = useState(false);
 	const [isInitialLoading, setIsInitialLoading] = useState(false);
-	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [lastSystemContext, setLastSystemContext] = useState("");
+	const [showUploadUI, setShowUploadUI] = useState(false);
+	const [showControllerUI, setShowControllerUI] = useState(false);
+	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
+	const fallbackCacheRef = useRef<FallbackQuestion[]>([]);
+	const [fallbackLocked, setFallbackLocked] = useState(false);
+	const [continueChat, setContinueChat] = useState<0 | 1>(0);
+	const [finalResult, setFinalResult] = useState<any>(null);
+	const [errorText, setErrorText] = useState("");
 
-	const [chatHistory, setChatHistory] = useState<ChatItem[]>([]);
+	const [uploads, setUploads] = useState<UploadItem[]>([]);
+	const [uploadError, setUploadError] = useState("");
+	const [uploading, setUploading] = useState(false);
+	const [shouldPollDocStatus, setShouldPollDocStatus] = useState(false);
+	const [processingProgress, setProcessingProgress] = useState(0);
+	const fileInputRef = useRef<HTMLInputElement | null>(null);
+	const completionTriggeredRef = useRef(false);
 
-	console.log(chatHistory, "chatHistory");
-
-	const {
-		handleSubmit,
-		reset,
-		register,
-		formState: { errors },
-		setValue: setCurrentValue,
-		watch: watchCurrent,
-	} = useForm<QuestionGroup>({
-		resolver: zodResolver(singleSchema),
-		defaultValues: defaultGroup,
-		mode: "onBlur",
+	const [defaultMutation] = useKnowledgeFlowMutation();
+	const knowledgeFlow = customMutationFn || defaultMutation;
+	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
+	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
+	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
+		skip: !agentId || !open || !shouldPollDocStatus,
+		pollingInterval: 3500,
 	});
 
-	const {
-		handleSubmit: handleSubmitAll,
-		reset: resetAll,
-		register: registerAll,
-		setValue: setAllValue,
-		watch: watchAll,
-		formState: { errors: allErrors },
-	} = useForm<AllQuestionsFormValues>({
-		resolver: zodResolver(allQuestionsSchema),
-		defaultValues: { questionSets: [] },
-		mode: "onBlur",
-	});
+	// Keep ref in sync with state
+	useEffect(() => {
+		conversationRef.current = conversation;
+	}, [conversation]);
 
 	useEffect(() => {
 		if (open) {
-			setAiMessage("");
-			setAllQuestions([]);
-			setCurrentIndex(0);
+			setConversation([...INITIAL_MESSAGES]);
+			setUserInput("");
+			setIsLoading(false);
+			setIsInitialLoading(false);
+			setLastSystemContext("");
+			setShowUploadUI(false);
+			setShowControllerUI(false);
+			setFallbackQuestions([]);
+			fallbackCacheRef.current = [];
+			setFallbackLocked(false);
 			setContinueChat(0);
-			setIsReviewMode(false);
-			reset(defaultGroup);
-			resetAll({ questionSets: [] });
-			if (previousData && previousData.continue_chat) {
-				/* show view mode logic need to add here */
-				const data = previousData.data;
-				const finalResult = previousData.final_result;
+			setFinalResult(null);
+			setErrorText("");
+			setUploads([]);
+			setUploadError("");
+			setUploading(false);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			completionTriggeredRef.current = false;
 
-				const normalizedAll = normalizeQuestions(finalResult?.all_questions || data?.all_questions);
+			if (missingContext) {
+				toast.error("Missing setup details. Please complete the previous steps.");
+				return;
+			}
+			if (previousData && previousData.continue_chat === 1) {
+				const history: KnowledgeTurn[] = previousData.converstation.map((turn) => ({
+					system_msg: turn.system_msg ?? "",
+					user_msg: turn.user_msg ?? "",
+				}));
 
-				setAiMessage("Here are your finalized qualification questions.");
-				setAllQuestions(normalizedAll);
-				setCurrentIndex(data?.index ?? 0);
+				setConversation(history);
+
+				if (Array.isArray(previousData.final_result?.fallback_questions)) {
+					setFallbackQuestions(previousData.final_result.fallback_questions);
+					fallbackCacheRef.current = previousData.final_result.fallback_questions;
+					setFallbackLocked(true);
+				}
+
+				setFinalResult(previousData.final_result ?? null);
 				setContinueChat(previousData.continue_chat === 1 ? 1 : 0);
-				setIsReviewMode(true);
+				console.log(previousData.final_result.pdf_urls);
+				if (previousData.final_result.pdf_urls.length) {
+					const mappedUploads: UploadItem[] = previousData.final_result.pdf_urls.map((url, index) => {
+						const name = decodeURIComponent(url.split("/").pop() || `file-${index}.pdf`);
 
-				resetAll({ questionSets: normalizedAll });
+						return {
+							id: url,
+							file: new File([], name),
+							name,
+							size: 0,
+							uploadStatus: "uploaded",
+							processingStatus: "processed",
+							progress: 100,
+							url,
+						};
+					});
+					console.log(mappedUploads);
+					setUploads(mappedUploads);
+					setShowUploadUI(false);
+				}
+				// setUploads([]);
+				// setShowUploadUI(true);
+				setIsLoading(false);
+				setIsInitialLoading(false);
+
+				setUserInput("");
 			} else {
-				/* create mode */
-				void fetchInitialCase();
+				void fetchInitialMessage();
 			}
 		}
 	}, [open, previousData]);
 
-	const messageStartRef = useRef<HTMLDivElement>(null);
+	const messagesEndRef = useRef<HTMLDivElement>(null);
+
+	const scrollToBottom = () => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	};
 
 	useEffect(() => {
-		if (open && (aiMessage || currentIndex >= 0)) {
-			// Small timeout to allow render
-			setTimeout(() => {
-				messageStartRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-			}, 100);
+		scrollToBottom();
+	}, [conversation, uploads, errorText, isInitialLoading]);
+
+	useEffect(() => {
+		if (!documentStatus || !shouldPollDocStatus) return;
+		const normalizedStatus = (documentStatus.status || "").toLowerCase();
+		const progressValue =
+			typeof documentStatus.progress === "number"
+				? Math.min(100, Math.max(0, Math.round(documentStatus.progress)))
+				: undefined;
+
+		if (normalizedStatus === "completed" || normalizedStatus === "partially_completed") {
+			setProcessingProgress(100);
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processed", processingError: undefined }))
+			);
+			setShouldPollDocStatus(false);
+		} else if (normalizedStatus === "failed" || normalizedStatus === "error") {
+			const message =
+				documentStatus.error ||
+				documentStatus.message ||
+				"Document processing failed. Please contact support with this incident.";
+			setUploadError(message);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+			setShouldPollDocStatus(false);
+		} else {
+			setProcessingProgress(progressValue ?? 10);
+			setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "processing" })));
 		}
-	}, [aiMessage, currentIndex, open, isReviewMode]);
+	}, [documentStatus, shouldPollDocStatus]);
 
-	const ensureContextReady = () => {
-		if (missingContext) {
-			toast.error("Missing setup details. Please complete the previous steps.");
-			return false;
+	useEffect(() => {
+		if (!documentStatusError) return;
+		const message =
+			(documentStatusError as any)?.message ||
+			(documentStatusError as any)?.data?.message ||
+			"Unable to check document status.";
+		setUploadError(message);
+		setUploads((prev) => prev.map((u) => ({ ...u, processingStatus: "failed", processingError: message })));
+		setShouldPollDocStatus(false);
+	}, [documentStatusError]);
+
+	// Removed auto-next useEffect to allow manual "Complete" action
+	/*
+	useEffect(() => {
+		if (continueChat === 1 && (!previousData || previousData.continue_chat === 0)) {
+			if (!completionTriggeredRef.current) {
+				completionTriggeredRef.current = true;
+				onNextStep?.(finalResult);
+			}
 		}
-		return true;
-	};
+	}, [continueChat, finalResult, onNextStep, previousData]);
+	*/
 
-	const primaryQuestions = watchCurrent("primary_questions") || [];
-	const followUpQuestions = watchCurrent("follow_up_questions") || [];
-
-	const addPrimary = () => setCurrentValue("primary_questions", [...primaryQuestions, ""]);
-	const removePrimary = (index: number) => {
-		const updated = [...primaryQuestions];
-		updated.splice(index, 1);
-		setCurrentValue("primary_questions", updated.length ? updated : [""]);
-	};
-
-	const addFollowUp = () => setCurrentValue("follow_up_questions", [...followUpQuestions, ""]);
-	const removeFollowUp = (index: number) => {
-		const updated = [...followUpQuestions];
-		updated.splice(index, 1);
-		setCurrentValue("follow_up_questions", updated.length ? updated : [""]);
-	};
-
-	const buildPayload = (params: {
-		current_question_group: QuestionGroup | null;
-		all_questions: QuestionGroup[];
-		index: number;
-		action_type: "next" | "finalize";
-	}): QuestionsFlowPayload => ({
-		agent_id: agentId,
-		flow_nodes_catalog: FLOW_CATALOG_KEY,
-		industry: resolvedIndustry,
-		sub_industry: resolvedSubIndustry,
-		factors: resolvedFactors,
-		current_question_group: params.current_question_group,
-		all_questions: params.all_questions,
-		index: params.index,
-		action_type: params.action_type,
-	});
-
-	const applyResponse = (res: any) => {
-		const data = res?.data || res;
-		const aiResponse: AiQuestionFlowResponse | undefined = data?.aiResponse || data;
-		if (!aiResponse) {
-			toast.error("No response received. Please try again.");
-			return;
-		}
-
-		const normalizedGroup = aiResponse.current_question_group
-			? cleanGroup(aiResponse.current_question_group)
-			: null;
-		const normalizedAll = normalizeQuestions(aiResponse.all_questions);
-		if (normalizedGroup) {
-			setChatHistory((prev) => [...prev, { role: "ai", content: aiResponse.msg ?? "" }]);
-		}
-		setAiMessage(aiResponse.msg || "");
-		setAllQuestions(normalizedAll);
-		const continueValue = (data?.continue_chat ?? aiResponse.continue_chat) as 0 | 1 | undefined;
-		setContinueChat(continueValue === 1 ? 1 : 0);
-		setCurrentIndex(typeof aiResponse.index === "number" ? aiResponse.index : currentIndex);
-
-		if (normalizedGroup) {
-			reset(normalizedGroup);
-			setIsReviewMode(false);
-		} else if (normalizedAll.length > 0) {
-			resetAll({ questionSets: normalizedAll });
-			setIsReviewMode(true);
-		}
-	};
-
-	const fetchInitialCase = async () => {
+	const fetchInitialMessage = async () => {
 		setIsInitialLoading(true);
+		setErrorText("");
 		try {
-			if (!ensureContextReady()) return;
-			const payload = buildPayload({
-				current_question_group: defaultGroup,
-				all_questions: [],
-				index: 0,
-				action_type: "next",
-			});
-			const res = await questionsFlow(payload as any).unwrap();
-			applyResponse(res);
-		} catch (err: any) {
-			toast.error(err?.message || err?.data?.message || "Unable to start question flow.");
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: INITIAL_MESSAGES,
+				fallback_questions: [],
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, INITIAL_MESSAGES);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
 		} finally {
 			setIsInitialLoading(false);
 		}
 	};
 
-	const submitCurrentGroup = handleSubmit(async (values) => {
-		console.log(values, "values");
-		if (!ensureContextReady()) return;
-		setIsSubmitting(true);
-		try {
-			let newHistory = {
-				role: "user",
-				group: cleanGroup(values),
-			} as ChatItem;
-			setChatHistory((prev) => [...prev, newHistory]);
+	const applyResponse = (res: any, fallbackConversation: KnowledgeTurn[]) => {
+		const data = res?.data ?? res ?? {};
+		const aiResponse = data?.aiResponse ?? data ?? {};
 
-			const payload = buildPayload({
-				current_question_group: cleanGroup(values),
-				all_questions: allQuestions,
-				index: currentIndex || 1,
-				action_type: "next",
-			});
-			const res = await questionsFlow(payload as any).unwrap();
-			applyResponse(res);
-		} catch (err: any) {
-			toast.error(err?.message || err?.data?.message || "Unable to save questions. Please try again.");
-		} finally {
-			setIsSubmitting(false);
+		const baseConversation: KnowledgeTurn[] = Array.isArray(data?.updated_converstation)
+			? (data.updated_converstation as KnowledgeFlowMessage[]).map((turn) => ({ ...turn }))
+			: fallbackConversation.map((turn) => ({ ...turn }));
+
+		// Use ref to check against current conversation state to avoid stale closure issues
+		const currentConversation = conversationRef.current;
+
+		const mergedFromPrevious = baseConversation.map((turn) => {
+			const match = currentConversation.find(
+				(prev) => (prev.raw_system_msg || prev.system_msg || "").trim() === (turn.system_msg || "").trim()
+			);
+			if (match?.msg_2 || match?.msg_3) {
+				// Prevent combining logic for display to avoid duplication
+				// const combinedPrev = combineMessages(match.raw_system_msg || match.system_msg, match.msg_2);
+				return {
+					...turn,
+					system_msg: match.system_msg || turn.system_msg,
+					raw_system_msg: match.raw_system_msg || turn.system_msg,
+					msg_2: match.msg_2,
+					msg_3: match.msg_3,
+					user_msg: turn.user_msg,
+					// Preserve fallback data from previous local state if exists
+					fallback_questions_data: match.fallback_questions_data,
+				};
+			}
+			// Also preserve if no msg_2 but fallback exists
+			if (match?.fallback_questions_data) {
+				return {
+					...turn,
+					fallback_questions_data: match.fallback_questions_data,
+				};
+			}
+			return turn;
+		});
+
+		// 1. Determine which questions to attach to THIS turn (Display Logic)
+		let questionsToDisplay: FallbackQuestion[] = [];
+		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+			questionsToDisplay = aiResponse.fallback_questions;
 		}
-	});
 
-	const submitAllQuestions = handleSubmitAll(async (values) => {
-		if (!ensureContextReady()) return;
-		setIsSubmitting(true);
-		try {
-			const sanitized = normalizeQuestions(values.questionSets);
-			const payload = buildPayload({
-				current_question_group: null,
-				all_questions: sanitized,
-				index: Math.max((currentIndex || 8) + 1, 9),
-				action_type: "finalize",
-			});
-			const res = await questionsFlow(payload as any).unwrap();
-			applyResponse(res);
-		} catch (err: any) {
-			toast.error(err?.message || err?.data?.message || "Unable to finalize questions.");
-		} finally {
-			setIsSubmitting(false);
+		// Fix: If the user has already saved the fallback questions, do NOT attach them to subsequent new messages.
+		const hasCompletedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasCompletedFallback) {
+			questionsToDisplay = [];
 		}
-	});
 
-	// const renderMessage = () => {
-	// 	if (!aiMessage) return null;
-	// 	return (
-	// 		<MessageShell>
-	// 			<ReactMarkdown remarkPlugins={[remarkGfm]}>{aiMessage}</ReactMarkdown>
-	// 		</MessageShell>
-	// 	);
-	// };
+		// 2. Update Cache (Payload Logic - keeps latest known set for submitting back)
+		// We use either the current response's questions OR the final result's questions.
+		// Note: We do NOT use the cache to populate 'questionsToDisplay' to avoid propagating old questions to new messages.
+		let questionsForCache = fallbackCacheRef.current;
+		if (questionsToDisplay.length > 0) {
+			questionsForCache = questionsToDisplay;
+		} else if (
+			Array.isArray(data?.final_result?.fallback_questions) &&
+			data.final_result.fallback_questions.length > 0
+		) {
+			questionsForCache = data.final_result.fallback_questions;
+		}
+		fallbackCacheRef.current = questionsForCache;
 
-	const renderCurrentGroupForm = () => (
-		<div className="chat-list justify-start pl-14" ref={messageStartRef}>
-			<Avatar
-				src="/images/bellagent-logo-icon2.svg"
-				sx={{ width: 40, height: 40 }}
-				className={`chat-avatar left-0`}
-			>
-				Bellagent
-			</Avatar>
-			<div className="message-area">
-				<div className="message-top">
-					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
-				</div>
-				<div className="message-box ai">
-					<form onSubmit={submitCurrentGroup} className="mt-6 first:mt-0">
-						<div className="mb-4">
-							<label htmlFor="" className="field-label">
-								Factor
-							</label>
-							<TextField
-								fullWidth
-								className="field"
-								placeholder="Enter factor"
-								{...register("factor")}
-								error={Boolean(errors.factor)}
-								helperText={errors.factor?.message}
-								disabled={isSubmitting}
-							/>
-						</div>
+		// Issue 2 Fix: Do not combine messages. Keep them separate.
+		// const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		const newMsg1 = aiResponse.msg;
+		const newMsg2 = aiResponse.msg_2;
+		const newMsg3 = aiResponse.msg_3;
+		const hasNewMessage = newMsg1 || newMsg2 || newMsg3;
 
-						<div className="mb-4">
-							<label htmlFor="" className="field-label">
-								Primary questions
-							</label>
-							<div className="space-y-4">
-								{primaryQuestions.map((_, index) => (
-									<div key={`primary-${index}`} className="flex items-start gap:0-5 sm:gap-1">
-										<textarea
-											className="field !h-[96px]"
-											rows={2}
-											placeholder="Add primary question"
-											{...register(`primary_questions.${index}` as const)}
-											disabled={isSubmitting}
-										/>
-										<button
-											type="button"
-											className="icon-btn sm"
-											onClick={() => removePrimary(index)}
-											disabled={isSubmitting}
-										>
-											<img
-												src="/images/icons/cross-icon-2.svg"
-												alt="Delete"
-												className="default"
-											/>
-										</button>
-									</div>
-								))}
-								{errors.primary_questions?.root?.message && (
-									<p className="text-sm text-red-500 dark:text">
-										{errors.primary_questions.root.message}
-									</p>
-								)}
-								{typeof errors.primary_questions?.message === "string" && (
-									<p className="text-sm text-red-500">{errors.primary_questions.message}</p>
-								)}
-								{Array.isArray(errors.primary_questions) &&
-									errors.primary_questions.map(
-										(err, idx) =>
-											err?.message && (
-												<p key={idx} className="text-sm text-red-500">
-													{err.message}
-												</p>
-											)
-									)}
-								<div className="flex flex-wrap justify-end">
-									<button
-										type="button"
-										className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-										onClick={addPrimary}
-										disabled={isSubmitting || viewMode}
-									>
-										Add question
-									</button>
-								</div>
-							</div>
-						</div>
+		if (hasNewMessage) {
+			if (mergedFromPrevious.length) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				const lastTurn = mergedFromPrevious[lastIdx];
+				// Check if we are updating the last turn or adding a new one
+				// We compare against the raw system message we just received
+				if ((lastTurn.raw_system_msg || lastTurn.system_msg || "").trim() === (newMsg1 || "").trim()) {
+					mergedFromPrevious[lastIdx] = {
+						...lastTurn,
+						system_msg: newMsg1 || lastTurn.system_msg,
+						raw_system_msg: newMsg1 || lastTurn.system_msg,
+						msg_2: newMsg2,
+						msg_3: newMsg3,
+						// If this response brought fallback questions, attach them here. Otherwise keep existing.
+						fallback_questions_data:
+							questionsToDisplay.length > 0 ? questionsToDisplay : lastTurn.fallback_questions_data,
+					};
+				} else {
+					mergedFromPrevious.push({
+						system_msg: newMsg1,
+						raw_system_msg: newMsg1,
+						msg_2: newMsg2,
+						msg_3: newMsg3,
+						fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
+					});
+				}
+			} else {
+				mergedFromPrevious.push({
+					system_msg: newMsg1,
+					raw_system_msg: newMsg1,
+					msg_2: newMsg2,
+					msg_3: newMsg3,
+					fallback_questions_data: questionsToDisplay.length > 0 ? questionsToDisplay : undefined,
+				});
+			}
+			// Use msg1 as the context for fallback logic if needed
+			setLastSystemContext(newMsg1 ? combineMessages(newMsg1, newMsg2, newMsg3) : "");
+		} else {
+			// If no new message but we have fallback questions (edge case), attach to last system message
+			if (questionsToDisplay.length > 0 && mergedFromPrevious.length > 0) {
+				const lastIdx = mergedFromPrevious.length - 1;
+				mergedFromPrevious[lastIdx] = {
+					...mergedFromPrevious[lastIdx],
+					fallback_questions_data: questionsToDisplay,
+				};
+			}
+		}
 
-						<div className="mb-4">
-							<label htmlFor="" className="field-label">
-								Follow-up questions
-							</label>
-							<div className="space-y-4">
-								{followUpQuestions.map((_, index) => (
-									<div key={`follow-up-${index}`} className="flex items-start gap-2">
-										<textarea
-											className="field !h-[96px]"
-											rows={2}
-											placeholder="Add follow-up question"
-											{...register(`follow_up_questions.${index}` as const)}
-											disabled={isSubmitting}
-										/>
-										<button
-											type="button"
-											className="icon-btn sm"
-											onClick={() => removeFollowUp(index)}
-											disabled={isSubmitting}
-										>
-											<img
-												src="/images/icons/cross-icon-2.svg"
-												alt="Delete"
-												className="default"
-											/>
-										</button>
-										{typeof errors.follow_up_questions?.message === "string" && (
-											<p className="text-sm text-red-500">{errors.follow_up_questions.message}</p>
+		setConversation(mergedFromPrevious);
+		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
+		setShowControllerUI(Boolean(aiResponse.show_controller_ui));
+		setFallbackQuestions(questionsForCache);
+		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
+		setContinueChat(continueValue);
+		setFinalResult(data?.final_result ?? aiResponse.final_result ?? null);
+
+		const hasSavedFallback = mergedFromPrevious.some(
+			(turn) => (turn.user_msg || "").trim().toLowerCase() === "save & continue"
+		);
+		if (hasSavedFallback || (questionsForCache.length > 0 && (continueValue === 1 || fallbackLocked))) {
+			setFallbackLocked(true);
+		}
+	};
+
+	const findLastSystemContext = (history: KnowledgeTurn[]) => {
+		if (lastSystemContext) return lastSystemContext;
+		for (let i = history.length - 1; i >= 0; i -= 1) {
+			if (history[i].system_msg) return history[i].system_msg ?? "";
+		}
+		return "";
+	};
+
+	const mergeUserResponse = (history: KnowledgeTurn[], response: string) => {
+		const updated = history.map((turn) => ({ ...turn }));
+		const latestSystem = findLastSystemContext(updated);
+
+		for (let i = updated.length - 1; i >= 0; i -= 1) {
+			const turn = updated[i];
+			if (turn.system_msg && (!turn.user_msg || turn.user_msg.trim() === "")) {
+				updated[i] = { ...turn, system_msg: turn.system_msg || latestSystem, user_msg: response };
+				return updated;
+			}
+		}
+
+		updated.push({ system_msg: latestSystem, user_msg: response });
+		return updated;
+	};
+
+	const buildPayloadMessages = (turns: KnowledgeTurn[]): KnowledgeFlowMessage[] =>
+		turns.map((turn) => ({
+			system_msg: combineMessages(turn.raw_system_msg || turn.system_msg, turn.msg_2, turn.msg_3),
+			user_msg: turn.user_msg ?? "",
+		}));
+
+	const sendConversation = async (reply: string, opts?: { includeFallback?: boolean }) => {
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return false;
+		}
+		if (isLoading || continueChat === 1 || uploading) return false;
+		const trimmed = reply.trim();
+		if (!trimmed) return false;
+
+		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		setIsLoading(true);
+		setErrorText("");
+		setUserInput("");
+
+		const mergedConversation = mergeUserResponse(conversation, trimmed);
+		setConversation(mergedConversation);
+
+		try {
+			let fallbackPayload: FallbackQuestion[] = [];
+			if (opts?.includeFallback) {
+				fallbackPayload = fallbackQuestions;
+				fallbackCacheRef.current = fallbackQuestions;
+			} else if (fallbackLocked && fallbackCacheRef.current.length > 0) {
+				fallbackPayload = fallbackCacheRef.current;
+			}
+
+			const payload = {
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+				industry: resolvedIndustry,
+				sub_industry: resolvedSubIndustry,
+				messages: buildPayloadMessages(mergedConversation),
+				fallback_questions: fallbackPayload,
+			};
+			const res = await knowledgeFlow(payload).unwrap();
+			applyResponse(res, mergedConversation);
+			if (opts?.includeFallback) {
+				setFallbackLocked(true);
+			}
+			return true;
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+			setConversation(previousConversation);
+			setUserInput(reply);
+		} finally {
+			setIsLoading(false);
+		}
+		return false;
+	};
+
+	const handleSubmit = (e: React.FormEvent) => {
+		e.preventDefault();
+		void sendConversation(userInput);
+	};
+
+	const validateFile = (file: File) => {
+		const ext = file.name.split(".").pop()?.toLowerCase();
+
+		// 1. Strict Extension Check
+		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
+			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
+		}
+
+		// 2. MIME Type Check (Block common non-document types like images)
+		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
+		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
+		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
+			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		}
+
+		// 3. Size Check
+		if (file.size > MAX_FILE_SIZE) {
+			return `${file.name} exceeds the 5MB size limit.`;
+		}
+
+		return null;
+	};
+
+	const processFiles = (list: File[]) => {
+		if (fileInputRef.current) fileInputRef.current.value = "";
+		if (!list.length) return;
+
+		const total = uploads.length + list.length;
+		if (total > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		for (const file of list) {
+			const validation = validateFile(file);
+			if (validation) {
+				setUploadError(validation);
+				return;
+			}
+		}
+
+		setUploadError("");
+		const newItems: UploadItem[] = list.map((file) => ({
+			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+			file,
+			name: file.name,
+			size: file.size,
+			uploadStatus: "pending",
+			processingStatus: "idle",
+			progress: 0,
+		}));
+		setUploads((prev) => [...prev, ...newItems]);
+	};
+
+	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+		if (continueChat === 1) return;
+		const list = event.target.files ? Array.from(event.target.files) : [];
+		processFiles(list);
+	};
+
+	const handleDragOver = (e: React.DragEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+	};
+
+	const handleDrop = (e: React.DragEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (continueChat === 1) return;
+		const list = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+		processFiles(list);
+	};
+
+	const removeUpload = (id: string) => {
+		if (uploading || isLoading) return;
+		setUploads((prev) => prev.filter((u) => u.id !== id));
+	};
+
+	const uploadPendingFiles = async (): Promise<string[]> => {
+		if (!uploads.length) return [];
+		setUploading(true);
+		const completed: string[] = [];
+
+		try {
+			for (const item of uploads) {
+				if (item.uploadStatus === "uploaded" && item.url) {
+					completed.push(item.url);
+					continue;
+				}
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id
+							? {
+									...u,
+									uploadStatus: "uploading",
+									progress: 20,
+									error: undefined,
+									processingError: undefined,
+								}
+							: u
+					)
+				);
+
+				const ext = item.file.name.split(".").pop() || "";
+				const filename = item.file.name.replace(/\.[^.]+$/, "");
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getPresignedUrl({
+					filename_frontend: filename,
+					extension: ext,
+				}).unwrap();
+
+				const uploadRes = await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": item.file.type || "application/octet-stream" },
+					body: item.file,
+				});
+
+				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
+
+				setUploads((prev) =>
+					prev.map((u) =>
+						u.id === item.id ? { ...u, uploadStatus: "uploaded", progress: 100, url: publicUrl } : u
+					)
+				);
+
+				completed.push(publicUrl);
+			}
+
+			return Array.from(new Set(completed));
+		} catch (err: any) {
+			const message = err?.message || "Unable to upload files. Please try again.";
+			setUploadError(message);
+			setUploads((prev) =>
+				prev.map((u) =>
+					u.uploadStatus !== "uploaded"
+						? { ...u, uploadStatus: "error", progress: 0, error: message, processingError: message }
+						: u
+				)
+			);
+			throw err;
+		} finally {
+			setUploading(false);
+		}
+	};
+
+	const handleUploadAndSend = async () => {
+		if (continueChat === 1) return;
+		if (missingContext) {
+			toast.error("Missing setup details. Please complete the previous steps.");
+			return;
+		}
+		if (!uploads.length) {
+			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
+			return;
+		}
+		if (!agentId) {
+			setUploadError("Agent id missing in URL.");
+			return;
+		}
+
+		try {
+			setUploadError("");
+			setProcessingProgress(0);
+
+			const documents = await uploadPendingFiles();
+			if (!documents.length) {
+				throw new Error("No files uploaded. Please try again.");
+			}
+
+			await processAgentDocuments({
+				agentId,
+				documents,
+			}).unwrap();
+
+			setUploads((prev) =>
+				prev.map((u) => ({ ...u, processingStatus: "processing", processingError: undefined }))
+			);
+			setShouldPollDocStatus(true);
+
+			const joinedLinks = documents.join(", ");
+			await sendConversation(joinedLinks);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		}
+	};
+
+	const renderUploads = () => {
+		if (!uploads.length) return null;
+		const processingLabel =
+			processingProgress > 0
+				? `Processing… ${processingProgress}%${
+						typeof documentStatus?.completed === "number" &&
+						typeof documentStatus?.total_documents === "number"
+							? ` (${documentStatus.completed}/${documentStatus.total_documents} files)`
+							: ""
+					}`
+				: "";
+
+		return (
+			<div className="mt-3 space-y-3">
+				{uploads.map((file) => {
+					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
+					const statusText =
+						file.uploadStatus === "uploaded"
+							? "Upload complete"
+							: file.uploadStatus === "uploading"
+								? "Uploading…"
+								: file.uploadStatus === "pending"
+									? "Pending upload"
+									: "Upload failed";
+
+					const progressColor =
+						file.uploadStatus === "error"
+							? "bg-[var(--error-500)]"
+							: file.uploadStatus === "uploaded"
+								? "bg-[var(--brand-600)]"
+								: "bg-[var(--brand-600)]";
+
+					return (
+						<div
+							key={file.id}
+							className="message-box border !border-gray-400 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+						>
+							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+								<div className="flex flex-col gap-1 w-full">
+									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-semibold !truncate">
+										{file.url ? (
+											<a
+												href={file.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="hover:underline text-[var(--brand-600)]"
+											>
+												{file.name}
+											</a>
+										) : (
+											file.name
 										)}
-									</div>
-								))}
-								{errors.follow_up_questions?.root?.message && (
-									<p className="text-sm text-red-500">{errors.follow_up_questions.root.message}</p>
-								)}
-								{Array.isArray(errors.follow_up_questions) &&
-									errors.follow_up_questions.map(
-										(err, idx) =>
-											err?.message && (
-												<p key={idx} className="text-sm text-red-500">
-													{err.message}
-												</p>
-											)
-									)}
-								<div className="flex flex-wrap justify-end">
+									</span>
+									<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-[14px] text-gray-600 dark:text-gray-300">
+										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+											File size : {formatFileSize(file.size)}
+										</span>
+										<span
+											className={`inline-flex items-center font-medium ${
+												file.uploadStatus === "pending"
+													? "text-[var(--brand-600)]"
+													: file.uploadStatus === "error"
+														? "text-[var(--error-600)]"
+														: "text-[var(--success-600)]"
+											}`}
+										>
+											{file.uploadStatus === "uploaded" && (
+												<img
+													src="/images/icons/check-circle.svg"
+													alt="loading"
+													className="inline-block w-4 h-4 mr-1"
+												/>
+											)}
+											{statusText}
+										</span>
+									</span>
+								</div>
+								{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
 									<button
 										type="button"
-										className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-										onClick={addFollowUp}
-										disabled={isSubmitting || viewMode}
+										onClick={() => removeUpload(file.id)}
+										className="icon-btn absolute -top-1 -right-1"
+										aria-label="Remove file"
 									>
-										Add question
+										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
 									</button>
-								</div>
+								)}
 							</div>
-						</div>
-
-						<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-							{isSubmitting
-								? "Saving..."
-								: currentIndex >= 8
-									? "Save and review all questions"
-									: `Save and review next question (${Math.min(currentIndex + 1, 8)}/8)`}
-						</button>
-					</form>
-				</div>
-			</div>
-		</div>
-	);
-
-	const allQuestionSets = watchAll("questionSets") || [];
-
-	const addPrimaryToSet = (setIndex: number) => {
-		const updated = [...allQuestionSets];
-		updated[setIndex] = cleanGroup(updated[setIndex]);
-		updated[setIndex].primary_questions.push("");
-		setAllValue("questionSets", updated);
-	};
-
-	const removePrimaryFromSet = (setIndex: number, questionIndex: number) => {
-		const updated = [...allQuestionSets];
-		const items = updated[setIndex]?.primary_questions || [];
-		items.splice(questionIndex, 1);
-		updated[setIndex].primary_questions = items.length ? items : [""];
-		setAllValue("questionSets", updated);
-	};
-
-	const addFollowUpToSet = (setIndex: number) => {
-		const updated = [...allQuestionSets];
-		updated[setIndex] = cleanGroup(updated[setIndex]);
-		updated[setIndex].follow_up_questions.push("");
-		setAllValue("questionSets", updated);
-	};
-
-	const removeFollowUpFromSet = (setIndex: number, questionIndex: number) => {
-		const updated = [...allQuestionSets];
-		const items = updated[setIndex]?.follow_up_questions || [];
-		items.splice(questionIndex, 1);
-		updated[setIndex].follow_up_questions = items.length ? items : [""];
-		setAllValue("questionSets", updated);
-	};
-
-	const renderAllQuestionsForm = () => (
-		<div className="chat-list justify-start pl-14" ref={messageStartRef}>
-			<Avatar
-				src="/images/bellagent-logo-icon2.svg"
-				sx={{ width: 40, height: 40 }}
-				className={`chat-avatar left-0`}
-			>
-				Bellagent
-			</Avatar>
-			<div className="message-area">
-				<div className="message-top">
-					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
-				</div>
-				<div className="message-box ai">
-					<form className="mt-6 first:mt-0" onSubmit={submitAllQuestions}>
-						{allQuestionSets.map((set, setIndex) => (
-							<div key={`${set.factor}-${setIndex}`}>
-								<div className="mb-4">
-									<label htmlFor="" className="field-label">{`Factor ${setIndex + 1}`}</label>
-									{/* <InputLabel text={`Factor ${setIndex + 1}`} /> */}
-									<TextField
-										fullWidth
-										className="field"
-										placeholder="Enter factor"
-										{...registerAll(`questionSets.${setIndex}.factor` as const)}
-										error={Boolean(allErrors.questionSets?.[setIndex]?.factor)}
-										helperText={allErrors.questionSets?.[setIndex]?.factor?.message}
-										disabled={isSubmitting}
+							<div className="w-full mt-0.75 relative pr-10 pt-1.5">
+								<div className="w-full h-1.25 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+									<div
+										className={`${progressColor} h-full rounded-full transition-all duration-300`}
+										style={{ width: `${progress}%` }}
 									/>
 								</div>
-
-								<div className="mb-4">
-									<label htmlFor="" className="field-label">
-										Primary questions
-									</label>
-									{/* <InputLabel text="Primary questions" /> */}
-									<div className="space-y-4">
-										{(set.primary_questions || []).map((_, qIndex) => (
-											<div
-												key={`${setIndex}-primary-${qIndex}`}
-												className="flex items-start gap-2"
-											>
-												<textarea
-													className="field !h-[96px]"
-													rows={2}
-													placeholder="Add primary question"
-													{...registerAll(
-														`questionSets.${setIndex}.primary_questions.${qIndex}` as const
-													)}
-													disabled={isSubmitting}
-												/>
-												<button
-													type="button"
-													className="icon-btn sm"
-													onClick={() => removePrimaryFromSet(setIndex, qIndex)}
-													disabled={isSubmitting || viewMode}
-												>
-													<img
-														src="/images/icons/cross-icon-2.svg"
-														alt="Delete"
-														className="default"
-													/>
-												</button>
-											</div>
-										))}
-										{Array.isArray(allErrors.questionSets?.[setIndex]?.primary_questions) &&
-											allErrors.questionSets?.[setIndex]?.primary_questions?.map(
-												(err, qIdx) =>
-													err?.message && (
-														<p key={qIdx} className="text-sm text-red-500">
-															{err.message}
-														</p>
-													)
-											)}
-									</div>
-									<div className="flex flex-wrap justify-end mt-4">
-										<button
-											type="button"
-											className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-											onClick={() => addPrimaryToSet(setIndex)}
-											disabled={isSubmitting || viewMode}
-										>
-											Add question
-										</button>
-									</div>
-								</div>
-
-								<div className="mb-4">
-									{/* <InputLabel text="Follow-up questions" /> */}
-									<label htmlFor="" className="field-label">
-										Follow-up questions
-									</label>
-									<div className="space-y-4">
-										{(set.follow_up_questions || []).map((_, qIndex) => (
-											<div
-												key={`${setIndex}-follow-${qIndex}`}
-												className="flex items-start gap-2"
-											>
-												<textarea
-													className="field !h-[96px]"
-													rows={2}
-													placeholder="Add follow-up question"
-													{...registerAll(
-														`questionSets.${setIndex}.follow_up_questions.${qIndex}` as const
-													)}
-													disabled={isSubmitting}
-												/>
-												<button
-													type="button"
-													className="icon-btn sm"
-													onClick={() => removeFollowUpFromSet(setIndex, qIndex)}
-													disabled={isSubmitting || viewMode}
-												>
-													<img
-														src="/images/icons/cross-icon-2.svg"
-														alt="Delete"
-														className="default"
-													/>
-												</button>
-											</div>
-										))}
-									</div>
-									{Array.isArray(allErrors.questionSets?.[setIndex]?.follow_up_questions) &&
-										allErrors.questionSets?.[setIndex]?.follow_up_questions?.map(
-											(err, qIdx) =>
-												err?.message && (
-													<p key={qIdx} className="text-sm text-red-500">
-														{err.message}
-													</p>
-												)
-										)}
-									<div className="flex flex-wrap justify-end mt-4">
-										<button
-											type="button"
-											className="site-btn border-btn gray text-sm px-3 py-1.5 w-fit"
-											onClick={() => addFollowUpToSet(setIndex)}
-											disabled={isSubmitting || viewMode}
-										>
-											Add question
-										</button>
-									</div>
-								</div>
+								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 text-[12px] leading-[14px] font-semibold text-right">
+									{`${progress}%`}
+								</span>
 							</div>
-						))}
-
-						{!canProceed && (
-							<button type="submit" className="site-btn w-full" disabled={isSubmitting}>
-								{isSubmitting ? "Saving..." : "Save questions"}
-							</button>
-						)}
-					</form>
-				</div>
+							{processingLabel && file.processingStatus === "processing" && (
+								<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
+							)}
+							{file.processingStatus === "processed" && (
+								<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
+							)}
+							{(file.error || file.processingError) && (
+								<p className="text-xs text-[var(--error-600)] mt-2">
+									{file.error || file.processingError}
+								</p>
+							)}
+						</div>
+					);
+				})}
 			</div>
-		</div>
-	);
+		);
+	};
 
-	const canProceed = continueChat === 1;
-	const viewMode = previousData && previousData.continue_chat == 1 ? true : false;
+	const handleFallbackChange = (
+		turnIndex: number,
+		questionIndex: number,
+		key: "label" | "question",
+		value: string
+	) => {
+		setConversation((prev) => {
+			const updated = [...prev];
+			const turn = { ...updated[turnIndex] };
+			if (turn.fallback_questions_data) {
+				const newQuestions = turn.fallback_questions_data.map((q, i) =>
+					i === questionIndex ? { ...q, [key]: value } : q
+				);
+				turn.fallback_questions_data = newQuestions;
+				// Also update global state for consistency if it's the latest
+				setFallbackQuestions(newQuestions);
+				fallbackCacheRef.current = newQuestions;
+			}
+			updated[turnIndex] = turn;
+			return updated;
+		});
+	};
+
+	const handleSaveFallbackQuestions = async () => {
+		if (!fallbackQuestions.length || fallbackLocked) return;
+		await sendConversation("save & continue", { includeFallback: true });
+	};
+
+	const lastMsg2 = useMemo(() => {
+		for (let i = conversation.length - 1; i >= 0; i--) {
+			if (conversation[i].msg_2) return conversation[i].msg_2;
+		}
+		return null;
+	}, [conversation]);
+
+	const visibleConversationItems = conversation
+		.map((turn, index) => ({ turn, index }))
+		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
+	const canSend = !isLoading && !uploading && continueChat === 0;
 
 	return (
 		<Dialog
@@ -719,156 +914,342 @@ export const DeterministicStep4: React.FC<OutputStepProps> = ({
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "1100px",
+					maxWidth: "1060px",
 					borderRadius: "14px",
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">
+			<DialogTitle className="!text-left relative pr-12">
 				Instruct Agent
-				{/* <IconButton onClick={onClose} size="small" aria-label="Close">
-					<CloseIcon fontSize="small" />
-				</IconButton> */}
+				<IconButton
+					aria-label="close"
+					onClick={onClose}
+					sx={{
+						position: "absolute",
+						right: 8,
+						top: 8,
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
 			</DialogTitle>
 			<DialogContent className="space-y-5">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-1 !mb-0">
-					{STEP_LABELS.map((step, index) => (
-						<div key={step} className="step-btnset">
-							<span className={`step-btn ${index === CURRENT_STEP_INDEX ? "active" : ""}`}>
-								{index < CURRENT_STEP_INDEX && (
-									<img src="/images/icons/check-circle.svg" alt="" className="step-check" />
-								)}
-								{step}
-							</span>
-							{index < STEP_LABELS.length - 1 && (
-								<img src="/images/icons/arrow-right.svg" alt="" className="step-arrow" />
-							)}
-						</div>
-					))}
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 [&_.agentCreate-steps]:!mb-0">
+					<WorkflowStepper
+						steps={stepLabels || DEFAULT_STEP_LABELS}
+						currentStepIndex={currentStepIndex ?? 4}
+					/>
 				</div>
 
 				<div className="n-border-box">
 					<div className="ai-chat-container">
-						{isInitialLoading ? (
-							<div className="flex items-center justify-center py-10">
-								<CircularProgress size={32} />
+						{isInitialLoading && (
+							<div className="flex justify-center py-4">
+								<CircularProgress size={24} />
 							</div>
-						) : missingContext ? (
-							<div className="rounded-[14px] border border-red-200 bg-red-50 dark:bg-[var(--error-200)] p-4 shadow-sm space-y-4">
-								<p className="text-sm font-semibold text-red-700">Setup details missing</p>
-								<p className="text-sm text-red-700">
-									We need your saved qualification factors from the previous step to continue. Please
-									complete Step 3 first.
-								</p>
-							</div>
-						) : (
+						)}
+
+						{!isInitialLoading && !visibleConversationItems.length && (
+							<p className="text-sm text-gray-600">Waiting for the first response…</p>
+						)}
+
+						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => {
+							const isLastItem = index === visibleConversationItems.length - 1;
+							// Deduplicate msg_2: If we are showing the Upload UI for the last item,
+							// the Upload UI block (rendered below) handles msg_2. We hide it here.
+							const hasMsg2 = !!turn.msg_2 && !(isLastItem && showUploadUI);
+							const hasMsg3 = !!turn.msg_3;
+
+							// Helper to render controller/fallback at the correct place
+							const renderExtras = (isLastMessageInTurn: boolean) => {
+								if (!isLastMessageInTurn) return null;
+								return (
+									<>
+										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
+											<div className="space-y-4 mt-4 text-left">
+												<p>
+													{fallbackLocked
+														? "Your saved fallback questions:"
+														: "Review and edit your fallback questions below."}
+												</p>
+												<div className="space-y-4">
+													{turn.fallback_questions_data.map((question, qIndex) => (
+														<div
+															key={question.id}
+															className="rounded-lg bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-700 p-4 shadow-sm space-y-3"
+														>
+															{fallbackLocked ? (
+																<>
+																	<label htmlFor="" className="field-label">
+																		{question.label}
+																	</label>
+																	<p className="text-sm text-gray-700 dark:text-gray-300">
+																		{question.question}
+																	</p>
+																</>
+															) : (
+																<>
+																	<input
+																		value={question.label}
+																		onChange={(e) =>
+																			handleFallbackChange(
+																				originalIndex,
+																				qIndex,
+																				"label",
+																				e.target.value
+																			)
+																		}
+																		className="field"
+																		placeholder="Category Label (e.g., Budget)"
+																		disabled={continueChat === 1}
+																	/>
+																	<textarea
+																		value={question.question}
+																		onChange={(e) =>
+																			handleFallbackChange(
+																				originalIndex,
+																				qIndex,
+																				"question",
+																				e.target.value
+																			)
+																		}
+																		className="field !h-[96px]"
+																		placeholder="Draft the question..."
+																		rows={2}
+																		disabled={continueChat === 1}
+																	/>
+																</>
+															)}
+														</div>
+													))}
+												</div>
+												{!fallbackLocked && (
+													<div className="flex justify-start mt-2">
+														<button
+															type="button"
+															className="site-btn w-full"
+															onClick={handleSaveFallbackQuestions}
+															disabled={continueChat === 1 || isLoading}
+														>
+															Save & Continue
+														</button>
+													</div>
+												)}
+											</div>
+										)}
+										{/* CONTROLLER UI INJECTED HERE */}
+										{isLastItem && showControllerUI && (
+											<div className="w-full max-w-[130px] mt-4 relative">
+												<TextField
+													select
+													size="small"
+													fullWidth
+													onChange={(e) => {
+														if (e.target.value) {
+															void sendConversation(e.target.value);
+														}
+													}}
+													disabled={isLoading || continueChat === 1}
+													defaultValue="Select"
+													value="Select"
+													className="field"
+												>
+													<MenuItem value="Select" disabled>
+														Select
+													</MenuItem>
+													<MenuItem value="ON">ON</MenuItem>
+													<MenuItem value="OFF">OFF</MenuItem>
+												</TextField>
+											</div>
+										)}
+									</>
+								);
+							};
+
+							return (
+								<div key={originalIndex} className="space-y-4">
+									{/* MAIN MESSAGE */}
+									{turn.system_msg && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>
+												{turn.raw_system_msg || turn.system_msg}
+											</ReactMarkdown>
+											{renderExtras(!hasMsg2 && !hasMsg3)}
+										</MessageShell>
+									)}
+
+									{/* MSG 2 */}
+									{hasMsg2 && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2!}</ReactMarkdown>
+											{renderExtras(!hasMsg3)}
+										</MessageShell>
+									)}
+
+									{/* MSG 3 */}
+									{hasMsg3 && (
+										<MessageShell>
+											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_3!}</ReactMarkdown>
+											{renderExtras(true)}
+										</MessageShell>
+									)}
+
+									{turn.user_msg && <UserMessage text={turn.user_msg} />}
+								</div>
+							);
+						})}
+
+						{showUploadUI && (
 							<>
-								{chatHistory.map((item, idx) => {
-									if (item.role === "ai") {
-										return (
-											<ChatType key={idx} role="ai">
-												<ReactMarkdown remarkPlugins={[remarkGfm]}>
-													{item.content}
-												</ReactMarkdown>
-											</ChatType>
-										);
-									}
+								<div className="chat-list justify-start pl-14">
+									<Avatar
+										src="/images/bellagent-logo-icon2.svg"
+										sx={{ width: 40, height: 40 }}
+										className="chat-avatar left-0"
+									/>
+									<div className="message-area max-w-[760px] w-full">
+										<div className="message-top">
+											<span className="nm">Bellagent</span>
+										</div>
+										<div className="message-box ai">
+											{lastMsg2 ? (
+												<div className="mb-2">
+													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														{lastMsg2}
+													</ReactMarkdown>
+												</div>
+											) : (
+												<p>
+													<strong>
+														Please, add your documents for the knowledge hub below.
+													</strong>{" "}
+													Don’t have the files ready? Add your website and edit and add
+													documents later. You can edit this anytime, before or after
+													deployment.{" "}
+												</p>
+											)}
+											{/* UPLOAD */}
 
-									return (
-										<ChatType key={idx} role="user">
-											<QuestionGroup group={item.group} />
-										</ChatType>
-									);
-								})}
+											<label
+												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
+												onDragOver={handleDragOver}
+												onDrop={handleDrop}
+											>
+												<input
+													type="file"
+													multiple
+													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+													ref={fileInputRef}
+													onChange={handleFileSelection}
+													disabled={uploading || continueChat === 1}
+													className="upload-input"
+												/>
 
-								{!isReviewMode && renderCurrentGroupForm()}
-								{isReviewMode && renderAllQuestionsForm()}
+												<div className="inner-box">
+													<span className="ico">
+														<img
+															src="/images/icons/upload-file-icon.svg"
+															alt=""
+															className="w-6"
+														/>
+													</span>
+													<span className="tl">Upload Documents</span>
+													<span className="txt-msg">
+														Drag & drop up to 5 files (max 5MB per file)
+													</span>
+												</div>
+											</label>
+
+											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
+
+											{renderUploads()}
+
+											<div className="flex flex-wrap gap-3 items-center mt-4">
+												<button
+													type="button"
+													className="site-btn sm w-full"
+													onClick={handleUploadAndSend}
+													disabled={
+														isLoading || uploading || !uploads.length || continueChat === 1
+													}
+												>
+													{uploading ? "Uploading..." : "Upload & continue"}
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
 							</>
 						)}
 					</div>
-					<div className="flex flex-col gap-4 w-full mt-6">
-						<span className="step-success">
-							Your qualification questions are now finalized. Let’s move on to training your agent with
-							supporting knowledge and defining fallback behavior for uncertain or incomplete answers.
-						</span>
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							onClick={onNext}
-							disabled={!canProceed || viewMode}
-						>
-							Continue to Step 4: Knowledge and Fallback Behavior
-						</button>
-					</div>
-				</div>
-				<div className="flex flex-wrap justify-end gap-3">
-					{viewMode && (
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							onClick={() => {
-								if (viewMode) {
-									onNext();
-								}
-							}}
-						>
-							Next
-						</button>
+					<div className="m-0" ref={messagesEndRef} />
+
+					{/* Fallback questions now rendered inside conversation loop */}
+
+					{isLoading && (
+						<div className="flex justify-center py-3">
+							<div className="w-6 h-6 border-[3.5px] border-[var(--brand-600)] border-t-transparent rounded-full animate-spin" />
+						</div>
 					)}
+
+					{errorText && (
+						<p className="text-red-500 text-sm mt-2" role="alert">
+							{errorText}
+						</p>
+					)}
+
+					{continueChat === 1 ? (
+						<div className="flex flex-col gap-4 w-full mt-6">
+							<span className="step-success">
+								Setup completed. Final responses captured for your agent’s knowledge flow.
+							</span>
+							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
+								Complete Instruct Agent Setup
+							</button>
+						</div>
+					) : (
+						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
+							<TextField
+								placeholder="Type your answer..."
+								value={userInput}
+								onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void sendConversation(userInput);
+									}
+								}}
+								disabled={!canSend}
+								fullWidth
+								multiline
+								minRows={3}
+								size="small"
+								className="[&>.MuiInputBase-root]:!pb-13.5"
+							/>
+							<button
+								type="submit"
+								disabled={!userInput.trim() || !canSend}
+								className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+									!userInput.trim() || !canSend ? "opacity-60 cursor-not-allowed" : ""
+								}`}
+							>
+								{isLoading && (
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+								)}
+								<span>{isLoading ? "Loading..." : "Continue"}</span>
+							</button>
+						</form>
+					)}
+				</div>
+
+				<div className="flex flex-wrap justify-end gap-3 mt-3">
+					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isLoading}>
+						Back
+					</button>
 				</div>
 			</DialogContent>
 		</Dialog>
-	);
-};
-
-const QuestionGroup = ({ group }: { group: QuestionGroup }) => (
-	<div className="flex flex-col gap-4">
-		<h4>{group.factor}</h4>
-		<p>Primary questions</p>
-		<ul className="list-disc pl-5 space-y-3">
-			{group.primary_questions.map((q, i) => (
-				<li key={i}>{q}</li>
-			))}
-		</ul>
-		<p>
-			<strong>Follow-up questions</strong>
-		</p>
-		<ul className="list-disc pl-5 space-y-3">
-			{group.follow_up_questions.map((q, i) => (
-				<li key={i}>{q}</li>
-			))}
-		</ul>
-	</div>
-);
-
-type ChatTypeProps = {
-	role: "ai" | "user";
-	children: React.ReactNode;
-};
-
-const ChatType: React.FC<ChatTypeProps> = ({ role, children }) => {
-	const isAI = role === "ai";
-
-	return (
-		<div className={`chat-list ${isAI ? "justify-start pl-14" : "justify-end pr-14"}`}>
-			{isAI && (
-				<Avatar
-					src="/images/bellagent-logo-icon2.svg"
-					sx={{ width: 40, height: 40 }}
-					className={`chat-avatar left-0`}
-				>
-					Bellagent
-				</Avatar>
-			)}
-			<div className="message-area">
-				<div className="message-top">
-					<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-						{isAI ? "Bellagent" : "You"}
-					</span>
-				</div>
-				<div className={`message-box ${isAI ? "ai" : ""}`}>{children}</div>
-			</div>
-		</div>
 	);
 };
