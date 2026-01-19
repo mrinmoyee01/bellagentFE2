@@ -50,6 +50,10 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 			"view-subscriber-roles",
 			"view-roles",
 			"manage-roles",
+			"manage-users",
+			"view-users",
+			"view-subscriber-users",
+			"manage-subscriber-users",
 		];
 
 		return availablePermissions.filter((p) => !EXCLUDED_PERMISSION_SLUGS.includes(p.slug));
