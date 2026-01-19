@@ -114,7 +114,7 @@ const ChipInput = ({
 					))}
 					<input
 						type="text"
-						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-none disabled:cursor-not-allowed"
 						placeholder={placeholder}
 						value={draft}
 						onChange={(e) => onDraftChange(e.target.value)}
@@ -350,7 +350,7 @@ export function ProfilepilotStep2({
 			</DialogTitle>
 			<DialogContent>
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 

@@ -115,7 +115,7 @@ const ChipInput = ({
 					))}
 					<input
 						type="text"
-						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-none disabled:cursor-not-allowed"
 						placeholder={placeholder}
 						value={draft}
 						onChange={(e) => onDraftChange(e.target.value)}
@@ -347,7 +347,7 @@ export default function DeterministicStep2({
 					Define your ideal customer so the AI knows who to target and prioritize.
 				</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 0}
