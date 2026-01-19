@@ -114,7 +114,7 @@ const ChipInput = ({
 					))}
 					<input
 						type="text"
-						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 focus:outline-none disabled:cursor-not-allowed"
+						className="min-w-[160px] flex-1 border-none bg-transparent text-sm text-gray-800 dark:text-gray-200 focus:outline-none disabled:cursor-not-allowed"
 						placeholder={placeholder}
 						value={draft}
 						onChange={(e) => onDraftChange(e.target.value)}
