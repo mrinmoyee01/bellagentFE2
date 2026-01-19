@@ -1542,7 +1542,7 @@ textarea.field {
 }
 
 .agent-create-header {
-	@apply flex flex-col items-center mb-15;
+	@apply flex flex-col items-start mb-8 text-gray-900 dark:text-gray-100;
 	/* h2 {
 		@apply block text-center text-gray-900 dark:text-white 
 		text-[26px] 
@@ -1559,30 +1559,13 @@ textarea.field {
 		}
 	} */
 	h2 {
-		@apply flex flex-col items-center text-center text-gray-900 dark:text-white 
-		text-[24px] 
-		leading-[32px]
-		sm:text-[26px] 
-		sm:leading-[34px] 
-		md:text-[28px] 
-		md:leading-[36px] 
-		lg:text-[30px] 
-		lg:leading-[38px] 
-		font-medium;
+		@apply flex flex-col items-center text-[24px] leading-[32px] font-semibold;
 		span {
-			@apply font-normal mb-3 md:mb-4
-			text-[18px] 
-			leading-[26px]
-			sm:text-[20px] 
-			sm:leading-[28px] 
-			md:text-[22px] 
-			md:leading-[30px]
-			lg:text-[24px] 
-			lg:leading-[32px];
+			@apply font-normal mb-2.5 md:mb-3 text-[18px] leading-[26px];
 		}
 	}
 	.sm-txt {
-		@apply block text-center text-gray-600 dark:text-gray-200 text-[16px] leading-[24px] mt-4 md:mt-4.5 max-w-[672px];
+		@apply block text-[16px] leading-[24px] mt-3 md:mt-3.5;
 	}
 }
 
@@ -1611,10 +1594,10 @@ textarea.field {
 		}
 	}
 	h3 {
-		@apply block text-center text-gray-900 dark:text-white text-[18px] leading-[24px] font-medium mt-3;
+		@apply block text-center text-gray-900 dark:text-white text-[18px] leading-[28px] font-medium mt-3;
 	}
 	.desc {
-		@apply text-center text-gray-600 dark:text-gray-300 text-sm leading-[20px] mt-3 mb-4;
+		@apply text-center text-gray-700 dark:text-gray-200 text-[16px] leading-[24px] mt-3.5 mb-4;
 	}
 	.btns {
 		@apply flex flex-wrap items-center justify-center mt-auto;

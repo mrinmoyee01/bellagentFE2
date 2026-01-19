@@ -98,10 +98,9 @@ const AddAiAgentTemplatePage = () => {
 	return (
 		<>
 			<div className="agent-create-header">
-				<h2>Build from Ready-to-Run Frameworks</h2>
+				<h2>Build from a Ready-to-Run Framework</h2>
 				<span className="sm-txt">
-					Select from one of our pre-configured frameworks to enter the Bellagent Studio and build your AI
-					Agent
+					Start with proven automation frameworks designed around real-world workflows and outcomes.
 				</span>
 			</div>
 			<div className="agent-create-options">
