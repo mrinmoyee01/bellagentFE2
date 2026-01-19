@@ -941,7 +941,7 @@ export default function DeterministicStep3({
 			<DialogContent>
 				<span>Follow the steps below to configure your agent&apos;s qualification logic.</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper steps={stepLabels} currentStepIndex={currentStepIndex} />
 				</div>
 
