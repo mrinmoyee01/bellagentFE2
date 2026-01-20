@@ -1146,7 +1146,7 @@ export default function ProfilepilotStep3({
 											<div className="flex justify-end mt-4">
 												<button
 													type="button"
-													className="site-btn"
+													className="site-btn border-btn gray v2 w-full"
 													disabled={isProcessingChoice}
 													onClick={async () => {
 														await saveEditedExamplesInline(); // existing logic
@@ -1160,7 +1160,7 @@ export default function ProfilepilotStep3({
 														});
 													}}
 												>
-													{isProcessingChoice ? "Saving..." : "Save & Update"}
+													{isProcessingChoice ? "Saving..." : "Save Updates"}
 												</button>
 											</div>
 										</div>
