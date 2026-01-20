@@ -671,7 +671,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
-																	className="w-full bg-white dark:bg-gray-800"
+																	className="field"
 																	displayEmpty
 																>
 																	<MenuItem value="string">String</MenuItem>
@@ -691,7 +691,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
-																	className="w-full bg-white dark:bg-gray-800"
+																	className="field"
 																	displayEmpty
 																>
 																	<MenuItem value="text">Text</MenuItem>
@@ -896,11 +896,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														value={mapping[key] || ""}
 														size="small"
 														displayEmpty
-														className="w-full bg-white dark:bg-gray-800"
+														className="field"
 													>
-														<MenuItem value="">
-															<em className="text-gray-500 font-normal">Select Field</em>
-														</MenuItem>
+														<MenuItem value="">Select Field</MenuItem>
 														{fieldOptions.map((opt) => (
 															<MenuItem key={opt.value} value={opt.value}>
 																{opt.label}

@@ -1043,7 +1043,7 @@ export default function ProfilepilotStep3({
 														/>
 													</span>
 												</span>
-												<span className="text-brand-700 dark:text-[var(--brand-500)] text-xs leading-[16px] italic">
+												<span className="text-brand-700 dark:text-[var(--brand-400)] text-xs leading-[16px] italic">
 													Analyzing your responses to generate qualification factors unique to
 													your business…
 												</span>
