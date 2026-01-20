@@ -249,7 +249,29 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						return await rawBase(realArgs as any, api, extraOptions);
 					}
 				} catch {
-					// fall through to normal error handling
+					// If refresh fails, the session is dead. Force logout immediately.
+					if (!(window as any)._loggingOut) {
+						(window as any)._loggingOut = true;
+
+						try {
+							// Clear all possible auth storage
+							await cookieStorage.removeItem("auth");
+							localStorage.removeItem("bellagent_token");
+							localStorage.removeItem("bellagent_user");
+							localStorage.removeItem("bellagent_refresh_token");
+							localStorage.removeItem("persist:auth");
+							localStorage.removeItem("persist:root");
+							sessionStorage.clear();
+							api.dispatch(logout());
+
+							setTimeout(() => {
+								window.location.replace("/auth/login");
+							}, 100);
+						} catch {
+							window.location.replace("/auth/login");
+						}
+					}
+					return res;
 				}
 			}
 

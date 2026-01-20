@@ -181,17 +181,15 @@ const AdminUserPage = () => {
 
 	return (
 		<>
-			<div className="flex flex-wrap gap-3 items-center pb-4">
-				<h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
+			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+				<h2 className="text-2xl font-semibold text-foreground tracking-tight">
 					User Management
-					<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
-						Manage system users and their permissions
-					</small>
+					<p className="text-sm text-muted-foreground">Manage system users and their permissions</p>
 				</h2>
 				<div className="ml-auto">
 					<PermissionGate permission={PERMISSION_SLUGS.USERS.MANAGE}>
 						<button
-							className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
+							className="site-btn sm !min-h-9.25 text-nowrap"
 							onClick={() => {
 								setSelectedUser(null);
 								setShowModal(true);

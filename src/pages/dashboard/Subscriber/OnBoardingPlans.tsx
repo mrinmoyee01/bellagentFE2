@@ -1461,18 +1461,14 @@ const OnBoardingPlans = () => {
 		);
 	}
 
-	const normalizePriceValue = (value: string) => {
-		const num = Number(value);
-
-		if (Number.isNaN(num)) return value;
-
-		const fractional = num % 1;
-
-		if (fractional !== 0 && fractional < 0.01) {
-			return Math.floor(num);
-		}
-
-		return num;
+	const formatPrice = (value: number, currencySymbol: string = "$") => {
+		return (
+			currencySymbol +
+			new Intl.NumberFormat("en-US", {
+				minimumFractionDigits: 0,
+				maximumFractionDigits: 2,
+			}).format(value)
+		);
 	};
 
 	const resolveApiCadence = (plan: any, uiCadence: "monthly" | "annual"): typeBillingCadence => {
@@ -1853,15 +1849,32 @@ const OnBoardingPlans = () => {
 													</span>
 												</span> */}
 												{resolvedPricing ? (
+													// <span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
+													// 	{resolvedPricing.currency?.toLowerCase() === "usd"
+													// 		? "$"
+													// 		: resolvedPricing.currency}
+													// 	{normalizePriceValue(resolvedPricing.pricingText)}
+
+													// 	<span className="text-gray-500 text-[20px] font-normal">
+													// 		&nbsp;/
+													// 		{cadenceLabelMap[resolvedPricing.cadence]}
+													// 		{resolvedPricing.cadence === "quarterly" && "*"}
+													// 	</span>
+													// </span>
 													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
-														{resolvedPricing.currency?.toLowerCase() === "usd"
-															? "$"
-															: resolvedPricing.currency}
-														{normalizePriceValue(resolvedPricing.pricingText)}
+														{(() => {
+															const currencySymbol =
+																resolvedPricing.currency?.toUpperCase() === "USD"
+																	? "$"
+																	: (resolvedPricing.currency ?? "");
+
+															const rawPrice = Number(resolvedPricing.pricingText);
+
+															return formatPrice(rawPrice, currencySymbol);
+														})()}
 
 														<span className="text-gray-500 text-[20px] font-normal">
-															&nbsp;/
-															{cadenceLabelMap[resolvedPricing.cadence]}
+															/{cadenceLabelMap[resolvedPricing.cadence]}
 															{resolvedPricing.cadence === "quarterly" && "*"}
 														</span>
 													</span>

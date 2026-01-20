@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
 	Box,
 	Typography,
@@ -23,14 +23,12 @@ import { Search as SearchIcon } from "lucide-react";
 import { toast } from "react-toastify";
 
 import BackButton from "@/components/ui/BackButton";
-import { pagePaths } from "@/configs/pagePaths";
 import { useGetFlowNodeRunsByFlowRunQuery } from "@/store/api/agentNodeApi";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
 const AiAgentRunNodesCards3: React.FC = () => {
-	const { rundId, agentId } = useParams<{ rundId: string; agentId: string }>();
-	const navigate = useNavigate();
+	const { rundId } = useParams<{ rundId: string }>();
 	// server-driven pagination
 	const [page, setPage] = useState(1);
 	const limit = 12;
@@ -178,7 +176,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
 			<div className="flex flex-wrap -m-2 lg:-m-4">
 				{(nodeRuns?.data ?? []).map((nodeRun, idx) => (
 					<div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
-						<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded rounded-[10px] p-3 lg:p-5.5 h-full">
+						<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5 h-full">
 							<div className="inline-flex flex-col gap-1">
 								<div className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold text-wrap-force break-all">
 									{nodeRun.nodeKey}
@@ -216,10 +214,10 @@ const AiAgentRunNodesCards3: React.FC = () => {
 									</div>
 								)}
 							</Box>
-							<div className="mt-auto">
+							{/* <div className="mt-auto">
 								<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 my-5"></div>
-							</div>
-							<button
+							</div> */}
+							{/* <button
 								type="button"
 								className="w-full py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
 								onClick={() =>
@@ -227,7 +225,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
 								}
 							>
 								View Details
-							</button>
+							</button> */}
 						</div>
 					</div>
 				))}

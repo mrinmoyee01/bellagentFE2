@@ -332,12 +332,12 @@ export default function ProfilepilotStep1({
 			</DialogTitle>
 			<DialogContent className="!pt-0">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container space-y-4">
+					<div className="ai-chat-container">
 						{conversation.map((turn, index) => {
 							const isInitial =
 								index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
@@ -415,31 +415,14 @@ export default function ProfilepilotStep1({
 								</Fragment>
 							);
 						})}
-						{isSubmitting && (
-							<div className="chat-list justify-start pl-14">
-								<Avatar
-									src="/images/bellagent-logo-icon2.svg"
-									sx={{ width: 40, height: 40 }}
-									className="chat-avatar left-0"
-								/>
-								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">Bellagent</span>
-									</div>
-									<div className="message-box ai">
-										<TypingIndicator />
-									</div>
-								</div>
-							</div>
-						)}
-						<div ref={messagesEndRef} />
 					</div>
+					{isSubmitting && <TypingIndicator />}
+					<div ref={messagesEndRef} />
 
 					{chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
-								Your industry and audience are now set. Let’s move on to defining your Ideal Customer
-								Profile.
+								Your industry and audience are now set. Let’s move on to next step
 							</span>
 							<button type="button" className="site-btn" onClick={onNext}>
 								Continue to{" "}
@@ -483,7 +466,7 @@ export default function ProfilepilotStep1({
 							</div>
 
 							{errorText && (
-								<p className="text-red-500 text-xs mt-1 text-left" role="alert">
+								<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
 									{errorText}
 								</p>
 							)}

@@ -125,8 +125,8 @@ const FieldTypeSelector: React.FC<FieldTypeSelectorProps> = ({ value, onChange, 
 						onClick={() => onChange(option)}
 						className={`text-left px-4 py-3 rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 ${
 							isActive
-								? "border-brand-500 focus-visible:ring-brand-200 bg-brand-50 dark:bg-[#1f2937]"
-								: "border-gray-200 dark:border-gray-700 hover:border-brand-300 focus-visible:ring-gray-200"
+								? "border-brand-500 focus-visible:ring-brand-200 bg-brand-50 dark:bg-[var(--brand-800)]/30"
+								: "border-gray-200 dark:border-gray-700 hover:border-brand-300 focus-visible:ring-gray-200 cursor-pointer"
 						}`}
 						aria-pressed={isActive}
 					>
@@ -543,7 +543,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								<div className="flex justify-end mb-4">
 									<button
 										type="button"
-										className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
+										className="site-btn"
 										onClick={() => setShowAddFieldForm((prev) => !prev)}
 									>
 										{showAddFieldForm ? "Back" : "Add field option(s)"}
@@ -551,7 +551,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								</div>
 
 								{showAddFieldForm && (
-									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
+									<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] mt-4 p-4">
 										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{(isHubspot || isPipedrive) && (
@@ -601,16 +601,14 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 											)}
 											{canSelectFieldType && (
 												<div>
-													<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-														Field type
-													</label>
+													<label className="field-label">Field type</label>
 													<FieldTypeSelector
 														value={fieldSelection}
 														onChange={(next) => setFieldSelection(next)}
 														options={availableFieldTypes}
 													/>
 													{isZoho && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Zoho data type:&nbsp;
 															<span className="font-semibold uppercase text-gray-700 dark:text-white">
 																{zohoDataTypeValue}
@@ -618,7 +616,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														</p>
 													)}
 													{isPipedrive && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Pipedrive will create a{" "}
 															<span className="font-semibold">
 																{isNumberFieldSelected ? "numerical" : "text"}
@@ -631,7 +629,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														</p>
 													)}
 													{isSalesforce && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Salesforce numeric fields use precision 18 and scale 0 for
 															compatibility with mappings.
 														</p>
@@ -642,82 +640,64 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												<>
 													{/* HubSpot fields */}
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Label <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Label</label>
 														<input
 															{...register("label")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="e.g. Custom Field"
 														/>
 														{errors.label && (
-															<p className="text-red-500 text-sm">
-																{errors.label.message}
-															</p>
+															<span className="field-error">{errors.label.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Key <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Key</label>
 														<input
 															{...register("name")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="e.g. custom_field_key"
 														/>
 														{errors.name && (
-															<p className="text-red-500 text-sm">
-																{errors.name.message}
-															</p>
+															<span className="field-error">{errors.name.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("type")}
-															className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
+														<label className="field-label required">Type</label>
+														<select {...register("type")} className="field">
 															<option value="string">String</option>
 														</select>
 														{errors.type && (
-															<p className="text-red-500 text-sm">
-																{errors.type.message}
-															</p>
+															<span className="field-error">{errors.type.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Field Type <span className="text-red-500">*</span>
-														</label>
-														<select
-															{...register("fieldType")}
-															className="w-full h-11 px-4 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-														>
+														<label className="field-label required">Field Type</label>
+														<select {...register("fieldType")} className="field">
 															<option value="text">Text</option>
 														</select>
 														{errors.fieldType && (
-															<p className="text-red-500 text-sm">
+															<span className="field-error">
 																{errors.fieldType.message}
-															</p>
+															</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+														<label className="field-label">
 															Description{" "}
-															<span className="text-xs text-gray-500">(optional)</span>
+															<span className="text-xs text-gray-500 dark:text-gray-300">
+																(optional)
+															</span>
 														</label>
 														<textarea
 															{...register("description")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															rows={2}
 															placeholder="Optional description"
 														/>
 														{errors.description && (
-															<p className="text-red-500 text-sm">
+															<span className="field-error">
 																{errors.description.message}
-															</p>
+															</span>
 														)}
 													</div>
 												</>
@@ -727,37 +707,33 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												<>
 													{/* Zoho fields */}
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Field Label <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Field Label</label>
 														<input
 															{...register("field_label")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="Custom Text Field"
 														/>
 														{errors.field_label && (
-															<p className="text-red-500 text-sm">
+															<span className="field-error">
 																{errors.field_label.message}
-															</p>
+															</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															API Name <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">API Name</label>
 														<input
 															{...register("api_name")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="Custom_Text_Field__c"
 														/>
 														{errors.api_name && (
-															<p className="text-red-500 text-sm">
+															<span className="field-error">
 																{errors.api_name.message}
-															</p>
+															</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+														<label className="field-label">
 															Length (text fields){" "}
 															{!isSalesforceNumberField && (
 																<span className="text-red-500">*</span>
@@ -767,7 +743,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															type="number"
 															{...register("length", { valueAsNumber: true })}
 															readOnly={isZohoNumberField}
-															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+															className={`field ${
 																isZohoNumberField
 																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
 																	: ""
@@ -775,9 +751,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															placeholder="Between 10 and 250"
 														/>
 														{errors.length && (
-															<p className="text-red-500 text-sm">
-																{errors.length.message}
-															</p>
+															<span className="field-error">{errors.length.message}</span>
 														)}
 														{isZohoNumberField && (
 															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -793,44 +767,34 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												<>
 													{/* Salesforce fields */}
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Label <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Label</label>
 														<input
 															{...register("label")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="e.g. Custom Field"
 														/>
 														{errors.label && (
-															<p className="text-red-500 text-sm">
-																{errors.label.message}
-															</p>
+															<span className="field-error">{errors.label.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Key <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Key</label>
 														<input
 															{...register("name")}
-															className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															placeholder="e.g. custom_field_key"
 														/>
 														{errors.name && (
-															<p className="text-red-500 text-sm">
-																{errors.name.message}
-															</p>
+															<span className="field-error">{errors.name.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
-															Length <span className="text-red-500">*</span>
-														</label>
+														<label className="field-label required">Length</label>
 														<input
 															type="number"
 															{...register("length", { valueAsNumber: true })}
 															disabled={isSalesforceNumberField}
-															className={`w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+															className={`field ${
 																isSalesforceNumberField
 																	? "bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
 																	: ""
@@ -838,38 +802,38 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															placeholder="e.g. 100"
 														/>
 														{errors.length && (
-															<p className="text-red-500 text-sm">
-																{errors.length.message}
-															</p>
+															<span className="field-error">{errors.length.message}</span>
 														)}
 													</div>
 													<div>
-														<label className="block text-sm text-gray-700 dark:text-white font-medium mb-2">
+														<label className="field-label">
 															Description{" "}
 															<span className="text-xs text-gray-500">(optional)</span>
 														</label>
 														<textarea
 															{...register("description")}
-															className="w-full h-18 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+															className="field"
 															rows={2}
 															placeholder="Optional description"
 														/>
 														{errors.description && (
-															<p className="text-red-500 text-sm">
+															<span className="field-error">
 																{errors.description.message}
-															</p>
+															</span>
 														)}
 													</div>
 												</>
 											)}
 
-											<button
-												type="submit"
-												disabled={addLoading}
-												className="bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-500"
-											>
-												{addLoading ? "Adding..." : "Add Option"}
-											</button>
+											<div className="flex flex-wrap justify-center">
+												<button
+													type="submit"
+													disabled={addLoading}
+													className="site-btn w-full max-w-50"
+												>
+													{addLoading ? "Adding..." : "Add Option"}
+												</button>
+											</div>
 										</form>
 									</div>
 								)}
@@ -934,7 +898,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 						<div className="flex justify-center">
 							<button
 								type="button"
-								className="py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none w-full max-w-73"
+								className="site-btn w-full max-w-72"
 								onClick={handleSubmitClick}
 								disabled={isLoading || fields.length === 0 || saveLoading}
 							>

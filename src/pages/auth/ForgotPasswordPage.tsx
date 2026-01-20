@@ -67,11 +67,7 @@ const ForgotPasswordPage = () => {
 									placeholder="Enter your email"
 									errMsg={errors.email?.message}
 								/>
-								<button
-									disabled={isLoading}
-									type="submit"
-									className="w-full py-2 min-h-11 bg-brand-600 hover:bg-brand-400 text-white font-semibold rounded-[8px] font-medium transition cursor-pointer outline-none"
-								>
+								<button disabled={isLoading} type="submit" className="site-btn md w-full">
 									{isLoading ? "Sending…" : "Send Reset Link"}
 								</button>
 								<p className="block text-center text-gray-600 dark:text-white text-sm font-normal mt-8">
