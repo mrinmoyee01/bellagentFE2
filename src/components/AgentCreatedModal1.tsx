@@ -124,7 +124,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 								/>{" "}
 								Chat Widget
 								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
-									<button className="icon-btn sm">
+									<button className="icon-btn sm ml-1">
 										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
 									</button>
 								</Tooltip>
@@ -145,7 +145,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 									marginTop: "16px",
 									textAlign: "left",
 								}}
-								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto flex-1"
 							>
 								{isLoading ? "Loading..." : snippet || "Embed code will appear here after publishing"}
 							</Box>
@@ -187,7 +187,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 									marginTop: "16px",
 									textAlign: "left",
 								}}
-								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto flex-1"
 							>
 								{isLoading ? "Loading..." : shareLink || "Share link will appear here after publishing"}
 							</Box>
