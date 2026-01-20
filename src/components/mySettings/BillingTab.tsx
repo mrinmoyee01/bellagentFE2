@@ -31,7 +31,9 @@ const BillingTab = () => {
 
 	const currentInvoices = billingTransactions?.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-	const formatDate = (dateString: string) => {
+	const formatDate = (dateString?: string) => {
+		if (!dateString) return "N/A";
+
 		const date = new Date(dateString);
 		return date.toLocaleDateString("en-US", {
 			year: "numeric",
@@ -39,6 +41,10 @@ const BillingTab = () => {
 			day: "numeric",
 		});
 	};
+
+	const subscription = currentSubscription?.subscription;
+
+	const isTrial = subscription?.status === "trialing";
 
 	return (
 		<div className="space-y-6">
@@ -58,18 +64,27 @@ const BillingTab = () => {
 					</div>
 					<div className="flex flex-col gap-4 w-full xl:flex-1 lg:w-[calc(100%-180px)] xl:w-[calc(100%-280px)] lg:pl-6">
 						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 dark:text-gray-100 text-sm leading-[18px] w-full">
-							{currentSubscription ? (
+							{!currentSubscription ? (
+								"N/A"
+							) : isTrial ? (
 								<>
-									Your next monthly payment for your{" "}
-									<span className="font-bold">{currentSubscription?.subscription.planName}</span> is
-									scheduled for{" "}
-									<span className="font-bold">
-										{formatDate(currentSubscription.subscription.window.start)} -{" "}
-										{formatDate(currentSubscription.subscription.window.end)}
-									</span>
+									<span className="font-semibold">Free trial active</span> — Your{" "}
+									<span className="font-bold">{subscription.planName}</span> trial ends on{" "}
+									<span className="font-bold">{formatDate(subscription.trial.end as string)}</span>.
+									Monthly billing will start after your trial ends.
 								</>
 							) : (
-								"N/A"
+								<>
+									Your current{" "}
+									{/* <span className="font-bold">{subscription?.planName}</span>{" "} */}
+									billing period is{" "}
+									<span className="font-bold">
+										{formatDate(subscription?.window?.start)} –{" "}
+										{formatDate(subscription?.window?.end)}
+									</span>
+									. The next payment will be reflected after{" "}
+									<span className="font-bold">{formatDate(subscription?.window?.end)}</span>.
+								</>
 							)}
 						</div>
 						{/* <div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">

@@ -381,7 +381,7 @@ export default function DeterministicStep1({
 						: "Tell us about your business to help the AI understand your market and competitors."}
 				</span>
 
-				<div className="agentCreate-steps mt-4 !mb-0 [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper
 						steps={stepLabels || DEFAULT_STEP_LABELS}
 						currentStepIndex={currentStepIndex ?? 0}
@@ -389,7 +389,7 @@ export default function DeterministicStep1({
 				</div>
 
 				<div className="n-border-box mt-4">
-					<div className="ai-chat-container space-y-4">
+					<div className="ai-chat-container">
 						{/* --- PHASE 1 RENDER (Always Visible, Disabled when !showInstructionPhase) --- */}
 						{SAMPLE_STATIC_MESSAGES.map((msg) => (
 							<div key={msg.id} className="chat-list justify-start pl-14">
@@ -441,7 +441,7 @@ export default function DeterministicStep1({
 
 						{/* --- USER SELECTION MESSAGE (Visible when !showInstructionPhase) --- */}
 						{!showInstructionPhase && (
-							<div className="chat-list justify-end mt-4">
+							<div className="chat-list justify-end">
 								<div className="message-area max-w-[620px] w-full ml-auto">
 									<div className="message-top">
 										<span className="nm">You</span>
@@ -524,7 +524,7 @@ export default function DeterministicStep1({
 										{turn.user_msg && (
 											<div
 												key={`user-${index}`}
-												className="chat-list justify-end mt-4"
+												className="chat-list justify-end"
 												aria-label="User message"
 											>
 												<div className="message-area max-w-[620px] w-full ml-auto">
@@ -542,9 +542,8 @@ export default function DeterministicStep1({
 									</Fragment>
 								);
 							})}
-
-						<div ref={messagesEndRef} />
 					</div>
+					<div ref={messagesEndRef} />
 
 					{/* Phase 2 Input Area */}
 					{!showInstructionPhase && (
@@ -571,42 +570,45 @@ export default function DeterministicStep1({
 								</div>
 							) : (
 								<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-									<TextField
-										placeholder="Type your answer..."
-										value={userInput}
-										onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" && !e.shiftKey) {
-												e.preventDefault();
-												void submitConversation();
-											}
-										}}
-										disabled={isSubmitting || !hasPendingPrompt}
-										fullWidth
-										multiline
-										minRows={3}
-										size="small"
-										className="[&>.MuiInputBase-root]:!pb-13.5"
-									/>
+									<div className="w-full relative">
+										<TextField
+											placeholder="Type your answer..."
+											value={userInput}
+											onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+											onKeyDown={(e) => {
+												if (e.key === "Enter" && !e.shiftKey) {
+													e.preventDefault();
+													void submitConversation();
+												}
+											}}
+											disabled={isSubmitting || !hasPendingPrompt}
+											fullWidth
+											multiline
+											minRows={3}
+											size="small"
+											className="[&>.MuiInputBase-root]:!pb-13.5"
+										/>
+										<button
+											type="submit"
+											disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+											className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+												isSubmitting || !userInput.trim() || !hasPendingPrompt
+													? "opacity-60 cursor-not-allowed"
+													: ""
+											}`}
+										>
+											{isSubmitting && (
+												<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+											)}
+											<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+										</button>
+									</div>
+
 									{errorText && (
-										<p className="text-red-500 text-sm mt-2" role="alert">
+										<p className="text-red-500 text-[12px] mt-2 text-left" role="alert">
 											{errorText}
 										</p>
 									)}
-									<button
-										type="submit"
-										disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-										className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-											isSubmitting || !userInput.trim() || !hasPendingPrompt
-												? "opacity-60 cursor-not-allowed"
-												: ""
-										}`}
-									>
-										{isSubmitting && (
-											<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-										)}
-										<span>{isSubmitting ? "Loading..." : "Continue"}</span>
-									</button>
 								</form>
 							)}
 						</>

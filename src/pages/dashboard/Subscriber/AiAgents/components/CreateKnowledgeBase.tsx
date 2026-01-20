@@ -27,6 +27,7 @@ interface ModalProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 5;
+const MAX_FILES_LABEL = "five";
 
 const uploadSchema = z.object({
 	prompt: z.string(),
@@ -266,7 +267,8 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 								</span>
 								<span className="tl">Upload Documents</span>
 								<span className="txt-msg">
-									Drag or upload up to {MAX_FILES} files (PDF, DOC, DOCX, TXT) (max 5MB each)
+									Drag or upload up to {MAX_FILES_LABEL} documents (PDF, DOC, DOCX, TXT) (max 5MB
+									each)
 								</span>
 							</div>
 						</label>
