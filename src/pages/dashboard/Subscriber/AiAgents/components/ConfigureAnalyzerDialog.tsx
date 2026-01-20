@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Dialog, DialogContent, Tooltip } from "@mui/material";
+import { Dialog, DialogContent, Tooltip, Select, MenuItem } from "@mui/material";
 import { useForm, Controller, type Resolver, type SubmitHandler } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -287,25 +287,36 @@ ${postConversionEvaluation2}
 									name="industry"
 									control={control}
 									render={({ field }) => (
-										<select
+										<Select
 											{...field}
 											disabled={!!isEdit}
 											id="industry"
-											className={
-												"h-8 px-1.5 py-1.5 text-[14px] border rounded-md " +
-												(isEdit
-													? "bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
-													: "border-gray-300 dark:border-[#BABABA] bg-white dark:bg-gray-800") +
-												" text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-											}
+											size="small"
+											displayEmpty
+											className="w-full h-10 bg-white dark:bg-gray-800"
+											// className={
+											// 	"h-10 text-[14px] rounded-md " +
+											// 	(isEdit
+											// 		? "bg-gray-100 dark:bg-gray-700 cursor-not-allowed"
+											// 		: "bg-white dark:bg-gray-800")
+											// }
+											sx={{
+												"& .MuiSelect-select": {
+													paddingTop: "8px",
+													paddingBottom: "8px",
+													fontSize: "14px",
+												},
+											}}
 										>
-											<option value="">Select</option>
+											<MenuItem value="">
+												<em className="text-gray-500 font-normal">Select</em>
+											</MenuItem>
 											{industries.map((ind: any) => (
-												<option key={ind.id} value={ind.id}>
+												<MenuItem key={ind.id} value={ind.id}>
 													{ind.name}
-												</option>
+												</MenuItem>
 											))}
-										</select>
+										</Select>
 									)}
 								/>
 							</div>
