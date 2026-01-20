@@ -185,7 +185,7 @@ const AddAiAgentDeploymentPage3 = () => {
 										<>
 											{agentInfo?.name}
 											<button
-												className="icon-btn"
+												className="icon-btn ml-1"
 												onClick={() => {
 													setTempName(agentInfo?.name || "");
 													setIsEditingName(true);
