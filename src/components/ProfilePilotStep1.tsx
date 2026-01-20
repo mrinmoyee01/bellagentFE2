@@ -332,7 +332,7 @@ export default function ProfilepilotStep1({
 			</DialogTitle>
 			<DialogContent className="!pt-0">
 				<span>Follow the steps below to configure your agent</span>
-				<div className="agentCreate-steps mt-4 !mb-0 !justify-start [&_.agentCreate-steps]:!mb-0">
+				<div className="agentCreate-steps mt-4 !mb-0 pb-2.5 !justify-start [&_.agentCreate-steps]:!mb-0">
 					<WorkflowStepper steps={stepLabels || []} currentStepIndex={currentStepIndex} />
 				</div>
 
@@ -482,7 +482,7 @@ export default function ProfilepilotStep1({
 							</div>
 
 							{errorText && (
-								<p className="text-red-500 text-xs mt-1 text-left" role="alert">
+								<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
 									{errorText}
 								</p>
 							)}
