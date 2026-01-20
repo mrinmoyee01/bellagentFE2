@@ -154,7 +154,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 									</span>
 									or drag and drop
 								</span>
-								<span className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+								<span className="text-xs text-gray-500 dark:text-gray-300 mt-1">
 									Supported: CSV or Excel (max 5MB)
 								</span>
 							</div>

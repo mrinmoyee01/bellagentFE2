@@ -96,7 +96,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 				sx: {
 					width: "100%",
 					maxWidth: "554px",
-					borderRadius: "10px",
+					borderRadius: "12px",
 				},
 			}}
 		>
@@ -133,9 +133,7 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 
 					{/* Subject Field */}
 					<div className="mb-4">
-						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
-							Subject <span className="text-red-500">*</span>
-						</label>
+						<label className="field-label required">Subject</label>
 						<input
 							type="text"
 							{...register("subject", {
@@ -144,14 +142,14 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 							})}
 							placeholder="Enter subject"
 							onBlur={(e) => setValue("subject", e.target.value.trim())}
-							className="w-full h-11 px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+							className="field"
 						/>
-						{errors.subject && <p className="text-red-500 text-sm mt-1">{errors.subject.message}</p>}
+						{errors.subject && <span className="field-error">{errors.subject.message}</span>}
 					</div>
 
 					{/* Message Field */}
 					<div className="mb-4">
-						<label className="block text-sm font-medium text-gray-700 dark:text-white mb-2">
+						<label className="field-label">
 							Message <span className="text-red-500">*</span>
 						</label>
 						<textarea
@@ -161,15 +159,15 @@ const AddHelpDialog = ({ open, onClose, onSubmit, submitting }: AddHelpDialogPro
 							})}
 							placeholder="Leave us a message..."
 							onBlur={(e) => setValue("message", e.target.value.trim())}
-							className="w-full min-h-[120px] px-4 py-2 border border-gray-300 rounded-md bg-white dark:bg-neutral-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+							className="field"
 						/>
-						{errors.message && <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>}
+						{errors.message && <span className="field-error">{errors.message.message}</span>}
 					</div>
 
 					{/* Submit Button */}
 					<button
 						type="submit"
-						className={`w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-md transition cursor-pointer outline-none ${
+						className={`site-btn md w-full ${
 							(!isFormValid || submitting) && "opacity-50 cursor-not-allowed"
 						}`}
 						disabled={!isFormValid || submitting}

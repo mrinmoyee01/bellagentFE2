@@ -164,13 +164,7 @@ const AddAiAgentDeploymentPage0 = () => {
 							Share this link for users to chat with your agent
 						</label>
 						<div>
-							<input
-								readOnly
-								name=""
-								type="text"
-								value={shareLink}
-								className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-							/>
+							<input readOnly name="" type="text" value={shareLink} className="field" />
 						</div>
 					</div>
 					<button

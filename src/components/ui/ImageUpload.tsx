@@ -221,8 +221,8 @@ const ImageUpload: FC<ImageUploadProps> = ({
 									<div className="p-3 bg-gray-100 dark:bg-gray-700 rounded-full mb-3">
 										<Upload className="text-gray-500 dark:text-gray-400" size={24} />
 									</div>
-									<p className="text-sm text-gray-600 dark:text-gray-400 mb-1">{placeholder}</p>
-									<p className="text-xs text-gray-500 dark:text-gray-500">
+									<p className="text-sm text-gray-600 dark:text-gray-200 mb-1">{placeholder}</p>
+									<p className="text-xs text-gray-500 dark:text-gray-300">
 										Max size: {maxSizeInMB}MB • Formats: {ACCEPTED_EXTENSIONS.join(", ")}
 									</p>
 								</>

@@ -777,7 +777,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															<span className="field-error">{errors.length.message}</span>
 														)}
 														{isZohoNumberField && (
-															<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+															<p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
 																Zoho numeric fields are fixed to 15 digits for
 																integration safety.
 															</p>
@@ -831,7 +831,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 													<div>
 														<label className="field-label">
 															Description{" "}
-															<span className="text-xs text-gray-500">(optional)</span>
+															<span className="text-xs text-gray-500 dark:text-gray-300">
+																(optional)
+															</span>
 														</label>
 														<textarea
 															{...register("description")}
