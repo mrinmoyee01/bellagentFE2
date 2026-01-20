@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { Dialog, DialogTitle, DialogContent, Select, MenuItem } from "@mui/material";
+import { useForm, type SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
@@ -226,6 +226,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		reset,
 		setValue,
 		watch,
+		control,
 	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
 		resolver: zodResolver(schema as any),
 		defaultValues: {
@@ -663,18 +664,40 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 													</div>
 													<div>
 														<label className="field-label required">Type</label>
-														<select {...register("type")} className="field">
-															<option value="string">String</option>
-														</select>
+														<Controller
+															control={control}
+															name="type"
+															render={({ field }) => (
+																<Select
+																	{...field}
+																	size="small"
+																	className="w-full bg-white dark:bg-gray-800"
+																	displayEmpty
+																>
+																	<MenuItem value="string">String</MenuItem>
+																</Select>
+															)}
+														/>
 														{errors.type && (
 															<span className="field-error">{errors.type.message}</span>
 														)}
 													</div>
 													<div>
 														<label className="field-label required">Field Type</label>
-														<select {...register("fieldType")} className="field">
-															<option value="text">Text</option>
-														</select>
+														<Controller
+															control={control}
+															name="fieldType"
+															render={({ field }) => (
+																<Select
+																	{...field}
+																	size="small"
+																	className="w-full bg-white dark:bg-gray-800"
+																	displayEmpty
+																>
+																	<MenuItem value="text">Text</MenuItem>
+																</Select>
+															)}
+														/>
 														{errors.fieldType && (
 															<span className="field-error">
 																{errors.fieldType.message}
@@ -866,18 +889,22 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 													</span>
 												</div>
 												<div className="inline-flex w-full sm:w-[40%]">
-													<select
+													<Select
 														onChange={(e) => handleSelect(key, e.target.value)}
 														value={mapping[key] || ""}
-														className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+														size="small"
+														displayEmpty
+														className="w-full bg-white dark:bg-gray-800"
 													>
-														<option value="">Select Field</option>
+														<MenuItem value="">
+															<em className="text-gray-500 font-normal">Select Field</em>
+														</MenuItem>
 														{fieldOptions.map((opt) => (
-															<option key={opt.value} value={opt.value}>
+															<MenuItem key={opt.value} value={opt.value}>
 																{opt.label}
-															</option>
+															</MenuItem>
 														))}
-													</select>
+													</Select>
 												</div>
 											</div>
 										);
