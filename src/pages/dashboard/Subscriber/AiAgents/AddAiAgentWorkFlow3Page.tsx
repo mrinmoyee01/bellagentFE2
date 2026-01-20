@@ -246,6 +246,18 @@ const AddAiAgentWorkFlow3Page = () => {
 		// That behavior caused modals to re-open after page reloads.
 	}, [allAgentNodes, resetType]);
 
+	// Restore reviewListData from nodes if available
+	useEffect(() => {
+		if (allAgentNodes && (!reviewListData || (Array.isArray(reviewListData) && reviewListData.length === 0))) {
+			// Find the node that contains the score results (usually NODE_CATELOG3 or with nodeOrder 2)
+			const scoreNode = allAgentNodes.find((n) => n.nodeCatalog.key === NODE_CATELOG3 || n.nodeOrder === 2);
+			const savedResponse = scoreNode?.config?.aiScoreDatasetResponse;
+			if (savedResponse?.headers && savedResponse?.results) {
+				setReviewListData(savedResponse);
+			}
+		}
+	}, [allAgentNodes, reviewListData]);
+
 	// Nodes definition (kept same as requested)
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -433,6 +445,9 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const convertProfilePilotData = (response: any) => {
+		if (!response || !response.headers || !response.results) {
+			return [];
+		}
 		const headers = reorderHeaders(normalizeHeaders(response.headers));
 
 		const rows = response.results;
