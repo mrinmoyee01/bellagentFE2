@@ -121,6 +121,19 @@ export interface AgentNodeConfig {
 	[key: string]: any; // Allow other props
 }
 
+interface AgentNode {
+	id: string;
+	nodeOrder: number;
+	nodeCatalog: {
+		key: string;
+	};
+	config: AgentNodeConfig;
+}
+
+interface Header {
+	key: string;
+}
+
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const location = useLocation();
@@ -160,7 +173,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
 	const [checkScoreStatus] = useCheckScoreStatusMutation();
 
-	const [columnMappingData, setColumnMappingData] = useState<any[][]>([]);
+	const [columnMappingData, setColumnMappingData] = useState<ExtractedDataPayload>([]);
 	const [reviewListData, setReviewListData] = useState<any[][]>([]);
 
 	const [dialogStates, setDialogStates] = useState({
@@ -186,7 +199,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [, setMapping] = useState<any>([]);
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
 	const [syncFilterData, setSyncFilterData] = useState<SyncFilterValue | null>(null);
-	const columnMappingDataRef = useRef<any[][]>([]);
+	const columnMappingDataRef = useRef<ExtractedDataPayload>([]);
+	const allAgentNodesRef = useRef<AgentNode[]>([]);
 
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
@@ -197,6 +211,12 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
+
+	useEffect(() => {
+		if (allAgentNodes) {
+			allAgentNodesRef.current = allAgentNodes;
+		}
+	}, [allAgentNodes]);
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -308,7 +328,13 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
-					const isNode2Completed = allAgentNodes?.some((n) => n.config?.nodeData?.completedNodeId === 2);
+					const nodes = allAgentNodesRef.current;
+
+					if (!nodes || nodes.length === 0) {
+						//  toast.warning("Workflow data is still loading. Please try again.");
+						return;
+					}
+					const isNode2Completed = nodes.some((n) => n.nodeOrder === 2);
 
 					if (isNode2Completed) {
 						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
@@ -388,7 +414,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		}));
 	}
 
-	const normalizeHeaders = (headers: any[]) => {
+	const normalizeHeaders = (headers: Header[]): Header[] => {
 		const seen = new Set<string>();
 		return headers.filter((h) => {
 			const k = h.key.toLowerCase();
