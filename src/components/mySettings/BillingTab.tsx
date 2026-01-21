@@ -193,8 +193,8 @@ const BillingTab = () => {
 											</TableRow>
 										)}
 
-										{currentInvoices?.map((inv) => (
-											<TableRow>
+										{currentInvoices?.map((inv, index) => (
+											<TableRow key={index}>
 												<TableCell>
 													<span className="font-medium">Invoice #{inv.id}</span>
 												</TableCell>
