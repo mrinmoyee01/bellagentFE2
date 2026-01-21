@@ -282,7 +282,7 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 					</Stack>
 				</div>
 
-				<div className="flex gap-4 items-center justify-end mt-4">
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end mt-4">
 					<button onClick={onClose} className="site-btn border-btn gray v2">
 						Cancel
 					</button>

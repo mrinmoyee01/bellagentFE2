@@ -1921,7 +1921,7 @@ label.upload-box {
 	@apply rounded-full border-[6px] border-white dark:border-gray-600 flex items-center justify-center text-[36px] leading-[44px] font-bold transition-all duration-200 shadow-[0px_14px_24px_0px_rgba(0,0,0,0.1)];
 }
 .n-border-box {
-	@apply flex flex-col items-center w-full px-4 py-8 lg:px-6 xl:px-8 border border-gray-200 dark:border-gray-600 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] rounded-[16px] mt-6 text-center;
+	@apply flex flex-col items-center w-full p-4 sm:py-8 lg:px-6 xl:px-8 border border-gray-200 dark:border-gray-600 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] rounded-[16px] mt-6 text-center;
 }
 
 .pre-content h1,
@@ -1940,21 +1940,27 @@ label.upload-box {
 			@apply pl-0 pr-0;
 		}
 		.chat-avatar {
-			@apply sm:!absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold mb-2;
+			@apply sm:!absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold mb-1;
 			/* &.bg {
 				@apply !bg-[#7CD4FD] !text-gray-900;
 			} */
 		}
+		.nm {
+			@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px];
+			&.ai-nm {
+				@apply hidden sm:block;
+			}
+			&.sm-view {
+				@apply self-center mb-1 ml-2 sm:hidden;
+			}
+		}
+		.time {
+			@apply text-gray-600 dark:text-gray-300 text-[12px] leading-[16px];
+		}
 		.message-area {
-			@apply inline-flex flex-col gap-2 sm:w-[622px] max-w-full;
+			@apply inline-flex flex-col gap-2 sm:!w-[622px] max-w-full sm:max-w-[calc(100%-56px)];
 			.message-top {
 				@apply flex flex-wrap items-center justify-between gap-3;
-				.nm {
-					@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px];
-				}
-				.time {
-					@apply text-gray-600 dark:text-gray-300 text-[12px] leading-[16px];
-				}
 			}
 			.message-box {
 				@apply text-gray-900 dark:text-white text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word gap-4
@@ -1984,6 +1990,12 @@ label.upload-box {
 				}
 			}
 		}
+	}
+}
+.chat-list-username {
+	@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px] [&:not(.sm-view)]:hidden [&:not(.sm-view)]:sm:block;
+	&.sm-view {
+		@apply self-center mb-1 ml-2 sm:hidden;
 	}
 }
 .step-success {
