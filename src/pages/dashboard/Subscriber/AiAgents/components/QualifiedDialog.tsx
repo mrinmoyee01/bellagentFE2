@@ -64,7 +64,7 @@ export const QualifiedDialog: FC<QualifiedDialogProps> = ({ onClose, onSubmit, o
 								{...register("link")}
 								type="text"
 								placeholder="https://calendly/dummylink.com"
-								className="w-full h-11 px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+								className="field"
 							/>
 						</div>
 						{errors.link?.message && <p className="text-red-500 text-sm mt-1">{errors.link?.message}</p>}

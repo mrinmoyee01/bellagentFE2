@@ -100,9 +100,10 @@ const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: strin
 const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="chat-list justify-start pl-14">
 		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
+		<span className="nm sm-view">Bellagent</span>
 		<div className="message-area max-w-[760px] w-full">
 			<div className="message-top">
-				<span className="nm">Bellagent</span>
+				<span className="nm ai-nm">Bellagent</span>
 			</div>
 			<div className="message-box ai">{children}</div>
 		</div>
@@ -806,7 +807,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										<span
 											className={`inline-flex items-center font-medium ${
 												file.uploadStatus === "pending"
-													? "text-[var(--brand-600)]"
+													? "text-[var(--brand-600)] dark:text-[var(--brand-500)]"
 													: file.uploadStatus === "error"
 														? "text-[var(--error-600)]"
 														: "text-[var(--success-600)]"
@@ -919,8 +920,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				},
 			}}
 		>
-			<DialogTitle className="!text-left relative pr-12">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent
+				{stepLabels.length > 0 && (
+					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
+						Step {currentStepIndex + 1}/{stepLabels.length}
+					</span>
+				)}
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
@@ -1109,9 +1115,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										sx={{ width: 40, height: 40 }}
 										className="chat-avatar left-0"
 									/>
+									<span className="nm sm-view">Bellagent</span>
 									<div className="message-area max-w-[760px] w-full">
 										<div className="message-top">
-											<span className="nm">Bellagent</span>
+											<span className="nm ai-nm">Bellagent</span>
 										</div>
 										<div className="message-box ai">
 											{lastMsg2 ? (

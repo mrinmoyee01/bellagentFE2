@@ -34,6 +34,9 @@ export interface iAgentNode {
 	agent: { id: string; name: string; profilePic: string };
 	nodeCatalog: { id: string; key: string; name: string; type: string };
 	nodeOrder: number;
+	flowRunId: string;
+	nodeRunId: string;
+	aiResponse: any;
 	isActive: boolean;
 	config: Record<string, any>;
 	createdAt: string;
