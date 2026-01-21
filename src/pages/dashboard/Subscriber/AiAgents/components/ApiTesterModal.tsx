@@ -221,7 +221,7 @@ export default function ApiTesterModal({
 								/>
 								Chat Widget
 								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
-									<button className="icon-btn sm">
+									<button className="icon-btn sm ml-1">
 										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
 									</button>
 								</Tooltip>

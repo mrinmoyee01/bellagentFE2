@@ -22,7 +22,7 @@ import AddAiAgentWorkFlow2Page from "@/pages/dashboard/Subscriber/AiAgents/AddAi
 import AddAiAgentWorkFlow3Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow3Page";
 import AiAgentRunsCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunsCards3";
 import AiAgentConversationListPage from "@/pages/dashboard/Subscriber/AiAgents/AiAgentConversationListPage";
-import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
+// import AiAgentLogsTable3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentLogsTable3";
 import AddAiAgentWorkFlow5Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow5Page";
 import AddAiAgentWorkFlow4Page from "@/pages/dashboard/Subscriber/AiAgents/AddAiAgentWorkFlow4Page";
 import AiAgentRunNodesCards3 from "@/pages/dashboard/Subscriber/AiAgents/AiAgentRunNodesCards3";
@@ -306,9 +306,7 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"
-														),
+														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -324,9 +322,7 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
-														),
+														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -426,9 +422,7 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import(
-															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
-														),
+														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -530,19 +524,21 @@ export const protectedRoutes: RouteObject[] = [
 									</PermissionMiddleware>
 								),
 							},
-							{
-								path: "runs-3/:rundId/node-logs/:nodeId/:agentId",
-								element: (
-									<PermissionMiddleware
-										permissions={[
-											PERMISSION_SLUGS.AI_AGENTS.VIEW,
-											PERMISSION_SLUGS.AI_AGENTS.MANAGE,
-										]}
-									>
-										<AiAgentLogsTable3 />
-									</PermissionMiddleware>
-								),
-							},
+
+							// temporary disabled
+							// {
+							// 	path: "runs-3/:rundId/node-logs/:nodeId/:agentId",
+							// 	element: (
+							// 		<PermissionMiddleware
+							// 			permissions={[
+							// 				PERMISSION_SLUGS.AI_AGENTS.VIEW,
+							// 				PERMISSION_SLUGS.AI_AGENTS.MANAGE,
+							// 			]}
+							// 		>
+							// 			<AiAgentLogsTable3 />
+							// 		</PermissionMiddleware>
+							// 	),
+							// },
 							{
 								path: "conversation/:agentId",
 								element: (

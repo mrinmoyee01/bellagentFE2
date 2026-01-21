@@ -125,8 +125,8 @@ const FieldTypeSelector: React.FC<FieldTypeSelectorProps> = ({ value, onChange, 
 						onClick={() => onChange(option)}
 						className={`text-left px-4 py-3 rounded-lg border transition focus-visible:outline-none focus-visible:ring-2 ${
 							isActive
-								? "border-brand-500 focus-visible:ring-brand-200 bg-brand-50 dark:bg-[#1f2937]"
-								: "border-gray-200 dark:border-gray-700 hover:border-brand-300 focus-visible:ring-gray-200"
+								? "border-brand-500 focus-visible:ring-brand-200 bg-brand-50 dark:bg-[var(--brand-800)]/30"
+								: "border-gray-200 dark:border-gray-700 hover:border-brand-300 focus-visible:ring-gray-200 cursor-pointer"
 						}`}
 						aria-pressed={isActive}
 					>
@@ -551,7 +551,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								</div>
 
 								{showAddFieldForm && (
-									<div className="mb-6 p-4 border border-gray-300 dark:border-[#BABABA] rounded-md">
+									<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] mt-4 p-4">
 										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{(isHubspot || isPipedrive) && (
@@ -610,7 +610,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														options={availableFieldTypes}
 													/>
 													{isZoho && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Zoho data type:&nbsp;
 															<span className="font-semibold uppercase text-gray-700 dark:text-white">
 																{zohoDataTypeValue}
@@ -618,7 +618,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														</p>
 													)}
 													{isPipedrive && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Pipedrive will create a{" "}
 															<span className="font-semibold">
 																{isNumberFieldSelected ? "numerical" : "text"}
@@ -631,7 +631,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														</p>
 													)}
 													{isSalesforce && (
-														<p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+														<p className="text-xs text-gray-500 dark:text-gray-300 mt-2">
 															Salesforce numeric fields use precision 18 and scale 0 for
 															compatibility with mappings.
 														</p>

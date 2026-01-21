@@ -97,7 +97,7 @@ const AddAiAgentTemplatePage = () => {
 	// ↓↓↓ where you rendered all templates earlier, render `visibleTemplates` instead of `templates`
 	return (
 		<>
-			<div className="agent-create-header">
+			<div className="agent-create-header-v2">
 				<h2>Build from a Ready-to-Run Framework</h2>
 				<span className="sm-txt">
 					Start with proven automation frameworks designed around real-world workflows and outcomes.
