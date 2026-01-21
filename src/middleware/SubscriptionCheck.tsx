@@ -93,7 +93,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 						const checkoutResponse = await checkoutResolve({
 							intentId,
 							successUrl: getDashboardBillingSuccessUrl(),
-							cancelUrl: `${envConfig.PUBLIC_URL}/pricing`,
+							cancelUrl: `${envConfig.PUBLIC_URL}/pricing?payment_status=failed&message=${encodeURIComponent("Payment failed. Please try again.")}`,
 						}).unwrap();
 
 						clearStoredIntentParams();
