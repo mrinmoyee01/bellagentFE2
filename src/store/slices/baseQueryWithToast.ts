@@ -345,6 +345,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					code,
 					correlationId: cid,
 					caseTag,
+					message,
 				});
 			} catch {}
 		}
