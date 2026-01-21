@@ -398,7 +398,7 @@ const AiAgentListPage = () => {
 						: agents.map((aa) => (
 								<div key={aa.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
 									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5 h-full">
-										<div className="flex gap-2 md:flex-col lg:flex-row items-start lg:items-center">
+										<div className="flex gap-2 flex-row items-center">
 											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
 												{/* <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
 												<img
@@ -416,9 +416,9 @@ const AiAgentListPage = () => {
 													aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
 												/>
 											</div>
-											<div className="flex w-full flex-nowrap items-start relative">
+											<div className="flex w-full flex-nowrap items-start relative min-h-10">
 												<div className="inline-flex flex-col pr-2 gap-1">
-													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
+													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all self-center">
 														{aa.name}{" "}
 													</span>
 													<span className="text-gray-600 dark:text-gray-300 text-sm">

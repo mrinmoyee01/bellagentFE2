@@ -333,8 +333,13 @@ export function ProfilepilotStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left relative pr-12">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent
+				{stepLabels && stepLabels.length > 0 && (
+					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
+						Step {currentStepIndex + 1}/{stepLabels.length}
+					</span>
+				)}
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
@@ -367,9 +372,10 @@ export function ProfilepilotStep2({
 									sx={{ width: 40, height: 40 }}
 									className="chat-avatar left-0"
 								/>
+								<span className="nm sm-view">Bellagent</span>
 								<div className="message-area">
 									<div className="message-top">
-										<span className="nm">Bellagent</span>
+										<span className="nm ai-nm">Bellagent</span>
 									</div>
 									<div className="message-box ai">
 										<div className="flex flex-col gap-4 text-left">
