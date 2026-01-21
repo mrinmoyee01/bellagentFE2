@@ -21,7 +21,7 @@ const supportedExtensions = ["csv", "xls", "xlsx"];
 const uploadSchema = z.object({
 	file: z
 		.custom<FileList>()
-		.refine((files) => files?.length === 1, "Please select a file to upload.")
+		.refine((files) => files && files.length > 0, "Please select a file to upload.")
 		.refine(
 			(files) => {
 				const file = files?.[0];
@@ -31,6 +31,10 @@ const uploadSchema = z.object({
 			},
 			`Invalid file type. Only ${supportedExtensions.join(", ").toUpperCase()} allowed.`
 		)
+		.refine((files) => {
+			const file = files?.[0];
+			return file && file.size > 0;
+		}, "File is empty.")
 		.refine((files) => {
 			const file = files?.[0];
 			return file && file.size <= MAX_FILE_SIZE;
@@ -57,7 +61,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 		formState: { errors, isSubmitting },
 	} = useForm<FormValues>({
 		resolver: zodResolver(uploadSchema),
-		mode: "onSubmit",
+		mode: "onChange", // Validate on change so errors appear immediately
 		defaultValues: {
 			prompt: DEFAULT_PROMPT,
 			autoClean: false,
@@ -165,7 +169,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 
 						{errors.file && <p className="field-error">{errors.file.message as string}</p>}
 
-						{selectedFileName && (
+						{selectedFileName && !errors.file && (
 							<div className="selected-file-list">
 								<span className="file-tl">Selected file:</span>
 								<div className="file-name">{selectedFileName}</div>
