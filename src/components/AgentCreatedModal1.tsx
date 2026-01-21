@@ -113,18 +113,18 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 					</span>
 				</div>
 
-				<div className="flex flex-wrap -m-4">
-					<div className="flex flex-col w-full sm:w-1/2 p-4">
+				<div className="flex flex-wrap -mx-4">
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
 						<div className="n-border-box !p-5.5 !items-start h-full">
 							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
 								<img
 									src="/images/icons/chat-circle-icon.svg"
 									alt=""
-									className="h-5 w-auto absolute top-0.5 left-0"
+									className="h-5 w-auto absolute top-1 left-0"
 								/>{" "}
 								Chat Widget
 								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
-									<button className="icon-btn sm">
+									<button className="icon-btn sm ml-1">
 										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
 									</button>
 								</Tooltip>
@@ -145,7 +145,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 									marginTop: "16px",
 									textAlign: "left",
 								}}
-								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto flex-1"
 							>
 								{isLoading ? "Loading..." : snippet || "Embed code will appear here after publishing"}
 							</Box>
@@ -161,13 +161,13 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 						</div>
 					</div>
 
-					<div className="flex flex-col w-full sm:w-1/2 p-4">
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
 						<div className="n-border-box !p-5.5 !items-start h-full">
 							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
 								<img
 									src="/images/icons/link-icon-blue.svg"
 									alt=""
-									className="h-5 w-auto absolute top-0.5 left-0"
+									className="h-5 w-auto absolute top-1 left-0"
 								/>{" "}
 								Share Link
 							</h3>
@@ -187,7 +187,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 									marginTop: "16px",
 									textAlign: "left",
 								}}
-								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto"
+								className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto flex-1"
 							>
 								{isLoading ? "Loading..." : shareLink || "Share link will appear here after publishing"}
 							</Box>

@@ -92,7 +92,7 @@ export default function AddAiAgentDeploymentPage1() {
 
 			<div className="flex flex-wrap">
 				{/* Left card */}
-				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0">
+				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0 text-center">
 					{/* <Avatar
 						className="new-user-circle !text-[36px] !font-semibold !w-[122px] !h-[122px] !bg-[var(--warning-300)]"
 						alt="LQ"
@@ -158,7 +158,7 @@ export default function AddAiAgentDeploymentPage1() {
 							<>
 								{agentInfo?.name}
 								<button
-									className="icon-btn"
+									className="icon-btn ml-1"
 									onClick={() => {
 										setTempName(agentInfo?.name || "");
 										setIsEditingName(true);
@@ -192,9 +192,7 @@ export default function AddAiAgentDeploymentPage1() {
 							<div className="chat-list justify-end">
 								<div className="message-area">
 									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Customer
-										</span>
+										<span className="nm ai-nm">Customer</span>
 										<span className="time">Friday 2:20pm</span>
 									</div>
 									<div className="message-box">
@@ -208,11 +206,11 @@ export default function AddAiAgentDeploymentPage1() {
 								<Avatar sx={{ width: 40, height: 40 }} className="chat-avatar bg left-0">
 									LQ
 								</Avatar>
-								<div className="message-area">
-									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Customer
-										</span>
+								<span className="nm sm-view">Customer</span>
+								<span className="time self-center ml-auto sm:!hidden">Friday 2:20pm</span>
+								<div className="message-area mt-2 sm:mt-0">
+									<div className="message-top !hidden sm:!flex">
+										<span className="nm ai-nm">Customer</span>
 										<span className="time">Friday 2:20pm</span>
 									</div>
 									<div className="message-box ai">

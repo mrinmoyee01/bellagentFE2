@@ -355,7 +355,7 @@ const handleProfilePictureUpload = (event: React.ChangeEvent<HTMLInputElement>) 
 					{passwordErrors.newPassword && (
 						<p className="text-red-500 text-xs mt-1">{passwordErrors.newPassword}</p>
 					)}
-					<div className="mt-2 text-xs text-gray-500">
+					<div className="mt-2 text-xs text-gray-500  dark:text-gray-300">
 						Password must contain at least 8 characters, including uppercase, lowercase, number, and special
 						character (@$!%*?&)
 					</div>
@@ -508,7 +508,7 @@ const handleSavePassword = async () => {
 							</div>
 							<div>
 								<h4 className="font-semibold">{formatCategoryName(category)}</h4>
-								<p className="text-xs text-gray-500">
+								<p className="text-xs text-gray-500 dark:text-gray-300">
 									{permissions.length} permission{permissions.length > 1 ? "s" : ""}
 								</p>
 							</div>

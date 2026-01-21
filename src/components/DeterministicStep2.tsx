@@ -369,11 +369,10 @@ export default function DeterministicStep2({
 								>
 									Bellagent
 								</Avatar>
+								<span className="nm sm-view">Bellagent</span>
 								<div className="message-area">
 									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Bellagent
-										</span>
+										<span className="nm ai-nm">Bellagent</span>
 									</div>
 									<div className="message-box ai">
 										<div className="flex flex-col gap-4">

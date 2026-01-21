@@ -794,7 +794,7 @@ button:disabled {
 	.MuiList-root {
 		@apply p-0;
 		.MuiMenuItem-root {
-			@apply flex w-full items-center text-sm text-gray-700 dark:text-white font-medium px-3 py-2.5 cursor-pointer transition duration-300 bg-transparent hover:bg-gray-100/80 hover:dark:bg-gray-600 first:rounded-t-[10px] last:rounded-b-[10px];
+			@apply flex w-full items-center text-sm text-gray-700 dark:text-white font-medium px-3 py-2.5 cursor-pointer transition duration-300 bg-transparent hover:bg-gray-100/80 hover:dark:bg-gray-800 first:rounded-t-[10px] last:rounded-b-[10px];
 			&.danger {
 				@apply text-[#FF1A1A] dark:text-[#ff6060];
 			}
@@ -1324,7 +1324,25 @@ button {
 }
 
 .MuiSlider-root {
-	@apply !text-[var(--brand-600)];
+	/* @apply !text-[var(--brand-600)]; */
+	/* .MuiSlider-root { */
+	@apply !text-[#9747FF] h-1.5;
+	.MuiSlider-rail {
+		@apply !opacity-100 bg-[#F4EBFF] dark:bg-[var(--gray-600)];
+	}
+	.MuiSlider-mark {
+		@apply w-0 h-0;
+	}
+	.MuiSlider-thumb {
+		@apply w-5.5 h-5.5;
+	}
+	.MuiSlider-markLabel {
+		@apply font-medium 
+			[&:nth-child(4)]:text-[var(--success-500)] [&:nth-child(4)]:transform-none 
+			[&:nth-child(6)]:text-[var(--warning-400)] 
+			[&:nth-child(8)]:text-[var(--error-500)] [&:nth-child(8)]:transform-none [&:nth-child(8)]:!left-auto [&:nth-child(8)]:right-0;
+	}
+	/* } */
 }
 .MuiSlider-root .MuiSlider-markLabel {
 	@apply text-gray-400;
@@ -1404,7 +1422,7 @@ button {
 	&.v2 {
 		@apply bg-white hover:bg-[var(--brand-500)] dark:bg-[var(--gray-800)] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
 		&.view-only {
-			@apply hover:bg-white dark:hover:bg-[var(--gray-800)] hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:[&_img]:filter-none cursor-default;
+			@apply hover:bg-white dark:hover:bg-[var(--gray-800)] hover:border-gray-300 dark:hover:border-gray-500 hover:text-gray-700 dark:hover:text-gray-200 hover:[&_img]:filter-none hover:dark:[&_img]:filter cursor-default;
 		}
 	}
 }
@@ -1506,16 +1524,71 @@ button {
 		}
 	}
 	&.MuiSelect-root {
+		@apply p-0;
 		.MuiSelect-select {
-			@apply p-0 !pr-4;
+			@apply py-2 px-4 pr-10 text-gray-800 dark:text-white;
+		}
+		&.c-select {
+			.MuiSelect-select {
+				span,
+				svg {
+					@apply hidden;
+				}
+			}
+		}
+		/* .c-select {
+			@apply w-full h-11 pl-2.5 pr-6 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500;
+			.MuiSelect-select {
+				@apply font-medium p-0;
+				.tick,
+				.add-new {
+					@apply hidden;
+				}
+			}
+		} 
+		.c-select-option {
+			@apply flex flex-wrap gap-2.5 relative !text-gray-900 dark:!text-white !text-[15px] !leading-[24px] font-medium !pl-4 !pr-7 !py-2 hover:!bg-gray-50 hover:[&>.add-new]:block !mt-0.25 first:!mt-0;
+			.add-new {
+				@apply hidden;
+			}
+			.tick {
+				@apply w-4 h-4 ml-auto text-indigo-500 absolute top-3 right-2 hidden;
+			}
+			&.Mui-selected {
+				@apply !bg-gray-50;
+				.tick {
+					@apply !block;
+				}
+			}
+		}
+	*/
+	}
+}
+
+.c-select-option {
+	@apply flex flex-wrap gap-2.5 relative hover:[&>.add-new]:opacity-100;
+	.add-new {
+		@apply opacity-0;
+	}
+	.tick {
+		@apply w-4 h-4 ml-auto text-indigo-500 absolute top-3 right-2 hidden;
+	}
+	&.Mui-selected {
+		/* @apply !bg-gray-50; */
+		.tick {
+			@apply !block;
 		}
 	}
 }
+
 select.field {
-	@apply pr-10;
+	@apply !pr-10;
 }
 textarea.field {
 	@apply h-[154px] resize-none;
+}
+.field-error {
+	@apply text-red-500 text-xs mt-1;
 }
 
 .agentCreate-steps {
@@ -1542,7 +1615,7 @@ textarea.field {
 }
 
 .agent-create-header {
-	@apply flex flex-col items-start mb-8 text-gray-900 dark:text-gray-100;
+	@apply flex flex-col items-center mb-15;
 	/* h2 {
 		@apply block text-center text-gray-900 dark:text-white 
 		text-[26px] 
@@ -1558,6 +1631,35 @@ textarea.field {
 			@apply font-normal;
 		}
 	} */
+	h2 {
+		@apply flex flex-col items-center text-center text-gray-900 dark:text-white 
+		text-[24px] 
+		leading-[32px]
+		sm:text-[26px] 
+		sm:leading-[34px] 
+		md:text-[28px] 
+		md:leading-[36px] 
+		lg:text-[30px] 
+		lg:leading-[38px] 
+		font-medium;
+		span {
+			@apply font-normal mb-3 md:mb-4
+			text-[18px] 
+			leading-[26px]
+			sm:text-[20px] 
+			sm:leading-[28px] 
+			md:text-[22px] 
+			md:leading-[30px]
+			lg:text-[24px] 
+			lg:leading-[32px];
+		}
+	}
+	.sm-txt {
+		@apply block text-center text-gray-600 dark:text-gray-200 text-[16px] leading-[24px] mt-4 md:mt-4.5 max-w-[672px];
+	}
+}
+.agent-create-header-v2 {
+	@apply flex flex-col items-start mb-8 text-gray-900 dark:text-gray-100;
 	h2 {
 		@apply flex flex-col items-center text-[24px] leading-[32px] font-semibold;
 		span {
@@ -1795,7 +1897,7 @@ label.upload-box {
 		@apply block text-black dark:text-gray-300 text-[16px] leading-[22px] font-semibold mb-4;
 	}
 }
-.content-area-box {
+/* .content-area-box {
 	.MuiSlider-root {
 		@apply !text-[#9747FF] h-1.5;
 		.MuiSlider-rail {
@@ -1814,12 +1916,12 @@ label.upload-box {
 			[&:nth-child(8)]:text-[var(--error-500)] [&:nth-child(8)]:transform-none [&:nth-child(8)]:!left-auto [&:nth-child(8)]:right-0;
 		}
 	}
-}
+} */
 .new-user-circle {
 	@apply rounded-full border-[6px] border-white dark:border-gray-600 flex items-center justify-center text-[36px] leading-[44px] font-bold transition-all duration-200 shadow-[0px_14px_24px_0px_rgba(0,0,0,0.1)];
 }
 .n-border-box {
-	@apply flex flex-col items-center w-full px-4 py-8 lg:px-6 xl:px-8 border border-gray-200 dark:border-gray-600 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] rounded-[16px] mt-6 text-center;
+	@apply flex flex-col items-center w-full p-4 sm:py-8 lg:px-6 xl:px-8 border border-gray-200 dark:border-gray-600 shadow-[0px_1px_2px_-1px_rgba(10,13,18,0.1)] rounded-[16px] mt-6 text-center;
 }
 
 .pre-content h1,
@@ -1838,21 +1940,27 @@ label.upload-box {
 			@apply pl-0 pr-0;
 		}
 		.chat-avatar {
-			@apply sm:!absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold mb-2;
+			@apply sm:!absolute top-0 !object-contain !object-center border border-gray-300 !text-[18px] font-semibold mb-1;
 			/* &.bg {
 				@apply !bg-[#7CD4FD] !text-gray-900;
 			} */
 		}
+		.nm {
+			@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px];
+			&.ai-nm {
+				@apply hidden sm:block;
+			}
+			&.sm-view {
+				@apply self-center mb-1 ml-2 sm:hidden;
+			}
+		}
+		.time {
+			@apply text-gray-600 dark:text-gray-300 text-[12px] leading-[16px];
+		}
 		.message-area {
-			@apply inline-flex flex-col gap-2 sm:w-[622px] max-w-full;
+			@apply inline-flex flex-col gap-2 sm:!w-[622px] max-w-full sm:max-w-[calc(100%-56px)];
 			.message-top {
 				@apply flex flex-wrap items-center justify-between gap-3;
-				.nm {
-					@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px];
-				}
-				.time {
-					@apply text-gray-600 dark:text-gray-300 text-[12px] leading-[16px];
-				}
 			}
 			.message-box {
 				@apply text-gray-900 dark:text-white text-[15px] sm:text-[16px] leading-[22px] sm:leading-[24px] border border-gray-200 dark:border-gray-500 px-4 py-3 rounded-[8px] text-left whitespace-pre-wrap wrap-break-word gap-4
@@ -1882,6 +1990,12 @@ label.upload-box {
 				}
 			}
 		}
+	}
+}
+.chat-list-username {
+	@apply text-gray-700 dark:text-gray-200 text-sm leading-[16px] [&:not(.sm-view)]:hidden [&:not(.sm-view)]:sm:block;
+	&.sm-view {
+		@apply self-center mb-1 ml-2 sm:hidden;
 	}
 }
 .step-success {
@@ -1918,32 +2032,6 @@ label.upload-box {
 			&.cancel {
 				@apply text-gray-600 dark:text-gray-300 hover:text-[var(--error-600)];
 			}
-		}
-	}
-}
-
-.c-select {
-	@apply w-full h-11 pl-2.5 pr-6 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-gray-800 text-gray-800 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-blue-500;
-	.MuiSelect-select {
-		@apply font-medium p-0;
-		.tick,
-		.add-new {
-			@apply hidden;
-		}
-	}
-}
-.c-select-option {
-	@apply flex flex-wrap gap-2.5 relative !text-gray-900 dark:!text-white !text-[15px] !leading-[24px] font-medium !pl-4 !pr-7 !py-2 hover:!bg-gray-50 hover:[&>.add-new]:block !mt-0.25 first:!mt-0;
-	.add-new {
-		@apply hidden;
-	}
-	.tick {
-		@apply w-4 h-4 ml-auto text-indigo-500 absolute top-3 right-2 hidden;
-	}
-	&.Mui-selected {
-		@apply !bg-gray-50;
-		.tick {
-			@apply !block;
 		}
 	}
 }
@@ -1999,4 +2087,12 @@ label.upload-box {
 	animation-duration: 6s;
 	animation-iteration-count: infinite;
 	animation-name: item2Anim;
+}
+
+.Toastify__toast-theme--light,
+.Toastify__toast-theme--colored.Toastify__toast--default {
+	@apply dark:bg-gray-700 dark:text-white;
+}
+.Toastify__close-button--light {
+	@apply dark:text-gray-200 dark:opacity-60;
 }

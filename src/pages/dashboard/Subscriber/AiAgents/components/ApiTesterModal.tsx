@@ -210,18 +210,18 @@ export default function ApiTesterModal({
 						Add your agent to your website and/or experience the same chat.
 					</span>
 				</div>
-				<div className="flex flex-wrap -m-4">
-					<div className="flex flex-col w-full sm:w-1/2 p-4">
+				<div className="flex flex-wrap -mx-4">
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
 						<div className="n-border-box !p-5.5 !items-start h-full">
 							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
 								<img
 									src="/images/icons/chat-circle-icon.svg"
 									alt=""
-									className="h-5 w-auto absolute top-0.5 left-0"
+									className="h-5 w-auto absolute top-1 left-0"
 								/>
 								Chat Widget
 								<Tooltip arrow placement="right" title={EMBED_TOOLTIP_CONTENT}>
-									<button className="icon-btn sm">
+									<button className="icon-btn sm ml-1">
 										<img src="/images/icons/help-circle.svg" alt="help" className="default !w-4" />
 									</button>
 								</Tooltip>
@@ -257,13 +257,13 @@ export default function ApiTesterModal({
 						</div>
 					</div>
 
-					<div className="flex flex-col w-full sm:w-1/2 p-4">
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
 						<div className="n-border-box !p-5.5 !items-start h-full">
 							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
 								<img
 									src="/images/icons/conversation-icon-blue.svg"
 									alt=""
-									className="h-5 w-auto absolute top-0.5 left-0"
+									className="h-5 w-auto absolute top-1 left-0"
 								/>
 								Live Conversation
 							</h3>
