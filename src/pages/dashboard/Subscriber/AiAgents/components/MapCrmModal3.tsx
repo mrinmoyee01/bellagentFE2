@@ -544,7 +544,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								<div className="flex justify-end mb-4">
 									<button
 										type="button"
-										className="site-btn"
+										className="site-btn sm"
 										onClick={() => setShowAddFieldForm((prev) => !prev)}
 									>
 										{showAddFieldForm ? "Back" : "Add field option(s)"}
@@ -881,7 +881,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
 											>
 												<div className="inline-flex flex-wrap w-full sm:w-[60%]">
-													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold pt-3">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-semibold">
 														{label}
 														{value !== null && value !== undefined && value !== "" && (
 															<span className="text-gray-500 dark:text-gray-300 font-normal break-all">

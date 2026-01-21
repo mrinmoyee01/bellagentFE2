@@ -400,11 +400,10 @@ export default function DeterministicStep1({
 								>
 									B
 								</Avatar>
+								<span className="nm sm-view">Bellagent</span>
 								<div className="message-area">
 									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Bellagent
-										</span>
+										<span className="nm ai-nm">Bellagent</span>
 									</div>
 									<div className="message-box ai">
 										<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
@@ -479,9 +478,10 @@ export default function DeterministicStep1({
 												>
 													B
 												</Avatar>
+												<span className="nm sm-view">Bellagent</span>
 												<div className="message-area max-w-[760px] w-full">
 													<div className="message-top">
-														<span className="nm">Bellagent</span>
+														<span className="nm ai-nm">Bellagent</span>
 													</div>
 													<div className="message-box ai">
 														<ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -615,7 +615,7 @@ export default function DeterministicStep1({
 					)}
 				</div>
 
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
+				<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
 					{/* Back button logic: if in chat phase, maybe we want back to go to instruction? 
 					    For now, onBack goes to previous node in the parent flow. */}
 					{onBack && (

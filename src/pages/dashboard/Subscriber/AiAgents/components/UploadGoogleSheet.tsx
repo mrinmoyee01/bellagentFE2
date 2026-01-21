@@ -183,7 +183,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 						></textarea>
 						{errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
 					</div>
-					<div className="flex gap-4 items-center justify-end">
+					<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 						<button
 							type="button"
 							className="site-btn border-btn gray v2 md danger"

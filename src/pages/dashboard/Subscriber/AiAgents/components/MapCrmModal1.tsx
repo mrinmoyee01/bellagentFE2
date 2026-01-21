@@ -954,7 +954,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 				{!showAddFieldForm && (
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-						<div className="flex flex-wrap justify-end gap-4 mt-4">
+						<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
 							{/* <button
 								type="button"
 								className="site-btn border-btn gray v2"
@@ -965,7 +965,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 							</button> */}
 							<button
 								type="button"
-								className="site-btn"
+								className="site-btn w-full max-w-72 sm:w-auto"
 								onClick={handleSubmitClick}
 								disabled={isLoading || fields.length === 0 || saveLoading}
 							>

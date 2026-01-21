@@ -581,16 +581,19 @@ export default function DeterministicStep3({
 		return (
 			<div key={entry.id} className={`chat-list ${isUser ? "justify-end pr-14" : "justify-start pl-14"}`}>
 				{!isUser && (
-					<Avatar
-						src="/images/bellagent-logo-icon2.svg"
-						sx={{ width: 40, height: 40 }}
-						className="chat-avatar left-0"
-					/>
+					<>
+						<Avatar
+							src="/images/bellagent-logo-icon2.svg"
+							sx={{ width: 40, height: 40 }}
+							className="chat-avatar left-0"
+						/>
+						<span className="nm sm-view">Bellagent</span>
+					</>
 				)}
 
 				<div className="message-area">
 					<div className="message-top">
-						<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">Bellagent</span>
+						<span className="nm ai-nm">Bellagent</span>
 					</div>
 					<div className={`message-box ${isUser ? "user" : "ai"} w-full`}>
 						<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
@@ -709,13 +712,22 @@ export default function DeterministicStep3({
 			// ref={comparisonRef}
 		>
 			{side === "ai" && (
-				<Avatar
-					src="/images/bellagent-logo-icon2.svg"
-					sx={{ width: 40, height: 40 }}
-					className="chat-avatar left-0"
-				/>
+				<>
+					<Avatar
+						src="/images/bellagent-logo-icon2.svg"
+						sx={{ width: 40, height: 40 }}
+						className="chat-avatar left-0"
+					/>
+					<span className="nm sm-view">Bellagent</span>
+				</>
 			)}
+
 			<div className="message-area w-full">
+				{side === "ai" && (
+					<div className="message-top">
+						<span className="nm ai-nm">Bellagent</span>
+					</div>
+				)}
 				<div className="message-box ai w-full">
 					<div className="flex items-center justify-between mb-4">
 						{/* <div>
@@ -947,7 +959,7 @@ export default function DeterministicStep3({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-4 pb-4" ref={chatContainerRef}>
+						<div className="flex flex-col w-full gap-6 pb-4" ref={chatContainerRef}>
 							{isInitialLoading && (
 								<div className="chat-list justify-start pl-14">
 									<Avatar
@@ -955,9 +967,10 @@ export default function DeterministicStep3({
 										sx={{ width: 40, height: 40 }}
 										className="chat-avatar left-0"
 									/>
+									<span className="nm sm-view">Bellagent</span>
 									<div className="message-area">
 										<div className="message-top">
-											<span className="nm">Bellagent</span>
+											<span className="nm ai-nm">Bellagent</span>
 										</div>
 										<div className="message-box ai">
 											<p>
