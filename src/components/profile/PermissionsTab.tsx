@@ -73,7 +73,7 @@ const PermissionsTab: React.FC<PermissionsTabProps> = ({ permissionsByCategory =
 								<h4 className="font-semibold text-gray-900 dark:text-white">
 									{formatCategoryName(category)}
 								</h4>
-								<p className="text-xs text-gray-500 dark:text-gray-400">
+								<p className="text-xs text-gray-500 dark:text-gray-300">
 									{permissions.length} permission{permissions.length > 1 ? "s" : ""}
 								</p>
 							</div>

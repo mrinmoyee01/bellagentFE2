@@ -180,7 +180,7 @@ const TemplateActivityModal = ({ open, onClose, templateSlug, templateName, agen
 			</DialogContent>
 
 			<DialogActions className="!py-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
-				<div className="flex gap-4 items-center justify-end">
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 					<button onClick={onClose} className="site-btn border-btn gray v2">
 						Close Window
 					</button>

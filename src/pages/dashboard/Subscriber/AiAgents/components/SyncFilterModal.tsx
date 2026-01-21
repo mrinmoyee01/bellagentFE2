@@ -223,16 +223,6 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 										onChange={(_, v) => setScoreThreshold(v as number)}
 										min={0}
 										max={100}
-										sx={{
-											"& .MuiSlider-thumb": {
-												backgroundColor: PURPLE,
-												boxShadow: "0 4px 10px rgba(0,0,0,0.18)",
-											},
-											"& .MuiSlider-track": { backgroundColor: PURPLE },
-											"& .MuiSlider-rail": {
-												backgroundColor: "rgba(17, 24, 39, 0.18)",
-											},
-										}}
 									/>
 									<Typography sx={{ width: 36, textAlign: "right", fontSize: 18, color: "#6B7280" }}>
 										{scoreThreshold}
@@ -257,22 +247,7 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 											onChange={(e) =>
 												setIdealCustomerStatus(e.target.value as IdealCustomerStatus)
 											}
-											size="medium"
-											sx={{
-												height: 48,
-												borderRadius: 2,
-												fontSize: 18,
-												"& .MuiOutlinedInput-notchedOutline": {
-													borderColor: "rgba(17, 24, 39, 0.18)",
-												},
-												"&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-													borderColor: "rgba(91, 61, 245, 0.65)",
-												},
-												"&.Mui-focused": {
-													boxShadow: "0 0 0 4px rgba(91, 61, 245, 0.12)",
-													borderRadius: 2,
-												},
-											}}
+											className="field"
 										>
 											<MenuItem value="HIGH_ONLY" sx={{ fontSize: 18 }}>
 												High only
@@ -289,16 +264,6 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 											onChange={(_, v) => setScoreThreshold(v as number)}
 											min={0}
 											max={100}
-											sx={{
-												"& .MuiSlider-thumb": {
-													backgroundColor: PURPLE,
-													boxShadow: "0 4px 10px rgba(0,0,0,0.18)",
-												},
-												"& .MuiSlider-track": { backgroundColor: PURPLE },
-												"& .MuiSlider-rail": {
-													backgroundColor: "rgba(17, 24, 39, 0.18)",
-												},
-											}}
 										/>
 										<Typography
 											sx={{
@@ -317,7 +282,7 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 					</Stack>
 				</div>
 
-				<div className="flex gap-4 items-center justify-end mt-4">
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end mt-4">
 					<button onClick={onClose} className="site-btn border-btn gray v2">
 						Cancel
 					</button>
