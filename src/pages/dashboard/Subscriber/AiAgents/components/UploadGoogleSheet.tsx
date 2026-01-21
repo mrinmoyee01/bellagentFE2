@@ -58,7 +58,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 		setValue,
 		watch,
 		reset,
-		formState: { errors, isSubmitting },
+		formState: { errors, isSubmitting, isValid },
 	} = useForm<FormValues>({
 		resolver: zodResolver(uploadSchema),
 		mode: "onChange", // Validate on change so errors appear immediately
@@ -201,7 +201,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 							Cancel
 						</button>
 
-						<button type="submit" className="site-btn md" disabled={uploading || isSubmitting}>
+						<button type="submit" className="site-btn md" disabled={uploading || isSubmitting || !isValid}>
 							{uploading ? (
 								<>
 									<svg
