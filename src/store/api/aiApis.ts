@@ -53,6 +53,7 @@ export interface ProfileExtractStatusResponse {
 	progress: number;
 	processed_batches: number;
 	total_batches: number;
+	aiResponse: any;
 	profiles: LeadData[][]; // batches of extracted items
 }
 
