@@ -327,8 +327,14 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 				api.dispatch({ type: "api/invalidateTags", payload: ["User"] });
 			}
 
-			// Show error toast unless caller asked to skip it
-			if (message && !skipErrToast) toast.error(message);
+			// Check if error is an AbortError/Cancellation
+			const isAbortError =
+				message?.toLowerCase().includes("abort") ||
+				(err as any)?.name === "AbortError" ||
+				(err as any)?.name === "CanceledError";
+
+			// Show error toast unless caller asked to skip it or it's an abort error
+			if (message && !skipErrToast && !isAbortError) toast.error(message);
 
 			// Structured console log for incident reports / Sentry breadcrumb
 			try {
