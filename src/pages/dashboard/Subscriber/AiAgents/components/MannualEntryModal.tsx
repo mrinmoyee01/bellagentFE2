@@ -329,7 +329,7 @@ export const MannualEntryModal: FC<ModalProps> = ({ open, onClose, onSubmit }) =
 				</div>
 
 				{/* SAVE BUTTON */}
-				<div className="flex gap-4 items-center justify-end mt-4">
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end mt-4">
 					<button className="site-btn border-btn gray v2 md" onClick={onClose}>
 						Cancel
 					</button>

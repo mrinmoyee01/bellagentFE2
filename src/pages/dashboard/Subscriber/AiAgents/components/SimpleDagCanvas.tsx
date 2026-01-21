@@ -85,7 +85,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({ nodes, edges, 
 		<div
 			ref={containerRef}
 			// className={className ?? ""}
-			className="flex flex-col relative w-full overflow-auto py-8 min-h-full flex-1 mt-30"
+			className="flex flex-col relative w-full overflow-auto py-8 min-h-full flex-1 sm:mt-30"
 			// style={{ position: "relative", width: "100%", minHeight: 340 }}
 		>
 			{/* connectors */}

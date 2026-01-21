@@ -145,7 +145,7 @@ const TemplateSelectionModal = (props: any) => {
 												{fullTemplate?.description || "No description available"}
 											</p>
 											{fullTemplate && (
-												<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+												<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-300">
 													<span>Burn Rate: {fullTemplate.burnRate}/task</span>
 													<span>
 														Selected:{" "}
@@ -220,7 +220,7 @@ const TemplateSelectionModal = (props: any) => {
 											<p className="text-gray-600 dark:text-gray-300 text-sm mt-1">
 												{template.description}
 											</p>
-											<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+											<div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-300">
 												<span>Burn Rate: {template.burnRate}/task</span>
 												<span>
 													Created: {new Date(template.createdAt).toLocaleDateString()}
