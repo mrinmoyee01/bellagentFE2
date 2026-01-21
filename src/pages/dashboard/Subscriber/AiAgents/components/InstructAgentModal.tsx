@@ -171,8 +171,8 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 							{/* <div className="w-full px-4 py-2 border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"> */}
 							<pre className="whitespace-pre-wrap break-words text-[16px] leading-[24px] text-gray-900 dark:text-gray-100 content-area-box pre-content">
 								<div dangerouslySetInnerHTML={{ __html: promptPart1 }} />
-								<div className="flex flex-col border border-gray-200 dark:border-gray-600 rounded-[10px] p-12 mt-4">
-									<span className="text-gray-900 dark:text-white text-[20px] leading-[26px] font-semibold mb-3">
+								<div className="flex flex-col border border-gray-200 dark:border-gray-600 rounded-[10px] p-4 sm:p-6 md:p-8 lg:p-12 mt-4">
+									<span className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[24px] md:leading-[26px] font-semibold mb-3">
 										Confidence Slider
 									</span>
 									<Controller
@@ -312,7 +312,7 @@ export default function InstructAgentModal({ open, onClose, onSubmit, initialDat
 						Notifications tab.
 					</div>
 
-					<div className="flex gap-4 items-center justify-end">
+					<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 						<button
 							type="button"
 							className="site-btn border-btn gray v2 md danger"
