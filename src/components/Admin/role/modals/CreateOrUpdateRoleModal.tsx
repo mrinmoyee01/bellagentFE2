@@ -375,7 +375,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 								<h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
 									Permissions <span className="text-red-500">*</span>
 								</h3>
-								<div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+								<div className="text-xs text-gray-500 dark:text-gray-300 mb-3">
 									Select the permissions this role should have access to.
 								</div>
 							</div>

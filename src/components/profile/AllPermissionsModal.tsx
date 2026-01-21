@@ -111,7 +111,7 @@ export default function AllPermissionsModal({ open, onClose }: Props) {
 										{permission.description}
 									</p>
 									<div className="flex items-center gap-2 mt-2">
-										<span className="text-xs text-gray-500 dark:text-gray-400">Category:</span>
+										<span className="text-xs text-gray-500 dark:text-gray-300">Category:</span>
 										<span className="text-xs font-medium text-gray-700 dark:text-gray-200">
 											{formatCategoryName(category)}
 										</span>

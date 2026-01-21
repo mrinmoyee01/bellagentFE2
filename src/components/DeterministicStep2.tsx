@@ -327,8 +327,13 @@ export default function DeterministicStep2({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left relative pr-12">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent
+				{stepLabels.length > 0 && (
+					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
+						Step {currentStepIndex + 1}/{stepLabels.length}
+					</span>
+				)}
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
@@ -369,11 +374,10 @@ export default function DeterministicStep2({
 								>
 									Bellagent
 								</Avatar>
+								<span className="nm sm-view">Bellagent</span>
 								<div className="message-area">
 									<div className="message-top">
-										<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-											Bellagent
-										</span>
+										<span className="nm ai-nm">Bellagent</span>
 									</div>
 									<div className="message-box ai">
 										<div className="flex flex-col gap-4">

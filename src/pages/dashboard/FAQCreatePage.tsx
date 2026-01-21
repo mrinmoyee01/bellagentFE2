@@ -160,7 +160,7 @@ const FAQCreatePage = () => {
 										{formData.category}
 									</span>
 								)}
-								<span className="text-xs text-gray-500 dark:text-gray-400">
+								<span className="text-xs text-gray-500 dark:text-gray-300">
 									Order: {formData.displayOrder}
 								</span>
 							</div>
@@ -346,7 +346,7 @@ const FAQCreatePage = () => {
 										{validationErrors.displayOrder && (
 											<p className="text-red-600 text-sm mt-1">{validationErrors.displayOrder}</p>
 										)}
-										<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+										<p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
 											Lower numbers appear first in the FAQ list
 										</p>
 									</div>
@@ -382,7 +382,7 @@ const FAQCreatePage = () => {
 												{formData.status === "published" ? "Published" : "Draft"}
 											</span>
 										</label>
-										<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+										<p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
 											{formData.status === "published"
 												? "FAQ is visible to users"
 												: "FAQ is saved as draft and hidden from users"}

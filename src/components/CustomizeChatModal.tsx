@@ -265,7 +265,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 					</div>
 				</div>
 
-				<div className="flex flex-wrap justify-end gap-4 mt-4">
+				<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2" onClick={resetToDefault}>
 						Use default
 					</button>
