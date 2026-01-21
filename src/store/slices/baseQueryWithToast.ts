@@ -329,7 +329,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 
 			// Check if error is an AbortError/Cancellation
 			const isAbortError =
-				message?.toLowerCase().includes("abort") ||
+				message?.toLowerCase().includes("aborterror") ||
 				(err as any)?.name === "AbortError" ||
 				(err as any)?.name === "CanceledError";
 
