@@ -12,7 +12,7 @@ interface ModalProps {
 	onSubmit: (resp: { s3Url: string; filename: string; prompt: string }) => void;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const getExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
 
@@ -20,28 +20,21 @@ const supportedExtensions = ["csv", "xls", "xlsx"];
 
 const uploadSchema = z.object({
 	file: z
-		.any()
-		.refine((files: FileList) => files?.length === 1, "File is required")
+		.custom<FileList>()
+		.refine((files) => files?.length === 1, "Please select a file to upload.")
 		.refine(
-			(files: FileList) => {
-				const file = files[0];
+			(files) => {
+				const file = files?.[0];
 				if (!file) return false;
 				const ext = getExtension(file.name);
 				return supportedExtensions.includes(ext);
 			},
-			`Supported file types are: ${supportedExtensions.join(", ").toUpperCase()}`
+			`Invalid file type. Only ${supportedExtensions.join(", ").toUpperCase()} allowed.`
 		)
-		.refine((files: FileList) => {
-			const file = files[0];
-			if (!file) return false;
-			// Optional: Check MIME type if available and reliable
-			// return supportedMimeTypes.includes(file.type);
-			return true;
-		}, "Invalid file format. Please upload a CSV or Excel file.")
-		.refine((files: FileList) => {
-			const file = files[0];
+		.refine((files) => {
+			const file = files?.[0];
 			return file && file.size <= MAX_FILE_SIZE;
-		}, "Max file size is 5MB"),
+		}, "File size must be less than 5MB."),
 
 	prompt: z.string().optional(),
 	autoClean: z.boolean().optional(),
@@ -60,6 +53,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 		handleSubmit,
 		setValue,
 		watch,
+		reset,
 		formState: { errors, isSubmitting },
 	} = useForm<FormValues>({
 		resolver: zodResolver(uploadSchema),
@@ -71,13 +65,20 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 	});
 
 	const watchedFiles = watch("file");
-	const selectedFileName = watchedFiles?.length ? watchedFiles[0].name : "";
+	const selectedFile = watchedFiles?.[0];
+	const selectedFileName = selectedFile?.name || "";
 	const autoClean = watch("autoClean");
+
+	useEffect(() => {
+		if (open) {
+			reset();
+		}
+	}, [open, reset]);
 
 	useEffect(() => {
 		if (autoClean) setValue("prompt", "");
 		else setValue("prompt", DEFAULT_PROMPT);
-	}, [autoClean]);
+	}, [autoClean, setValue]);
 
 	const onFormSubmit = handleSubmit(async (data) => {
 		setUploading(true);
@@ -102,18 +103,20 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 				body: file,
 			});
 
-			// 🚀 Return to parent: S3 link + filename + prompt
 			onSubmit({
 				s3Url: publicUrl,
 				filename: file.name,
 				prompt: data.prompt || "",
 			});
+			onClose();
 		} catch (err) {
 			console.error("Upload error", err);
 		} finally {
 			setUploading(false);
 		}
 	});
+
+	if (!open) return null;
 
 	return (
 		<Dialog
@@ -160,7 +163,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 							</div>
 						</label>
 
-						{errors.file && <p className="text-red-500 text-sm mt-1">{errors.file.message as string}</p>}
+						{errors.file && <p className="field-error">{errors.file.message as string}</p>}
 
 						{selectedFileName && (
 							<div className="selected-file-list">
@@ -176,12 +179,13 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 							Instructions
 						</label>
 						<textarea
-							placeholder="Enter a description..."
+							id="prompt"
+							placeholder="Describe data or specific processing instructions..."
 							className="field"
 							{...register("prompt")}
 							disabled={isSubmitting || uploading}
 						></textarea>
-						{errors.prompt && <p className="text-red-500 text-sm mt-1">{errors.prompt.message}</p>}
+						{errors.prompt && <p className="field-error">{errors.prompt.message}</p>}
 					</div>
 					<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 						<button
@@ -194,7 +198,33 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 						</button>
 
 						<button type="submit" className="site-btn md" disabled={uploading || isSubmitting}>
-							{uploading ? "Uploading…" : "Next"}
+							{uploading ? (
+								<>
+									<svg
+										className="animate-spin h-4 w-4 text-white"
+										xmlns="http://www.w3.org/2000/svg"
+										fill="none"
+										viewBox="0 0 24 24"
+									>
+										<circle
+											className="opacity-25"
+											cx="12"
+											cy="12"
+											r="10"
+											stroke="currentColor"
+											strokeWidth="4"
+										></circle>
+										<path
+											className="opacity-75"
+											fill="currentColor"
+											d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+										></path>
+									</svg>
+									Uploading...
+								</>
+							) : (
+								"Next"
+							)}
 						</button>
 					</div>
 				</form>

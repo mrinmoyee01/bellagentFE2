@@ -75,12 +75,15 @@ const BillingTab = () => {
 								</>
 							) : (
 								<>
-									Your next monthly payment for your{" "}
-									<span className="font-bold">{subscription?.planName}</span> is scheduled for{" "}
+									Your current{" "}
+									{/* <span className="font-bold">{subscription?.planName}</span>{" "} */}
+									billing period is{" "}
 									<span className="font-bold">
 										{formatDate(subscription?.window?.start)} –{" "}
 										{formatDate(subscription?.window?.end)}
 									</span>
+									. The next payment will be reflected after{" "}
+									<span className="font-bold">{formatDate(subscription?.window?.end)}</span>.
 								</>
 							)}
 						</div>
@@ -190,8 +193,8 @@ const BillingTab = () => {
 											</TableRow>
 										)}
 
-										{currentInvoices?.map((inv) => (
-											<TableRow>
+										{currentInvoices?.map((inv, index) => (
+											<TableRow key={index}>
 												<TableCell>
 													<span className="font-medium">Invoice #{inv.id}</span>
 												</TableCell>
