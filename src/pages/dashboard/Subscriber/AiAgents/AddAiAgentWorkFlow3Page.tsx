@@ -576,7 +576,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				mapping,
 				CustomerToken: customerToken,
 				profiles: reviewListData,
-				flowRunId,
+				flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 				nodeData: {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
 					mapping,
@@ -872,6 +872,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
 							finalTaskId =
@@ -882,6 +883,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1034,6 +1036,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1041,6 +1044,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1187,6 +1191,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1194,6 +1199,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1401,7 +1407,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								isActive: true,
 								config: {
 									isRunTimeProcess: true,
-									flowRunId,
+									flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 									nodeRunId,
 									industry: qualificationContext.industry,
 									sub_industry: qualificationContext.subIndustry,
