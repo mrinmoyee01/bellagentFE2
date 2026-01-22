@@ -241,8 +241,8 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	// Watch label changes and auto-generate key/api_name
 	const labelValue = watch("label");
 	const fieldLabelValue = watch("field_label");
-	const typeValue = watch("type");
-	const fieldTypeValue = watch("fieldType");
+	// const typeValue = watch("type");
+	// const fieldTypeValue = watch("fieldType");
 	const zohoDataTypeValue = watch("data_type");
 
 	useEffect(() => {
@@ -554,47 +554,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								{showAddFieldForm && (
 									<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] mt-4 p-4">
 										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
-										<form
-											key={selectedCRM}
-											onSubmit={handleSubmit(handleAddOption)}
-											className="space-y-4"
-										>
-											{(isHubspot || isPipedrive) && (
-												<>
-													<input
-														type="hidden"
-														readOnly
-														aria-hidden="true"
-														{...register("type")}
-														// value={typeValue || ""}
-													/>
-													<input
-														type="hidden"
-														readOnly
-														aria-hidden="true"
-														{...register("fieldType")}
-														// value={fieldTypeValue || ""}
-													/>
-												</>
-											)}
-											{isSalesforce && (
-												<>
-													<input
-														type="hidden"
-														readOnly
-														aria-hidden="true"
-														{...register("type")}
-														value={typeValue || ""}
-													/>
-													<input
-														type="hidden"
-														readOnly
-														aria-hidden="true"
-														{...register("fieldType")}
-														value={fieldTypeValue || ""}
-													/>
-												</>
-											)}
+										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{isZoho && (
 												<input
 													type="hidden"
