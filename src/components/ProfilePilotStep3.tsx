@@ -734,7 +734,7 @@ export default function ProfilepilotStep3({
 				{factorsLocked && <span className="text-sm font-medium text-green-700">Saved</span>}
 			</div>
 			<div className="overflow-x-auto mt-4">
-				<table className="w-full text-sm mobile-view">
+				<table className="w-full text-sm sm-view">
 					<thead>
 						<tr className="text-left text-gray-500 dark:text-gray-300">
 							<th className="py-2 pr-3 font-medium">Factor</th>

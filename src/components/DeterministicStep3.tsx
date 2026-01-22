@@ -959,7 +959,7 @@ export default function DeterministicStep3({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-6 pb-4" ref={chatContainerRef}>
+						<div className="flex flex-col w-full gap-6" ref={chatContainerRef}>
 							{isInitialLoading && (
 								<div className="chat-list justify-start pl-14">
 									<Avatar
@@ -1013,8 +1013,8 @@ export default function DeterministicStep3({
 									return null;
 								})}
 						</div>
-						<div ref={messagesEndRef} />
 					</div>
+					<div ref={messagesEndRef} />
 				</div>
 				{(canProceed || isView || !hideAdjustRegenerate) && (
 					<div className="flex flex-wrap justify-end gap-4 mt-4">

@@ -1049,7 +1049,7 @@ button:disabled {
 	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 dark:bg-gray-800 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
 }
 .MuiTable-root.mobile-view .MuiTableRow-root .MuiTableCell-body {
-	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-b-0 sm:border-b-1 !py-1 sm:!py-5;
+	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-0 sm:border-1 !py-1 sm:!py-5;
 }
 
 .table-head {
@@ -1097,7 +1097,7 @@ button:disabled {
 	}
 }
 
-table.mobile-view {
+table.sm-view {
 	@apply block sm:table;
 	thead {
 		@apply hidden sm:table-row-group;
@@ -1857,7 +1857,7 @@ label.upload-box {
 	@apply cursor-pointer;
 }
 .upload-box {
-	@apply flex justify-center items-center min-h-32 rounded-[10px] overflow-hidden border-2 border-gray-400 border-dashed relative w-full transition duration-300 px-6 pt-10 pb-8.5;
+	@apply flex justify-center items-center min-h-32 rounded-[10px] overflow-hidden border-2 border-gray-400 border-dashed relative w-full transition duration-300 px-5 sm:px-6 pt-8 sm:pt-10 pb-6 sm:pb-8.5;
 	.upload-input {
 		@apply absolute inset-0 w-full h-full opacity-0 cursor-pointer;
 	}
@@ -1870,7 +1870,7 @@ label.upload-box {
 			@apply text-sm leading-[18px] text-black dark:text-gray-200 font-semibold mt-3;
 		}
 		.txt-msg {
-			@apply text-[16px] leading-[20px] text-gray-900 dark:text-gray-200 font-normal mt-3;
+			@apply text-[14px] sm:text-[16px] leading-[20px] sm:leading-[22px] text-gray-900 dark:text-gray-200 font-normal mt-3;
 		}
 	}
 	&.v2 {
@@ -1880,14 +1880,14 @@ label.upload-box {
 .selected-file-list {
 	@apply flex flex-col items-start mt-3;
 	.file-tl {
-		@apply text-gray-900 dark:text-gray-100 text-[16px] leading-[20px];
+		@apply text-gray-900 dark:text-gray-100 text-[15px] sm:text-[16px] leading-[20px];
 	}
 	.file-name {
-		@apply inline-flex relative items-center w-full max-w-[calc(100%-24px)] text-gray-900 dark:text-gray-100 text-[16px] leading-[24px] font-semibold mt-1.5 pr-8;
+		@apply inline-flex relative items-center w-full max-w-[calc(100%-24px)] text-gray-900 dark:text-gray-100 text-[14px] sm:text-[16px] leading-[22px] sm:leading-[24px] font-semibold mt-1.5 pr-8;
 		.del {
-			@apply inline-flex items-center justify-center p-0 w-6 h-6 absolute top-0 right-0 cursor-pointer;
+			@apply inline-flex items-center justify-center p-0 w-6 h-6 absolute -top-0.75 right-0 cursor-pointer;
 			img {
-				@apply w-6 h-auto brightness-0 dark:invert transition-all duration-300 hover:brightness-100 dark:hover:invert-0;
+				@apply w-5 sm:w-6 h-auto brightness-0 dark:invert transition-all duration-300 hover:brightness-100 dark:hover:invert-0;
 			}
 		}
 		.file-name-text {
@@ -1904,10 +1904,10 @@ label.upload-box {
 .upload-progress-box {
 	@apply flex flex-col w-full;
 	h3 {
-		@apply text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold;
+		@apply text-gray-900 dark:text-white text-[18px] sm:text-[22px] md:text-[24px] leading-[26px] sm:leading-[30px] md:leading-[32px] font-semibold;
 	}
 	p {
-		@apply text-black dark:text-white text-[16px] leading-[22px] mt-3 mb-0;
+		@apply text-black dark:text-white text-[15px] sm:text-[16px] leading-[21px] sm:leading-[22px] mt-3 mb-0;
 	}
 }
 .progress-bar-box {

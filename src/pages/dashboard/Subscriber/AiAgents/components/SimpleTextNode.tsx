@@ -46,7 +46,7 @@ export const SimpleTextNode: React.FC<SimpleTextNodeProps> = ({ label, subLabel,
 	return (
 		<>
 			<div className="node-box">
-				{/* border-[var(--success-300)] */}
+				{/* !border-[var(--success-300)] */}
 				<div>
 					<span className="node-tl">{label}</span>
 					{!!subLabel && <p className="node-sm-txt">{subLabel}</p>}
