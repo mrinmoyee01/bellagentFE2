@@ -880,7 +880,7 @@ button:disabled {
 				> .MuiBox-root {
 					@apply !m-0 pl-4 flex flex-col gap-1.5 relative z-1;
 					.MuiTypography-root {
-						@apply text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-normal first:font-semibold;
+						@apply text-gray-600 dark:text-gray-300 text-[15px] sm:text-[16px] leading-[19px] sm:leading-[20px] font-normal first:font-semibold;
 					}
 				}
 			}
