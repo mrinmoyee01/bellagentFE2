@@ -143,7 +143,7 @@ export default function ViewResultsModal({
 				</div>
 
 				{/* FOOTER ACTIONS */}
-				<div className="flex justify-between items-center mt-6 px-2 gap-4">
+				<div className="flex flex-wrap justify-between items-center mt-6 px-2 gap-4">
 					<button className="site-btn sm:w-[220px]" onClick={onClose}>
 						Save and Complete
 					</button>
