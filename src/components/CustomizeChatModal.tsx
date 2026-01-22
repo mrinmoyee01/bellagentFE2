@@ -208,7 +208,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 					className="n-border-box !mt-0 text-gray-900 dark:text-white"
 					style={{ backgroundColor: current.colors.chatBody.bg }} // Apply body background to preview container
 				>
-					<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
+					<span
+						className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6"
+						style={{ color: current.colors.chatBody.text }}
+					>
 						Example Response
 					</span>
 					<div className="ai-chat-container">
