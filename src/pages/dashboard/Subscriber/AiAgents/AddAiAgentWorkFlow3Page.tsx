@@ -218,7 +218,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_taskId, setTaskId] = useState<string | null>(null);
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [_jobId, setJobId] = useState<string | null>(null);
+	const [jobIdState, setJobIdState] = useState<string | null>(() => localStorage.getItem("template3:jobId"));
 
 	const [taskProgress, setTaskProgress] = useState<number>(0);
 	// const [scoreResults, setScoreResults] = useState<any[]>([]);
@@ -1428,14 +1428,15 @@ const AddAiAgentWorkFlow3Page = () => {
 							let activeNodeRunId = nodeRunId;
 
 							// Check if we can resume an existing job
-							const savedJobId = existing?.config?.aiScoreDatasetResponse?.job_id;
+							const savedJobId = existing?.config?.aiScoreDatasetResponse?.job_id || jobIdState;
 							const savedNodeRunId = existing?.config?.nodeRunId;
 
 							if (existing && savedJobId) {
 								// RESUME: Use saved details, skip create/update
 								jobId = savedJobId;
 								if (savedNodeRunId) activeNodeRunId = savedNodeRunId;
-								setJobId(jobId);
+								setJobIdState(jobId);
+								localStorage.setItem("template3:jobId", jobId);
 								setNodeRunId(activeNodeRunId);
 							} else {
 								// NEW / UPDATE: Call API
@@ -1451,7 +1452,8 @@ const AddAiAgentWorkFlow3Page = () => {
 								} else {
 									const resp = await createAgentNode(nodePayload).unwrap();
 									jobId = resp.aiResponse.job_id;
-									setJobId(jobId);
+									setJobIdState(jobId);
+									localStorage.setItem("template3:jobId", jobId);
 									// Update local nodeRunId if returned
 									if (resp.nodeRunId) {
 										activeNodeRunId = resp.nodeRunId;
