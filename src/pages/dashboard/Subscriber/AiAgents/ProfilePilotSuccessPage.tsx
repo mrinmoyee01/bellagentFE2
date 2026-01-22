@@ -28,9 +28,11 @@ const ProfilePilotSuccessPage = ({ agentInfo }: Props) => {
 				)}
 			</div>
 
-			<h2 className="text-[24px] font-semibold">Your Sales Intelligence Flow is up and running Successfully!</h2>
+			<h2 className="text-[22px] md:text-[24px] font-semibold">
+				Your Sales Intelligence Flow is up and running Successfully!
+			</h2>
 
-			<p className="text-gray-600 dark:text-gray-300 text-[16px] mt-2 max-w-xl">
+			<p className="text-gray-600 dark:text-gray-300 text-[15px] md:text-[16px] mt-2 max-w-xl">
 				Many teams save hours and costs with automation. We can’t wait to see how yours performs!
 			</p>
 
@@ -43,7 +45,7 @@ const ProfilePilotSuccessPage = ({ agentInfo }: Props) => {
                 />
             </div> */}
 
-			<div className="flex gap-4 mt-10">
+			<div className="flex flex-wrap justify-center gap-4 mt-10">
 				<button onClick={() => navigate(pagePaths.aiAgent.list)} className="site-btn">
 					View My Agents
 				</button>
