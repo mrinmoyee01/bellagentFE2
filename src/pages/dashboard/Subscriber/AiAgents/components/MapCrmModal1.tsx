@@ -877,13 +877,13 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 												className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2"
 											>
 												<div className="inline-flex flex-wrap w-full sm:w-1/3">
-													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium pt-3">
+													<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium sm:pt-3">
 														{label}
 													</span>
 												</div>
 												<div className="inline-flex w-full sm:w-1/3">
 													{value && (
-														<span className="text-gray-500 dark:text-gray-300 text-sm leading-2xl font-normal break-all">
+														<span className="text-gray-500 dark:text-gray-300 text-sm leading-2xl font-normal break-all sm:pt-3">
 															{` (Eg: ${value})`}
 														</span>
 													)}
@@ -903,6 +903,15 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 													>
 														<MenuItem value="default" className="c-select-option">
 															Select Field
+															<span
+																className="lg:hidden text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[14px] leading-[16px] self-center font-normal add-new hover:underline !opacity-100 ml-auto"
+																onClick={(e) => {
+																	e.stopPropagation();
+																	setShowAddFieldForm((prev) => !prev);
+																}}
+															>
+																Add New
+															</span>
 														</MenuItem>
 														{fieldOptions.map((opt) => (
 															<MenuItem
@@ -912,7 +921,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 															>
 																{opt.label}
 																<span
-																	className="text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[14px] leading-[16px] self-center font-normal add-new hover:underline"
+																	className="hidden lg:inline-flex text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[14px] leading-[16px] self-center font-normal add-new hover:underline"
 																	onClick={(e) => {
 																		e.stopPropagation();
 																		setShowAddFieldForm((prev) => !prev);
