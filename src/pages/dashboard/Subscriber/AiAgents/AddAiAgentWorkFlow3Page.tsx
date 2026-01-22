@@ -102,12 +102,19 @@ export interface ExtractProfilesStatusResponse {
 }
 
 export interface ExtractProfilesStatus {
-	raw?: { data: any[][] };
+	raw?: {
+		data: ExtractedDataPayload;
+		status: string;
+		progress: number;
+		total_batches?: number;
+		processed_batches?: number;
+	};
 	status: string;
-	profiles?: ExtractedDataPayload;
+	profiles?: ExtractedDataPayload; // matches "profiles" in root of status response
 	progress?: number;
 	taskId?: string;
 	updatedAt?: string;
+	[key: string]: any; // safer handling for extra props
 }
 
 export interface NodeData {
@@ -859,7 +866,7 @@ const AddAiAgentWorkFlow3Page = () => {
 										ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
 										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
 									],
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Don't mark complete until validation passes
 									sourceModal: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
 								},
 							},
@@ -1024,7 +1031,7 @@ const AddAiAgentWorkFlow3Page = () => {
 										ALL_MODAL_TYPES.PASTE_LINK,
 										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
 									],
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Check validation first
 									sourceModal: ALL_MODAL_TYPES.PASTE_LINK,
 								},
 							},
@@ -1179,7 +1186,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
 									// previewLeadData: previewLeadDataList,
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Check validation first
 									sourceModal: ALL_MODAL_TYPES.MANNUAL_ENTRY,
 								},
 							},
@@ -1239,7 +1246,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
 									isCompleted = true;
 									profileList = result.profiles || [];
-									console.error("Extraction failed");
+									// console.error("Extraction failed");
 									break;
 								} else {
 									await new Promise((res) => setTimeout(res, 2000));
@@ -1251,15 +1258,41 @@ const AddAiAgentWorkFlow3Page = () => {
 							}
 						}
 
+						if (!profileList || profileList.length === 0) {
+							setTaskProgress(0);
+							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+							return;
+						}
+
+						if (isCompleted) {
+							const { data: nodesResponse } = await getAllNodes();
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								await updateAgentNode({
+									id: node1.id,
+									changes: {
+										config: {
+											...node1.config,
+											nodeData: {
+												completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
+												completedNodeId: 1,
+											},
+											data: profileList,
+										},
+									},
+								}).unwrap();
+								await getAllNodes();
+							}
+						}
+
 						setColumnMappingData(profileList);
 						columnMappingDataRef.current = profileList;
-						// console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
+
 						setNodes((prev) =>
 							prev.map((n) =>
 								n.id === "1"
@@ -1268,8 +1301,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												disabled: true,
+												onThreeDots: () => {},
 											},
 										}
 									: n
