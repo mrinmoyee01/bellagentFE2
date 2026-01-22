@@ -279,14 +279,23 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 
 	useEffect(() => {
 		if (isPipedrive) {
-			(setValue as any)("type", isNumberFieldSelected ? "Numerical" : "string", {
-				shouldValidate: false,
-				shouldDirty: false,
-			});
-			(setValue as any)("fieldType", isNumberFieldSelected ? "double" : "text", {
-				shouldValidate: false,
-				shouldDirty: false,
-			});
+			// (setValue as any)("type", isNumberFieldSelected ? "Numerical" : "string", {
+			// 	shouldValidate: false,
+			// 	shouldDirty: false,
+			// });
+			// (setValue as any)("fieldType", isNumberFieldSelected ? "double" : "text", {
+			// 	shouldValidate: false,
+			// 	shouldDirty: false,
+			// });
+			if (fieldSelection === "text") {
+				(setValue as any)("type", "string", { shouldValidate: true });
+				(setValue as any)("fieldType", "text", { shouldValidate: true });
+			}
+
+			if (fieldSelection === "decimal") {
+				(setValue as any)("type", "Numerical", { shouldValidate: true });
+				(setValue as any)("fieldType", "double", { shouldValidate: true });
+			}
 		} else if (isHubspot) {
 			(setValue as any)("type", isNumberFieldSelected ? "number" : "string", {
 				shouldValidate: false,
@@ -309,6 +318,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		isPipedrive,
 		isHubspot,
 		isZoho,
+		fieldSelection,
 		isNumberFieldSelected,
 		isIntegerFieldSelected,
 		isDecimalFieldSelected,
