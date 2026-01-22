@@ -101,14 +101,34 @@ export interface ExtractProfilesStatusResponse {
 	data: ExtractProfilesStatusData;
 }
 
+export interface ExtractProfilesStatus {
+	raw?: { data: any[][] };
+	status: string;
+	profiles?: ExtractedDataPayload;
+	progress?: number;
+	taskId?: string;
+	updatedAt?: string;
+}
+
+export interface NodeData {
+	sourceModal?: string;
+	completedModal?: string[];
+	completedNodeId?: number;
+	profiles?: ExtractedDataPayload;
+	status?: string;
+	taskId?: string;
+	progress?: number;
+	updatedAt?: string;
+	mapping?: Record<string, string>;
+	syncFilter?: SyncFilterValue | null;
+	selectedCRM?: string;
+	active?: any; // Keep specific any if unsure about structure, or refine later
+}
+
 export interface AgentNodeConfig {
 	link?: string;
 	prompt?: string;
-	nodeData?: {
-		sourceModal?: string;
-		completedModal?: string[];
-		completedNodeId?: number;
-	};
+	nodeData?: NodeData;
 	isRunTimeProcess?: boolean;
 	aiExtractProfilesResponse?: {
 		message: string;
@@ -118,7 +138,50 @@ export interface AgentNodeConfig {
 	};
 	// Added data field
 	data?: ExtractedDataPayload;
-	[key: string]: any; // Allow other props
+
+	// New field matching API response
+	extractProfilesStatus?: ExtractProfilesStatus;
+
+	// For node 2 (Selection/Criteria) and 3 (Scoring)
+	industry_flow_profile?: {
+		messages: any[]; // Refine if message structure is known
+		final_result: string;
+		continue_chat: boolean;
+	};
+	generate_customer_icp_profile?: {
+		final_icp_data: IcpData;
+	};
+	qualifications_flow_profile?: any; // Refine based on actual data
+
+	// Scoring related
+	aiScoreDatasetResponse?: {
+		job_id: string;
+		headers?: Header[];
+		results?: any[];
+		progress?: number;
+		total?: number;
+	};
+	nodeRunId?: string;
+	flowRunId?: string;
+
+	// CRM related
+	crm?: string;
+	crmData?: Connection;
+	mapping?: Record<string, string>;
+	CustomerToken?: string;
+	profiles?: any[]; // This might be different from ExtractedDataPayload if transformed
+	syncFilter?: SyncFilterValue | null;
+
+	// Manual entry
+	manual_entry?: any;
+
+	// Request payloads sometimes present in config
+	extractProfilesRequest?: {
+		link: string;
+		prompt: string;
+	};
+
+	[key: string]: any; // Allow other props for flexibility but encourage strictly typed props above
 }
 
 interface AgentNode {
@@ -250,11 +313,14 @@ const AddAiAgentWorkFlow3Page = () => {
 			// Check various places where data might be stored
 			// 1. config.data (set in some flows)
 			// 2. config.nodeData.profiles (from API response status)
-			// 3. config.extractProfilesStatus.data (if saved that way)
+			// 3. config.extractProfilesStatus.profiles (correct path from API)
+			// 4. config.extractProfilesStatus.data (legacy/fallback)
+
 			const profiles =
 				node1.config?.data ||
 				node1.config?.nodeData?.profiles ||
-				(node1.config as any)?.extractProfilesStatus?.data;
+				node1.config?.extractProfilesStatus?.profiles ||
+				(node1.config?.extractProfilesStatus as any)?.data;
 
 			if (profiles && Array.isArray(profiles) && profiles.length > 0) {
 				setColumnMappingData(profiles as ExtractedDataPayload);
