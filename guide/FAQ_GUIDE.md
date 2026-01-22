@@ -255,7 +255,7 @@ if (showPreview) {
 									{formData.category}
 								</span>
 							)}
-							<span className="text-xs text-gray-500 dark:text-gray-400">
+							<span className="text-xs text-gray-500 dark:text-gray-300">
 								Order: {formData.displayOrder}
 							</span>
 						</div>
@@ -316,7 +316,7 @@ if (showPreview) {
 			{formData.status === "published" ? "Published" : "Draft"}
 		</span>
 	</label>
-	<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+	<p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
 		{formData.status === "published" ? "FAQ is visible to users" : "FAQ is saved as draft and hidden from users"}
 	</p>
 </div>
@@ -383,7 +383,7 @@ if (showPreview) {
 		className={`w-full h-11 px-4 py-2 pr-10 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.displayOrder ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
 	/>
 	{validationErrors.displayOrder && <p className="text-red-500 text-sm mt-1">{validationErrors.displayOrder}</p>}
-	<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Lower numbers appear first in the FAQ list</p>
+	<p className="text-xs text-gray-500 dark:text-gray-300 mt-1">Lower numbers appear first in the FAQ list</p>
 </div>
 ```
 

@@ -369,7 +369,7 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 						)}
 					</Box>
 				)}
-				<div className="flex gap-4 items-center justify-end mt-4">
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end mt-4">
 					<button className="site-btn border-btn gray v2 md danger" onClick={onClose} disabled={sending}>
 						Cancel
 					</button>

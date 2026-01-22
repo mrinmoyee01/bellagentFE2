@@ -659,7 +659,7 @@ export default function DeterministicStep3({ open, onClose, onNextStep }: Questi
 										)}
 										<div className="message-area">
 											<div className="message-top">
-												<span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+												<span className="nm">
 													{m.from === "assistant" ? "Bellagent" : "You"}
 												</span>
 												{m.createdAt && (

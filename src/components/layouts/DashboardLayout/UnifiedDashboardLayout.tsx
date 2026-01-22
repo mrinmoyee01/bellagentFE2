@@ -777,7 +777,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 											{getInitials(user?.fullName || "")}
 										</Avatar>
 									</div>
-									<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-white absolute -bottom-[2px] -right-[2px]" />
+									<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-[var(--background)] absolute -bottom-[2px] -right-[2px]" />
 								</div>
 
 								<div className="flex items-start w-[calc(100%-40px)]">

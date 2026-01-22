@@ -1059,9 +1059,10 @@ export default function ProfilepilotStep3({
 								sx={{ width: 40, height: 40 }}
 								className="chat-avatar left-0"
 							/>
+							<span className="nm sm-view">Bellagent</span>
 							<div className="message-area">
 								<div className="message-top">
-									<span className="nm">Bellagent</span>
+									<span className="nm ai-nm">Bellagent</span>
 								</div>
 								<div className="message-box ai w-full">
 									{isInitialLoading && (
@@ -1086,7 +1087,7 @@ export default function ProfilepilotStep3({
 														/>
 													</span>
 												</span>
-												<span className="text-brand-700 dark:text-[var(--brand-500)] text-xs leading-[16px] italic">
+												<span className="text-brand-700 dark:text-[var(--brand-400)] text-xs leading-[16px] italic">
 													Analyzing your responses to generate qualification factors unique to
 													your business…
 												</span>

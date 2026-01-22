@@ -90,7 +90,7 @@ export default function ViewResultsModal({
 		>
 			<DialogTitle className="flex flex-wrap items-center gap-4 justify-between">
 				View Result
-				<button onClick={handleDownloadCSV} className="site-btn">
+				<button onClick={handleDownloadCSV} className="site-btn sm !px-2.5 sm:!px-4">
 					<DownloadIcon fontSize="small" />
 					Download CSV File
 				</button>
@@ -143,13 +143,13 @@ export default function ViewResultsModal({
 				</div>
 
 				{/* FOOTER ACTIONS */}
-				<div className="flex justify-between items-center mt-6 px-2">
-					<button className="site-btn !py-3 w-[220px]" onClick={onClose}>
+				<div className="flex justify-between items-center mt-6 px-2 gap-4">
+					<button className="site-btn sm:w-[220px]" onClick={onClose}>
 						Save and Complete
 					</button>
 
 					<button
-						className="site-btn border-btn gray v2 !py-3 w-[150px] flex items-center justify-center gap-2"
+						className="site-btn border-btn gray v2 sm:w-[150px] flex items-center justify-center gap-2"
 						onClick={onNext}
 						// disabled
 					>
