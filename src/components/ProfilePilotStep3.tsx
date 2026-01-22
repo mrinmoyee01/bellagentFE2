@@ -839,7 +839,7 @@ export default function ProfilepilotStep3({
 				<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
 					<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
 						{/* Poor-fit lead */}
-						score 10
+						Score 10
 					</span>
 					<div className="space-y-3">
 						{entry.poor.map((field, idx) => (
