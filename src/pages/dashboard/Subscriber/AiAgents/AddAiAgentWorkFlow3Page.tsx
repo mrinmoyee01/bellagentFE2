@@ -244,9 +244,22 @@ const AddAiAgentWorkFlow3Page = () => {
 			return next;
 		});
 
-		const node2 = allAgentNodes.find((n) => n.nodeCatalog.key === "template_3_chat_with_ai");
-		if (node2?.config?.flowRunId && !flowRunIdRef.current) {
-			setFlowRunId(node2.config.flowRunId);
+		// Restore columnMappingData / profile data from Node 1 (Loads Prospects)
+		const node1 = allAgentNodes.find((n) => n.nodeOrder === 1 || n.nodeCatalog.key === NODE_CATELOG1);
+		if (node1) {
+			// Check various places where data might be stored
+			// 1. config.data (set in some flows)
+			// 2. config.nodeData.profiles (from API response status)
+			// 3. config.extractProfilesStatus.data (if saved that way)
+			const profiles =
+				node1.config?.data ||
+				node1.config?.nodeData?.profiles ||
+				(node1.config as any)?.extractProfilesStatus?.data;
+
+			if (profiles && Array.isArray(profiles) && profiles.length > 0) {
+				setColumnMappingData(profiles as ExtractedDataPayload);
+				columnMappingDataRef.current = profiles as ExtractedDataPayload;
+			}
 		}
 
 		setNodes((prev) =>
