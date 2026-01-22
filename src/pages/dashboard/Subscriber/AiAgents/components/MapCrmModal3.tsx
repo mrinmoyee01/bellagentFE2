@@ -229,6 +229,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		control,
 	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
 		resolver: zodResolver(schema as any),
+
+		shouldUnregister: false,
+
 		defaultValues: {
 			type: "string" as any,
 			// fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
@@ -529,6 +532,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
+			keepMounted
 			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
 		>
 			<DialogTitle>Automate CRM</DialogTitle>
@@ -671,6 +675,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
+																	value={field.value ?? "string"}
 																	className="field"
 																	displayEmpty
 																>
@@ -691,6 +696,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
+																	value={field.value ?? "text"}
 																	className="field"
 																	displayEmpty
 																>
