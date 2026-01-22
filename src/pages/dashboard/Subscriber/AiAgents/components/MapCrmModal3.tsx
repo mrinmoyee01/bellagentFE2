@@ -246,18 +246,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const zohoDataTypeValue = watch("data_type");
 
 	useEffect(() => {
-		if (!open || !isPipedrive) return;
-
-		reset({
-			label: "",
-			name: "",
-			type: fieldSelection !== "text" ? ("Numerical" as any) : ("string" as any),
-			fieldType: fieldSelection !== "text" ? ("double" as any) : ("text" as any),
-			description: "",
-		} as any);
-	}, [isPipedrive, fieldSelection, open, reset]);
-
-	useEffect(() => {
 		if (labelValue && (isHubspot || isSalesforce || isPipedrive)) {
 			const slugifiedKey = slugify(labelValue);
 			setValue("name", slugifiedKey);
@@ -574,14 +562,14 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														readOnly
 														aria-hidden="true"
 														{...register("type")}
-														value={typeValue || ""}
+														// value={typeValue || ""}
 													/>
 													<input
 														type="hidden"
 														readOnly
 														aria-hidden="true"
 														{...register("fieldType")}
-														value={fieldTypeValue || ""}
+														// value={fieldTypeValue || ""}
 													/>
 												</>
 											)}
