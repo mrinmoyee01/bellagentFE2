@@ -12,6 +12,7 @@ import {
 	Tooltip,
 } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
+import { Eye } from "lucide-react";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 import { ShareAgentModal } from "./components/ShareAgentModal";
@@ -417,8 +418,8 @@ const AiAgentListPage = () => {
 												/>
 											</div>
 											<div className="flex w-full flex-nowrap items-start relative min-h-10">
-												<div className="inline-flex flex-col pr-2 gap-1">
-													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all self-center">
+												<div className="inline-flex flex-col pr-2 gap-1 self-center">
+													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
 														{aa.name}{" "}
 													</span>
 													<span className="text-gray-600 dark:text-gray-300 text-sm">
@@ -465,11 +466,12 @@ const AiAgentListPage = () => {
 																	onClick={() => handlePreview(aa.id)}
 																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
 																>
-																	<img
+																	{/* <img
 																		src="/images/icons/preview-icon.svg"
 																		alt=""
 																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																	/>
+																	/> */}
+																	<Eye className="w-4 h-4 mr-1.5 -mt-0.5" />
 																	<span>Preview</span>
 																</button>
 															</Tooltip>

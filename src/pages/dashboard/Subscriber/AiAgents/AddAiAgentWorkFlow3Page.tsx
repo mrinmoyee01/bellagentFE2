@@ -121,6 +121,19 @@ export interface AgentNodeConfig {
 	[key: string]: any; // Allow other props
 }
 
+interface AgentNode {
+	id: string;
+	nodeOrder: number;
+	nodeCatalog: {
+		key: string;
+	};
+	config: AgentNodeConfig;
+}
+
+interface Header {
+	key: string;
+}
+
 const AddAiAgentWorkFlow3Page = () => {
 	const { id } = useParams<{ id: string }>();
 	const location = useLocation();
@@ -160,7 +173,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
 	const [checkScoreStatus] = useCheckScoreStatusMutation();
 
-	const [columnMappingData, setColumnMappingData] = useState<any[][]>([]);
+	const [columnMappingData, setColumnMappingData] = useState<ExtractedDataPayload>([]);
 	const [reviewListData, setReviewListData] = useState<any[][]>([]);
 
 	const [dialogStates, setDialogStates] = useState({
@@ -186,7 +199,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [, setMapping] = useState<any>([]);
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
 	const [syncFilterData, setSyncFilterData] = useState<SyncFilterValue | null>(null);
-	const columnMappingDataRef = useRef<any[][]>([]);
+	const columnMappingDataRef = useRef<ExtractedDataPayload>([]);
+	const allAgentNodesRef = useRef<AgentNode[]>([]);
 
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
@@ -197,6 +211,12 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
+
+	useEffect(() => {
+		if (allAgentNodes) {
+			allAgentNodesRef.current = allAgentNodes;
+		}
+	}, [allAgentNodes]);
 
 	useEffect(() => {
 		modalStatusRef.current = completedModals;
@@ -245,6 +265,18 @@ const AddAiAgentWorkFlow3Page = () => {
 		// NOTE: intentionally do NOT auto-open source modal on reload.
 		// That behavior caused modals to re-open after page reloads.
 	}, [allAgentNodes, resetType]);
+
+	// Restore reviewListData from nodes if available
+	useEffect(() => {
+		if (allAgentNodes && (!reviewListData || (Array.isArray(reviewListData) && reviewListData.length === 0))) {
+			// Find the node that contains the score results (usually NODE_CATELOG3 or with nodeOrder 2)
+			const scoreNode = allAgentNodes.find((n) => n.nodeCatalog.key === NODE_CATELOG3 || n.nodeOrder === 2);
+			const savedResponse = scoreNode?.config?.aiScoreDatasetResponse;
+			if (savedResponse?.headers && savedResponse?.results) {
+				setReviewListData(savedResponse);
+			}
+		}
+	}, [allAgentNodes, reviewListData]);
 
 	// Nodes definition (kept same as requested)
 	const [nodes, setNodes] = useState<Node[]>([
@@ -296,13 +328,18 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
-					if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
-						// instead of toast → open DeterministicStep1
+					const nodes = allAgentNodesRef.current;
+
+					if (!nodes || nodes.length === 0) {
+						//  toast.warning("Workflow data is still loading. Please try again.");
+						return;
+					}
+					const isNode2Completed = nodes.some((n) => n.nodeOrder === 2);
+
+					if (isNode2Completed) {
 						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
 					} else {
-						toast.warning("Please complete previous steps before proceeding.");
-						// toast.warning("Please complete Column Mapping or Upload first.");
+						toast.warning("Please complete Build Your Criteria before proceeding.");
 					}
 				},
 				status: NODE_STATUS.PENDING,
@@ -377,44 +414,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		}));
 	}
 
-	// const convertProfilePilotData = (response: any) => {
-	// 	const headers = response.headers;
-	// 	const rows = response.results;
-
-	// 	return rows.map((item: any) =>
-	// 		headers.map((header: {key: string, type: string, value: string}) => {
-	// 			const key = header.toLowerCase();
-
-	// 			// Direct fields: status, score, summary
-	// 			if (item[key] !== undefined) {
-	// 				return { key, label: header, value: item[key] ?? "" };
-	// 			}
-
-	// 			// profile_data exact key match
-	// 			if (item.profile_data && item.profile_data[header] !== undefined) {
-	// 				return {
-	// 					key: header.toLowerCase(),
-	// 					label: header,
-	// 					value: item.profile_data[header] ?? "",
-	// 				};
-	// 			}
-
-	// 			// profile_data lowercase match
-	// 			const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
-	// 			if (matchedKey) {
-	// 				return {
-	// 					key: matchedKey.toLowerCase(),
-	// 					label: header,
-	// 					value: item.profile_data[matchedKey] ?? "",
-	// 				};
-	// 			}
-
-	// 			return { key, label: header, value: "" };
-	// 		})
-	// 	);
-	// };
-
-	const normalizeHeaders = (headers: any[]) => {
+	const normalizeHeaders = (headers: Header[]): Header[] => {
 		const seen = new Set<string>();
 		return headers.filter((h) => {
 			const k = h.key.toLowerCase();
@@ -425,14 +425,18 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const reorderHeaders = (headers: any[]) => {
-		const rowHeader = headers.find((h) => h.key.toLowerCase() === "row");
+		if (!headers || !Array.isArray(headers)) return [];
 
-		const rest = headers.filter((h) => h.key.toLowerCase() !== "row");
+		const rowHeader = headers.find((h) => h.key?.toLowerCase() === "row");
+		const rest = headers.filter((h) => h.key?.toLowerCase() !== "row");
 
 		return rowHeader ? [rowHeader, ...rest] : rest;
 	};
 
 	const convertProfilePilotData = (response: any) => {
+		if (!response || !response.headers || !response.results) {
+			return [];
+		}
 		const headers = reorderHeaders(normalizeHeaders(response.headers));
 
 		const rows = response.results;
@@ -787,17 +791,20 @@ const AddAiAgentWorkFlow3Page = () => {
 						let finalNodeRunId = "";
 
 						if (existing) {
-							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
-							const resp: any = await createAgentNode(nodePayload).unwrap();
+							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							finalTaskId = resp.aiResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
@@ -946,14 +953,14 @@ const AddAiAgentWorkFlow3Page = () => {
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 						if (existing) {
-							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
-							const resp: any = await createAgentNode(nodePayload).unwrap();
+							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
@@ -976,7 +983,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						while (!isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus({
+								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
 								}).unwrap();
@@ -986,9 +993,9 @@ const AddAiAgentWorkFlow3Page = () => {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.data)) {
+								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
 									isCompleted = true;
-									profileList = result.data.data || result.data || [];
+									profileList = result.profiles || [];
 								} else if (result.status === "failed") {
 									console.error("Extraction failed");
 									break;
@@ -1099,14 +1106,14 @@ const AddAiAgentWorkFlow3Page = () => {
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 						if (existing) {
-							const resp: any = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
-							const resp: any = await createAgentNode(nodePayload).unwrap();
+							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
@@ -1144,12 +1151,15 @@ const AddAiAgentWorkFlow3Page = () => {
 									continue;
 								}
 
-								isCompleted = true;
-
-								// console.log(result.data, "====>476")
-								// if (result.data.length === 0) profileList = dummyProfileList;
-								// else
-								profileList = result.data;
+								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
+									isCompleted = true;
+									profileList = result.profiles || [];
+									console.error("Extraction failed");
+									break;
+								} else {
+									await new Promise((res) => setTimeout(res, 2000));
+									continue;
+								}
 							} catch (err) {
 								console.error("Polling failed", err);
 								break;
@@ -1345,7 +1355,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							} else {
 								// NEW / UPDATE: Call API
 								if (existing) {
-									const resp: any = await updateAgentNode({
+									const resp = await updateAgentNode({
 										id: existing.id,
 										changes: nodePayload,
 									}).unwrap();
@@ -1354,7 +1364,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									// Assuming update returns similar structure if job restarts
 									jobId = resp?.aiResponse?.job_id || existing.config?.aiScoreDatasetResponse?.job_id;
 								} else {
-									const resp: any = await createAgentNode(nodePayload).unwrap();
+									const resp = await createAgentNode(nodePayload).unwrap();
 									jobId = resp.aiResponse.job_id;
 									setJobId(jobId);
 									// Update local nodeRunId if returned
@@ -1373,7 +1383,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 							while (!isCompleted) {
 								try {
-									const data: any = await checkScoreStatus({
+									const data = await checkScoreStatus({
 										jobId,
 										agentId: id!,
 										nodeRunId: activeNodeRunId,

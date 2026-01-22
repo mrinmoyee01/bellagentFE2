@@ -671,6 +671,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
+																	value={field.value ?? "string"}
 																	className="field"
 																	displayEmpty
 																>
@@ -691,6 +692,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
+																	value={field.value ?? "text"}
 																	className="field"
 																	displayEmpty
 																>

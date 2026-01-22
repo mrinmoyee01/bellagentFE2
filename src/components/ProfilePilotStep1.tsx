@@ -315,8 +315,13 @@ export default function ProfilepilotStep1({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left relative pr-12">
+			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
 				Instruct Agent
+				{stepLabels && stepLabels.length > 0 && (
+					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
+						Step {currentStepIndex + 1}/{stepLabels.length}
+					</span>
+				)}
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
@@ -398,7 +403,7 @@ export default function ProfilepilotStep1({
 									{turn.user_msg && (
 										<div
 											key={`user-${index}`}
-											className="chat-list justify-end mt-4"
+											className="chat-list justify-end"
 											aria-label="User message"
 										>
 											<div className="message-area max-w-[620px] w-full ml-auto">

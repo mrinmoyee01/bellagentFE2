@@ -267,7 +267,7 @@ const HelpCenterPage = () => {
 			</div>
 
 			<TableContainer>
-				<Table>
+				<Table className="[&_.MuiTableCell-root]:!align-middle">
 					<TableHead>
 						<TableRow>
 							<TableCell className="whitespace-nowrap">Number</TableCell>
@@ -275,14 +275,14 @@ const HelpCenterPage = () => {
 							<TableCell>Subject</TableCell>
 							<TableCell>Status</TableCell>
 							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
-							<TableCell>
+							<TableCell className="w-36">
 								Support Flow
 								<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
 									<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
 										<img
 											src="/images/icons/help-circle.svg"
 											alt="help"
-											className="default !w-4 filter"
+											className="default !w-4 filter brightness-0 invert"
 										/>
 									</button>
 								</Tooltip>
@@ -312,7 +312,7 @@ const HelpCenterPage = () => {
 							helps.map((help, index) => (
 								<TableRow
 									key={help.id}
-									className={help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}
+									className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
 								>
 									<TableCell>{index + 1}</TableCell>
 									{/* <TableCell>
@@ -359,7 +359,7 @@ const HelpCenterPage = () => {
 									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
 									<TableCell align="center">
 										<button
-											className="flex justify-center items-center w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+											className="icon-btn"
 											onClick={(e) => handleMenuClick(e, help.id)}
 											aria-controls={menuOpen ? "basic-menu" : undefined}
 											aria-haspopup="true"
