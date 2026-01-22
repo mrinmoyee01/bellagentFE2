@@ -425,9 +425,10 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const reorderHeaders = (headers: any[]) => {
-		const rowHeader = headers.find((h) => h.key.toLowerCase() === "row");
+		if (!headers || !Array.isArray(headers)) return [];
 
-		const rest = headers.filter((h) => h.key.toLowerCase() !== "row");
+		const rowHeader = headers.find((h) => h.key?.toLowerCase() === "row");
+		const rest = headers.filter((h) => h.key?.toLowerCase() !== "row");
 
 		return rowHeader ? [rowHeader, ...rest] : rest;
 	};
@@ -793,14 +794,17 @@ const AddAiAgentWorkFlow3Page = () => {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							finalTaskId = resp.aiResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
