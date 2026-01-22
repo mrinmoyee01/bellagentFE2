@@ -229,9 +229,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		control,
 	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
 		resolver: zodResolver(schema as any),
-
-		shouldUnregister: false,
-
 		defaultValues: {
 			type: "string" as any,
 			// fieldType: (isHubspot || isSalesforce ? "text" : "string") as any,
@@ -247,6 +244,18 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const typeValue = watch("type");
 	const fieldTypeValue = watch("fieldType");
 	const zohoDataTypeValue = watch("data_type");
+
+	useEffect(() => {
+		if (!open || !isPipedrive) return;
+
+		reset({
+			label: "",
+			name: "",
+			type: fieldSelection !== "text" ? ("Numerical" as any) : ("string" as any),
+			fieldType: fieldSelection !== "text" ? ("double" as any) : ("text" as any),
+			description: "",
+		} as any);
+	}, [isPipedrive, fieldSelection, open, reset]);
 
 	useEffect(() => {
 		if (labelValue && (isHubspot || isSalesforce || isPipedrive)) {
@@ -532,7 +541,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			keepMounted
 			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
 		>
 			<DialogTitle>Automate CRM</DialogTitle>
@@ -675,10 +683,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
-																	value={field.value ?? "string"}
-																	onChange={(e) =>
-																		field.onChange(e.target.value || "string")
-																	}
 																	className="field"
 																	displayEmpty
 																>
@@ -699,10 +703,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																<Select
 																	{...field}
 																	size="small"
-																	value={field.value ?? "text"}
-																	onChange={(e) =>
-																		field.onChange(e.target.value || "text")
-																	}
 																	className="field"
 																	displayEmpty
 																>
