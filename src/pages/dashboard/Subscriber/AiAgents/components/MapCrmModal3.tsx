@@ -178,8 +178,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	customerToken,
 	headers,
 }) => {
-	console.log({ data, headers }, "{data, headers}");
-
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string>("");
@@ -893,7 +891,16 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 									fields.map(({ key, label, value, ansType }) => {
 										const selectedValues = Object.values(mapping).filter((v) => v);
 										// Filter CRM options based on ansType (which is strictly "string")
-										const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										// const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										const typeOptions = options.filter((opt) => {
+											// if Pipedrive allow both (string + number)
+											if (isPipedrive) {
+												return opt.fieldType === ansType || opt.fieldType === "number";
+											}
+
+											// for others CRM same behaviour
+											return opt.fieldType === ansType;
+										});
 										const fieldOptions = typeOptions.filter(
 											(opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
 										);
