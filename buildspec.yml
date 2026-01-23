@@ -11,10 +11,8 @@ phases:
         commands:
             - echo "Running ESLint check..."
             - npm run lint || true
-
             - echo "Running Security Scan..."
-            - npm audit --omit=dev || true
-
+            - npm audi --omit=dev || true
             - echo "Creating .env file for Vite..."
             - |
                 cat <<EOF > .env
