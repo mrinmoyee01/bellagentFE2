@@ -5,9 +5,6 @@ phases:
         runtime-versions:
             nodejs: 20
         commands:
-            - echo "Installing SonarScanner via NPM..."
-            - npm install -g @sonar/scan
-            - echo "Installing dependencies..."
             - npm ci
 
     pre_build:
@@ -38,12 +35,8 @@ phases:
 
     build:
         commands:
-            - echo "Running Sonar Scan..."
-            - sonar -Dsonar.token=${SONAR_TOKEN} -Dsonar.projectKey=BellagentReady_Bellagent-FE2 -Dsonar.organization=bellagentready || true
-
             - echo "Building Vite React application..."
             - npm run build
-
             - echo "Preparing deployment folder..."
             - mkdir -p deploy
             - cp -r dist/* deploy/
