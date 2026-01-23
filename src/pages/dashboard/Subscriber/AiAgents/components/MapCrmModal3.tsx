@@ -684,8 +684,11 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																	className="field"
 																	displayEmpty
 																>
-																	<MenuItem value="string">String</MenuItem>
-																	{isPipedrive && (
+																	{isPipedrive && fieldSelection === "text" && (
+																		<MenuItem value="string">String</MenuItem>
+																	)}
+
+																	{isPipedrive && fieldSelection === "decimal" && (
 																		<MenuItem value="Numerical">Numerical</MenuItem>
 																	)}
 																</Select>
@@ -707,8 +710,11 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																	className="field"
 																	displayEmpty
 																>
-																	<MenuItem value="text">Text</MenuItem>
-																	{isPipedrive && (
+																	{isPipedrive && fieldSelection === "text" && (
+																		<MenuItem value="text">Text</MenuItem>
+																	)}
+
+																	{isPipedrive && fieldSelection === "decimal" && (
 																		<MenuItem value="double">Double</MenuItem>
 																	)}
 																</Select>
