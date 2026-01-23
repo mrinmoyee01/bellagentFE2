@@ -303,7 +303,7 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 								<div>
 									<span>Webhook Payload Set Up Guidance</span>
 									<Divider sx={{ mb: 1 }} />
-									<Table size="small" aria-label="Slack payload fields">
+									<Table size="small" aria-label="Slack payload fields" className="mobile-view">
 										<TableHead>
 											<TableRow>
 												<TableCell sx={{ fontWeight: 600, textTransform: "capitalize" }}>

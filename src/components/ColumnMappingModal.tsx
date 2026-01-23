@@ -1,14 +1,19 @@
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 
-export default function ColumnMappingModal({
-	open,
-	onClose,
-	tableData,
-}: {
+export interface ExtractedField {
+	key: string;
+	value: string;
+	label: string;
+}
+
+interface ColumnMappingModalProps {
 	open: boolean;
 	onClose: () => void;
-	tableData: any[][]; // LeadData[][]
-}) {
+	tableData: ExtractedField[][];
+}
+
+export default function ColumnMappingModal({ open, onClose, tableData }: ColumnMappingModalProps) {
 	// No data → friendly fallback
 	if (!tableData || !Array.isArray(tableData) || tableData.length === 0) {
 		return (
@@ -58,14 +63,25 @@ export default function ColumnMappingModal({
 				},
 			}}
 		>
-			<DialogTitle className="!text-left">Preview</DialogTitle>
+			<DialogTitle className="!text-left flex justify-between items-center pr-4">
+				Preview
+				<IconButton
+					onClick={onClose}
+					aria-label="close"
+					sx={{
+						color: (theme) => theme.palette.grey[500],
+					}}
+				>
+					<CloseIcon />
+				</IconButton>
+			</DialogTitle>
 
 			<DialogContent>
 				<div className="overflow-auto site-table-c">
 					<table className="site-table">
 						<thead>
 							<tr>
-								{tableData[0].map((col: any, idx: number) => (
+								{tableData[0]?.map((col, idx) => (
 									<th key={idx} className="min-w-[160px]">
 										{col.label}
 									</th>
@@ -76,7 +92,7 @@ export default function ColumnMappingModal({
 						<tbody>
 							{tableData.slice(0, 10).map((row, rowIndex) => (
 								<tr key={rowIndex}>
-									{row.map((cell: any, colIndex: number) => (
+									{row?.map((cell, colIndex) => (
 										<td key={colIndex} className="text-center">
 											{cell?.value ?? ""}
 										</td>
