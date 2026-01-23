@@ -101,14 +101,41 @@ export interface ExtractProfilesStatusResponse {
 	data: ExtractProfilesStatusData;
 }
 
+export interface ExtractProfilesStatus {
+	raw?: {
+		data: ExtractedDataPayload;
+		status: string;
+		progress: number;
+		total_batches?: number;
+		processed_batches?: number;
+	};
+	status: string;
+	profiles?: ExtractedDataPayload; // matches "profiles" in root of status response
+	progress?: number;
+	taskId?: string;
+	updatedAt?: string;
+	[key: string]: any; // safer handling for extra props
+}
+
+export interface NodeData {
+	sourceModal?: string;
+	completedModal?: string[];
+	completedNodeId?: number;
+	profiles?: ExtractedDataPayload;
+	status?: string;
+	taskId?: string;
+	progress?: number;
+	updatedAt?: string;
+	mapping?: Record<string, string>;
+	syncFilter?: SyncFilterValue | null;
+	selectedCRM?: string;
+	active?: any; // Keep specific any if unsure about structure, or refine later
+}
+
 export interface AgentNodeConfig {
 	link?: string;
 	prompt?: string;
-	nodeData?: {
-		sourceModal?: string;
-		completedModal?: string[];
-		completedNodeId?: number;
-	};
+	nodeData?: NodeData;
 	isRunTimeProcess?: boolean;
 	aiExtractProfilesResponse?: {
 		message: string;
@@ -118,7 +145,50 @@ export interface AgentNodeConfig {
 	};
 	// Added data field
 	data?: ExtractedDataPayload;
-	[key: string]: any; // Allow other props
+
+	// New field matching API response
+	extractProfilesStatus?: ExtractProfilesStatus;
+
+	// For node 2 (Selection/Criteria) and 3 (Scoring)
+	industry_flow_profile?: {
+		messages: any[]; // Refine if message structure is known
+		final_result: string;
+		continue_chat: boolean;
+	};
+	generate_customer_icp_profile?: {
+		final_icp_data: IcpData;
+	};
+	qualifications_flow_profile?: any; // Refine based on actual data
+
+	// Scoring related
+	aiScoreDatasetResponse?: {
+		job_id: string;
+		headers?: Header[];
+		results?: any[];
+		progress?: number;
+		total?: number;
+	};
+	nodeRunId?: string;
+	flowRunId?: string;
+
+	// CRM related
+	crm?: string;
+	crmData?: Connection;
+	mapping?: Record<string, string>;
+	CustomerToken?: string;
+	profiles?: any[]; // This might be different from ExtractedDataPayload if transformed
+	syncFilter?: SyncFilterValue | null;
+
+	// Manual entry
+	manual_entry?: any;
+
+	// Request payloads sometimes present in config
+	extractProfilesRequest?: {
+		link: string;
+		prompt: string;
+	};
+
+	[key: string]: any; // Allow other props for flexibility but encourage strictly typed props above
 }
 
 interface AgentNode {
@@ -155,7 +225,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const [_taskId, setTaskId] = useState<string | null>(null);
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const [_jobId, setJobId] = useState<string | null>(null);
+	const [jobIdState, setJobIdState] = useState<string | null>(() => localStorage.getItem("template3:jobId"));
 
 	const [taskProgress, setTaskProgress] = useState<number>(0);
 	// const [scoreResults, setScoreResults] = useState<any[]>([]);
@@ -244,9 +314,25 @@ const AddAiAgentWorkFlow3Page = () => {
 			return next;
 		});
 
-		const node2 = allAgentNodes.find((n) => n.nodeCatalog.key === "template_3_chat_with_ai");
-		if (node2?.config?.flowRunId && !flowRunIdRef.current) {
-			setFlowRunId(node2.config.flowRunId);
+		// Restore columnMappingData / profile data from Node 1 (Loads Prospects)
+		const node1 = allAgentNodes.find((n) => n.nodeOrder === 1 || n.nodeCatalog.key === NODE_CATELOG1);
+		if (node1) {
+			// Check various places where data might be stored
+			// 1. config.data (set in some flows)
+			// 2. config.nodeData.profiles (from API response status)
+			// 3. config.extractProfilesStatus.profiles (correct path from API)
+			// 4. config.extractProfilesStatus.data (legacy/fallback)
+
+			const profiles =
+				node1.config?.data ||
+				node1.config?.nodeData?.profiles ||
+				node1.config?.extractProfilesStatus?.profiles ||
+				(node1.config?.extractProfilesStatus as any)?.data;
+
+			if (profiles && Array.isArray(profiles) && profiles.length > 0) {
+				setColumnMappingData(profiles as ExtractedDataPayload);
+				columnMappingDataRef.current = profiles as ExtractedDataPayload;
+			}
 		}
 
 		setNodes((prev) =>
@@ -425,9 +511,10 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const reorderHeaders = (headers: any[]) => {
-		const rowHeader = headers.find((h) => h.key.toLowerCase() === "row");
+		if (!headers || !Array.isArray(headers)) return [];
 
-		const rest = headers.filter((h) => h.key.toLowerCase() !== "row");
+		const rowHeader = headers.find((h) => h.key?.toLowerCase() === "row");
+		const rest = headers.filter((h) => h.key?.toLowerCase() !== "row");
 
 		return rowHeader ? [rowHeader, ...rest] : rest;
 	};
@@ -496,7 +583,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				mapping,
 				CustomerToken: customerToken,
 				profiles: reviewListData,
-				flowRunId,
+				flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 				nodeData: {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
 					mapping,
@@ -779,7 +866,7 @@ const AddAiAgentWorkFlow3Page = () => {
 										ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
 										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
 									],
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Don't mark complete until validation passes
 									sourceModal: ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
 								},
 							},
@@ -792,15 +879,20 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+							finalTaskId = resp.aiResponse?.task_id;
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
@@ -939,7 +1031,7 @@ const AddAiAgentWorkFlow3Page = () => {
 										ALL_MODAL_TYPES.PASTE_LINK,
 										ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
 									],
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Check validation first
 									sourceModal: ALL_MODAL_TYPES.PASTE_LINK,
 								},
 							},
@@ -951,6 +1043,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -958,6 +1051,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1092,7 +1186,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
 									// previewLeadData: previewLeadDataList,
-									completedNodeId: 1,
+									// completedNodeId: 1, // Fix: Check validation first
 									sourceModal: ALL_MODAL_TYPES.MANNUAL_ENTRY,
 								},
 							},
@@ -1104,6 +1198,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (existing) {
 							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1111,6 +1206,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						} else {
 							const resp = await createAgentNode(nodePayload).unwrap();
 							setFlowRunId(resp.flowRunId);
+							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
 							finalTaskId = resp.aiResponse.task_id;
 							finalNodeRunId = resp.nodeRunId;
@@ -1150,7 +1246,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
 									isCompleted = true;
 									profileList = result.profiles || [];
-									console.error("Extraction failed");
+									// console.error("Extraction failed");
 									break;
 								} else {
 									await new Promise((res) => setTimeout(res, 2000));
@@ -1162,15 +1258,41 @@ const AddAiAgentWorkFlow3Page = () => {
 							}
 						}
 
+						if (!profileList || profileList.length === 0) {
+							setTaskProgress(0);
+							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+							return;
+						}
+
+						if (isCompleted) {
+							const { data: nodesResponse } = await getAllNodes();
+							const nodesList = Array.isArray(nodesResponse)
+								? nodesResponse
+								: (nodesResponse as any).data;
+							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+							if (node1) {
+								await updateAgentNode({
+									id: node1.id,
+									changes: {
+										config: {
+											...node1.config,
+											nodeData: {
+												completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
+												completedNodeId: 1,
+											},
+											data: profileList,
+										},
+									},
+								}).unwrap();
+								await getAllNodes();
+							}
+						}
+
 						setColumnMappingData(profileList);
 						columnMappingDataRef.current = profileList;
-						// console.log(profileList);
 						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
+
 						setNodes((prev) =>
 							prev.map((n) =>
 								n.id === "1"
@@ -1179,8 +1301,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												disabled: true,
+												onThreeDots: () => {},
 											},
 										}
 									: n
@@ -1318,7 +1440,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								isActive: true,
 								config: {
 									isRunTimeProcess: true,
-									flowRunId,
+									flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 									nodeRunId,
 									industry: qualificationContext.industry,
 									sub_industry: qualificationContext.subIndustry,
@@ -1339,14 +1461,15 @@ const AddAiAgentWorkFlow3Page = () => {
 							let activeNodeRunId = nodeRunId;
 
 							// Check if we can resume an existing job
-							const savedJobId = existing?.config?.aiScoreDatasetResponse?.job_id;
+							const savedJobId = existing?.config?.aiScoreDatasetResponse?.job_id || jobIdState;
 							const savedNodeRunId = existing?.config?.nodeRunId;
 
 							if (existing && savedJobId) {
 								// RESUME: Use saved details, skip create/update
 								jobId = savedJobId;
 								if (savedNodeRunId) activeNodeRunId = savedNodeRunId;
-								setJobId(jobId);
+								setJobIdState(jobId);
+								localStorage.setItem("template3:jobId", jobId);
 								setNodeRunId(activeNodeRunId);
 							} else {
 								// NEW / UPDATE: Call API
@@ -1362,7 +1485,8 @@ const AddAiAgentWorkFlow3Page = () => {
 								} else {
 									const resp = await createAgentNode(nodePayload).unwrap();
 									jobId = resp.aiResponse.job_id;
-									setJobId(jobId);
+									setJobIdState(jobId);
+									localStorage.setItem("template3:jobId", jobId);
 									// Update local nodeRunId if returned
 									if (resp.nodeRunId) {
 										activeNodeRunId = resp.nodeRunId;

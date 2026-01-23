@@ -177,8 +177,8 @@ const SyncFilterModal: React.FC<SyncFilterModalProps> = ({ open, onClose, onAppl
 			<DialogContent>
 				<span>Select which rows to push to CRM (on top of any row selection in the grid).</span>
 
-				<div className="border border-gray-200 dark:border-gray-600 p-7 rounded-[12px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] mt-4">
-					<Stack className="slack-radio-list">
+				<div className="n-border-box !items-start !text-left">
+					<Stack className="slack-radio-list w-full">
 						<OptionCard
 							active={mode === "ALL_ROWS"}
 							onClick={() => setMode("ALL_ROWS")}

@@ -403,7 +403,7 @@ export default function ProfilepilotStep1({
 									{turn.user_msg && (
 										<div
 											key={`user-${index}`}
-											className="chat-list justify-end mt-4"
+											className="chat-list justify-end"
 											aria-label="User message"
 										>
 											<div className="message-area max-w-[620px] w-full ml-auto">
