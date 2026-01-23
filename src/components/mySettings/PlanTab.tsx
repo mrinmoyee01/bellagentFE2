@@ -274,7 +274,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{/* Agents Remaining */}
 					<div className="mt-6">
 						<span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-							Agents remaining:{" "}
+							Agents used:{" "}
 							<span
 								className={`${
 									agentsPercent > 85
@@ -297,11 +297,23 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{/* Credits Remaining */}
 					<div className="mt-6">
 						<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-							Credit remaining: {creditsUsed.toLocaleString()}/{creditsLimit.toLocaleString()}
+							Credit used:{" "}
+							<span
+								className={`${
+									creditsPercent > 85
+										? "text-error-600 font-bold"
+										: "font-bold text-gray-900 dark:text-white"
+								}`}
+							>
+								{creditsUsed.toLocaleString()}/{creditsLimit.toLocaleString()}
+							</span>
 						</p>
 
 						<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
-							<div className={`h-2 rounded bg-brand-600`} style={{ width: `${creditsPercent}%` }}></div>
+							<div
+								className={`h-2 rounded ${creditsPercent > 85 ? "bg-error-600" : "bg-brand-600"}`}
+								style={{ width: `${creditsPercent}%` }}
+							></div>
 						</div>
 					</div>
 
@@ -309,12 +321,21 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 					{(currentPlanKey === "business" || currentPlanKey === "custom") && (
 						<div className="mt-6">
 							<p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-								Seats remaining: {seatsUsed.toLocaleString()}/{seatsLimit.toLocaleString()}
+								Seats used:{" "}
+								<span
+									className={`${
+										seatsPercent > 85
+											? "text-error-600 font-bold"
+											: "font-bold text-gray-900 dark:text-white"
+									}`}
+								>
+									{seatsUsed.toLocaleString()}/{seatsLimit.toLocaleString()}
+								</span>
 							</p>
 
 							<div className="w-full bg-[#E9EAEB] dark:bg-gray-800 h-2 rounded mt-1">
 								<div
-									className={`h-2 rounded bg-success-600`}
+									className={`h-2 rounded ${seatsPercent > 85 ? "bg-error-600" : "bg-brand-600"}`}
 									style={{ width: `${seatsPercent}%` }}
 								></div>
 							</div>
