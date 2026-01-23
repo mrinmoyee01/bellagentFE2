@@ -417,8 +417,8 @@ const AiAgentListPage = () => {
 												/>
 											</div>
 											<div className="flex w-full flex-nowrap items-start relative min-h-10">
-												<div className="inline-flex flex-col pr-2 gap-1">
-													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all self-center">
+												<div className="inline-flex flex-col pr-2 gap-1 self-center">
+													<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
 														{aa.name}{" "}
 													</span>
 													<span className="text-gray-600 dark:text-gray-300 text-sm">

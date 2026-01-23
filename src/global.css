@@ -949,6 +949,9 @@ button:disabled {
 .select-option-img .MuiInputBase-root .MuiSelect-select {
 	@apply w-full h-[25px] border border-gray-300 dark:border-[#BABABA] rounded-md bg-white dark:bg-[var(--dark-background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 py-2 pl-4;
 }
+.MuiSelect-select.MuiTablePagination-select {
+	@apply !pr-8;
+}
 .select-option-img .MuiInputBase-root svg {
 	@apply dark:fill-white;
 }
@@ -1043,7 +1046,7 @@ button:disabled {
 	@apply block sm:table-row-group;
 }
 .MuiTable-root.mobile-view .MuiTableBody-root .MuiTableRow-root {
-	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
+	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 dark:bg-gray-800 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
 }
 .MuiTable-root.mobile-view .MuiTableRow-root .MuiTableCell-body {
 	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-b-0 sm:border-b-1 !py-1 sm:!py-5;
