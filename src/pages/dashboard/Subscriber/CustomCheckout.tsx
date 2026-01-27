@@ -413,13 +413,12 @@ const CustomCheckout = () => {
 								handleSubscribe(trialPlan, pricing);
 							}}
 							disabled={isTrialLoading}
-							className={`text-[16px] leading-[24px] font-semibold flex items-center justify-center
-								${isTrialLoading ? "text-gray-400 cursor-not-allowed" : "text-brand-600 hover:underline cursor-pointer"}`}
+							className="text-[16px] leading-[24px] text-brand-600 font-semibold hover:underline cursor-pointer"
 						>
+							Try it free for 7 days and see for yourself.
 							{isTrialLoading && (
 								<span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
 							)}
-							Try it free for 7 days and see for yourself.
 						</button>
 					</p>
 				</div>
