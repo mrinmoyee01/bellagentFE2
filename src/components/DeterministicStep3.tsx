@@ -636,7 +636,7 @@ export default function DeterministicStep3({
 					)}
 					{/* </div> */}
 					<div className="overflow-x-auto">
-						<table className="w-auto min-w-[600px] md:min-w-full text-sm">
+						<table className="w-full text-sm sm-view">
 							<thead>
 								<tr className="text-left text-gray-700 dark:text-gray-200">
 									<th className="py-2 pr-3 font-medium">Qualification factor</th>
@@ -653,6 +653,7 @@ export default function DeterministicStep3({
 												defaultValue={field.name}
 												{...registerFactors(`factors.${index}.name` as const)}
 											/>
+											<p className="font-semibold">{field.name}</p>
 
 											{/* </td>
 										<td className="py-3 pr-3 w-[50%]"> */}
@@ -661,11 +662,11 @@ export default function DeterministicStep3({
 												defaultValue={field.description}
 												{...registerFactors(`factors.${index}.description` as const)}
 											/>
-											<p className="">
-												<span className="font-bold">{field.name}</span> {field.description}
+											<p className="text-gray-700 dark:text-gray-200 leading-relaxed">
+												{field.description}
 											</p>
 										</td>
-										<td className="py-3 w-[128px]">
+										<td className="py-3 w-1/4">
 											<TextField
 												select
 												size="small"
@@ -959,7 +960,7 @@ export default function DeterministicStep3({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-6 pb-4" ref={chatContainerRef}>
+						<div className="flex flex-col w-full gap-6" ref={chatContainerRef}>
 							{isInitialLoading && (
 								<div className="chat-list justify-start pl-14">
 									<Avatar
@@ -1013,8 +1014,8 @@ export default function DeterministicStep3({
 									return null;
 								})}
 						</div>
-						<div ref={messagesEndRef} />
 					</div>
+					<div ref={messagesEndRef} />
 				</div>
 				{(canProceed || isView || !hideAdjustRegenerate) && (
 					<div className="flex flex-wrap justify-end gap-4 mt-4">

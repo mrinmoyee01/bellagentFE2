@@ -88,6 +88,17 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 					</div>
 				</div>
 				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
+					{!loading && (
+						<button
+							type="button"
+							className="site-btn md"
+							onClick={handleSubmit}
+							disabled={!value || loading}
+						>
+							{loading && <CircularProgress size={20} color="inherit" />}
+							Connect Database
+						</button>
+					)}
 					<button
 						type="button"
 						onClick={async () => {
@@ -110,17 +121,6 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							"Skip for Now"
 						)}
 					</button>
-					{!loading && (
-						<button
-							type="button"
-							className="site-btn md"
-							onClick={handleSubmit}
-							disabled={!value || loading}
-						>
-							{loading && <CircularProgress size={20} color="inherit" />}
-							Connect Database
-						</button>
-					)}
 				</div>
 			</DialogContent>
 		</Dialog>
