@@ -442,147 +442,310 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	return (
 		<>
-			{/* {(successMessage || planWelcomeMessage) && showSuccessBanner && ( */}
-			<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
-				<span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
-				and performance needed for high-volume automation.
-				{successMessage || planWelcomeMessage}
-				<button
-					className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
-					onClick={closeBanner}
-				>
-					<img
-						src="/images/icons/cross-icon-2.svg"
-						alt=""
-						className="w-5 h-auto filter brightness-0 invert"
-					/>
-				</button>
-			</div>
-			{/* )} */}
-
-			<div className="flex">
-				{/* Sidebar overlay for mobile */}
-				<div
-					className={`block md:hidden fixed top-0 left-0 w-full h-full z-49 bg-gray-900/80 dark:bg-white/40 transition-all duration-400 ${smisActive ? "opacity-100 visible" : "opacity-0 invisible"} ${smisActive ? "left-0 w-64" : "-left-74 w-64"}`}
-				></div>
-
-				{/* Sidebar */}
-				<div
-					className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-screen transition-all duration-400 fixed top-0 md:!left-0 md:relative bg-[var(--background)]
-                ${isActive ? "md:!w-20" : " w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 md:left-0 w-64 md:w-64"}`}
-				>
-					{/* Mobile menu toggle */}
+			<div className="flex flex-col h-screen">
+				{/* {(successMessage || planWelcomeMessage) && showSuccessBanner && ( */}
+				<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 w-full z-[999999]">
+					<span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the
+					scale and performance needed for high-volume automation.
+					{successMessage || planWelcomeMessage}
 					<button
-						className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
-						onClick={() => setsmIsActive(!smisActive)}
+						className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
+						onClick={closeBanner}
 					>
-						{/* <LucideMenu size={26} /> */}
-						<PanelLeft size={18} className="relative z-1 -left-0.25 text-white" />
+						<img
+							src="/images/icons/cross-icon-2.svg"
+							alt=""
+							className="w-5 h-auto filter brightness-0 invert"
+						/>
 					</button>
+				</div>
+				{/* )} */}
 
-					{/* Scrollable content */}
-					<div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
-						{/* Logo + Search */}
-						<div className="block pb-2.75 pt-3 px-3 bg-[var(--background)] sticky top-0 z-1">
-							<div
-								className={`flex items-center min-h-[30px] relative ${isActive ? "justify-center" : "justify-start gap-x-3"}`}
-							>
-								<Link className="inline-flex items-center space-x-2" to="/">
-									<img
-										src="/images/bellagent-logo.svg"
-										alt=""
-										className={`h-7.5 dark:hidden ${isActive ? "block md:hidden" : "block"}`}
-									/>
-									<img
-										src="/images/bellagent-white-logo.svg"
-										alt=""
-										className={`h-7.5 hidden ${isActive ? "dark:block dark:md:hidden" : "dark:block"}`}
-									/>
-									<img
-										src="/images/bellagent-logo-icon.svg"
-										alt=""
-										className={`h-7.5 ${isActive ? "hidden md:block" : "hidden"}`}
-									/>
-								</Link>
+				<div className="flex h-full flex-1 overflow-hidden">
+					{/* Sidebar overlay for mobile */}
+					<div
+						className={`block md:hidden fixed top-0 left-0 w-full h-full z-49 bg-gray-900/80 dark:bg-white/40 transition-all duration-400 ${smisActive ? "opacity-100 visible" : "opacity-0 invisible"} ${smisActive ? "left-0 w-64" : "-left-74 w-64"}`}
+					>
+						&nbsp;
+					</div>
 
-								<button
-									className={`hidden md:inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
-									onClick={() => setIsActive(!isActive)}
+					{/* Sidebar */}
+					<div
+						className={`flex flex-col z-50 border-r-1 border-r-gray-200 dark:border-r-gray-700 h-full transition-all duration-400 fixed top-0 md:!left-0 md:relative bg-[var(--background)]
+					${isActive ? "md:!w-20" : " w-64 lg:w-74"} ${smisActive ? "left-0 w-64" : "-left-64 md:left-0 w-64 md:w-64"}`}
+					>
+						{/* Mobile menu toggle */}
+						<button
+							className="inline-flex md:hidden justify-center items-center absolute top-1 left-full bg-brand-500 rounded-tr-[4px] rounded-br-[4px] w-8 h-10 text-white cursor-pointer outline-none"
+							onClick={() => setsmIsActive(!smisActive)}
+						>
+							{/* <LucideMenu size={26} /> */}
+							<PanelLeft size={18} className="relative z-1 -left-0.25 text-white" />
+						</button>
+
+						{/* Scrollable content */}
+						<div className="flex flex-col h-full overflow-y-auto overflow-x-hidden">
+							{/* Logo + Search */}
+							<div className="block pb-2.75 pt-3 px-3 bg-[var(--background)] sticky top-0 z-1">
+								<div
+									className={`flex items-center min-h-[30px] relative ${isActive ? "justify-center" : "justify-start gap-x-3"}`}
 								>
-									{isActive ? (
-										<PanelLeft
-											size={18}
-											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
+									<Link className="inline-flex items-center space-x-2" to="/">
+										<img
+											src="/images/bellagent-logo.svg"
+											alt=""
+											className={`h-7.5 dark:hidden ${isActive ? "block md:hidden" : "block"}`}
 										/>
-									) : (
-										<PanelLeft
-											size={18}
-											className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
+										<img
+											src="/images/bellagent-white-logo.svg"
+											alt=""
+											className={`h-7.5 hidden ${isActive ? "dark:block dark:md:hidden" : "dark:block"}`}
 										/>
-									)}
-								</button>
-							</div>
+										<img
+											src="/images/bellagent-logo-icon.svg"
+											alt=""
+											className={`h-7.5 ${isActive ? "hidden md:block" : "hidden"}`}
+										/>
+									</Link>
 
-							{/* Search input */}
-							<div className={`block w-full relative mt-3 ${isActive ? "md:invisible" : ""}`}>
-								<button className="absolute right-0 top-0 w-11 h-full flex items-center justify-center">
-									{/* <img
-										src="/images/search-icon-thin.svg"
-										alt=""
-										className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
-									/> */}
-									<Search size={16} strokeWidth={3} className="text-[#A4A7AE] dark:text-gray-300" />
-								</button>
-								<input
-									type="text"
-									value={searchQuery}
-									onChange={(e) => setSearchQuery(e.target.value)}
-									className="w-full h-10 px-3 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
-									placeholder="Search menu items..."
-									name="q"
-									autoComplete="off"
-									autoCorrect="off"
-									spellCheck={false}
-									inputMode="search"
-								/>
-								{searchQuery && (
 									<button
-										onClick={() => setSearchQuery("")}
-										className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+										className={`hidden md:inline-flex justify-center items-center rounded-[6px] p-0 w-9 h-9 cursor-pointer transition-all duration-400 absolute right-0 ${isActive ? " bg-gray-100 dark:bg-gray-700 w-13.25 opacity-0 hover:opacity-100 top-0 right-0" : "-top-0.75 hover:bg-gray-100 dark:hover:bg-gray-700"}`}
+										onClick={() => setIsActive(!isActive)}
 									>
-										<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												strokeWidth={2}
-												d="M6 18L18 6M6 6l12 12"
+										{isActive ? (
+											<PanelLeft
+												size={18}
+												className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
 											/>
-										</svg>
+										) : (
+											<PanelLeft
+												size={18}
+												className="relative z-1 -left-0.25 text-gray-500 dark:text-gray-400"
+											/>
+										)}
 									</button>
-								)}
-							</div>
-						</div>
+								</div>
 
-						{/* MENU */}
-						<div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden mb-2.75 min-h-[82px]">
-							<div className="px-2.75 flex flex-col flex-1">
-								<div className="flex-1 space-y-0.5">
-									{filteredMenuList.length > 0
-										? filteredMenuList.map(({ text, icon, to }) => (
+								{/* Search input */}
+								<div className={`block w-full relative mt-3 ${isActive ? "md:invisible" : ""}`}>
+									<button className="absolute right-0 top-0 w-11 h-full flex items-center justify-center">
+										{/* <img
+											src="/images/search-icon-thin.svg"
+											alt=""
+											className="w-5.5 h-5.5 filter dark:brightness-0 dark:invert"
+										/> */}
+										<Search
+											size={16}
+											strokeWidth={3}
+											className="text-[#A4A7AE] dark:text-gray-300"
+										/>
+									</button>
+									<input
+										type="text"
+										value={searchQuery}
+										onChange={(e) => setSearchQuery(e.target.value)}
+										className="w-full h-10 px-3 py-2 pr-10 border border-gray-300 dark:border-[#BABABA] rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-xs"
+										placeholder="Search menu items..."
+										name="q"
+										autoComplete="off"
+										autoCorrect="off"
+										spellCheck={false}
+										inputMode="search"
+									/>
+									{searchQuery && (
+										<button
+											onClick={() => setSearchQuery("")}
+											className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+										>
+											<svg
+												className="w-4 h-4"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													strokeWidth={2}
+													d="M6 18L18 6M6 6l12 12"
+												/>
+											</svg>
+										</button>
+									)}
+								</div>
+							</div>
+
+							{/* MENU */}
+							<div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden mb-2.75 min-h-[82px]">
+								<div className="px-2.75 flex flex-col flex-1">
+									<div className="flex-1 space-y-0.5">
+										{filteredMenuList.length > 0
+											? filteredMenuList.map(({ text, icon, to }) => (
+													<button
+														key={text}
+														onClick={() => {
+															if (
+																text === "Admin" &&
+																!isBusinessPlan &&
+																user?.roleWithPermission?.slug === "subscriber"
+															) {
+																setShowBusinessGate(true);
+																return;
+															}
+															navigate(to);
+														}}
+														className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
+															location.pathname === to
+																? "bg-gray-50 dark:bg-gray-800 text-foreground"
+																: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
+														}`}
+													>
+														{icon}
+														<span
+															className={`transition-all duration-800 ${isActive ? "md:w-0 md:overflow-hidden pl-2 md:pl-0" : "pl-2 lg:pl-2.5"}`}
+														>
+															{text}
+														</span>
+														{location.pathname === to && !isActive && (
+															<Check
+																size={16}
+																className="text-brand-600 absolute top-3 right-2.5"
+															/>
+														)}
+													</button>
+												))
+											: searchQuery.trim() && (
+													<div
+														className={`flex items-center justify-center py-8 px-3 text-gray-500 dark:text-gray-400 text-sm ${isActive ? "hidden" : ""}`}
+													>
+														<div className="text-center">
+															<svg
+																className="w-8 h-8 mx-auto mb-2 opacity-50"
+																fill="none"
+																stroke="currentColor"
+																viewBox="0 0 24 24"
+															>
+																<path
+																	strokeLinecap="round"
+																	strokeLinejoin="round"
+																	strokeWidth={2}
+																	d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+																/>
+															</svg>
+															<p>No menu items found</p>
+															<p className="text-xs mt-1">Try a different search term</p>
+														</div>
+													</div>
+												)}
+									</div>
+								</div>
+							</div>
+
+							{/* USER PROFILE / Credits section at bottom */}
+							<div className="mt-auto p-2.75 pt-0">
+								{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
+								{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
+									user?.roleWithPermission?.slug === "subscriber" && (
+										<div
+											className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "md:hidden" : ""}`}
+										>
+											<div className="flex items-center justify-between">
+												<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+													Credit Usage{" "}
+												</span>
+												<Tooltip title="View Credit Usage Logs" arrow>
+													<IconButton
+														size="small"
+														onClick={() => setShowCreditLogs(true)}
+														className="!bh-white"
+													>
+														<HistoryIcon fontSize="small" className="dark:!fill-white" />
+													</IconButton>
+												</Tooltip>
+											</div>
+											<Tooltip title={percent}>
+												<LinearProgress
+													variant="determinate"
+													value={percent}
+													className={`
+											!h-1 rounded-full my-1.5
+											!bg-gray-300 dark:!bg-gray-700   // ✅ track (background)
+
+											[&>.MuiLinearProgress-bar]:rounded-full
+											[&>.MuiLinearProgress-bar]:transition-colors [&>.MuiLinearProgress-bar]:duration-300
+											${
+												percent >= 95
+													? "[&>.MuiLinearProgress-bar]:!bg-red-500" // 🔴 Critical
+													: percent >= 70
+														? "[&>.MuiLinearProgress-bar]:!bg-yellow-500" // 🟡 Warning
+														: "[&>.MuiLinearProgress-bar]:!bg-green-500" // 🟢 Normal
+											}
+										`}
+												/>
+											</Tooltip>
+											<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
+												{`${used.toLocaleString()} / ${limit.toLocaleString()}`}
+											</span>
+
+											{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
+											{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
+												// nextUpgradePlan &&
+												user?.roleWithPermission?.slug === "subscriber" && (
+													<button
+														onClick={handleUpgradeClick}
+														disabled={plansLoading}
+														className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
+											${
+												isLowCredit
+													? "bg-brand-600 hover:bg-[var(--brand-500)] text-white"
+													: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
+											}`}
+													>
+														{plansLoading ? "Loading..." : "Boost Credit"}
+													</button>
+												)}
+										</div>
+									)}
+
+								{/* Bottom Menu Items (Settings, Need Help, Help Center) */}
+								{bottomMenuItems.length > 0 && (
+									<div className="space-y-0.5 mt-4">
+										{bottomMenuItems.map(({ text, icon, to }) => {
+											const isExternal = text === "Contact Sales";
+
+											if (isExternal) {
+												return (
+													<a
+														key={text}
+														href={to}
+														target="_blank"
+														rel="noopener noreferrer"
+														className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
+															isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+														} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
+													>
+														{icon}
+														<span
+															className={`transition-all duration-800 ${
+																isActive
+																	? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
+																	: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
+															}`}
+														>
+															{text}
+														</span>
+													</a>
+												);
+											}
+
+											// 🔹 Internal navigation
+											return (
 												<button
 													key={text}
-													onClick={() => {
-														if (
-															text === "Admin" &&
-															!isBusinessPlan &&
-															user?.roleWithPermission?.slug === "subscriber"
-														) {
-															setShowBusinessGate(true);
-															return;
-														}
-														navigate(to);
-													}}
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"} ${
+													onClick={() => navigate(to)}
+													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
+														isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
+													} ${
 														location.pathname === to
 															? "bg-gray-50 dark:bg-gray-800 text-foreground"
 															: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
@@ -590,7 +753,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												>
 													{icon}
 													<span
-														className={`transition-all duration-800 ${isActive ? "md:w-0 md:overflow-hidden pl-2 md:pl-0" : "pl-2 lg:pl-2.5"}`}
+														className={`transition-all duration-800 ${
+															isActive
+																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
+																: "pl-2 lg:pl-2.5"
+														}`}
 													>
 														{text}
 													</span>
@@ -601,364 +768,210 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 														/>
 													)}
 												</button>
-											))
-										: searchQuery.trim() && (
-												<div
-													className={`flex items-center justify-center py-8 px-3 text-gray-500 dark:text-gray-400 text-sm ${isActive ? "hidden" : ""}`}
-												>
-													<div className="text-center">
-														<svg
-															className="w-8 h-8 mx-auto mb-2 opacity-50"
-															fill="none"
-															stroke="currentColor"
-															viewBox="0 0 24 24"
-														>
-															<path
-																strokeLinecap="round"
-																strokeLinejoin="round"
-																strokeWidth={2}
-																d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-															/>
-														</svg>
-														<p>No menu items found</p>
-														<p className="text-xs mt-1">Try a different search term</p>
-													</div>
-												</div>
-											)}
-								</div>
-							</div>
-						</div>
-
-						{/* USER PROFILE / Credits section at bottom */}
-						<div className="mt-auto p-2.75 pt-0">
-							{/* Credit Usage Section - Show only if user has permission and not a subscriber with null subscription */}
-							{safeHasPermission(PERMISSION_SLUGS.CREDITS.VIEW) &&
-								user?.roleWithPermission?.slug === "subscriber" && (
-									<div
-										className={`bg-gray-100 dark:bg-[var(--gray-800)] p-4 -mx-2.75 ${isActive ? "md:hidden" : ""}`}
-									>
-										<div className="flex items-center justify-between">
-											<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
-												Credit Usage{" "}
-											</span>
-											<Tooltip title="View Credit Usage Logs" arrow>
-												<IconButton
-													size="small"
-													onClick={() => setShowCreditLogs(true)}
-													className="!bh-white"
-												>
-													<HistoryIcon fontSize="small" className="dark:!fill-white" />
-												</IconButton>
-											</Tooltip>
-										</div>
-										<Tooltip title={percent}>
-											<LinearProgress
-												variant="determinate"
-												value={percent}
-												className={`
-										!h-1 rounded-full my-1.5
-										!bg-gray-300 dark:!bg-gray-700   // ✅ track (background)
-
-										[&>.MuiLinearProgress-bar]:rounded-full
-										[&>.MuiLinearProgress-bar]:transition-colors [&>.MuiLinearProgress-bar]:duration-300
-										${
-											percent >= 95
-												? "[&>.MuiLinearProgress-bar]:!bg-red-500" // 🔴 Critical
-												: percent >= 70
-													? "[&>.MuiLinearProgress-bar]:!bg-yellow-500" // 🟡 Warning
-													: "[&>.MuiLinearProgress-bar]:!bg-green-500" // 🟢 Normal
-										}
-									`}
-											/>
-										</Tooltip>
-										<span className="text-gray-700 dark:text-gray-200 text-md font-semibold px-3">
-											{`${used.toLocaleString()} / ${limit.toLocaleString()}`}
-										</span>
-
-										{/* Upgrade Button - Show only if user has manage credits permission and next plan exists */}
-										{safeHasPermission(PERMISSION_SLUGS.CREDITS.MANAGE) &&
-											// nextUpgradePlan &&
-											user?.roleWithPermission?.slug === "subscriber" && (
-												<button
-													onClick={handleUpgradeClick}
-													disabled={plansLoading}
-													className={`w-full py-2 px-3 mt-4 min-h-11 font-semibold rounded-[8px] transition cursor-pointer outline-none disabled:opacity-50 disabled:cursor-not-allowed
-										${
-											isLowCredit
-												? "bg-brand-600 hover:bg-[var(--brand-500)] text-white"
-												: "bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 hover:dark:bg-gray-500 text-black dark:text-white"
-										}`}
-												>
-													{plansLoading ? "Loading..." : "Boost Credit"}
-												</button>
-											)}
+											);
+										})}
 									</div>
 								)}
 
-							{/* Bottom Menu Items (Settings, Need Help, Help Center) */}
-							{bottomMenuItems.length > 0 && (
-								<div className="space-y-0.5 mt-4">
-									{bottomMenuItems.map(({ text, icon, to }) => {
-										const isExternal = text === "Contact Sales";
-
-										if (isExternal) {
-											return (
-												<a
-													key={text}
-													href={to}
-													target="_blank"
-													rel="noopener noreferrer"
-													className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
-														isActive ? "md:justify-center" : "px-2.5 lg:px-3"
-													} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
-												>
-													{icon}
-													<span
-														className={`transition-all duration-800 ${
-															isActive
-																? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-																: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
-														}`}
-													>
-														{text}
-													</span>
-												</a>
-											);
-										}
-
-										// 🔹 Internal navigation
-										return (
-											<button
-												key={text}
-												onClick={() => navigate(to)}
-												className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
-													isActive ? "md:justify-center" : "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
-												} ${
-													location.pathname === to
-														? "bg-gray-50 dark:bg-gray-800 text-foreground"
-														: "text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800"
-												}`}
+								{/* User card / avatar */}
+								<div
+									ref={anchorRef}
+									onClick={userDropdownClick}
+									className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-3 md:p-1.5" : "p-3"}`}
+								>
+									<div className="relative min-w-10 h-10">
+										<div className="w-full h-full rounded-full overflow-hidden ">
+											<Avatar
+												alt={getInitials(user?.fullName || "")}
+												src={user?.avatarUrl || ""}
+												className="w-full h-full object-cover object-center !bg-[var(--brand-800)] border border-black/8"
 											>
-												{icon}
-												<span
-													className={`transition-all duration-800 ${
-														isActive
-															? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-															: "pl-2 lg:pl-2.5"
-													}`}
+												{getInitials(user?.fullName || "")}
+											</Avatar>
+										</div>
+										<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-[var(--background)] absolute -bottom-[2px] -right-[2px]" />
+									</div>
+
+									<div className="flex items-start w-[calc(100%-40px)]">
+										<div
+											className={`flex flex-col w-[calc(100%-16px)] overflow-hidden ${isActive ? "md:w-0 md:h-0 px-2 md:px-0" : "px-2"}`}
+										>
+											<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize overflow-hidden text-nowrap text-ellipsis">
+												{user?.fullName?.toLowerCase() || "N/A"}
+											</span>
+											<span className="text-gray-600 dark:text-gray-400 text-sm truncate">
+												{currentPlan?.name}
+											</span>
+										</div>
+
+										<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
+									</div>
+								</div>
+
+								{/* Dropdown menu */}
+								<Menu
+									id="basic-menu"
+									anchorEl={anchorEl}
+									open={open}
+									onClose={handleClose}
+									anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+									transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+								>
+									{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
+										safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
+										<MenuItem
+											onClick={() => {
+												handleClose();
+
+												if (user?.roleWithPermission?.slug === "admin") {
+													navigate("/dashboard/settings");
+												} else {
+													navigate("/dashboard/profile", {
+														state: {
+															activeTab: "account",
+															openCreditModal: false,
+														},
+													});
+												}
+											}}
+										>
+											<img
+												src="/images/icons/menu-setting-icon.svg"
+												alt="Settings"
+												className="w-5 h-auto mr-2"
+											/>
+											Account Settings
+										</MenuItem>
+									)}
+									{showLogout && (
+										<MenuItem onClick={handleLogout}>
+											<img
+												src="/images/icons/log-out-icon.svg"
+												alt="Settings"
+												className="w-5 h-auto mr-2"
+											/>
+											Sign Out
+										</MenuItem>
+									)}
+								</Menu>
+
+								{/* <div className="flex items-center justify-start gap-2 mt-4">
+									<ThemeSwitcher2 />
+								</div> */}
+							</div>
+						</div>
+					</div>
+
+					<div className="w-full flex-1 h-full overflow-auto">
+						{/* <AppHeader /> */}
+						{/* Main Content Area */}
+						<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
+							{children}
+						</div>
+					</div>
+
+					{/* Modals */}
+					<AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
+					<UpgradeModal
+						open={showUpgradeModal}
+						onClose={handleUpgradeModalClose}
+						currentPlan={currentPlan}
+						nextPlan={nextUpgradePlan}
+						onUpdate={handleUpgradeUpdate}
+						onCancel={handleUpgradeCancel}
+					/>
+
+					<BusinessPlanGateModal
+						open={showBusinessGate}
+						onClose={() => setShowBusinessGate(false)}
+						onUpgrade={handleBusinessUpgradeFromModal}
+						loading={isChangingPlan}
+					/>
+
+					{/* Credit Logs Modal */}
+					<Dialog
+						open={showCreditLogs}
+						onClose={() => setShowCreditLogs(false)}
+						maxWidth="md"
+						fullWidth
+						PaperProps={{
+							className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl",
+						}}
+					>
+						<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+							<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+								<div>
+									<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+										Credit Usage Logs
+									</h2>
+									<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+										Recent credit consumption activity
+									</p>
+								</div>
+								<IconButton
+									onClick={() => setShowCreditLogs(false)}
+									className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
+								>
+									<CloseIcon fontSize="small" />
+								</IconButton>
+							</div>
+						</DialogTitle>
+
+						<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
+							{creditLogsLoading ? (
+								<div className="flex justify-center items-center py-8">
+									<CircularProgress />
+								</div>
+							) : creditLogsError ? (
+								<div className="text-center py-8">
+									<p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
+								</div>
+							) : creditLogs && creditLogs.length > 0 ? (
+								<div className="overflow-x-auto">
+									<table className="w-full border-collapse">
+										<thead>
+											<tr className="border-b border-gray-200 dark:border-gray-600">
+												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
+													Date & Time
+												</th>
+												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
+													Reason
+												</th>
+												<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
+													Credits Used
+												</th>
+											</tr>
+										</thead>
+										<tbody>
+											{creditLogs.map((log, index) => (
+												<tr
+													key={index}
+													className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
 												>
-													{text}
-												</span>
-												{location.pathname === to && !isActive && (
-													<Check
-														size={16}
-														className="text-brand-600 absolute top-3 right-2.5"
-													/>
-												)}
-											</button>
-										);
-									})}
+													<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
+														{formatDate(log.at)}
+													</td>
+													<td className="p-3">
+														<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+															{formatReason(log.reason)}
+														</span>
+													</td>
+													<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
+														{log.amount.toLocaleString()}
+													</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							) : (
+								<div className="text-center py-8">
+									<p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
 								</div>
 							)}
-
-							{/* User card / avatar */}
-							<div
-								ref={anchorRef}
-								onClick={userDropdownClick}
-								className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-3 md:p-1.5" : "p-3"}`}
-							>
-								<div className="relative min-w-10 h-10">
-									<div className="w-full h-full rounded-full overflow-hidden ">
-										<Avatar
-											alt={getInitials(user?.fullName || "")}
-											src={user?.avatarUrl || ""}
-											className="w-full h-full object-cover object-center !bg-[var(--brand-800)] border border-black/8"
-										>
-											{getInitials(user?.fullName || "")}
-										</Avatar>
-									</div>
-									<span className="w-3.5 h-3.5 bg-success-500 rounded-full border-2 border-[var(--background)] absolute -bottom-[2px] -right-[2px]" />
-								</div>
-
-								<div className="flex items-start w-[calc(100%-40px)]">
-									<div
-										className={`flex flex-col w-[calc(100%-16px)] overflow-hidden ${isActive ? "md:w-0 md:h-0 px-2 md:px-0" : "px-2"}`}
-									>
-										<span className="text-gray-900 dark:text-gray-200 text-sm font-semibold capitalize overflow-hidden text-nowrap text-ellipsis">
-											{user?.fullName?.toLowerCase() || "N/A"}
-										</span>
-										<span className="text-gray-600 dark:text-gray-400 text-sm truncate">
-											{currentPlan?.name}
-										</span>
-									</div>
-
-									<img src="/images/icons/up-down-arrow.svg" alt="" className="w-4" />
-								</div>
-							</div>
-
-							{/* Dropdown menu */}
-							<Menu
-								id="basic-menu"
-								anchorEl={anchorEl}
-								open={open}
-								onClose={handleClose}
-								anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-								transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-							>
-								{(safeHasPermission(PERMISSION_SLUGS.PROFILE.VIEW) ||
-									safeHasPermission(PERMISSION_SLUGS.PROFILE.MANAGE)) && (
-									<MenuItem
-										onClick={() => {
-											handleClose();
-
-											if (user?.roleWithPermission?.slug === "admin") {
-												navigate("/dashboard/settings");
-											} else {
-												navigate("/dashboard/profile", {
-													state: {
-														activeTab: "account",
-														openCreditModal: false,
-													},
-												});
-											}
-										}}
-									>
-										<img
-											src="/images/icons/menu-setting-icon.svg"
-											alt="Settings"
-											className="w-5 h-auto mr-2"
-										/>
-										Account Settings
-									</MenuItem>
-								)}
-								{showLogout && (
-									<MenuItem onClick={handleLogout}>
-										<img
-											src="/images/icons/log-out-icon.svg"
-											alt="Settings"
-											className="w-5 h-auto mr-2"
-										/>
-										Sign Out
-									</MenuItem>
-								)}
-							</Menu>
-
-							{/* <div className="flex items-center justify-start gap-2 mt-4">
-								<ThemeSwitcher2 />
-							</div> */}
-						</div>
-					</div>
+						</DialogContent>
+					</Dialog>
 				</div>
-
-				<div className="w-full flex-1 h-screen overflow-auto">
-					{/* <AppHeader /> */}
-					{/* Main Content Area */}
-					<div className="w-full px-3 md:px-9 pt-14 pb-3 md:pb-6 md:pt-6 flex flex-col min-h-full">
-						{children}
-					</div>
-				</div>
-
-				{/* Modals */}
-				<AddonsModal open={showAddons} onClose={() => setShowAddons(false)} />
-				<UpgradeModal
-					open={showUpgradeModal}
-					onClose={handleUpgradeModalClose}
-					currentPlan={currentPlan}
-					nextPlan={nextUpgradePlan}
-					onUpdate={handleUpgradeUpdate}
-					onCancel={handleUpgradeCancel}
-				/>
-
-				<BusinessPlanGateModal
-					open={showBusinessGate}
-					onClose={() => setShowBusinessGate(false)}
-					onUpgrade={handleBusinessUpgradeFromModal}
-					loading={isChangingPlan}
-				/>
-
-				{/* Credit Logs Modal */}
-				<Dialog
-					open={showCreditLogs}
-					onClose={() => setShowCreditLogs(false)}
-					maxWidth="md"
-					fullWidth
-					PaperProps={{
-						className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl",
-					}}
-				>
-					<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
-						<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
-							<div>
-								<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-									Credit Usage Logs
-								</h2>
-								<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-									Recent credit consumption activity
-								</p>
-							</div>
-							<IconButton
-								onClick={() => setShowCreditLogs(false)}
-								className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
-							>
-								<CloseIcon fontSize="small" />
-							</IconButton>
-						</div>
-					</DialogTitle>
-
-					<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
-						{creditLogsLoading ? (
-							<div className="flex justify-center items-center py-8">
-								<CircularProgress />
-							</div>
-						) : creditLogsError ? (
-							<div className="text-center py-8">
-								<p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
-							</div>
-						) : creditLogs && creditLogs.length > 0 ? (
-							<div className="overflow-x-auto">
-								<table className="w-full border-collapse">
-									<thead>
-										<tr className="border-b border-gray-200 dark:border-gray-600">
-											<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-												Date & Time
-											</th>
-											<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-												Reason
-											</th>
-											<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
-												Credits Used
-											</th>
-										</tr>
-									</thead>
-									<tbody>
-										{creditLogs.map((log, index) => (
-											<tr
-												key={index}
-												className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
-											>
-												<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
-													{formatDate(log.at)}
-												</td>
-												<td className="p-3">
-													<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-														{formatReason(log.reason)}
-													</span>
-												</td>
-												<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
-													{log.amount.toLocaleString()}
-												</td>
-											</tr>
-										))}
-									</tbody>
-								</table>
-							</div>
-						) : (
-							<div className="text-center py-8">
-								<p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
-							</div>
-						)}
-					</DialogContent>
-				</Dialog>
 			</div>
 		</>
 	);
