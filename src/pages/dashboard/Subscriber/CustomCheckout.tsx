@@ -27,6 +27,9 @@ const CustomCheckout = () => {
 	const [checkoutResolve] = useCheckoutResolveMutation();
 
 	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
+	const [submittingPlanKey, setSubmittingPlanKey] = useState<string | null>(null);
+
+	const isTrialLoading = submittingPlanKey === "starter";
 
 	// Handle Payment Failure Toast
 	useEffect(() => {
@@ -41,6 +44,7 @@ const CustomCheckout = () => {
 
 	// Checkout handler
 	const handleSubscribe = async (plan: PlanCatalogItem, pricing: PlanPricing) => {
+		setSubmittingPlanKey(plan.key);
 		try {
 			const successUrl = getDashboardBillingSuccessUrl();
 			const cancelUrl = getDashboardBillingCancelUrl();
@@ -186,6 +190,7 @@ const CustomCheckout = () => {
 
 								const currencySymbol = getCurrencySymbol(pricing.currency);
 								const priceValue = parsePriceSafely(pricing.pricingText);
+								const isThisPlanLoading = submittingPlanKey === plan.key;
 
 								return (
 									<div
@@ -228,10 +233,12 @@ const CustomCheckout = () => {
 													onClick={() => {
 														handleSubscribe(plan, pricing);
 													}}
-													className="site-btn w-full md2"
+													disabled={isThisPlanLoading}
+													className={`site-btn w-full md2 ${
+														isThisPlanLoading ? "opacity-60 cursor-not-allowed" : ""
+													}`}
 												>
-													{/* {plan.trialFirstForFirstTime ? "Start Free Trial" : "Select Plan"} */}
-													Select Plan
+													{isThisPlanLoading ? "Processing..." : "Select Plan"}
 												</button>
 											</div>
 										</div>
@@ -398,8 +405,13 @@ const CustomCheckout = () => {
 
 								handleSubscribe(trialPlan, pricing);
 							}}
-							className="text-[16px] leading-[24px] text-brand-600 font-semibold hover:underline cursor-pointer"
+							disabled={isTrialLoading}
+							className={`text-[16px] leading-[24px] font-semibold flex items-center justify-center gap-2
+								${isTrialLoading ? "text-gray-400 cursor-not-allowed" : "text-brand-600 hover:underline cursor-pointer"}`}
 						>
+							{isTrialLoading && (
+								<span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+							)}
 							Try it free for 7 days and see for yourself.
 						</button>
 					</p>
