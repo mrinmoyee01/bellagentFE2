@@ -165,7 +165,7 @@ export interface AddonCatalogItem {
 	sortOrder: number;
 }
 
-interface PlanPricing {
+export interface PlanPricing {
 	cadence: typeBillingCadence;
 	currency: string;
 	pricingText: string;
