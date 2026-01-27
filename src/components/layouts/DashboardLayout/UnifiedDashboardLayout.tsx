@@ -442,23 +442,23 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	return (
 		<>
-			{(successMessage || planWelcomeMessage) && showSuccessBanner && (
-				<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
-					{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
-				and performance needed for high-volume automation. */}
-					{successMessage || planWelcomeMessage}
-					<button
-						className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
-						onClick={closeBanner}
-					>
-						<img
-							src="/images/icons/cross-icon-2.svg"
-							alt=""
-							className="w-5 h-auto filter brightness-0 invert"
-						/>
-					</button>
-				</div>
-			)}
+			{/* {(successMessage || planWelcomeMessage) && showSuccessBanner && ( */}
+			<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 fixed top-0 left-0 w-full z-[999999]">
+				<span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the scale
+				and performance needed for high-volume automation.
+				{successMessage || planWelcomeMessage}
+				<button
+					className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
+					onClick={closeBanner}
+				>
+					<img
+						src="/images/icons/cross-icon-2.svg"
+						alt=""
+						className="w-5 h-auto filter brightness-0 invert"
+					/>
+				</button>
+			</div>
+			{/* )} */}
 
 			<div className="flex">
 				{/* Sidebar overlay for mobile */}
