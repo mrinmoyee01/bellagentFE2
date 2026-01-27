@@ -206,8 +206,644 @@ const CustomCheckout = () => {
 					<ThemeSwitcher2 />
 				</div>
 			</header>
-			<div className="w-full max-w-[612px] px-4 py-12 mx-auto">
-				<h2 className="text-[24px] leading-[32px] font-semibold text-gray-900 dark:text-white">Plan Summary</h2>
+			<div className="w-full max-w-[1272px] px-4 py-6 mx-auto">
+				<h2 className="text-[36px] sm:text-[42px] md:text-[48px] lg:text-[57px] leading-[44px] sm:leading-[50px] md:leading-[56px] lg:leading-[64px] font-semibold text-gray-900 dark:text-white">
+					Choose your plan
+				</h2>
+
+				<div className="mt-8 flex items-center px-3.25">
+					<div className="bg-gray-50 dark:bg-gray-800 p-1.25 rounded-lg flex border border-[#E9EAEB] dark:border-gray-600">
+						<button
+							className={`px-6 py-2 rounded-md text-[16px] leading-[24px] font-medium min-h-11 transition-all duration-200 outline-0 bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm`}
+						>
+							Monthly
+						</button>
+						<button
+							className={`px-6 py-2 rounded-md text-[16px] leading-[24px] font-medium min-h-11 transition-all duration-200 outline-0 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer`}
+						>
+							Yearly
+						</button>
+					</div>
+				</div>
+
+				<div className="flex flex-wrap -m-[15px] pt-11.25 justify-center">
+					{/* ITEM-1 */}
+					<div className="w-full p-[15px] md:max-w-1/2 lg:max-w-1/3">
+						<div
+							className={`h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40'}`}
+						>
+							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
+								Starter
+							</h5>
+							<div className="mt-2.5 flex items-baseline">
+								<h2 className="font-medium text-[36px] sm:text-[40px] md:text-[48px] leading-[48px] sm:leading-[52px] md:leading-[60px] tracking-[-2%] text-gray-900 dark:text-[#FCFCFD]">
+									$229
+									<span className="ml-1 text-[20px] font-normal text-gray-700 dark:text-gray-300">
+										/month
+									</span>
+								</h2>
+							</div>
+							<div className="flex flex-col mt-6 gap-y-4 pb-8">
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										1 Agent Framework
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										10 Premium Deployed Agent
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										6,000 credits/mo
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Access to Integration Suite
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Basic support
+									</div>
+								</div>
+							</div>
+
+							<div className="mt-auto">
+								<button className="site-btn w-full md2">Select Plan</button>
+							</div>
+						</div>
+					</div>
+
+					{/* ITEM-2 */}
+					<div className="w-full p-[15px] md:max-w-1/2 lg:max-w-1/3">
+						<div
+							className={`h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40'}`}
+						>
+							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
+								Pro
+							</h5>
+							<div className="mt-2.5 flex items-baseline">
+								<h2 className="font-medium text-[36px] sm:text-[40px] md:text-[48px] leading-[48px] sm:leading-[52px] md:leading-[60px] tracking-[-2%] text-gray-900 dark:text-[#FCFCFD]">
+									$649
+									<span className="ml-1 text-[20px] font-normal text-gray-700 dark:text-gray-300">
+										/month
+									</span>
+								</h2>
+							</div>
+							<div className="flex flex-col mt-6 gap-y-4 pb-8">
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Unlimited Agent Frameworks
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										25 Premium Deployed Agents
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										45,000 credits/mo
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Audit logs & Reporting
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Premium support
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										All Integrations
+									</div>
+								</div>
+							</div>
+
+							<div className="mt-auto">
+								<button className="site-btn w-full md2">Select Plan</button>
+							</div>
+						</div>
+					</div>
+
+					{/* ITEM-3 */}
+					<div className="w-full p-[15px] md:max-w-1/2 lg:max-w-1/3">
+						<div
+							className={`h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40'}`}
+						>
+							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
+								Business
+							</h5>
+							<div className="mt-2.5 flex items-baseline">
+								<h2 className="font-medium text-[36px] sm:text-[40px] md:text-[48px] leading-[48px] sm:leading-[52px] md:leading-[60px] tracking-[-2%] text-gray-900 dark:text-[#FCFCFD]">
+									$999
+									<span className="ml-1 text-[20px] font-normal text-gray-700 dark:text-gray-300">
+										/month
+									</span>
+								</h2>
+							</div>
+							<div className="flex flex-col mt-6 gap-y-4 pb-8">
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Unlimited Agent Frameworks
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										110 Premium Deployed Agents
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										110,000 credits/mo
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										All Integrations
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										5 included member seats
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Dedicated support
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Security (SSO/SAML, full exportable logs, change diffs)
+									</div>
+								</div>
+							</div>
+
+							<div className="mt-auto">
+								<button className="site-btn w-full md2">Select Plan</button>
+							</div>
+						</div>
+					</div>
+
+					<div className="w-full text-center py-2">
+						<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] font-medium italic">
+							*Billed Quarterly
+						</p>
+					</div>
+
+					{/* ITEM-4 */}
+					<div className="w-full p-[15px]">
+						<div
+							className={`h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40'}`}
+						>
+							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
+								Custom Plan
+							</h5>
+							<h4 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-[24px] leading-[32px] mt-2 max-w-50">
+								Flexible Pricing Options
+							</h4>
+							<div className="flex flex-col mt-6 gap-y-4 pb-8">
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Unlimited agent capacity
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Personalized setup of intelligent agents tailored to your workflows
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										One-on-one support from a dedicated customer success expert
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Assurance your workflows will meet expectations or we’ll make it right
+									</div>
+								</div>
+
+								<div className="flex gap-x-2">
+									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width={13}
+											height={11}
+											viewBox="0 0 13 11"
+											fill="none"
+										>
+											<path
+												fillRule="evenodd"
+												clipRule="evenodd"
+												d="M11.0964 0.390037L3.93641 7.30004L2.03641 5.27004C1.68641 4.94004 1.13641 4.92004 0.736412 5.20004C0.346412 5.49004 0.236412 6.00004 0.476412 6.41004L2.72641 10.07C2.94641 10.41 3.32641 10.62 3.75641 10.62C4.16641 10.62 4.55641 10.41 4.77641 10.07C5.13641 9.60004 12.0064 1.41004 12.0064 1.41004C12.9064 0.490037 11.8164 -0.319963 11.0964 0.380037V0.390037Z"
+												fill="#17B26A"
+											/>
+										</svg>
+									</div>
+									<div className="font-normal text-base leading-6 text-gray-600 dark:text-white">
+										Real-time assistance and hands-on onboarding
+									</div>
+								</div>
+							</div>
+
+							<div className="mt-auto">
+								<button className="site-btn border-btn gray w-full md2">Speak with Sales</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div className="w-full text-center mt-12">
+					<p className="text-gray-900 dark:text-[#FCFCFD] text-[14px] leading-[20px]">
+						Not sure how it’ll work for you?{" "}
+						<button
+							type="button"
+							className="text-[16px] leading-[24px] text-brand-600 font-semibold hover:underline cursor-pointer"
+						>
+							Try it free for 7 days and see for yourself.
+						</button>
+					</p>
+				</div>
+
+				{/* OLD CODE STARTED */}
 				<div className="mt-7">
 					<h3 className="text-[18px] leading-[28px] font-semibold text-gray-900 dark:text-white">
 						Choose your plan
