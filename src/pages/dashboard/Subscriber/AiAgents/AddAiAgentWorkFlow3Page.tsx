@@ -1565,7 +1565,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					tableData={convertProfilePilotData(reviewListData)}
 					onClose={async () => {
 						await handleViewresultNodePersist();
-						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+						setModal({});
 
 						/* const target = pagePaths.aiAgent.deploy("add", 3, id!);
 						navigate(target); */
