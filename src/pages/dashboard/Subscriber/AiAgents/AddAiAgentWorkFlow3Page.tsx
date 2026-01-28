@@ -416,7 +416,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					const nodes = allAgentNodesRef.current;
 					if (!nodes || nodes.length === 0) {
-						toast.warning("Please complete Build Your Criteria before proceeding.");
+						toast.warning("Please complete previous steps before proceeding.");
 						return;
 					}
 					const isNode2Completed = nodes.some(
@@ -426,7 +426,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					if (isNode2Completed) {
 						setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
 					} else {
-						toast.warning("Please complete Build Your Criteria before proceeding.");
+						toast.warning("Please complete previous steps before proceeding.");
 					}
 				},
 				status: NODE_STATUS.PENDING,
