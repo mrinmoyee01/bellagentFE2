@@ -15,6 +15,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { type FormEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LinkRenderer } from "./LinkRenderer";
 import { useParams } from "react-router-dom";
 
 import WorkflowStepper from "./WorkflowStepper";
@@ -411,7 +412,14 @@ export default function DeterministicStep1({
 										<span className="nm ai-nm">Bellagent</span>
 									</div>
 									<div className="message-box ai">
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.text}</ReactMarkdown>
+										<ReactMarkdown
+											remarkPlugins={[remarkGfm]}
+											components={{
+												a: LinkRenderer,
+											}}
+										>
+											{msg.text}
+										</ReactMarkdown>
 										<div className="mt-2 w-[128px] max-w-full">
 											<TextField
 												select
@@ -451,7 +459,12 @@ export default function DeterministicStep1({
 										<span className="nm">You</span>
 									</div>
 									<div className="message-box">
-										<ReactMarkdown remarkPlugins={[remarkGfm]}>
+										<ReactMarkdown
+											remarkPlugins={[remarkGfm]}
+											components={{
+												a: LinkRenderer,
+											}}
+										>
 											{`**Selected Level:** ${instructionLevel || "Medium"}`}
 										</ReactMarkdown>
 									</div>
@@ -489,7 +502,12 @@ export default function DeterministicStep1({
 														<span className="nm ai-nm">Bellagent</span>
 													</div>
 													<div className="message-box ai">
-														<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														<ReactMarkdown
+															remarkPlugins={[remarkGfm]}
+															components={{
+																a: LinkRenderer,
+															}}
+														>
 															{turn.system_msg}
 														</ReactMarkdown>
 														{subIndustryMeta && subIndustryMeta.turnIndex === index && (
@@ -537,7 +555,12 @@ export default function DeterministicStep1({
 														<span className="nm">You</span>
 													</div>
 													<div className="message-box">
-														<ReactMarkdown remarkPlugins={[remarkGfm]}>
+														<ReactMarkdown
+															remarkPlugins={[remarkGfm]}
+															components={{
+																a: LinkRenderer,
+															}}
+														>
 															{turn.user_msg}
 														</ReactMarkdown>
 													</div>
