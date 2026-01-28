@@ -204,14 +204,14 @@ const CustomCheckout = () => {
 									>
 										{/* PLAN CARD */}
 										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40">
-											{plan.key === "pro" && (
-												<h5 className="flex gap-2 font-semibold text-xl">
-													{plan.name}{" "}
+											<h5 className="flex gap-2 font-semibold text-xl">
+												{plan.name}{" "}
+												{plan.key === "pro" && (
 													<span className="inline-flex items-center bg-[var(--brand-600)] rounded-[10px] px-4 py-1 min-h-[34px] text-white text-[16px] sm:text-[18px] md:text-[20px] leading-[22px] sm:leading-[24px] md:leading-[26px] font-medium ml-auto">
 														Most Popular
 													</span>
-												</h5>
-											)}
+												)}
+											</h5>
 
 											<div className="mt-2.5">
 												<h2 className="text-[48px] font-medium">
