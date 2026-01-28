@@ -19,6 +19,7 @@ import {
 	TextField,
 	IconButton,
 	Tooltip,
+	CircularProgress,
 } from "@mui/material";
 import { Info } from "lucide-react";
 import slackGuidePdf from "@/assets/Slack Notification Setup Guide.pdf";
@@ -373,8 +374,13 @@ const SlackOrEmailSetup = ({ open, onClose, onSubmit, initialEmail, initialSlack
 					<button className="site-btn border-btn gray v2 md danger" onClick={onClose} disabled={sending}>
 						Cancel
 					</button>
-					<button className="site-btn md" onClick={handlePrimarySubmit} disabled={sending}>
-						{sending ? "Saving…" : "Save"}
+					<button
+						className="site-btn md min-w-[100px] flex items-center justify-center gap-2"
+						onClick={handlePrimarySubmit}
+						disabled={sending}
+					>
+						{sending && <CircularProgress size={16} color="inherit" />}
+						{sending ? "Saving..." : "Save"}
 					</button>
 				</div>
 			</DialogContent>
