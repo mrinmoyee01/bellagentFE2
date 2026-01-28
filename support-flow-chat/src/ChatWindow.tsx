@@ -1,4 +1,6 @@
 import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typography } from "@mui/material";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
@@ -26,10 +28,12 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 					border: isUser ? "none" : "1px solid",
 					borderColor: "grey.200",
 					boxShadow: "none",
+					"& p": { m: 0 },
+					"& a": { color: "inherit" },
 				}}
 			>
-				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-					{message.content}
+				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
+					<ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
 				</Typography>
 			</Box>
 		</Box>

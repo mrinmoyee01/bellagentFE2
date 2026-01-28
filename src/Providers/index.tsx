@@ -11,7 +11,7 @@ import { NotificationSocketProvider } from "@/Providers/NotificationSocketProvid
 // import { envConfig } from "@/configs/env";
 
 export const Providers = ({ children }: { children: ReactNode }) => {
-	console.log("last update on jan 16 11:58AM");
+	console.log("last update on jan 22 10:11PM");
 	return (
 		<ThemeProvider>
 			<Provider store={store}>

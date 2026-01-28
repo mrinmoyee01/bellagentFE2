@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
 	Box,
 	Button,
@@ -67,13 +69,13 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
 					borderRadius: 2,
-					// border: isUser ? "none" : "1px solid",
-					// borderColor: "grey.200",
 					boxShadow: "none",
+					"& p": { m: 0 },
+					"& a": { color: "inherit" },
 				}}
 			>
-				<Typography variant="body2" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-					{message.text}
+				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
+					<ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
 				</Typography>
 			</Box>
 		</Box>
