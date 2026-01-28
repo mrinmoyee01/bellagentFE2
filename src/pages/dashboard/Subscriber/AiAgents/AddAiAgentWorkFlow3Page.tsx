@@ -416,7 +416,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				onThreeDots: () => {
 					const nodes = allAgentNodesRef.current;
 					if (!nodes || nodes.length === 0) {
-						toast.warning("Workflow data is still loading. Please try again.");
+						toast.warning("Please complete Build Your Criteria before proceeding.");
 						return;
 					}
 					const isNode2Completed = nodes.some(
