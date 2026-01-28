@@ -203,7 +203,7 @@ const CustomCheckout = () => {
 										}`}
 									>
 										{/* PLAN CARD */}
-										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40">
+										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative border border-solid border-black/8 dark:border-gray-400">
 											{plan.key === "pro" && (
 												<h5 className="flex gap-2 font-semibold text-xl">
 													{plan.name}{" "}
@@ -280,9 +280,7 @@ const CustomCheckout = () => {
 
 					{/* ITEM-4 */}
 					<div className="w-full p-[15px]">
-						<div
-							className={`h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative bg-white dark:bg-gray-950 border border-solid border-black/8 dark:border-gray-40'}`}
-						>
+						<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative border border-solid border-black/8 dark:border-gray-400">
 							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
 								Custom Plan
 							</h5>
