@@ -178,8 +178,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	customerToken,
 	headers,
 }) => {
-	console.log({ data, headers }, "{data, headers}");
-
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string>("");
@@ -279,14 +277,23 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 
 	useEffect(() => {
 		if (isPipedrive) {
-			(setValue as any)("type", isNumberFieldSelected ? "Numerical" : "string", {
-				shouldValidate: false,
-				shouldDirty: false,
-			});
-			(setValue as any)("fieldType", isNumberFieldSelected ? "double" : "text", {
-				shouldValidate: false,
-				shouldDirty: false,
-			});
+			// (setValue as any)("type", isNumberFieldSelected ? "Numerical" : "string", {
+			// 	shouldValidate: false,
+			// 	shouldDirty: false,
+			// });
+			// (setValue as any)("fieldType", isNumberFieldSelected ? "double" : "text", {
+			// 	shouldValidate: false,
+			// 	shouldDirty: false,
+			// });
+			if (fieldSelection === "text") {
+				(setValue as any)("type", "string", { shouldValidate: true });
+				(setValue as any)("fieldType", "text", { shouldValidate: true });
+			}
+
+			if (fieldSelection === "decimal") {
+				(setValue as any)("type", "Numerical", { shouldValidate: true });
+				(setValue as any)("fieldType", "double", { shouldValidate: true });
+			}
 		} else if (isHubspot) {
 			(setValue as any)("type", isNumberFieldSelected ? "number" : "string", {
 				shouldValidate: false,
@@ -309,6 +316,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		isPipedrive,
 		isHubspot,
 		isZoho,
+		fieldSelection,
 		isNumberFieldSelected,
 		isIntegerFieldSelected,
 		isDecimalFieldSelected,
@@ -674,7 +682,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																	className="field"
 																	displayEmpty
 																>
-																	<MenuItem value="string">String</MenuItem>
+																	{isPipedrive && fieldSelection === "text" && (
+																		<MenuItem value="string">String</MenuItem>
+																	)}
+
+																	{isPipedrive && fieldSelection === "decimal" && (
+																		<MenuItem value="Numerical">Numerical</MenuItem>
+																	)}
 																</Select>
 															)}
 														/>
@@ -694,7 +708,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																	className="field"
 																	displayEmpty
 																>
-																	<MenuItem value="text">Text</MenuItem>
+																	{isPipedrive && fieldSelection === "text" && (
+																		<MenuItem value="text">Text</MenuItem>
+																	)}
+
+																	{isPipedrive && fieldSelection === "decimal" && (
+																		<MenuItem value="double">Double</MenuItem>
+																	)}
 																</Select>
 															)}
 														/>
@@ -871,7 +891,16 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 									fields.map(({ key, label, value, ansType }) => {
 										const selectedValues = Object.values(mapping).filter((v) => v);
 										// Filter CRM options based on ansType (which is strictly "string")
-										const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										// const typeOptions = options.filter((opt) => opt.fieldType === ansType);
+										const typeOptions = options.filter((opt) => {
+											// if Pipedrive allow both (string + number)
+											if (isPipedrive) {
+												return opt.fieldType === ansType || opt.fieldType === "number";
+											}
+
+											// for others CRM same behaviour
+											return opt.fieldType === ansType;
+										});
 										const fieldOptions = typeOptions.filter(
 											(opt) => opt.value === mapping[key] || !selectedValues.includes(opt.value)
 										);
