@@ -11,7 +11,7 @@ import {
 	type PlanCatalogItem,
 	type PlanPricing,
 } from "@/store/api/subscriptionApi";
-import { getDashboardBillingSuccessUrl, getDashboardBillingCancelUrl, envConfig } from "@/configs/env";
+import { getDashboardBillingSuccessUrl, envConfig } from "@/configs/env";
 import { performLogout } from "@/store/authHelpers";
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 
@@ -47,7 +47,10 @@ const CustomCheckout = () => {
 		setSubmittingPlanKey(plan.key);
 		try {
 			const successUrl = getDashboardBillingSuccessUrl();
-			const cancelUrl = getDashboardBillingCancelUrl();
+			// const cancelUrl = getDashboardBillingCancelUrl();
+			const cancelUrl =
+				`${envConfig.CURRENT_URL}/dashboard` +
+				`?payment_status=failed&message=${encodeURIComponent("Payment failed. Please try again.")}`;
 
 			const intentPayload = {
 				planKey: plan.key,
