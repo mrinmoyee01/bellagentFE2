@@ -795,13 +795,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						} else {
 							await createAgentNode(nodePayload).unwrap();
 						}
+						setModal({});
 						setEmailOrSlackConfig(formData);
 						await getAllNodes().unwrap();
 						if (!showSuccess) {
 							setShowSuccess(true);
 						}
 						setCompletedModals((prev) => ({ ...prev, SET_UP_EMAIL_SLACK: true }));
-						setModal({});
 					}}
 				/>
 			)}
