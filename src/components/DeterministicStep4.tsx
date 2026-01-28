@@ -11,6 +11,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LinkRenderer } from "./LinkRenderer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -117,7 +118,14 @@ const UserMessage = ({ text }: { text: string }) => (
 				<span className="nm">You</span>
 			</div>
 			<div className="message-box">
-				<ReactMarkdown remarkPlugins={[remarkGfm]}>{text}</ReactMarkdown>
+				<ReactMarkdown
+					remarkPlugins={[remarkGfm]}
+					components={{
+						a: LinkRenderer,
+					}}
+				>
+					{text}
+				</ReactMarkdown>
 			</div>
 		</div>
 	</div>
@@ -1079,7 +1087,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 									{/* MAIN MESSAGE */}
 									{turn.system_msg && (
 										<MessageShell>
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>
+											<ReactMarkdown
+												remarkPlugins={[remarkGfm]}
+												components={{
+													a: LinkRenderer,
+												}}
+											>
 												{turn.raw_system_msg || turn.system_msg}
 											</ReactMarkdown>
 											{renderExtras(!hasMsg2 && !hasMsg3)}
@@ -1089,7 +1102,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 									{/* MSG 2 */}
 									{hasMsg2 && (
 										<MessageShell>
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_2!}</ReactMarkdown>
+											<ReactMarkdown
+												remarkPlugins={[remarkGfm]}
+												components={{
+													a: LinkRenderer,
+												}}
+											>
+												{turn.msg_2!}
+											</ReactMarkdown>
 											{renderExtras(!hasMsg3)}
 										</MessageShell>
 									)}
@@ -1097,7 +1117,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 									{/* MSG 3 */}
 									{hasMsg3 && (
 										<MessageShell>
-											<ReactMarkdown remarkPlugins={[remarkGfm]}>{turn.msg_3!}</ReactMarkdown>
+											<ReactMarkdown
+												remarkPlugins={[remarkGfm]}
+												components={{
+													a: LinkRenderer,
+												}}
+											>
+												{turn.msg_3!}
+											</ReactMarkdown>
 											{renderExtras(true)}
 										</MessageShell>
 									)}
@@ -1123,7 +1150,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										<div className="message-box ai">
 											{lastMsg2 ? (
 												<div className="mb-2">
-													<ReactMarkdown remarkPlugins={[remarkGfm]}>
+													<ReactMarkdown
+														remarkPlugins={[remarkGfm]}
+														components={{
+															a: LinkRenderer,
+														}}
+													>
 														{lastMsg2}
 													</ReactMarkdown>
 												</div>
