@@ -3,6 +3,7 @@ import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextF
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LinkRenderer } from "./LinkRenderer";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
@@ -718,7 +719,16 @@ export default function ProfilepilotStep3({
 	// Render helpers
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
 		<Fragment key={entry.id}>
-			<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+			<div className="message-box ai">
+				<ReactMarkdown
+					remarkPlugins={[remarkGfm]}
+					components={{
+						a: LinkRenderer,
+					}}
+				>
+					{entry.text}
+				</ReactMarkdown>
+			</div>
 		</Fragment>
 	);
 
