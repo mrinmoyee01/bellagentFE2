@@ -126,7 +126,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({ nodes, edges, 
 
 			{/* nodes */}
 			<div
-				className="flex gap-6 md:gap-[38px] items-center justify-start mt-30"
+				className="flex gap-6 md:gap-[38px] items-center justify-start mt-30 mx-auto"
 				// style={{ position: "relative", padding: "40px 20px" }}
 			>
 				{nodes.map((n) => (
@@ -135,7 +135,7 @@ export const SimpleDagCanvas: React.FC<SimpleDagCanvasProps> = ({ nodes, edges, 
 						ref={setNodeRef(n.id)}
 						onClick={() => onNodeClick?.(n)}
 						// style={{ position: "relative" }}
-						className="relative flex-1 node-c"
+						className="relative flex-1 node-c max-w-[244px]"
 					>
 						{renderNode(n)}
 					</div>
