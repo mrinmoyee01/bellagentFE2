@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LinkRenderer } from "@/components/LinkRenderer";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
-import { fetchCustomizeChat, getAgentName } from "./api";
+import { fetchCustomizeChat, type CustomizeChatData } from "./api";
 import { getThemeById, type ChatbotTheme } from "@/constants/chatbotThemes";
 
 // Default theme creation aligned with main app
@@ -81,7 +81,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	const [inputValue, setInputValue] = useState(DEFAULT_CHAT_INPUT);
 	const [isLoading, setIsLoading] = useState(true);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
-	const [customize, setCustomize] = useState<any | null>(null);
+	const [customize, setCustomize] = useState<CustomizeChatData | null>(null);
 
 	// Derived values
 	const heading = useMemo(
@@ -89,7 +89,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 		[dynamicAgentName, initialAgentName]
 	);
 
-	const themeConfig = getThemeById(customize?.chatBotConfig);
+	const themeConfig = getThemeById(customize?.config.chatBotConfig);
 
 	const { messages, isSending, sendMessage } = useAgentChatSession({
 		agentId,
@@ -109,12 +109,16 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 				return;
 			}
 			try {
-				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
+				const data = await fetchCustomizeChat(agentId);
 
 				if (cancelled) return;
 
-				if (cfg) setCustomize(cfg);
-				if (name) setDynamicAgentName(name);
+				if (data) {
+					setCustomize(data);
+					if (data.agent?.name) {
+						setDynamicAgentName(data.agent.name);
+					}
+				}
 			} catch (e) {
 				console.warn("Chat init failed", e);
 			} finally {
