@@ -282,7 +282,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						type="button"
 						className="site-btn border-btn gray v2"
 						onClick={resetToDefault}
-						disabled={isSubmitting}
+						disabled={isSubmitting || selectedTheme === "purple"}
 					>
 						Use default
 					</button>
