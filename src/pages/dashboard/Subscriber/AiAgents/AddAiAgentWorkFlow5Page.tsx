@@ -15,6 +15,7 @@ import DataProcessingLoaderModal from "./components/DataProcessingLoaderModal";
 import CreateKnowledgeBase from "./components/CreateKnowledgeBase";
 import InstructAgentModal, { type Threshold } from "./components/InstructAgentModal";
 import SlackOrEmailSetup, { type SlackOrEmailPayload } from "./components/SlackOrEmailSetup";
+import CustomizeChatModal from "@/components/CustomizeChatModal";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import { AutoCloseModal } from "@/components/ui/AutoCloseModal.tsx";
@@ -37,12 +38,22 @@ import MapCrmModal3 from "@/pages/dashboard/Subscriber/AiAgents/components/MapCr
 import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 
+const NODE_CATALOG = {
+	CREATE_KNOWLEDGE_BASE: "template_5_create_knowledge_base",
+	INSTRUCT_AGENT: "template_5_instruct_your_ai_agent",
+	SET_UP_EMAIL_SLACK: "template_5_set_up_email_slack",
+	SYNC_CRM: "template_5_sync_to_crm",
+	CUSTOMIZE_CHAT: "inbound_lead_qualifier_customize_chat",
+	API_TESTER: "template_5_api_tester",
+} as const;
+
 const ALL_MODAL_TYPES = {
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
 	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
 	SYNC_CRM: "SYNC_CRM",
 	MAP_WITH_CRM: "MAP_WITH_CRM",
+	CUSTOMIZE_CHAT: "CUSTOMIZE_CHAT",
 	API_TESTER: "API_TESTER",
 } as const;
 
@@ -79,6 +90,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		level2?: string;
 		level3?: string;
 	} | null>(null);
+	const [formDataNodeCustomizeChat, setFormDataNodeCustomizeChat] = useState<string | null>(null);
 	const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, {
 		skip: !id,
 	});
@@ -98,6 +110,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		SET_UP_EMAIL_SLACK: false,
 		SYNC_CRM: false,
 		MAP_WITH_CRM: false,
+		CUSTOMIZE_CHAT: false,
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
@@ -250,14 +263,33 @@ const AddAiAgentWorkFlow5Page = () => {
 			id: "5",
 			type: "textNode",
 			position: { x: 1120, y: 200 },
+			data: {
+				label: "Customize Chat",
+				subtitle: "Personalize to visual look of your agent.",
+				text: "",
+				onThreeDots: () => {
+					const { SYNC_CRM } = modalStatusRef.current;
+					if (SYNC_CRM) {
+						setModal({ type: ALL_MODAL_TYPES.CUSTOMIZE_CHAT });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+		},
+		{
+			id: "6",
+			type: "textNode",
+			position: { x: 1400, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
 				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () => {
-					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM } = modalStatusRef.current;
-					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK && SYNC_CRM) {
+					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM, CUSTOMIZE_CHAT } = modalStatusRef.current;
+					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK && SYNC_CRM && CUSTOMIZE_CHAT) {
 						setModal({
 							type: ALL_MODAL_TYPES.API_TESTER,
 							data: { request: apiTestDefaults },
@@ -270,9 +302,9 @@ const AddAiAgentWorkFlow5Page = () => {
 			},
 		},
 		{
-			id: "6",
+			id: "7",
 			type: "textNode",
-			position: { x: 1400, y: 200 },
+			position: { x: 1680, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -343,23 +375,30 @@ const AddAiAgentWorkFlow5Page = () => {
 			if (!nd || !config) return;
 
 			switch (apiNode.nodeCatalog.key) {
-				case "template_5_create_knowledge_base":
+				case NODE_CATALOG.CREATE_KNOWLEDGE_BASE:
 					if (nd.formData) setFormDataNode1(nd.formData);
 					break;
 
-				case "template_5_set_up_email_slack":
+				case NODE_CATALOG.SET_UP_EMAIL_SLACK:
 					if (nd.formData) setEmailOrSlackConfig(nd.formData as SlackOrEmailPayload);
 					break;
 
-				case "template_5_instruct_your_ai_agent":
+				case NODE_CATALOG.INSTRUCT_AGENT:
 					// Normalize incoming payload so it satisfies the literal-union type
 					if (nd.formData) setFormDataNode3(toInitialData(nd.formData));
 					break;
-				case "template_5_sync_to_crm":
+				case NODE_CATALOG.SYNC_CRM:
 					if (config?.selectedCRM) {
 						setSelectedCRM(config?.selectedCRM);
 					}
 
+					break;
+
+				case NODE_CATALOG.CUSTOMIZE_CHAT:
+					// Normalize if needed, or just set raw
+					if (nd.chatBotConfig) {
+						setFormDataNodeCustomizeChat(nd.chatBotConfig);
+					}
 					break;
 
 				default:
@@ -663,7 +702,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							agentId: id!,
 							nodeOrder: 1,
 							isActive: true,
-							nodeCatalogKey: "template_5_create_knowledge_base",
+							nodeCatalogKey: NODE_CATALOG.CREATE_KNOWLEDGE_BASE,
 							config: {
 								formData: data,
 								nodeData: {
@@ -674,7 +713,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							},
 						};
 						const existing = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_5_create_knowledge_base"
+							(n) => n.nodeCatalog.key === NODE_CATALOG.CREATE_KNOWLEDGE_BASE
 						);
 						if (existing) {
 							const resp = await updateAgentNode({
@@ -697,7 +736,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					}}
 					onDelete={async (link) => {
 						const existing = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_5_create_knowledge_base"
+							(n) => n.nodeCatalog.key === NODE_CATALOG.CREATE_KNOWLEDGE_BASE
 						);
 						if (existing) {
 							await deleteKnowledgeBase({
@@ -721,7 +760,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							agentId: id!,
 							nodeOrder: 2,
 							isActive: true,
-							nodeCatalogKey: "template_5_instruct_your_ai_agent",
+							nodeCatalogKey: NODE_CATALOG.INSTRUCT_AGENT,
 							config: {
 								formData: formData,
 								response: response1,
@@ -735,9 +774,7 @@ const AddAiAgentWorkFlow5Page = () => {
 								},
 							},
 						};
-						const existing = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === "template_5_instruct_your_ai_agent"
-						);
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATALOG.INSTRUCT_AGENT);
 						if (existing) {
 							await updateAgentNode({
 								id: existing.id,
@@ -777,7 +814,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							agentId: id!,
 							nodeOrder: 3,
 							isActive: true,
-							nodeCatalogKey: "template_5_set_up_email_slack",
+							nodeCatalogKey: NODE_CATALOG.SET_UP_EMAIL_SLACK,
 							config: {
 								formData,
 								nodeData: {
@@ -788,7 +825,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							},
 						};
 						const existing = allAgentNodes?.find(
-							(n) => n.nodeCatalog?.key === "template_5_set_up_email_slack"
+							(n) => n.nodeCatalog.key === NODE_CATALOG.SET_UP_EMAIL_SLACK
 						);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
@@ -817,17 +854,17 @@ const AddAiAgentWorkFlow5Page = () => {
 						const nodePayload = {
 							templateId,
 							agentId: id!,
-							nodeOrder: 5,
+							nodeOrder: 6,
 							isActive: true,
-							nodeCatalogKey: "template_5_api_tester",
+							nodeCatalogKey: NODE_CATALOG.API_TESTER,
 							config: {
 								nodeData: {
 									completedModal: [ALL_MODAL_TYPES.API_TESTER],
-									completedNodeId: 5,
+									completedNodeId: 6,
 								},
 							},
 						};
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog?.key === "template_5_api_tester");
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog?.key === NODE_CATALOG.API_TESTER);
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 						} else {
@@ -840,7 +877,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						setModal({});
 						setNodes((nds) =>
 							nds.map((n) =>
-								n.id === "5" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+								n.id === "6" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
 							)
 						);
 					}}
@@ -868,7 +905,7 @@ const AddAiAgentWorkFlow5Page = () => {
 								agentId: id!,
 								nodeOrder: 4,
 								isActive: true,
-								nodeCatalogKey: "template_5_sync_to_crm",
+								nodeCatalogKey: NODE_CATALOG.SYNC_CRM,
 								config: {
 									active: undefined as any,
 									selectedCRM: "no-crm",
@@ -880,7 +917,7 @@ const AddAiAgentWorkFlow5Page = () => {
 									},
 								},
 							};
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_sync_to_crm");
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATALOG.SYNC_CRM);
 							if (existing) {
 								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
 							} else {
@@ -938,7 +975,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							agentId: id!,
 							nodeOrder: 4,
 							isActive: true,
-							nodeCatalogKey: "template_5_sync_to_crm",
+							nodeCatalogKey: NODE_CATALOG.SYNC_CRM,
 							config: {
 								selectedCRM,
 								crmData,
@@ -951,7 +988,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							},
 						};
 
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "template_5_sync_to_crm");
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATALOG.SYNC_CRM);
 
 						if (existing) {
 							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
@@ -971,6 +1008,54 @@ const AddAiAgentWorkFlow5Page = () => {
 						);
 
 						setCompletedModals((p) => ({ ...p, SYNC_CRM: true }));
+						setModal({});
+					}}
+				/>
+			)}
+
+			{modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT && (
+				<CustomizeChatModal
+					open={modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT}
+					onClose={() => setModal({})}
+					previousData={
+						formDataNodeCustomizeChat
+							? {
+									chatBotConfig: formDataNodeCustomizeChat,
+									completedModal: [ALL_MODAL_TYPES.CUSTOMIZE_CHAT],
+									completedNodeId: 5,
+								}
+							: undefined
+					}
+					onSubmit={async (chatBotConfig) => {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 5,
+							isActive: true,
+							nodeCatalogKey: NODE_CATALOG.CUSTOMIZE_CHAT,
+							config: {
+								chatBotConfig,
+								nodeData: {
+									chatBotConfig,
+									completedModal: [ALL_MODAL_TYPES.CUSTOMIZE_CHAT],
+									completedNodeId: 5,
+								},
+							},
+						};
+
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATALOG.CUSTOMIZE_CHAT);
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+
+						await getAllNodes().unwrap();
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
+						setCompletedModals((p) => ({ ...p, CUSTOMIZE_CHAT: true }));
+						setFormDataNodeCustomizeChat(chatBotConfig);
 						setModal({});
 					}}
 				/>
