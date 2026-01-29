@@ -456,24 +456,30 @@ const CustomCheckout = () => {
 								/>
 							</Link>
 							<div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 mt-7">
-								<Link
-									to="contact-us"
+								<a
+									href={`${envConfig.PUBLIC_URL}/contact-us`}
+									target="_blank"
+									rel="noopener noreferrer"
 									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
 								>
 									Contact
-								</Link>
-								<Link
-									to="terms-of-service"
+								</a>
+								<a
+									href={`${envConfig.PUBLIC_URL}/terms-of-service`}
+									target="_blank"
+									rel="noopener noreferrer"
 									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
 								>
 									Terms of Service
-								</Link>
-								<Link
-									to="privacy-policy"
+								</a>
+								<a
+									href={`${envConfig.PUBLIC_URL}/privacy-policy`}
+									target="_blank"
+									rel="noopener noreferrer"
 									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
 								>
 									Privacy Policy
-								</Link>
+								</a>
 							</div>
 						</div>
 						<div className="flex flex-col items-center md:items-start">
@@ -482,9 +488,14 @@ const CustomCheckout = () => {
 								Bellagent team
 							</p>
 							<div className="w-full flex flex-wrap items-center justify-center sm:justify-between gap-3 mt-5">
-								<Link to="/calendly" className="site-btn border-btn gray v2">
+								<a
+									href={`${envConfig.PUBLIC_URL}/calendly`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="site-btn border-btn gray v2"
+								>
 									Schedule a demo here
-								</Link>
+								</a>
 							</div>
 						</div>
 					</div>
