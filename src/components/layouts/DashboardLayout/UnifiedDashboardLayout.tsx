@@ -768,11 +768,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 								className={`flex items-center border border-gray-200 dark:border-gray-500 rounded-[12px] mt-4 relative cursor-pointer ${isActive ? "p-3 md:p-1.5" : "p-3"}`}
 							>
 								<div className="relative min-w-10 h-10">
-									<div className="w-full h-full rounded-full overflow-hidden ">
+									<div className="w-full h-full rounded-full overflow-hidden">
 										<Avatar
 											alt={getInitials(user?.fullName || "")}
 											src={user?.avatarUrl || ""}
-											className="w-full h-full object-cover object-center !bg-[var(--brand-800)] border border-black/8"
+											className="w-full h-full object-cover object-center !bg-[var(--brand-800)] border border-black/8 !text-md"
 										>
 											{getInitials(user?.fullName || "")}
 										</Avatar>
