@@ -152,6 +152,7 @@ const CustomCheckout = () => {
 					<ThemeSwitcher2 />
 				</div>
 			</header>
+
 			<div className="w-full max-w-[1272px] px-4 py-6 mx-auto">
 				<h2 className="text-[36px] sm:text-[42px] md:text-[48px] lg:text-[57px] leading-[44px] sm:leading-[50px] md:leading-[56px] lg:leading-[64px] font-semibold text-gray-900 dark:text-white">
 					Choose your plan
@@ -204,14 +205,14 @@ const CustomCheckout = () => {
 									>
 										{/* PLAN CARD */}
 										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative border border-solid border-black/8 dark:border-gray-400">
-											{plan.key === "pro" && (
-												<h5 className="flex gap-2 font-semibold text-xl">
-													{plan.name}{" "}
+											<h5 className="flex gap-2 font-semibold text-xl">
+												{plan.name}{" "}
+												{plan.key === "pro" && (
 													<span className="inline-flex items-center bg-[var(--brand-600)] rounded-[10px] px-4 py-1 min-h-[34px] text-white text-[16px] sm:text-[18px] md:text-[20px] leading-[22px] sm:leading-[24px] md:leading-[26px] font-medium ml-auto">
 														Most Popular
 													</span>
-												</h5>
-											)}
+												)}
+											</h5>
 
 											<div className="mt-2.5">
 												<h2 className="text-[48px] font-medium">
@@ -229,8 +230,7 @@ const CustomCheckout = () => {
 											<div className="flex flex-col mt-6 gap-y-4 pb-8">
 												{(plan.publicFeatures ?? []).map((feature, idx) => (
 													<div key={idx} className="flex gap-x-2">
-														<div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center">
-															{/* ✓ */}
+														<div className="w-6 h-6 min-w-6 rounded-full bg-success-100 flex items-center justify-center">
 															<svg
 																xmlns="http://www.w3.org/2000/svg"
 																width={13}
@@ -289,7 +289,7 @@ const CustomCheckout = () => {
 							</h4>
 							<div className="flex flex-col mt-6 gap-y-4 pb-8">
 								<div className="flex gap-x-2">
-									<div className="w-6 h-6 rounded-full flex-[0_0_auto] bg-success-100 flex items-center justify-center">
+									<div className="w-6 h-6 min-w-6 rounded-full bg-success-100 flex items-center justify-center">
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
 											width={13}
@@ -438,6 +438,101 @@ const CustomCheckout = () => {
 					</p>
 				</div>
 			</div>
+
+			<footer className="overflow-hidden border-t border-t-gray-200 dark:border-t-gray-700 mt-5">
+				<div className="w-full max-w-[1272px] px-4 py-6 mx-auto">
+					<div className="py-[60px] flex flex-col md:flex-row justify-between items-center gap-4">
+						<div className="flex flex-col items-center md:items-start">
+							<Link to="#" className="flex items-center cursor-pointer">
+								<img
+									src="/images/bellagent-logo.svg"
+									alt=""
+									className="max-w-[140px] block dark:hidden"
+								/>
+								<img
+									src="/images/bellagent-white-logo.svg"
+									alt=""
+									className="max-w-[140px] hidden dark:block"
+								/>
+							</Link>
+							<div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-8 mt-7">
+								<a
+									href={`${envConfig.PUBLIC_URL}/contact-us`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
+								>
+									Contact
+								</a>
+								<a
+									href={`${envConfig.PUBLIC_URL}/terms-of-service`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
+								>
+									Terms of Service
+								</a>
+								<a
+									href={`${envConfig.PUBLIC_URL}/privacy-policy`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="font-semibold text-base leading-6 text-gray-600 dark:text-gray-300 hover:text-[var(--brand-700)] dark:hover:text-[var(--brand-500)]"
+								>
+									Privacy Policy
+								</a>
+							</div>
+						</div>
+						<div className="flex flex-col items-center md:items-start">
+							<p className="font-extralight text-sm leading-5 text-gray-900 dark:text-gray-200 text-center">
+								<span className="font-semibold">Interested in learning more?</span> Chat with the
+								Bellagent team
+							</p>
+							<div className="w-full flex flex-wrap items-center justify-center sm:justify-between gap-3 mt-5">
+								<a
+									href={`${envConfig.PUBLIC_URL}/calendly`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="site-btn border-btn gray v2"
+								>
+									Schedule a demo here
+								</a>
+							</div>
+						</div>
+					</div>
+
+					<div className="border-t border-gray-200 dark:border-gray-700 py-6">
+						<div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center">
+							<p className="text-sm text-gray-500 dark:text-gray-400">
+								&copy; {new Date().getFullYear()} Bellagent. All rights reserved.
+							</p>
+							<div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+								<Link
+									to="https://x.com/BellagentAI"
+									target="_blank"
+									className="flex items-center justify-between bg-transparent cursor-pointer w-[24px] h-[24px]"
+								>
+									<img
+										className="w-full filter grayscale opacity-50 transition duration-300 hover:grayscale-0 hover:opacity-100 dark:filter dark:brightness-0 dark:invert dark:hover:filter-none"
+										src="/images/icons/social-icon-x.svg"
+										alt=""
+									/>
+								</Link>
+								<Link
+									to="https://www.linkedin.com/company/bellagent/"
+									target="_blank"
+									className="flex items-center justify-between bg-transparent cursor-pointer w-[24px] h-[24px]"
+								>
+									<img
+										className="w-full filter grayscale opacity-50 transition duration-300 hover:grayscale-0 hover:opacity-100 dark:filter dark:brightness-0 dark:invert dark:hover:filter-none"
+										src="/images/icons/social-icon-linkdin.svg"
+										alt=""
+									/>
+								</Link>
+							</div>
+						</div>
+					</div>
+				</div>
+			</footer>
 		</>
 	);
 };
