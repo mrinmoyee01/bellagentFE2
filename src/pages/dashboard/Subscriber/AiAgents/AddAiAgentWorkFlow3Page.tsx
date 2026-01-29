@@ -49,6 +49,7 @@ import NoDataFoundDialog from "./components/NoDataFoundDialog";
 const NODE_CATELOG1 = "template_3_loads_prospects";
 const NODE_CATELOG2 = "template_3_chat_with_ai";
 const NODE_CATELOG3 = "template_3_view_results";
+const NODE_CATELOG4 = "template_3_sync_to_crm";
 
 const ALL_MODAL_TYPES = {
 	LOAD_PROSPECTS_SELECTION: "LOAD_PROSPECTS_SELECTION",
@@ -576,7 +577,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			agentId: id!,
 			nodeOrder: 4,
 			isActive: true,
-			nodeCatalogKey: "template_3_sync_to_crm",
+			nodeCatalogKey: NODE_CATELOG4,
 			config: {
 				isRunTimeProcess: true,
 				crm: selectedCRM,
@@ -1437,7 +1438,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								templateId,
 								agentId: id!,
 								nodeCatalogKey: NODE_CATELOG3,
-								nodeOrder: 2,
+								nodeOrder: 3,
 								isActive: true,
 								config: {
 									isRunTimeProcess: true,
@@ -1452,7 +1453,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									profiles: transformRows(columnMappingData) ?? [],
 									nodeData: {
 										completedModal: [],
-										completedNodeId: 2,
+										completedNodeId: 3,
 									},
 								},
 							};
@@ -1600,7 +1601,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								agentId: id!,
 								nodeOrder: 4,
 								isActive: true,
-								nodeCatalogKey: "template_3_sync_to_crm",
+								nodeCatalogKey: NODE_CATELOG4,
 								config: {
 									active: undefined as any,
 									selectedCRM: "no-crm",
