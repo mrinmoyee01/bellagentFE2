@@ -1,11 +1,39 @@
-import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typography } from "@mui/material";
+import {
+	Alert,
+	Box,
+	Button,
+	CircularProgress,
+	Paper,
+	TextField,
+	ThemeProvider,
+	Typography,
+	createTheme,
+} from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LinkRenderer } from "@/components/LinkRenderer";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
-import { envConfig } from "@/configs/env";
+import { fetchCustomizeChat, getAgentName } from "./api";
+import { getThemeById, type ChatbotTheme } from "@/constants/chatbotThemes";
+
+// Default theme creation aligned with main app
+const baseTheme = createTheme({
+	palette: {
+		mode: "light",
+		primary: {
+			main: "#602cfb",
+		},
+		background: {
+			default: "#f5f6fb",
+			paper: "#ffffff",
+		},
+	},
+	typography: {
+		fontFamily: '"Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+	},
+});
 
 export interface ChatWindowProps {
 	agentId: string;
@@ -14,8 +42,10 @@ export interface ChatWindowProps {
 	pageUrl?: string | null;
 }
 
-const Bubble = ({ message }: { message: ChatMessage }) => {
+const Bubble = ({ message, themeConfig }: { message: ChatMessage; themeConfig: ChatbotTheme }) => {
 	const isUser = message.role === "user";
+	const colors = themeConfig.colors;
+
 	return (
 		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
 			<Box
@@ -23,11 +53,10 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 					maxWidth: "85%",
 					px: 1.5,
 					py: 1,
-					bgcolor: isUser ? "grey.200" : "primary.main",
-					color: isUser ? "text.primary" : "primary.contrastText",
+					// Apply theme colors
+					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
+					color: isUser ? colors.userMessage.text : colors.botMessage.text,
 					borderRadius: 2,
-					border: isUser ? "none" : "1px solid",
-					borderColor: "grey.200",
 					boxShadow: "none",
 					"& p": { m: 0 },
 					"& a": { color: "inherit" },
@@ -52,11 +81,15 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	const [inputValue, setInputValue] = useState(DEFAULT_CHAT_INPUT);
 	const [isLoading, setIsLoading] = useState(true);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
+	const [customize, setCustomize] = useState<any | null>(null);
 
+	// Derived values
 	const heading = useMemo(
 		() => dynamicAgentName || initialAgentName || "AI Support Agent",
 		[dynamicAgentName, initialAgentName]
 	);
+
+	const themeConfig = getThemeById(customize?.chatBotConfig);
 
 	const { messages, isSending, sendMessage } = useAgentChatSession({
 		agentId,
@@ -66,24 +99,24 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
+	// Fetch customization & name
 	useEffect(() => {
 		let cancelled = false;
 
-		const fetchName = async () => {
+		const init = async () => {
 			if (!agentId) {
 				if (!cancelled) setIsLoading(false);
 				return;
 			}
 			try {
-				const r = await fetch(`${envConfig.API_BASE_URL}public/agents/${agentId}/name`);
-				if (r.ok) {
-					const json = await r.json();
-					if (json.success && json.data?.name) {
-						if (!cancelled) setDynamicAgentName(json.data.name);
-					}
-				}
+				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
+
+				if (cancelled) return;
+
+				if (cfg) setCustomize(cfg);
+				if (name) setDynamicAgentName(name);
 			} catch (e) {
-				console.warn("Failed to fetch agent name", e);
+				console.warn("Chat init failed", e);
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
@@ -92,7 +125,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 			}
 		};
 
-		fetchName();
+		init();
 
 		return () => {
 			cancelled = true;
@@ -100,7 +133,9 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	}, [agentId]);
 
 	useEffect(() => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (messagesEndRef.current) {
+			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+		}
 		if (!isLoading) {
 			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 		}
@@ -112,9 +147,12 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 
 	if (!agentId) {
 		return (
-			<Alert severity="error" variant="outlined" sx={{ maxWidth: 420 }}>
-				Missing agent configuration. Please verify the embed script includes a valid <code>data-agent-id</code>.
-			</Alert>
+			<ThemeProvider theme={baseTheme}>
+				<Alert severity="error" variant="outlined" sx={{ maxWidth: 420 }}>
+					Missing agent configuration. Please verify the embed script includes a valid{" "}
+					<code>data-agent-id</code>.
+				</Alert>
+			</ThemeProvider>
 		);
 	}
 
@@ -125,12 +163,34 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 		try {
 			await sendMessage(message);
 		} catch {
-			// error already surfaced inside the chat list
+			// error already surfaced inside the chat list data
 		}
 	};
 
 	if (isLoading) {
 		return (
+			<ThemeProvider theme={baseTheme}>
+				<Paper
+					elevation={6}
+					sx={{
+						width: "100%",
+						maxWidth: 420,
+						height: { xs: "90vh", sm: 600 },
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						borderRadius: 4,
+						overflow: "hidden",
+					}}
+				>
+					<CircularProgress />
+				</Paper>
+			</ThemeProvider>
+		);
+	}
+
+	return (
+		<ThemeProvider theme={baseTheme}>
 			<Paper
 				elevation={6}
 				sx={{
@@ -138,118 +198,154 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					maxWidth: 420,
 					height: { xs: "90vh", sm: 600 },
 					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
+					flexDirection: "column",
 					borderRadius: 4,
 					overflow: "hidden",
 				}}
 			>
-				<CircularProgress />
-			</Paper>
-		);
-	}
-
-	return (
-		<Paper
-			elevation={6}
-			sx={{
-				width: "100%",
-				maxWidth: 420,
-				height: { xs: "90vh", sm: 600 },
-				display: "flex",
-				flexDirection: "column",
-				borderRadius: 4,
-				overflow: "hidden",
-			}}
-		>
-			<Box
-				sx={{
-					px: 3,
-					py: 2.5,
-					bgcolor: "primary.main",
-					color: "primary.contrastText",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-				}}
-			>
-				<div>
-					<Typography variant="h6" fontWeight={600}>
-						{heading}
-					</Typography>
-				</div>
-			</Box>
-
-			<Divider />
-
-			<Box
-				sx={{
-					flexGrow: 1,
-					overflowY: "auto",
-					px: 3,
-					py: 2,
-					gap: 1.5,
-					display: "flex",
-					flexDirection: "column",
-					bgcolor: "background.default",
-				}}
-			>
-				{messages.map((msg) => (
-					<Bubble key={msg.id} message={msg} />
-				))}
-				{isSending && (
-					<Box sx={{ display: "flex", alignItems: "center", gap: 1, color: "text.secondary", mt: 1 }}>
-						<CircularProgress size={16} thickness={6} />
-						<Typography variant="caption">Bellagent is typing…</Typography>
-					</Box>
-				)}
-				<div ref={messagesEndRef} />
-			</Box>
-
-			<Divider />
-
-			<Box sx={{ p: 2, display: "flex", gap: 1 }}>
-				<TextField
-					fullWidth
-					size="small"
-					value={inputValue}
-					onChange={(e) => setInputValue(e.target.value)}
-					placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
-					disabled={isTransferredToHuman}
-					onKeyDown={(e) => {
-						if (e.key === "Enter" && !e.shiftKey) {
-							e.preventDefault();
-							void handleSend();
-						}
+				{/* Header */}
+				<Box
+					sx={{
+						px: 3,
+						py: 2.5,
+						bgcolor: themeConfig.colors.header.bg,
+						color: themeConfig.colors.header.text,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "space-between",
 					}}
-				/>
-				<Button
-					variant="contained"
-					disableElevation
-					disabled={!canSend || isSending || isTransferredToHuman}
-					onClick={() => void handleSend()}
 				>
-					{isSending ? "Sending…" : "Send"}
-				</Button>
-			</Box>
+					<div>
+						<Typography variant="h6" fontWeight={600}>
+							{heading}
+						</Typography>
+					</div>
+				</Box>
 
-			<Divider />
+				{/* <Divider /> */}
 
-			<Box
-				sx={{
-					textAlign: "center",
-					py: 1.5,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					gap: 0.5,
-				}}
-			>
-				<Typography variant="caption" color="text.secondary">
-					Powered by
-				</Typography>
-				<img src="/images/bellagent-logo.svg" alt="Bellagent Logo" style={{ height: "14px", width: "auto" }} />
-			</Box>
-		</Paper>
+				{/* Chat Body */}
+				<Box
+					sx={{
+						flexGrow: 1,
+						overflowY: "auto",
+						px: 3,
+						py: 2,
+						gap: 1.5,
+						display: "flex",
+						flexDirection: "column",
+						bgcolor: themeConfig.colors.chatBody.bg,
+					}}
+				>
+					{messages.map((msg) => (
+						<Bubble key={msg.id} message={msg} themeConfig={themeConfig} />
+					))}
+					{isSending && (
+						<Box
+							sx={{
+								display: "flex",
+								alignItems: "center",
+								gap: 1,
+								color: themeConfig.colors.progress.text,
+								mt: 1,
+							}}
+						>
+							<CircularProgress
+								size={16}
+								thickness={6}
+								sx={{ color: themeConfig.colors.progress.color }}
+							/>
+							<Typography variant="caption">Bellagent is typing…</Typography>
+						</Box>
+					)}
+					<div ref={messagesEndRef} />
+				</Box>
+
+				{/* <Divider /> */}
+
+				{/* Input Area */}
+				<Box
+					sx={{
+						p: 2,
+						display: "flex",
+						gap: 1,
+						borderTop: "1px solid",
+						borderColor: themeConfig.colors.footer.border,
+						bgcolor: themeConfig.colors.footer.bg,
+					}}
+				>
+					<TextField
+						fullWidth
+						size="small"
+						value={inputValue}
+						onChange={(e) => setInputValue(e.target.value)}
+						placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
+						disabled={isTransferredToHuman}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								void handleSend();
+							}
+						}}
+						sx={{
+							"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+							"& .MuiOutlinedInput-root": {
+								bgcolor: themeConfig.colors.input.bg,
+								"&.Mui-focused fieldset": {
+									borderColor: themeConfig.colors.input.focus,
+								},
+							},
+						}}
+					/>
+					<Button
+						variant="contained"
+						disableElevation
+						disabled={!canSend || isSending || isTransferredToHuman}
+						onClick={() => void handleSend()}
+						sx={{
+							height: 40,
+							bgcolor: themeConfig.colors.button.bg,
+							color: themeConfig.colors.button.text,
+							"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+							"&:disabled": {
+								bgcolor: themeConfig.colors.button.bg,
+								color: themeConfig.colors.button.text,
+								opacity: 0.3,
+							},
+						}}
+					>
+						{isSending ? "Sending…" : "Send"}
+					</Button>
+				</Box>
+
+				{/* Footer */}
+				<Box
+					sx={{
+						textAlign: "center",
+						py: 1.5,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						gap: 0.5,
+						borderTop: "1px solid",
+						borderColor: themeConfig.colors.footer.border,
+						bgcolor: themeConfig.colors.footer.bg,
+					}}
+				>
+					<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
+						Powered by
+					</Typography>
+					<img
+						src={
+							themeConfig.id === "dark"
+								? "/images/bellagent-white-logo.svg"
+								: "/images/bellagent-logo.svg"
+						}
+						alt="Bellagent Logo"
+						style={{ height: "14px", width: "auto" }}
+					/>
+				</Box>
+			</Paper>
+		</ThemeProvider>
 	);
 }
