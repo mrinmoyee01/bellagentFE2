@@ -946,10 +946,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																</svg>
 															</MenuItem>
 														))}
-														<MenuItem
-															value="default"
-															className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600"
-														>
+														<MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
 															<span
 																className="flex items-center gap-2 text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[16px] leading-[24px] font-normal px-3 py-2.5 w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
 																onClick={(e) => {
