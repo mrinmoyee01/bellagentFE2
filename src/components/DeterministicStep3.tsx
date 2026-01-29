@@ -3,6 +3,7 @@ import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextF
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LinkRenderer } from "./LinkRenderer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
@@ -596,7 +597,14 @@ export default function DeterministicStep3({
 						<span className="nm ai-nm">Bellagent</span>
 					</div>
 					<div className={`message-box ${isUser ? "user" : "ai"} w-full`}>
-						<ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.text}</ReactMarkdown>
+						<ReactMarkdown
+							remarkPlugins={[remarkGfm]}
+							components={{
+								a: LinkRenderer,
+							}}
+						>
+							{entry.text}
+						</ReactMarkdown>
 					</div>
 				</div>
 			</div>

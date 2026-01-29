@@ -2,6 +2,7 @@ import { Alert, Box, Button, CircularProgress, Divider, Paper, TextField, Typogr
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LinkRenderer } from "@/components/LinkRenderer";
 
 import { DEFAULT_CHAT_INPUT, type ChatMessage, useAgentChatSession } from "@/features/chat/useAgentChatSession";
 import { envConfig } from "@/configs/env";
@@ -33,7 +34,14 @@ const Bubble = ({ message }: { message: ChatMessage }) => {
 				}}
 			>
 				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
-					<ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
+					<ReactMarkdown
+						remarkPlugins={[remarkGfm]}
+						components={{
+							a: LinkRenderer,
+						}}
+					>
+						{message.content}
+					</ReactMarkdown>
 				</Typography>
 			</Box>
 		</Box>
