@@ -20,7 +20,7 @@ const BillingTab = () => {
 		skip: !currentSubscription,
 	});
 
-	const pageSize = 10;
+	const pageSize = 5;
 	const [page, setPage] = useState(1);
 
 	const totalInvoices = billingTransactions?.length || 0;
