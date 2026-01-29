@@ -106,7 +106,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const saveTheme = async () => {
 		setIsSubmitting(true);
 		try {
-			await onSubmit(selectedTheme);
+			onSubmit(selectedTheme);
 			onClose();
 		} catch (e) {
 			console.error(e);
