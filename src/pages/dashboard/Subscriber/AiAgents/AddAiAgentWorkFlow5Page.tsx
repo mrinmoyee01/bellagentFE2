@@ -43,7 +43,7 @@ const NODE_CATALOG = {
 	INSTRUCT_AGENT: "template_5_instruct_your_ai_agent",
 	SET_UP_EMAIL_SLACK: "template_5_set_up_email_slack",
 	SYNC_CRM: "template_5_sync_to_crm",
-	CUSTOMIZE_CHAT: "template_5_customize_chat",
+	CUSTOMIZE_CHAT: "inbound_lead_qualifier_customize_chat",
 	API_TESTER: "template_5_api_tester",
 } as const;
 

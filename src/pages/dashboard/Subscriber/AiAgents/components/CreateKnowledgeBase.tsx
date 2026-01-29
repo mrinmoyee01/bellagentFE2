@@ -193,8 +193,6 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 		}
 	});
 
-	console.log(IS_DEVELOPMENT);
-
 	return (
 		<Dialog
 			open={open}
