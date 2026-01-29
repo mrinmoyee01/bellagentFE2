@@ -413,7 +413,7 @@ const AiAgentListPage = () => {
 													profilePic={aa.profilePic}
 													colorCode={aa.colorCode}
 													size={40}
-													className="min-w-10"
+													className="min-w-10 !text-md"
 													aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
 												/>
 											</div>
