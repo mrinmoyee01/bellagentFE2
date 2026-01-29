@@ -4,6 +4,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
+import { CirclePlus } from "lucide-react";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import type { LeadData } from "@/store/api/aiApisViaBackend";
@@ -903,7 +904,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 													>
 														<MenuItem value="default" className="c-select-option">
 															Select Field
-															<span
+															{/* <span
 																className="lg:hidden text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[14px] leading-[16px] self-center font-normal add-new hover:underline !opacity-100 ml-auto"
 																onClick={(e) => {
 																	e.stopPropagation();
@@ -911,7 +912,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																}}
 															>
 																Add New
-															</span>
+															</span> */}
 														</MenuItem>
 														{fieldOptions.map((opt) => (
 															<MenuItem
@@ -920,7 +921,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																className="c-select-option"
 															>
 																{opt.label}
-																<span
+																{/* <span
 																	className="hidden lg:inline-flex text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[14px] leading-[16px] self-center font-normal add-new hover:underline"
 																	onClick={(e) => {
 																		e.stopPropagation();
@@ -928,7 +929,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																	}}
 																>
 																	Add New
-																</span>
+																</span> */}
 																<svg
 																	xmlns="http://www.w3.org/2000/svg"
 																	fill="none"
@@ -945,6 +946,21 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 																</svg>
 															</MenuItem>
 														))}
+														<MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
+															<span
+																className="flex items-center gap-2 text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[16px] leading-[24px] font-normal px-3 py-2.5 w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
+																onClick={(e) => {
+																	e.stopPropagation();
+																	setShowAddFieldForm((prev) => !prev);
+																}}
+															>
+																<CirclePlus
+																	size={20}
+																	className="text-gray-400 dark:text-gray-500"
+																/>{" "}
+																Create New Field
+															</span>
+														</MenuItem>
 													</Select>
 												</div>
 											</div>
