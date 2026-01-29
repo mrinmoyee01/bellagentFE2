@@ -19,6 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
+import { LinkRenderer } from "../../src/components/LinkRenderer";
 
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
@@ -75,7 +76,14 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 				}}
 			>
 				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
-					<ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
+					<ReactMarkdown
+						remarkPlugins={[remarkGfm]}
+						components={{
+							a: LinkRenderer,
+						}}
+					>
+						{message.text}
+					</ReactMarkdown>
 				</Typography>
 			</Box>
 		</Box>

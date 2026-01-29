@@ -641,7 +641,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					</div>
 					{showSuccess && (
 						<div className="canvas-success">
-							Update sucessfully saved
+							Update successfully saved
 							<button className="icon-btn" onClick={() => setShowSuccess(false)}>
 								<img src="/images/icons/cross-icon-2.svg" alt="" />
 							</button>
@@ -795,10 +795,13 @@ const AddAiAgentWorkFlow5Page = () => {
 						} else {
 							await createAgentNode(nodePayload).unwrap();
 						}
+						setModal({});
 						setEmailOrSlackConfig(formData);
 						await getAllNodes().unwrap();
+						if (!showSuccess) {
+							setShowSuccess(true);
+						}
 						setCompletedModals((prev) => ({ ...prev, SET_UP_EMAIL_SLACK: true }));
-						setModal({});
 					}}
 				/>
 			)}
