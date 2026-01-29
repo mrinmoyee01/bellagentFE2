@@ -19,7 +19,7 @@ import TextNode from "./TextNode";
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { themeColor } from "@/helpers/constants";
 
-export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5", "6"]);
+export const permanentNodeIds = new Set(["0", "1", "2", "3", "4", "5", "6", "7"]);
 
 const modalBoxStyle = {
 	background: "#fff",
@@ -94,6 +94,13 @@ export const DagEngineCore = ({ nodes, setNodes, onNodesChange, channelOptions, 
 			id: "e5-6",
 			source: "5",
 			target: "6",
+			style: { stroke: themeColor },
+			markerEnd: { type: MarkerType.ArrowClosed, color: themeColor },
+		},
+		{
+			id: "e6-7",
+			source: "6",
+			target: "7",
 			style: { stroke: themeColor },
 			markerEnd: { type: MarkerType.ArrowClosed, color: themeColor },
 		},
