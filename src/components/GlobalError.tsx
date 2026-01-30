@@ -1,4 +1,8 @@
 import React from "react";
+import { Box, Paper, Typography, Button, Stack } from "@mui/material";
+import { Refresh as RefreshIcon, Home as HomeIcon, Replay as ReplayIcon } from "@mui/icons-material";
+
+import { useTheme } from "@/hooks/useTheme";
 
 interface GlobalErrorProps {
 	error: unknown;
@@ -7,6 +11,8 @@ interface GlobalErrorProps {
 }
 
 export const GlobalError: React.FC<GlobalErrorProps> = ({ error, reset, className }) => {
+	const { isDark } = useTheme();
+
 	const isChunkLoadError = (error: unknown): boolean => {
 		if (!error) return false;
 		const msg = (error instanceof Error ? error.message : String(error)).toLowerCase();
@@ -33,54 +39,130 @@ export const GlobalError: React.FC<GlobalErrorProps> = ({ error, reset, classNam
 	};
 
 	return (
-		<div
-			className={`flex flex-col items-center justify-center min-h-[60vh] p-6 text-center ${className || ""}`}
+		<Box
+			className={className}
+			sx={{
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				justifyContent: "center",
+				minHeight: "60vh",
+				p: 3,
+				textAlign: "center",
+			}}
 			role="alert"
 			aria-live="assertive"
 		>
-			<div className="max-w-md w-full bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+			<Paper
+				elevation={0}
+				variant="outlined"
+				sx={{
+					maxWidth: 480,
+					width: "100%",
+					p: 4,
+					borderRadius: 4,
+
+					borderColor: isDark ? "grey.800" : "grey.200",
+					bgcolor: isDark ? "grey.900" : "background.paper",
+				}}
+			>
 				{isChunkError ? (
 					<>
-						<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-3">Update Available</h2>
-						<p className="text-gray-600 dark:text-gray-300 mb-6">
+						<Typography
+							variant="h5"
+							component="h2"
+							gutterBottom
+							fontWeight="bold"
+							sx={{ color: isDark ? "common.white" : "text.primary" }}
+						>
+							Update Available
+						</Typography>
+						<Typography variant="body1" sx={{ mb: 3, color: isDark ? "grey.300" : "text.secondary" }}>
 							We've updated the application to improve your experience. Please refresh the page to get the
 							latest version.
-						</p>
-						<button
+						</Typography>
+						<Button
+							fullWidth
+							variant="contained"
+							size="large"
 							onClick={handleRefresh}
-							type="button"
-							className="w-full px-6 py-3 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all transform active:scale-[0.98]"
+							startIcon={<RefreshIcon />}
+							sx={{
+								borderRadius: 3,
+								textTransform: "none",
+								fontWeight: "medium",
+								py: 1.5,
+							}}
 						>
 							Refresh Now
-						</button>
+						</Button>
 					</>
 				) : (
 					<>
-						<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-3">
+						<Typography
+							variant="h5"
+							component="h2"
+							gutterBottom
+							fontWeight="bold"
+							sx={{ color: isDark ? "common.white" : "text.primary" }}
+						>
 							Something went wrong
-						</h2>
-						<p className="text-gray-600 dark:text-gray-300 mb-6 font-mono text-sm bg-gray-50 dark:bg-gray-900 p-3 rounded-lg break-words text-left">
+						</Typography>
+						<Box
+							sx={{
+								fontFamily: "monospace",
+								fontSize: "0.875rem",
+								bgcolor: isDark ? "grey.900" : "grey.50",
+								p: 2,
+								borderRadius: 2,
+								mb: 3,
+								textAlign: "left",
+								wordBreak: "break-word",
+								color: isDark ? "grey.300" : "text.secondary",
+							}}
+						>
 							{error instanceof Error ? error.message : "An unexpected error occurred"}
-						</p>
-						<div className="grid grid-cols-2 gap-4">
-							<button
+						</Box>
+						<Stack direction="row" spacing={2}>
+							<Button
+								fullWidth
+								variant="outlined"
+								size="large"
 								onClick={() => (window.location.href = window.location.origin)}
-								type="button"
-								className="px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition-all"
+								startIcon={<HomeIcon />}
+								sx={{
+									borderRadius: 3,
+									textTransform: "none",
+									fontWeight: "medium",
+									borderColor: isDark ? "grey.700" : "grey.300",
+									color: isDark ? "common.white" : "text.primary",
+									"&:hover": {
+										borderColor: isDark ? "grey.600" : "grey.400",
+										bgcolor: isDark ? "action.hover" : "grey.50",
+									},
+								}}
 							>
 								Go Home
-							</button>
-							<button
+							</Button>
+							<Button
+								fullWidth
+								variant="contained"
+								size="large"
 								onClick={handleReset}
-								type="button"
-								className="px-4 py-3 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all"
+								startIcon={<ReplayIcon />}
+								sx={{
+									borderRadius: 3,
+									textTransform: "none",
+									fontWeight: "medium",
+									py: 1.5,
+								}}
 							>
 								Try Again
-							</button>
-						</div>
+							</Button>
+						</Stack>
 					</>
 				)}
-			</div>
-		</div>
+			</Paper>
+		</Box>
 	);
 };
