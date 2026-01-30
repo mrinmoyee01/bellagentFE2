@@ -90,6 +90,7 @@ export interface iFlowNodeRunData {
 	outputData: any; // refine type if known
 	errorMessage: string | null;
 	startedAt: string;
+	started_at?: string;
 	finishedAt: string | null;
 	percentage: number;
 	createdAt: string;

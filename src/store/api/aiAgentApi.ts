@@ -7,6 +7,7 @@ import type {
 	iUpdateAiAgentRequest,
 	iUpdateTemplateRequest,
 	iFlowRun,
+	iFlowRunsResponse,
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
@@ -184,7 +185,7 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 
 		getAgentRuns: builder.query<
 			{
-				data: iFlowRun[];
+				data: iFlowRunsResponse;
 				pagination?: { total: number; page: number; limit: number; totalPages: number } | null;
 			},
 			{
@@ -215,9 +216,9 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			transformResponse: (res: ApiResponse<any>) => {
 				if (!res.success) throw new Error(res.message);
 				// Support both shapes: array-only or { data, pagination }
-				const data = Array.isArray(res.data) ? res.data : (res.data?.data ?? []);
-				const pagination = Array.isArray(res.data) ? null : (res.data?.pagination ?? null);
-				return { data, pagination } as { data: iFlowRun[]; pagination: any };
+				const data = Array.isArray(res.data) ? res.data : (res.data ?? []);
+				const pagination = Array.isArray(res.meta) ? null : (res?.meta?.pagination ?? null);
+				return { data, pagination } as { data: iFlowRunsResponse; pagination: any };
 			},
 			providesTags: (_res, _err, args) => [{ type: "AiAgent" as const, id: args.id }],
 		}),

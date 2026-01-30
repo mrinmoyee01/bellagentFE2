@@ -70,13 +70,19 @@ export interface iFlowRun {
 	id: string;
 	message: string | null;
 	template: iTemplates;
-	agent: iAgent;
+	// agent: iAgent;
 	status: "success" | "failed" | "running" | "pending";
 	startedAt: string;
 	finishedAt: string;
 	createdAt: string;
+	created_at: string;
 	updatedAt: string;
 	nodeRuns: iNodeRun[];
+}
+
+export interface iFlowRunsResponse {
+	agent: iAgentRun;
+	runs: iFlowRun[];
 }
 
 // Template structure
@@ -97,6 +103,21 @@ export interface iAgent {
 	description: string;
 	profilePic: string;
 	colorCode: string;
+	integrationCustomerId: string;
+	persona: string;
+	isPublished: boolean;
+	createdAt: string;
+	updatedAt: string;
+}
+
+export interface iAgentRun {
+	id: string;
+	userId: string;
+	template: iTemplates;
+	name: string;
+	description: string;
+	profile_pic: string;
+	color_code: string;
 	integrationCustomerId: string;
 	persona: string;
 	isPublished: boolean;
