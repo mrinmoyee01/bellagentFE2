@@ -28,10 +28,10 @@ const CREDITS_PER_PACK = 10000;
 
 const schema = z.object({
 	packs: z
-		.number({ invalid_type_error: "Must be a number" })
+		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
-		.min(1, "Minimum 1 pack required")
-		.max(10, "Maximum 10 packs allowed"),
+		.min(1, "Please select at least 1 pack")
+		.max(100, "You can only purchase up to 100 packs at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -120,6 +120,11 @@ export default function CreditPackModal({
 								<input
 									type="number"
 									{...register("packs", { valueAsNumber: true })}
+									onInput={(e) => {
+										if (e.currentTarget.value.length > 3) {
+											e.currentTarget.value = e.currentTarget.value.slice(0, 3);
+										}
+									}}
 									className={`field ${errors.packs ? "border-red-500 focus:ring-red-500" : ""}`}
 								/>
 								{errors.packs && <p className="text-red-500 text-xs mt-1">{errors.packs.message}</p>}
