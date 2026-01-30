@@ -998,8 +998,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												// disabled: true, // ⭐ disable the node
+												// onThreeDots: () => {}, // ⭐ clicking does nothing
 											},
 										}
 									: n
@@ -1155,8 +1155,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												// disabled: true, // ⭐ disable the node
+												// onThreeDots: () => {}, // ⭐ clicking does nothing
 											},
 										}
 									: n
@@ -1303,8 +1303,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true,
-												onThreeDots: () => {},
+												// disabled: true,
+												// onThreeDots: () => {},
 											},
 										}
 									: n
