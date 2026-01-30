@@ -103,6 +103,8 @@ const AiAgentRunNodesCards3: React.FC = () => {
 
 	// continue to render components for empty state below to keep filters visible
 
+	console.log(nodeRuns, "==nodeRuns");
+
 	return (
 		<Box>
 			<LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -203,7 +205,8 @@ const AiAgentRunNodesCards3: React.FC = () => {
 									className="text-gray-600 dark:text-white text-sm text-center
                                      bg-gray-100 dark:bg-gray-600 rounded-full px-3 py-2.5 flex-1"
 								>
-									Started: {new Date(nodeRun.startedAt).toLocaleString()}
+									Started:{" "}
+									{nodeRun.started_at ? new Date(nodeRun.started_at).toLocaleString() : "N/A"}
 								</div>
 								{nodeRun.finishedAt && (
 									<div
@@ -233,7 +236,7 @@ const AiAgentRunNodesCards3: React.FC = () => {
 			{(nodeRuns?.data?.length ?? 0) > 0 && (
 				<Box display="flex" justifyContent="center" mt={4}>
 					<Pagination
-						count={nodeRuns?.pagination?.totalPages ?? 1}
+						count={Math.ceil((nodeRuns?.pagination?.total ?? 0) / limit) || 1}
 						page={page}
 						onChange={(_, v) => setPage(v)}
 						color="primary"

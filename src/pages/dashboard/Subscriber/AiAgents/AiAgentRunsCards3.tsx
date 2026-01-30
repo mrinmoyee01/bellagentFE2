@@ -76,6 +76,8 @@ const AiAgentRunsCards3: React.FC = () => {
 		setAppliedPayload(p);
 	};
 
+	// console.log(sortBy)
+
 	// Use defaults on mount; override after user clicks Apply
 	const queryArgs = useMemo(
 		() => ({
@@ -88,8 +90,11 @@ const AiAgentRunsCards3: React.FC = () => {
 	// server-side pagination
 	const [page, setPage] = useState(1);
 	const limit = 12;
-	const { data: runs, isLoading } = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
-	const totalPages = useMemo(() => runs?.pagination?.totalPages ?? 1, [runs]);
+	const { data: runsData, isLoading } = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
+	const totalPages = useMemo(() => runsData?.pagination?.totalPages ?? 1, [runsData]);
+
+	const runs = runsData?.data.runs ?? [];
+	const agent = runsData?.data.agent ?? null;
 
 	const applyAndResetPage = () => {
 		setPage(1);
@@ -112,7 +117,7 @@ const AiAgentRunsCards3: React.FC = () => {
 						<div className="inline-flex flex-col">
 							<h2 className="text-gray-900 dark:text-white text-lg font-semibold">All Runs</h2>
 							<span className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-								{runs?.pagination?.total ?? runs?.data?.length ?? 0} total
+								{runsData?.pagination?.total ?? runs?.length ?? 0} total
 							</span>
 						</div>
 					</div>
@@ -163,7 +168,7 @@ const AiAgentRunsCards3: React.FC = () => {
 				</div>
 			</LocalizationProvider>
 			{/* Empty state */}
-			{!isLoading && (runs?.data?.length ?? 0) === 0 && (
+			{!isLoading && (runs?.length ?? 0) === 0 && (
 				<div className="w-full py-12 flex flex-col items-center justify-center text-center">
 					<div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
 						<SearchIcon className="w-7 h-7 text-gray-500 dark:text-gray-400" />
@@ -173,31 +178,24 @@ const AiAgentRunsCards3: React.FC = () => {
 				</div>
 			)}
 			<div className="flex flex-wrap -m-2 lg:-m-4">
-				{(runs?.data ?? []).map((node, idx) => (
-					<div key={idx} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
+				{(runs ?? []).map((node) => (
+					<div key={node.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
 						<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5">
 							<div className="flex gap-2 md:flex-col lg:flex-row items-start">
 								<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-									{/* <div className="d-block w-full h-full rounded-full border-1 border-gray-200 overflow-hidden">
-										<img
-											src={node.agent.profilePic ?? "/images/dummy/user-2.png"}
-											alt=""
-											className="w-full h-full object-cover object-[top_center]"
-										/>
-									</div> */}
 									<AgentAvatar
-										name={node.agent?.name}
-										profilePic={node.agent?.profilePic}
-										colorCode={node.agent?.colorCode}
+										name={agent?.name}
+										profilePic={agent?.profile_pic}
+										colorCode={agent?.color_code}
 										size={40}
 										className="min-w-10"
-										aria-label={node.agent.name ? `${node.agent.name} avatar` : "Agent avatar"}
+										aria-label={agent?.name ? `${agent.name} avatar` : "Agent avatar"}
 									/>
 								</div>
 								<div className="flex w-full flex-nowrap items-start relative">
 									<div className="inline-flex flex-col pl-2 pr-2 gap-1">
 										<span className="text-gray-900 dark:text-white text-md xl:text-lg font-semibold break-all">
-											{node.agent.name}
+											{agent?.name}
 										</span>
 									</div>
 									<hr
@@ -243,12 +241,12 @@ const AiAgentRunsCards3: React.FC = () => {
 							<div className="flex flex-wrap items-start gap-2 mt-4">
 								<span className="text-gray-600 dark:text-white text-[13px] text-center bg-gray-100 dark:bg-gray-600 rounded rounded-full px-2 py-2 flex-1">
 									{" "}
-									{new Date(node.createdAt).toLocaleString()}
+									{new Date(node.created_at).toLocaleString()}
 								</span>
 								<span
-									className={`text-[13px] text-center rounded-full px-2 py-2 flex-1 ${node.agent.isPublished ? "bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]" : "bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white"}`}
+									className={`text-[13px] text-center rounded-full px-2 py-2 flex-1 ${agent?.isPublished ? "bg-success-100 dark:bg-[var(--success-200)] text-success-700 dark:text-[var(--success-900)]" : "bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-white"}`}
 								>
-									{node.agent.isPublished ? "Active" : "Inactive"}
+									{agent?.isPublished ? "Active" : "Inactive"}
 								</span>
 							</div>
 							<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
@@ -264,7 +262,7 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 				))}
 			</div>
-			{(runs?.data?.length ?? 0) > 0 && (
+			{(runs?.length ?? 0) > 0 && (
 				<Box display="flex" justifyContent="center" mt={4}>
 					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
 				</Box>
