@@ -357,7 +357,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		if (allAgentNodes && (!reviewListData || (Array.isArray(reviewListData) && reviewListData.length === 0))) {
 			// Find the node that contains the score results (usually NODE_CATELOG3 or with nodeOrder 2)
-			const scoreNode = allAgentNodes.find((n) => n.nodeCatalog.key === NODE_CATELOG3 || n.nodeOrder === 2);
+			const scoreNode = allAgentNodes.find((n) => n.nodeCatalog.key === NODE_CATELOG3 || n.nodeOrder === 3);
 			const savedResponse = scoreNode?.config?.aiScoreDatasetResponse;
 			if (savedResponse?.headers && savedResponse?.results) {
 				setReviewListData(savedResponse);
@@ -421,7 +421,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						return;
 					}
 					const isNode2Completed = nodes.some(
-						(n) => n.nodeOrder === 2 && n.nodeCatalog.key === NODE_CATELOG3
+						(n) => n.nodeOrder === 2 && n.nodeCatalog.key === NODE_CATELOG2
 					);
 
 					if (isNode2Completed) {

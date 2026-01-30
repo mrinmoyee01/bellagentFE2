@@ -10,6 +10,7 @@ import {
 	Avatar,
 	ListItemIcon,
 	ListItemText,
+	CircularProgress,
 	type SelectChangeEvent,
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
@@ -88,6 +89,7 @@ const ExampleChatBubble: React.FC<{
 
 export default function CustomizeChatModal({ open, onClose, onSubmit, previousData }: Props) {
 	const [selectedTheme, setSelectedTheme] = React.useState<string>("purple");
+	const [isSubmitting, setIsSubmitting] = React.useState(false);
 	// const theme = useTheme();
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
@@ -102,8 +104,15 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	};
 
 	const saveTheme = async () => {
-		await onSubmit(selectedTheme);
-		onClose();
+		setIsSubmitting(true);
+		try {
+			onSubmit(selectedTheme);
+			onClose();
+		} catch (e) {
+			console.error(e);
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	useEffect(() => {
@@ -269,11 +278,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 				</div>
 
 				<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={resetToDefault}>
+					<button
+						type="button"
+						className="site-btn border-btn gray v2"
+						onClick={resetToDefault}
+						disabled={isSubmitting || selectedTheme === "purple"}
+					>
 						Use default
 					</button>
-					<button type="button" className="site-btn" onClick={saveTheme}>
-						Save theme
+					<button
+						type="button"
+						className="site-btn"
+						onClick={saveTheme}
+						disabled={isSubmitting}
+						style={{ minWidth: 120 }}
+					>
+						{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save & Continue"}
 					</button>
 				</div>
 			</DialogContent>
