@@ -26,10 +26,10 @@ const PRICE_PER_SEAT = 19; // $19 per additional seat
 
 const schema = z.object({
 	qty: z
-		.number({ invalid_type_error: "Must be a number" })
+		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
-		.min(1, "Minimum 1 seat required")
-		.max(10, "Maximum 10 seats allowed"),
+		.min(1, "Please select at least 1 seat")
+		.max(100, "You can only add up to 100 seats at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -114,6 +114,11 @@ export default function AddAdditionalSeatModal({
 								<input
 									type="number"
 									{...register("qty", { valueAsNumber: true })}
+									onInput={(e) => {
+										if (e.currentTarget.value.length > 3) {
+											e.currentTarget.value = e.currentTarget.value.slice(0, 3);
+										}
+									}}
 									className={`field ${errors.qty ? "border-red-500 focus:ring-red-500" : ""}`}
 								/>
 								{errors.qty && <p className="text-red-500 text-xs mt-1">{errors.qty.message}</p>}
