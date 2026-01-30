@@ -26,10 +26,10 @@ const PRICE_PER_AGENT = 49; // $27/month per additional agent
 
 const schema = z.object({
 	qty: z
-		.number({ invalid_type_error: "Must be a number" })
+		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
-		.min(1, "Minimum 1 agent required")
-		.max(10, "Maximum 10 agents allowed"),
+		.min(1, "Please select at least 1 agent")
+		.max(100, "You can only add up to 100 agents at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -119,6 +119,11 @@ export default function AddExtraAgentModal({
 								<input
 									type="number"
 									{...register("qty", { valueAsNumber: true })}
+									onInput={(e) => {
+										if (e.currentTarget.value.length > 3) {
+											e.currentTarget.value = e.currentTarget.value.slice(0, 3);
+										}
+									}}
 									className={`field ${errors.qty ? "border-red-500 focus:ring-red-500" : ""}`}
 								/>
 								{errors.qty && <p className="text-red-500 text-xs mt-1">{errors.qty.message}</p>}
