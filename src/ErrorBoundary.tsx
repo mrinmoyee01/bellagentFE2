@@ -11,7 +11,7 @@ function ErrorFallback({ error }: ErrorFallbackProps) {
 }
 
 export class ErrorBoundary extends React.Component<
-	React.PropsWithChildren<{}>,
+	React.PropsWithChildren<unknown>,
 	{ hasError: boolean; error: Error | null }
 > {
 	state = { hasError: false, error: null };
