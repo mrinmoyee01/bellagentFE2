@@ -38,11 +38,11 @@ export const GlobalError: React.FC<GlobalErrorProps> = ({ error, reset, classNam
 			role="alert"
 			aria-live="assertive"
 		>
-			<div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+			<div className="max-w-md w-full bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
 				{isChunkError ? (
 					<>
-						<h2 className="text-2xl font-bold text-gray-900 mb-3">Update Available</h2>
-						<p className="text-gray-600 mb-6">
+						<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-3">Update Available</h2>
+						<p className="text-gray-600 dark:text-gray-300 mb-6">
 							We've updated the application to improve your experience. Please refresh the page to get the
 							latest version.
 						</p>
@@ -56,15 +56,17 @@ export const GlobalError: React.FC<GlobalErrorProps> = ({ error, reset, classNam
 					</>
 				) : (
 					<>
-						<h2 className="text-2xl font-bold text-gray-900 mb-3">Something went wrong</h2>
-						<p className="text-gray-600 mb-6 font-mono text-sm bg-gray-50 p-3 rounded-lg break-words text-left">
+						<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-50 mb-3">
+							Something went wrong
+						</h2>
+						<p className="text-gray-600 dark:text-gray-300 mb-6 font-mono text-sm bg-gray-50 dark:bg-gray-900 p-3 rounded-lg break-words text-left">
 							{error instanceof Error ? error.message : "An unexpected error occurred"}
 						</p>
 						<div className="grid grid-cols-2 gap-4">
 							<button
 								onClick={() => (window.location.href = window.location.origin)}
 								type="button"
-								className="px-4 py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition-all"
+								className="px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-medium rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition-all"
 							>
 								Go Home
 							</button>
