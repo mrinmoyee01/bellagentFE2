@@ -8,6 +8,7 @@ export interface iUser {
 	email: string; // Email address
 	fullName: string; // Full name of the user
 	isVerified?: boolean; // Whether the user's email is verified
+	authProviderType?: string; // "password", "google", "facebook", etc.
 	theme?: string;
 	// role: typeUserRole;
 	roleWithPermission?: {
