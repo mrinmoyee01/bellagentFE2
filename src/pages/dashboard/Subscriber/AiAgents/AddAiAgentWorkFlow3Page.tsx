@@ -1047,7 +1047,11 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
@@ -1055,7 +1059,9 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId = resp.aiResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
@@ -1202,7 +1208,11 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
@@ -1210,7 +1220,9 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId = resp.aiResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
