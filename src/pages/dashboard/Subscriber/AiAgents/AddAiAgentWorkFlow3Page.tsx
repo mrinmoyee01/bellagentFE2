@@ -379,7 +379,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				disabled: false,
 				onThreeDots: () => {
 					if (isEdit) {
-						toast.info("Editable only at creation time");
+						toast.warning("Editable only at creation time");
 						return;
 					}
 					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
@@ -397,7 +397,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				onThreeDots: () => {
 					if (isEdit) {
-						toast.info("Editable only at creation time");
+						toast.warning("Editable only at creation time");
 						return;
 					}
 					// kept original guard check but those modals were removed, so user must complete
@@ -425,7 +425,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				onThreeDots: () => {
 					if (isEdit) {
-						toast.info("Editable only at creation time");
+						toast.warning("Editable only at creation time");
 						return;
 					}
 					const nodes = allAgentNodesRef.current;
