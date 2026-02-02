@@ -1038,6 +1038,13 @@ button:disabled {
 	@apply border-0;
 }
 
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
+	@apply !px-2 !py-4.25 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-500 text-xs leading-1;
+}
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
+	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600;
+}
+
 /* MOBILE VIEW */
 .MuiTable-root.mobile-view .MuiTableHead-root {
 	@apply hidden sm:table-header-group;
@@ -1157,6 +1164,9 @@ table.sm-view {
 	.MuiChip-icon {
 		@apply dark:text-gray-200;
 	}
+}
+.MuiChip-root.status-chip {
+	@apply bg-white border border-gray-300 rounded-sm pl-0.75 min-h-5.5 shadow-xs;
 }
 
 /* WORKFLOW INFO BOX */

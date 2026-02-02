@@ -127,15 +127,15 @@ const HelpCenterPage = () => {
 		<div className="space-y-4">
 			{/* Page Header */}
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<h2 className="text-gray-900 dark:text-white text-lg font-semibold">
+				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">
 					Help Center
-					<small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
+					{/* <small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
 						{helpCenterPermissions.canManage
 							? "Submit and manage your support tickets and get help from our team."
 							: "View your support tickets and track their progress."}
-					</small>
+					</small> */}
 				</h2>
-				<div className="ml-auto">
+				{/* <div className="ml-auto">
 					{helpCenterPermissions.canManage && (
 						<button
 							type="button"
@@ -145,120 +145,87 @@ const HelpCenterPage = () => {
 							New Ticket
 						</button>
 					)}
-				</div>
+				</div> */}
 			</div>
 
-			<div className="block bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 text-gray-900 dark:text-gray-200 text-md leading-[20px]">
-				<span className="block font-semibold mb-1 text-md leading-[22px]">
+			<div className="block bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 text-gray-700 dark:text-gray-400 text-sm leading-[18px] font-normal">
+				<span className="block font-medium mb-1.5 last:mb-0 text-lg leading-[24px]">
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a
-					href="mailto:support@bellagent.com"
-					className="text-[var(--brand-600)] dark:text-[var(--brand-500)] font-semibold"
-				>
+				<a href="mailto:support@bellagent.com" className="text-[var(--brand-600)] dark:text-[var(--brand-500)]">
 					support@bellagent.com
 				</a>
 			</div>
 
 			{/* Help Center Statistics */}
 			<div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-4">
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 p-2 sm:p-4.5 sm:min-h-24">
 					<div className="flex items-center">
-						<div className="p-1.5 sm:p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-							<svg
-								className="w-5 h-5 text-blue-600 dark:text-blue-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-								/>
-							</svg>
+						<div className="inline-flex justify-center items-center bg-[var(--brand-50)] dark:bg-blue-900/30 rounded-full w-14 h-14">
+							<img
+								src="/images/icons/ticket-02.svg"
+								alt="ticket-02"
+								className="w-7 h-auto dark:filter dark:brightness-0 dark:invert"
+							/>
 						</div>
 						<div className="ml-2 sm:ml-4">
-							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Tickets</p>
-							<p className="text-2xl font-semibold text-gray-900 dark:text-white">{pagination?.total}</p>
+							<p className="text-sm font-medium text-gray-700 dark:text-gray-200">Total Tickets</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white mt-1">
+								{pagination?.total}
+							</p>
 						</div>
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 p-2 sm:p-4.5 sm:min-h-24">
 					<div className="flex items-center">
-						<div className="p-1.5 sm:p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-							<svg
-								className="w-5 h-5 text-green-600 dark:text-green-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-								/>
-							</svg>
+						<div className="inline-flex justify-center items-center bg-[var(--brand-50)] dark:bg-blue-900/30 rounded-full w-14 h-14">
+							<img
+								src="/images/icons/check-circle-dark.svg"
+								alt="check-circle"
+								className="w-7 h-auto dark:filter dark:brightness-0 dark:invert"
+							/>
 						</div>
 						<div className="ml-2 sm:ml-4">
-							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Resolved</p>
-							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+							<p className="text-sm font-medium text-gray-700 dark:text-gray-200">Resolved</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white mt-1">
 								{helps.filter((h) => h.status === "resolved").length}
 							</p>
 						</div>
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 p-2 sm:p-4.5 sm:min-h-24">
 					<div className="flex items-center">
-						<div className="p-1.5 sm:p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg">
-							<svg
-								className="w-5 h-5 text-yellow-600 dark:text-yellow-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-								/>
-							</svg>
+						<div className="inline-flex justify-center items-center bg-[var(--brand-50)] dark:bg-blue-900/30 rounded-full w-14 h-14">
+							<img
+								src="/images/icons/trend-up-01.svg"
+								alt="check-circle"
+								className="w-7 h-auto dark:filter dark:brightness-0 dark:invert"
+							/>
 						</div>
 						<div className="ml-2 sm:ml-4">
-							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">In Progress</p>
-							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+							<p className="text-sm font-medium text-gray-700 dark:text-gray-200">In Progress</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white mt-1">
 								{helps.filter((h) => h.status === "inprogress").length}
 							</p>
 						</div>
 					</div>
 				</div>
 
-				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-2 sm:p-4">
+				<div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-600 p-2 sm:p-4.5 sm:min-h-24">
 					<div className="flex items-center">
-						<div className="p-1.5 sm:p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
-							<svg
-								className="w-5 h-5 text-purple-600 dark:text-purple-400"
-								fill="none"
-								stroke="currentColor"
-								viewBox="0 0 24 24"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth={2}
-									d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
-								/>
-							</svg>
+						<div className="inline-flex justify-center items-center bg-[var(--brand-50)] dark:bg-blue-900/30 rounded-full w-14 h-14">
+							<img
+								src="/images/icons/message-text-square-02.svg"
+								alt="check-circle"
+								className="w-7 h-auto dark:filter dark:brightness-0 dark:invert"
+							/>
 						</div>
 						<div className="ml-2 sm:ml-4">
-							<p className="text-sm font-medium text-gray-600 dark:text-gray-400">Open</p>
-							<p className="text-2xl font-semibold text-gray-900 dark:text-white">
+							<p className="text-sm font-medium text-gray-700 dark:text-gray-200">Open</p>
+							<p className="text-2xl font-semibold text-gray-900 dark:text-white mt-1">
 								{helps.filter((h) => h.status === "open").length}
 							</p>
 						</div>
@@ -266,118 +233,159 @@ const HelpCenterPage = () => {
 				</div>
 			</div>
 
-			<TableContainer>
-				<Table className="[&_.MuiTableCell-root]:!align-middle">
-					<TableHead>
-						<TableRow>
-							<TableCell className="whitespace-nowrap">Number</TableCell>
-							{/* <TableCell className="whitespace-nowrap">Ticket ID</TableCell> */}
-							<TableCell>Subject</TableCell>
-							<TableCell>Status</TableCell>
-							<TableCell className="whitespace-nowrap">Date Submitted</TableCell>
-							<TableCell className="w-36">
-								Support Flow
-								<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
-									<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
-										<img
-											src="/images/icons/help-circle.svg"
-											alt="help"
-											className="default !w-4 filter brightness-0 invert"
-										/>
-									</button>
-								</Tooltip>
-							</TableCell>
-						</TableRow>
-					</TableHead>
-					<TableBody>
-						{isLoading ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									Loading...
-								</TableCell>
-							</TableRow>
-						) : isError ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									Failed to load help data.
-								</TableCell>
-							</TableRow>
-						) : helps.length === 0 ? (
-							<TableRow>
-								<TableCell colSpan={6} align="center">
-									No help tickets found.
-								</TableCell>
-							</TableRow>
-						) : (
-							helps.map((help, index) => (
-								<TableRow
-									key={help.id}
-									className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
-								>
-									<TableCell>{index + 1}</TableCell>
-									{/* <TableCell>
-										<span className="block min-w-[160px]">{help.id}</span>
-									</TableCell> */}
+			<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+				<div className="flex flex-wrap gap-4 px-5.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
+					<div className="flex flex-col">
+						<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tickets</h3>
+						<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+							Submit and manage your support tickets and get help from our team.
+						</p>
+					</div>
+					{helpCenterPermissions.canManage && (
+						<div className="ml-auto inline-flex items-center gap-2">
+							<button type="button" onClick={() => setDialogOpen(true)} className="site-btn">
+								New Ticket
+							</button>
+						</div>
+					)}
+				</div>
+				<div className="">
+					<TableContainer>
+						<Table className="default v3">
+							<TableHead>
+								<TableRow>
+									<TableCell className="whitespace-nowrap">Reference Numbers</TableCell>
 									<TableCell>
-										<div className="flex items-center gap-2 min-w-[180px]">
-											<span
-												className={
-													help.unreadForUser > 0
-														? "font-semibold text-gray-900 dark:text-white"
-														: "text-gray-800 dark:text-gray-200"
-												}
-											>
-												{help.subject}
-											</span>
-
-											{help.unreadForUser > 0 && (
-												<Chip
-													label={`${help.unreadForUser} new`}
-													size="small"
-													color="primary"
-													sx={{
-														height: 20,
-														fontSize: "11px",
-														fontWeight: 500,
-													}}
+										Subject
+										<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
+											<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
+												<img
+													src="/images/icons/help-circle.svg"
+													alt="help"
+													className="default !w-4 dark:filter dark:brightness-0 dark:invert"
 												/>
-											)}
-										</div>
+											</button>
+										</Tooltip>
 									</TableCell>
-
-									<TableCell>
-										<Chip
-											label={
-												help.status === "inprogress"
-													? "In Progress"
-													: help.status.charAt(0).toUpperCase() + help.status.slice(1)
-											}
-											size="small"
-											color={STATUS_BADGE_STYLES[help.status]}
-										/>
-									</TableCell>
-									<TableCell className="whitespace-nowrap">{formatDate(help.createdAt)}</TableCell>
-									<TableCell align="center">
-										<button
-											className="icon-btn"
-											onClick={(e) => handleMenuClick(e, help.id)}
-											aria-controls={menuOpen ? "basic-menu" : undefined}
-											aria-haspopup="true"
-											aria-expanded={menuOpen ? "true" : undefined}
-										>
-											<img
-												src="/images/icons/edit-dots-dark-icon.svg"
-												alt=""
-												className="w-5 dark:brightness-1 dark:invert"
-											/>
-										</button>
-									</TableCell>
+									<TableCell>Created</TableCell>
+									<TableCell>Status</TableCell>
+									<TableCell>Actions</TableCell>
 								</TableRow>
-							))
-						)}
-					</TableBody>
-				</Table>
-			</TableContainer>
+							</TableHead>
+							<TableBody>
+								{isLoading ? (
+									<TableRow>
+										<TableCell colSpan={5} align="center">
+											Loading...
+										</TableCell>
+									</TableRow>
+								) : isError ? (
+									<TableRow>
+										<TableCell colSpan={5} align="center">
+											Failed to load help data.
+										</TableCell>
+									</TableRow>
+								) : helps.length === 0 ? (
+									<TableRow>
+										<TableCell colSpan={5} align="center">
+											No help tickets found.
+										</TableCell>
+									</TableRow>
+								) : (
+									helps.map((help, index) => (
+										<TableRow
+											key={help.id}
+											className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
+										>
+											<TableCell>
+												<span className="text-gray-900 font-medium">
+													TKT-2025-001{index + 1}
+												</span>
+											</TableCell>
+											{/* <TableCell>
+												<span className="block min-w-[160px]">{help.id}</span>
+											</TableCell> */}
+											<TableCell>
+												<div className="flex items-center gap-2 min-w-[180px]">
+													{/* <span
+														className={
+															help.unreadForUser > 0
+																? "font-semibold text-gray-900 dark:text-white"
+																: "text-gray-800 dark:text-gray-200"
+														}
+													>
+														{help.subject}
+													</span> */}
+													{help.subject}
+
+													{help.unreadForUser > 0 && (
+														<Chip
+															label={`${help.unreadForUser} new`}
+															size="small"
+															color="primary"
+															sx={{
+																height: 20,
+																fontSize: "11px",
+																fontWeight: 500,
+															}}
+														/>
+													)}
+												</div>
+											</TableCell>
+											<TableCell className="whitespace-nowrap">
+												{formatDate(help.createdAt)}
+											</TableCell>
+
+											<TableCell>
+												<Chip
+													label={
+														help.status === "inprogress"
+															? "In Progress"
+															: help.status.charAt(0).toUpperCase() + help.status.slice(1)
+													}
+													size="small"
+													className="status-chip"
+													icon={
+														<span
+															className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
+														></span>
+													}
+													// color={STATUS_BADGE_STYLES[help.status]}
+												/>
+											</TableCell>
+											<TableCell>
+												{/* {selectedHelpId && ( */}
+												<a
+													// component={Link}
+													href={`/dashboard/help-center/chat/${selectedHelpId}`}
+													// onClick={handleMenuClose}
+													className="site-btn sm border-btn gray v2"
+												>
+													View Ticket
+												</a>
+												{/* )} */}
+												{/* <button
+													className="icon-btn"
+													onClick={(e) => handleMenuClick(e, help.id)}
+													aria-controls={menuOpen ? "basic-menu" : undefined}
+													aria-haspopup="true"
+													aria-expanded={menuOpen ? "true" : undefined}
+												>
+													<img
+														src="/images/icons/edit-dots-dark-icon.svg"
+														alt=""
+														className="w-5 dark:brightness-1 dark:invert"
+													/>
+												</button> */}
+											</TableCell>
+										</TableRow>
+									))
+								)}
+							</TableBody>
+						</Table>
+					</TableContainer>
+				</div>
+			</div>
 
 			<Menu
 				anchorEl={anchorEl}
