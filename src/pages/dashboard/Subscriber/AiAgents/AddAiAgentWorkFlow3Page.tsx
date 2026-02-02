@@ -456,7 +456,11 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				onThreeDots: () => {
 					const { COLUMN_MAPPING, VIEW_RESULTS } = modalStatusRef.current;
-					if (COLUMN_MAPPING || VIEW_RESULTS) {
+					const nodes = allAgentNodesRef.current;
+					const isNode3Completed = nodes?.some(
+						(n) => n.nodeOrder === 3 && Number(n.config?.nodeData?.completedNodeId) === 3
+					);
+					if (COLUMN_MAPPING || VIEW_RESULTS || isNode3Completed) {
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
