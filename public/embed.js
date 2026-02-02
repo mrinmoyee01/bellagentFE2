@@ -1,5 +1,6 @@
 (() => {
 	// src/mini-apps-entry-points/dom-factory.ts
+	// for sameple test commit
 	function h(tag, props, ...children) {
 		props = props || {};
 		const childNodes = children.flat(Infinity);

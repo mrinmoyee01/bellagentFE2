@@ -317,7 +317,7 @@ export default function ProfilepilotStep1({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
-				Instruct Agent
+				Instruct your AI Agent
 				{stepLabels && stepLabels.length > 0 && (
 					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 						Step {currentStepIndex + 1}/{stepLabels.length}

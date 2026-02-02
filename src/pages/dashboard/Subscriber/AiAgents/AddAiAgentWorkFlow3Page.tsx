@@ -241,6 +241,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");
+	const isEdit = location.pathname.includes("/edit");
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
 	const [checkScoreStatus] = useCheckScoreStatusMutation();
 
@@ -377,6 +378,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				disabled: false,
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
 				},
 				status: NODE_STATUS.PENDING,
@@ -391,6 +396,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					// kept original guard check but those modals were removed, so user must complete
 					// column mapping or upload step manually via UI to proceed
 					// const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
@@ -415,6 +424,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					const nodes = allAgentNodesRef.current;
 					if (!nodes || nodes.length === 0) {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -454,7 +467,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		},
 	]);
 
-	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
+	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), [isEdit]);
 
 	const getInitials = (name?: string): string => {
 		if (!name || typeof name !== "string") return "M";
@@ -998,8 +1011,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												// disabled: true, // ⭐ disable the node
+												// onThreeDots: () => {}, // ⭐ clicking does nothing
 											},
 										}
 									: n
@@ -1047,7 +1060,11 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
@@ -1055,7 +1072,9 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId = resp.aiResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
@@ -1155,8 +1174,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true, // ⭐ disable the node
-												onThreeDots: () => {}, // ⭐ clicking does nothing
+												// disabled: true, // ⭐ disable the node
+												// onThreeDots: () => {}, // ⭐ clicking does nothing
 											},
 										}
 									: n
@@ -1202,7 +1221,11 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId =
+								resp.aiResponse?.task_id ||
+								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						} else {
@@ -1210,7 +1233,9 @@ const AddAiAgentWorkFlow3Page = () => {
 							setFlowRunId(resp.flowRunId);
 							localStorage.setItem("template3:flowRunId", resp.flowRunId);
 							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse.task_id;
+
+							finalTaskId = resp.aiResponse?.task_id;
+
 							finalNodeRunId = resp.nodeRunId;
 							setTaskId(finalTaskId);
 						}
@@ -1303,8 +1328,8 @@ const AddAiAgentWorkFlow3Page = () => {
 											data: {
 												...n.data,
 												status: NODE_STATUS.COMPLETED,
-												disabled: true,
-												onThreeDots: () => {},
+												// disabled: true,
+												// onThreeDots: () => {},
 											},
 										}
 									: n
