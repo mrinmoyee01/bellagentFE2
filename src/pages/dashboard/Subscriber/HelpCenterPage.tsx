@@ -1,39 +1,22 @@
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-	TableContainer,
-	Table,
-	TableHead,
-	TableRow,
-	TableCell,
-	TableBody,
-	Menu,
-	MenuItem,
-	Chip,
-	type ChipProps,
-	Tooltip,
-	TablePagination,
-} from "@mui/material";
-
-import AddHelpDialog from "@/components/ui/AddHelpDialog";
-import { useCreateHelpMutation, useGetHelpsQuery } from "@/store/api/helpCenterApi";
-import type { iHelp } from "@/types/helpCenterTypes";
-import { usePermissions } from "@/hooks/usePermissions";
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Tooltip, Chip } from "@mui/material";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-const STATUS_BADGE_STYLES: Record<iHelp["status"], ChipProps["color"]> = {
-	resolved: "success",
-	open: "primary",
-	inprogress: "warning",
-};
+import AddHelpDialog from "@/components/ui/AddHelpDialog";
+// eslint-disable-next-line import/order
+import { useCreateHelpMutation, useGetHelpsQuery } from "@/store/api/helpCenterApi";
+// import type { iHelp } from "@/types/helpCenterTypes";
+
+import { usePermissions } from "@/hooks/usePermissions";
 
 const HelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const [page, setPage] = useState(1);
-	const [rowsPerPage, setRowsPerPage] = useState(10);
+	const limit = 10;
 	const { data, isLoading, isError } = useGetHelpsQuery({
 		page,
-		limit: rowsPerPage,
+		limit: limit,
 	});
 	const [createHelpTicket] = useCreateHelpMutation();
 
@@ -42,11 +25,12 @@ const HelpCenterPage = () => {
 
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
-	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-	const [selectedHelpId, setSelectedHelpId] = useState<string | null>(null);
 
 	const helps = data?.data ?? [];
 	const pagination = data?.pagination;
+
+	const totalPages = pagination?.totalPages ?? 1;
+	const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
 	// Check if user has view permissions
 	if (!helpCenterPermissions.canView) {
@@ -76,18 +60,6 @@ const HelpCenterPage = () => {
 			</div>
 		);
 	}
-
-	const menuOpen = Boolean(anchorEl);
-
-	const handleMenuClick = (event: MouseEvent<HTMLButtonElement>, helpId: string) => {
-		setAnchorEl(event.currentTarget);
-		setSelectedHelpId(helpId);
-	};
-
-	const handleMenuClose = () => {
-		setAnchorEl(null);
-		setSelectedHelpId(null);
-	};
 
 	const formatDate = (input: string | Date) => {
 		const date = typeof input === "string" ? new Date(input) : input;
@@ -274,14 +246,15 @@ const HelpCenterPage = () => {
 									</TableCell>
 								</TableRow>
 							) : (
-								helps.map((help, index) => (
+								helps.map((help) => (
 									<TableRow
 										key={help.id}
 										className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
 									>
 										<TableCell>
 											<span className="text-gray-900 dark:text-white font-medium">
-												TKT-2025-001{index + 1}
+												{/* TKT-2026-001{index + 1} */}
+												{help.id}
 											</span>
 										</TableCell>
 										{/* <TableCell>
@@ -332,7 +305,6 @@ const HelpCenterPage = () => {
 														className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
 													></span>
 												}
-												// color={STATUS_BADGE_STYLES[help.status]}
 											/>
 										</TableCell>
 										<TableCell>
@@ -408,38 +380,26 @@ const HelpCenterPage = () => {
 			<div className="flex items-center justify-between gap-3 mt-4">
 				<button
 					className="site-btn border-btn gray"
-					// disabled={currentPage === 1}
-					// onClick={() => setPage((p) => Math.max(p - 1, 1))}
-					disabled
+					disabled={page === 1}
+					onClick={() => setPage((p) => p - 1)}
 				>
 					<ArrowLeft size={20} />
 					Previous
 				</button>
+				{/* Page Numbers */}
 				<ul className="c-pagination">
-					<li>
-						<button className="number active">1</button>
-					</li>
-					<li>
-						<button className="number">2</button>
-					</li>
-					<li>
-						<button className="number">3</button>
-					</li>
-					<li>
-						<button className="number">4</button>
-					</li>
-					<li>
-						<button className="number">5</button>
-					</li>
-					<li>
-						<button className="number">6</button>
-					</li>
+					{pages.map((p) => (
+						<li key={p}>
+							<button className={`number ${p === page ? "active" : ""}`} onClick={() => setPage(p)}>
+								{p}
+							</button>
+						</li>
+					))}
 				</ul>
 				<button
 					className="site-btn border-btn gray"
-					// disabled={currentPage === totalPages}
-					// onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-					disabled
+					disabled={page === totalPages}
+					onClick={() => setPage((p) => p + 1)}
 				>
 					Next
 					<ArrowRight size={20} />
