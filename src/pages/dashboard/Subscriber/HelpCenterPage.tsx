@@ -19,6 +19,7 @@ import AddHelpDialog from "@/components/ui/AddHelpDialog";
 import { useCreateHelpMutation, useGetHelpsQuery } from "@/store/api/helpCenterApi";
 import type { iHelp } from "@/types/helpCenterTypes";
 import { usePermissions } from "@/hooks/usePermissions";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const STATUS_BADGE_STYLES: Record<iHelp["status"], ChipProps["color"]> = {
 	resolved: "success",
@@ -127,33 +128,15 @@ const HelpCenterPage = () => {
 		<div className="space-y-4">
 			{/* Page Header */}
 			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">
-					Help Center
-					{/* <small className="block w-full font-normal text-[13px] leading-[17px] mt-1">
-						{helpCenterPermissions.canManage
-							? "Submit and manage your support tickets and get help from our team."
-							: "View your support tickets and track their progress."}
-					</small> */}
-				</h2>
-				{/* <div className="ml-auto">
-					{helpCenterPermissions.canManage && (
-						<button
-							type="button"
-							onClick={() => setDialogOpen(true)}
-							className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none whitespace-nowrap"
-						>
-							New Ticket
-						</button>
-					)}
-				</div> */}
+				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">Help Center</h2>
 			</div>
 
-			<div className="block bg-brand-100 dark:bg-[#2c2544] rounded-xl p-5 text-gray-700 dark:text-gray-400 text-sm leading-[18px] font-normal">
+			<div className="block bg-brand-100 dark:bg-[var(--brand-900)]/30 rounded-xl p-5 text-gray-700 dark:text-gray-200 text-sm leading-[18px] font-normal">
 				<span className="block font-medium mb-1.5 last:mb-0 text-lg leading-[24px]">
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a href="mailto:support@bellagent.com" className="text-[var(--brand-600)] dark:text-[var(--brand-500)]">
+				<a href="mailto:support@bellagent.com" className="text-[var(--brand-600)] dark:text-[var(--brand-400)]">
 					support@bellagent.com
 				</a>
 			</div>
@@ -237,7 +220,7 @@ const HelpCenterPage = () => {
 				<div className="flex flex-wrap gap-4 px-5.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 					<div className="flex flex-col">
 						<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tickets</h3>
-						<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+						<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.75">
 							Submit and manage your support tickets and get help from our team.
 						</p>
 					</div>
@@ -249,161 +232,127 @@ const HelpCenterPage = () => {
 						</div>
 					)}
 				</div>
-				<div className="">
-					<TableContainer>
-						<Table className="default v3">
-							<TableHead>
+				<TableContainer>
+					<Table className="default v3">
+						<TableHead>
+							<TableRow>
+								<TableCell className="whitespace-nowrap">Reference Numbers</TableCell>
+								<TableCell>
+									Subject
+									<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
+										<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
+											<img
+												src="/images/icons/help-circle.svg"
+												alt="help"
+												className="default !w-4 dark:filter dark:brightness-0 dark:invert"
+											/>
+										</button>
+									</Tooltip>
+								</TableCell>
+								<TableCell>Created</TableCell>
+								<TableCell>Status</TableCell>
+								<TableCell>Actions</TableCell>
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{isLoading ? (
 								<TableRow>
-									<TableCell className="whitespace-nowrap">Reference Numbers</TableCell>
-									<TableCell>
-										Subject
-										<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
-											<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
-												<img
-													src="/images/icons/help-circle.svg"
-													alt="help"
-													className="default !w-4 dark:filter dark:brightness-0 dark:invert"
-												/>
-											</button>
-										</Tooltip>
+									<TableCell colSpan={5} align="center">
+										Loading...
 									</TableCell>
-									<TableCell>Created</TableCell>
-									<TableCell>Status</TableCell>
-									<TableCell>Actions</TableCell>
 								</TableRow>
-							</TableHead>
-							<TableBody>
-								{isLoading ? (
-									<TableRow>
-										<TableCell colSpan={5} align="center">
-											Loading...
+							) : isError ? (
+								<TableRow>
+									<TableCell colSpan={5} align="center">
+										Failed to load help data.
+									</TableCell>
+								</TableRow>
+							) : helps.length === 0 ? (
+								<TableRow>
+									<TableCell colSpan={5} align="center">
+										No help tickets found.
+									</TableCell>
+								</TableRow>
+							) : (
+								helps.map((help, index) => (
+									<TableRow
+										key={help.id}
+										className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
+									>
+										<TableCell>
+											<span className="text-gray-900 dark:text-white font-medium">
+												TKT-2025-001{index + 1}
+											</span>
 										</TableCell>
-									</TableRow>
-								) : isError ? (
-									<TableRow>
-										<TableCell colSpan={5} align="center">
-											Failed to load help data.
-										</TableCell>
-									</TableRow>
-								) : helps.length === 0 ? (
-									<TableRow>
-										<TableCell colSpan={5} align="center">
-											No help tickets found.
-										</TableCell>
-									</TableRow>
-								) : (
-									helps.map((help, index) => (
-										<TableRow
-											key={help.id}
-											className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
-										>
-											<TableCell>
-												<span className="text-gray-900 font-medium">
-													TKT-2025-001{index + 1}
-												</span>
-											</TableCell>
-											{/* <TableCell>
-												<span className="block min-w-[160px]">{help.id}</span>
-											</TableCell> */}
-											<TableCell>
-												<div className="flex items-center gap-2 min-w-[180px]">
-													{/* <span
-														className={
-															help.unreadForUser > 0
-																? "font-semibold text-gray-900 dark:text-white"
-																: "text-gray-800 dark:text-gray-200"
-														}
-													>
-														{help.subject}
-													</span> */}
+										{/* <TableCell>
+											<span className="block min-w-[160px]">{help.id}</span>
+										</TableCell> */}
+										<TableCell>
+											<div className="flex items-center gap-2 min-w-[180px]">
+												{/* <span
+													className={
+														help.unreadForUser > 0
+															? "font-semibold text-gray-900 dark:text-white"
+															: "text-gray-800 dark:text-gray-200"
+													}
+												>
 													{help.subject}
+												</span> */}
+												{help.subject}
 
-													{help.unreadForUser > 0 && (
-														<Chip
-															label={`${help.unreadForUser} new`}
-															size="small"
-															color="primary"
-															sx={{
-																height: 20,
-																fontSize: "11px",
-																fontWeight: 500,
-															}}
-														/>
-													)}
-												</div>
-											</TableCell>
-											<TableCell className="whitespace-nowrap">
-												{formatDate(help.createdAt)}
-											</TableCell>
-
-											<TableCell>
-												<Chip
-													label={
-														help.status === "inprogress"
-															? "In Progress"
-															: help.status.charAt(0).toUpperCase() + help.status.slice(1)
-													}
-													size="small"
-													className="status-chip"
-													icon={
-														<span
-															className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
-														></span>
-													}
-													// color={STATUS_BADGE_STYLES[help.status]}
-												/>
-											</TableCell>
-											<TableCell>
-												{/* {selectedHelpId && ( */}
-												<a
-													// component={Link}
-													href={`/dashboard/help-center/chat/${selectedHelpId}`}
-													// onClick={handleMenuClose}
-													className="site-btn sm border-btn gray v2"
-												>
-													View Ticket
-												</a>
-												{/* )} */}
-												{/* <button
-													className="icon-btn"
-													onClick={(e) => handleMenuClick(e, help.id)}
-													aria-controls={menuOpen ? "basic-menu" : undefined}
-													aria-haspopup="true"
-													aria-expanded={menuOpen ? "true" : undefined}
-												>
-													<img
-														src="/images/icons/edit-dots-dark-icon.svg"
-														alt=""
-														className="w-5 dark:brightness-1 dark:invert"
+												{help.unreadForUser > 0 && (
+													<Chip
+														label={`${help.unreadForUser} new`}
+														size="small"
+														color="primary"
+														sx={{
+															height: 20,
+															fontSize: "11px",
+															fontWeight: 500,
+														}}
 													/>
-												</button> */}
-											</TableCell>
-										</TableRow>
-									))
-								)}
-							</TableBody>
-						</Table>
-					</TableContainer>
-				</div>
-			</div>
+												)}
+											</div>
+										</TableCell>
+										<TableCell className="whitespace-nowrap">
+											{formatDate(help.createdAt)}
+										</TableCell>
 
-			<Menu
-				anchorEl={anchorEl}
-				open={menuOpen}
-				onClose={handleMenuClose}
-				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-				transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-			>
-				{selectedHelpId && (
-					<MenuItem
-						component={Link}
-						to={`/dashboard/help-center/chat/${selectedHelpId}`}
-						onClick={handleMenuClose}
-					>
-						View Ticket
-					</MenuItem>
-				)}
-			</Menu>
+										<TableCell>
+											<Chip
+												label={
+													help.status === "inprogress"
+														? "In Progress"
+														: help.status.charAt(0).toUpperCase() + help.status.slice(1)
+												}
+												size="small"
+												className="status-chip"
+												icon={
+													<span
+														className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
+													></span>
+												}
+												// color={STATUS_BADGE_STYLES[help.status]}
+											/>
+										</TableCell>
+										<TableCell>
+											{/* {selectedHelpId && ( */}
+											<Link
+												// component={Link}
+												to={`/dashboard/help-center/chat/${help.id}`}
+												// onClick={handleMenuClose}
+												className="site-btn sm border-btn gray v2"
+											>
+												View Ticket
+											</Link>
+										</TableCell>
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
+				</TableContainer>
+			</div>
 
 			{/* View-only message */}
 			{!helpCenterPermissions.canManage && (
@@ -440,7 +389,7 @@ const HelpCenterPage = () => {
 			)}
 
 			{/* For pagination */}
-			{pagination && (
+			{/* {pagination && (
 				<TablePagination
 					component="div"
 					count={pagination.total}
@@ -455,7 +404,47 @@ const HelpCenterPage = () => {
 					}}
 					rowsPerPageOptions={[10, 20, 50]}
 				/>
-			)}
+			)} */}
+			<div className="flex items-center justify-between gap-3 mt-4">
+				<button
+					className="site-btn border-btn gray"
+					// disabled={currentPage === 1}
+					// onClick={() => setPage((p) => Math.max(p - 1, 1))}
+					disabled
+				>
+					<ArrowLeft size={20} />
+					Previous
+				</button>
+				<ul className="c-pagination">
+					<li>
+						<button className="number active">1</button>
+					</li>
+					<li>
+						<button className="number">2</button>
+					</li>
+					<li>
+						<button className="number">3</button>
+					</li>
+					<li>
+						<button className="number">4</button>
+					</li>
+					<li>
+						<button className="number">5</button>
+					</li>
+					<li>
+						<button className="number">6</button>
+					</li>
+				</ul>
+				<button
+					className="site-btn border-btn gray"
+					// disabled={currentPage === totalPages}
+					// onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+					disabled
+				>
+					Next
+					<ArrowRight size={20} />
+				</button>
+			</div>
 		</div>
 	);
 };
