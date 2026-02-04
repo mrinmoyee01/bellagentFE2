@@ -120,7 +120,8 @@ const HelpCenterChatPage = () => {
 					{(helpData.messages || []).map((msg: any) => {
 						const isMe = msg.userId === loggedInUserId;
 						const user = msg.user;
-						const avatarSrc = user?.avatarUrl || "/images/bellagent-logo-icon2.svg";
+						// const avatarSrc = user?.avatarUrl || "/images/bellagent-logo-icon2.svg";
+						const avatarSrc = "/images/bellagent-logo-icon2.svg";
 						const altText = user?.fullName || "Admin";
 						return (
 							<div key={msg.id} className={`chat-list ${isMe ? "justify-end" : "pl-14"}`}>
@@ -130,12 +131,15 @@ const HelpCenterChatPage = () => {
 									sx={{ width: 40, height: 40 }}
 									className={`chat-avatar ${isMe ? "!hidden" : "left-0"}`}
 								/>
-								{/* <span className="nm sm-view">You</span> */}
+								<span className="nm sm-view">{isMe ? "You" : "Support: Kiel M."}</span>
+								<span className={`time ml-auto sm:!hidden self-center mb-2`}>
+									{dayjs(msg.createdAt).format("dddd h:mm A")}
+								</span>
 								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">You</span>
+									<div className={`message-top !hidden sm:!flex`}>
+										<span className="nm">{isMe ? "You" : "Support: Kiel M."}</span>
 										{/* ai-nm */}
-										<span className="time">{dayjs(msg.createdAt).format("h:mm A")}</span>
+										<span className="time">{dayjs(msg.createdAt).format("dddd h:mm A")}</span>
 									</div>
 									<div className={`message-box !px-3 !py-2 ${isMe ? "" : "ai"}`}>{msg.message}</div>
 								</div>
