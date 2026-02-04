@@ -107,11 +107,11 @@ const HelpCenterChatPage = () => {
 				</h2>
 			</div>
 			<div className="flex flex-wrap gap-4 items-center text-[16px] leading-[20px] text-gray-900 dark:text-white font-normal py-4">
-				<span className="inline-flex gap-0.25">
-					<span className="font-semibold">Subject:</span> {helpData.subject}
+				<span className="inline-flex gap-1">
+					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
-				<span className="inline-flex gap-0.25 ml-auto">
-					<span className="font-semibold">Reference:</span> TKT-2025-0012
+				<span className="inline-flex gap-1 ml-auto">
+					<span className="font-semibold">Reference: </span> TKT-2025-0012
 				</span>
 			</div>
 

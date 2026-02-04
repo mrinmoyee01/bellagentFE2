@@ -304,6 +304,9 @@ const HelpCenterPage = () => {
 													<span
 														className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
 													></span>
+													// resolved = bg-[var(--brand-600)]
+													// open = bg-[var(--success-500)]
+													// inprogress = bg-[var(--warning-500)]
 												}
 											/>
 										</TableCell>
