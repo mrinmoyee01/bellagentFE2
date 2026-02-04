@@ -189,7 +189,7 @@ const HelpCenterPage = () => {
 			</div>
 
 			<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
-				<div className="flex flex-wrap gap-4 px-5.5 py-4.5 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
+				<div className="flex flex-wrap gap-4 p-4 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
 					<div className="flex flex-col">
 						<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tickets</h3>
 						<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.75">
@@ -327,6 +327,35 @@ const HelpCenterPage = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
+
+				<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+					<button
+						className="site-btn border-btn gray"
+						disabled={page === 1}
+						onClick={() => setPage((p) => p - 1)}
+					>
+						<ArrowLeft size={20} />
+						Previous
+					</button>
+					{/* Page Numbers */}
+					<ul className="c-pagination">
+						{pages.map((p) => (
+							<li key={p}>
+								<button className={`number ${p === page ? "active" : ""}`} onClick={() => setPage(p)}>
+									{p}
+								</button>
+							</li>
+						))}
+					</ul>
+					<button
+						className="site-btn border-btn gray"
+						disabled={page === totalPages}
+						onClick={() => setPage((p) => p + 1)}
+					>
+						Next
+						<ArrowRight size={20} />
+					</button>
+				</div>
 			</div>
 
 			{/* View-only message */}
@@ -380,34 +409,6 @@ const HelpCenterPage = () => {
 					rowsPerPageOptions={[10, 20, 50]}
 				/>
 			)} */}
-			<div className="flex items-center justify-between gap-3 mt-4">
-				<button
-					className="site-btn border-btn gray"
-					disabled={page === 1}
-					onClick={() => setPage((p) => p - 1)}
-				>
-					<ArrowLeft size={20} />
-					Previous
-				</button>
-				{/* Page Numbers */}
-				<ul className="c-pagination">
-					{pages.map((p) => (
-						<li key={p}>
-							<button className={`number ${p === page ? "active" : ""}`} onClick={() => setPage(p)}>
-								{p}
-							</button>
-						</li>
-					))}
-				</ul>
-				<button
-					className="site-btn border-btn gray"
-					disabled={page === totalPages}
-					onClick={() => setPage((p) => p + 1)}
-				>
-					Next
-					<ArrowRight size={20} />
-				</button>
-			</div>
 		</div>
 	);
 };
