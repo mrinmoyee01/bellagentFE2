@@ -54,9 +54,12 @@ const BlogCreatePage = () => {
 
 	const [formData, setFormData] = useState<BlogFormData>({
 		title: "",
+		subTitle: "",
 		description: "",
 		images: ["", ""],
 		authorName: "",
+		authorDesignation: "",
+		authorImage: "",
 		category: "",
 		isActive: true,
 		createdAt: "",
@@ -68,30 +71,17 @@ const BlogCreatePage = () => {
 	const [isUploadingImage, setIsUploadingImage] = useState(false);
 	const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
-	// Load blog data for editing
-	// useEffect(() => {
-	// 	if (isEditMode && blogData?.data) {
-	// 		const blog = blogData.data;
-	// 		setFormData({
-	// 			title: blog.title,
-	// 			description: blog.description,
-	// 			images: ["", blog.images?.[0] || ""],
-	// 			authorName: blog.authorName,
-	// 			category: blog.category,
-	// 			isActive: blog.isActive ?? true,
-	// 			createdAt: blog.createdAt ?? "",
-	// 		});
-	// 	}
-	// }, [blogData, isEditMode]);
-
 	useEffect(() => {
 		if (isEditMode && blogData?.data) {
 			const blog = blogData.data;
 			const loadedData: BlogFormData = {
 				title: blog.title,
+				subTitle: blog.subTitle,
 				description: blog.description,
 				images: ["", blog.images?.[0] || ""],
 				authorName: blog.authorName,
+				authorDesignation: blog.authorDesignation,
+				authorImage: blog.authorImage || "",
 				category: blog.category,
 				isActive: blog.isActive ?? true,
 				createdAt: blog.createdAt ?? "",
@@ -117,14 +107,37 @@ const BlogCreatePage = () => {
 		if (field === "title" && !String(value).trim()) {
 			errorMsg = "Title is required";
 		}
+		if (field === "subTitle" && !String(value).trim()) {
+			errorMsg = "Sub Title is required";
+		}
 		if (field === "description" && (!String(value).trim() || value === "<br>" || value === "<p><br></p>")) {
 			errorMsg = "Blog Content is required";
 		}
 		if (field === "authorName" && !String(value).trim()) {
 			errorMsg = "Author name is required";
 		}
+		if (field === "authorDesignation" && !String(value).trim()) {
+			errorMsg = "Author designation is required";
+		}
 		if (field === "category" && !String(value).trim()) {
 			errorMsg = "Category is required";
+		}
+
+		if (field === "authorImage") {
+			if (!value || !String(value).trim()) {
+				setValidationErrors((prev) => ({
+					...prev,
+					authorImage: "Author image is required",
+				}));
+				return false;
+			} else {
+				setValidationErrors((prev) => {
+					const rest = { ...prev };
+					delete rest.authorImage;
+					return rest;
+				});
+				return true;
+			}
 		}
 
 		if (field === "images") {
@@ -259,7 +272,37 @@ const BlogCreatePage = () => {
 			return;
 		}
 
+		if (!formData.authorImage || !String(formData.authorImage).trim()) {
+			setValidationErrors((prev) => ({
+				...prev,
+				authorImage: "Author image is required",
+			}));
+			return;
+		} else {
+			// clear authorImage error if exists
+			setValidationErrors((prev) => {
+				const rest = { ...prev };
+				delete rest.authorImage;
+				return rest;
+			});
+		}
+
 		try {
+			let authorAvatar = formData.authorImage;
+
+			if (authorAvatar && !(typeof authorAvatar === "string" && /^https?:\/\//i.test(authorAvatar))) {
+				try {
+					const publicUrl = await uploadFileIfNeeded(authorAvatar);
+					authorAvatar = publicUrl;
+					setFormData((prev) => ({ ...prev, authorImage: publicUrl }));
+				} catch (err: any) {
+					setValidationErrors((prev) => ({
+						...prev,
+						authorImage: err?.message || "Author image upload failed",
+					}));
+					return;
+				}
+			}
 			let thumbnail: any = formData.images[1];
 
 			if (!thumbnail || !String(thumbnail).trim()) {
@@ -292,23 +335,6 @@ const BlogCreatePage = () => {
 				}
 			}
 
-			// // Build payload and include createdAt only when editing
-			// const basePayload = {
-			// ...formData,
-			// images: [thumbnail, thumbnail],
-			// };
-
-			// let blogDataToSubmit: typeof basePayload;
-			// if (isEditMode) {
-			// // keep createdAt for edit
-			// blogDataToSubmit = basePayload;
-			// } else {
-			// // omit createdAt for create
-			// // eslint-disable-next-line @typescript-eslint/no-unused-vars
-			// const { createdAt, ...rest } = basePayload;
-			// blogDataToSubmit = rest;
-			// }
-
 			// Build payload and always exclude createdAt
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { createdAt, ...rest } = formData;
@@ -316,6 +342,7 @@ const BlogCreatePage = () => {
 			const blogDataToSubmit = {
 				...rest,
 				images: [thumbnail, thumbnail],
+				authorImage: authorAvatar,
 			};
 
 			// console.log("Submitting blog payload:", blogDataToSubmit);
@@ -518,6 +545,29 @@ const BlogCreatePage = () => {
 								</div>
 							</div>
 
+							{/* Sub Title */}
+							<div className="wh-box">
+								<div className="space-y-2">
+									<label
+										htmlFor="title"
+										className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+									>
+										Blog Sub Title
+									</label>
+									<input
+										id="subTitle"
+										type="text"
+										placeholder="Enter an engaging sub title for your blog..."
+										value={formData.subTitle}
+										onChange={(e) => handleFieldChange("subTitle", e.target.value)}
+										className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.title ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
+									/>
+									{validationErrors.subTitle && (
+										<p className="text-red-600 text-sm">{validationErrors.subTitle}</p>
+									)}
+								</div>
+							</div>
+
 							{/* Rich Text Editor */}
 							<div className="wh-box">
 								<div className="p-4 border-b border-gray-200 dark:border-gray-700">
@@ -565,6 +615,87 @@ const BlogCreatePage = () => {
 											<p className="text-red-600 text-sm mt-1">{validationErrors.authorName}</p>
 										)}
 									</div>
+
+									{/* Author Designation */}
+									<div>
+										<label
+											htmlFor="authorDesignation"
+											className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+										>
+											Author Designation
+										</label>
+										<input
+											id="authorDesignation"
+											type="text"
+											value={formData.authorDesignation}
+											onChange={(e) => handleFieldChange("authorDesignation", e.target.value)}
+											className={`w-full h-11 px-4 py-2 border rounded-md bg-[var(--background)] text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 ${validationErrors.authorDesignation ? "border-red-500" : "border-gray-300 dark:border-[#BABABA]"}`}
+										/>
+										{validationErrors.authorDesignation && (
+											<p className="text-red-600 text-sm mt-1">
+												{validationErrors.authorDesignation}
+											</p>
+										)}
+									</div>
+
+									{/* Author Avatar */}
+									<div>
+										<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+											Author Avatar
+										</label>
+
+										<div className="flex items-center gap-4">
+											{/* Preview */}
+											<div className="w-16 h-16 rounded-full overflow-hidden border border-gray-300">
+												{formData.authorImage ? (
+													<img
+														src={
+															typeof formData.authorImage === "string"
+																? formData.authorImage
+																: URL.createObjectURL(formData.authorImage)
+														}
+														alt="Author avatar"
+														className="w-full h-full object-cover"
+													/>
+												) : (
+													<div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+														No Image
+													</div>
+												)}
+											</div>
+
+											{/* Upload */}
+											<ImageUploader
+												label="Upload Avatar"
+												value={formData.authorImage}
+												onChange={(file: any, errorMsg: any) => {
+													if (errorMsg) {
+														setValidationErrors((prev) => ({
+															...prev,
+															authorImage: errorMsg,
+														}));
+													} else {
+														setFormData((prev) => ({ ...prev, authorImage: file }));
+
+														// ✅ ADD THIS — clear error immediately after upload
+														setValidationErrors((prev) => {
+															const rest = { ...prev };
+															delete rest.authorImage;
+															return rest;
+														});
+													}
+												}}
+												acceptedFormats={["image/jpeg", "image/png", "image/webp"]}
+												maxSizeMB={2}
+												autoResize
+												maxWidth={200}
+												maxHeight={200}
+												quality={0.8}
+												error={validationErrors.authorImage}
+											/>
+										</div>
+									</div>
+
 									<div>
 										<label
 											htmlFor="category"
@@ -639,7 +770,7 @@ const BlogCreatePage = () => {
 											}
 										}}
 										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
-										maxSizeMB={5}
+										maxSizeMB={20}
 										acceptedFormats={["image/jpeg", "image/jpg", "image/png", "image/webp"]}
 										autoResize={true}
 										maxWidth={400}
