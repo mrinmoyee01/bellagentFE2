@@ -34,7 +34,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 	helperText,
 	error,
 	maxSizeMB = 5,
-	acceptedFormats = ["image/jpeg", "image/jpg", "image/png", "image/webp"],
+	acceptedFormats = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/svg+xml"],
 	disabled = false,
 	autoResize = true,
 	maxWidth = 1200,
@@ -137,6 +137,14 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 		}
 	};
 
+	const formatLabelMap: Record<string, string> = {
+		"image/jpeg": "JPEG",
+		"image/jpg": "JPG",
+		"image/png": "PNG",
+		"image/webp": "WEBP",
+		"image/svg+xml": "SVG",
+	};
+
 	const displayError = error || uploadError;
 
 	return (
@@ -186,7 +194,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 								Drop an image here or click to browse
 							</Typography>
 							<Typography variant="caption" sx={{ color: "var(--gray-500)" }}>
-								{acceptedFormats.map((format) => format.split("/")[1].toUpperCase()).join(", ")} up to{" "}
+								{acceptedFormats.map((format) => formatLabelMap[format] ?? format).join(", ")} up to{" "}
 								{maxSizeMB}MB
 							</Typography>
 						</Box>
