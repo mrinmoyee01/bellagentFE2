@@ -14,8 +14,9 @@ import {
 	TableCell,
 	TableBody,
 	CircularProgress,
+	Tooltip,
 } from "@mui/material";
-
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
 	useGetRolesQuery,
@@ -164,23 +165,24 @@ const SubscriberRolesPage = () => {
 
 	return (
 		<>
-			{/* Header */}
-			<div className="flex items-center justify-between gap-x-3 gap-y-3">
-				<div>
-					<h2 className="text-2xl font-semibold text-foreground tracking-tight">Roles</h2>
-					<p className="text-sm text-muted-foreground">
-						Create and manage Bellagent Studio roles &amp; permissions.
-					</p>
+			<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+				<div className="flex flex-wrap gap-4 p-4 border-b border-b-[#E9EAEB] dark:border-b-gray-600">
+					<div className="flex flex-col">
+						<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Roles</h3>
+						<p className="text-sm text-gray-600 dark:text-gray-300 mt-0.75">
+							Create and manage Bellagent studio roles &amp; permissions.
+						</p>
+					</div>
+					{rolePermissions.canManage && (
+						<div className="ml-auto inline-flex items-center gap-2">
+							<button onClick={handleNew} className="site-btn">
+								<img src="/images/icons/plus-icon.svg" alt="" className="filter brightness-0 invert" />{" "}
+								New Role
+							</button>
+						</div>
+					)}
 				</div>
-				{rolePermissions.canManage && (
-					<button onClick={handleNew} className="site-btn sm !min-h-9.25 text-nowrap">
-						New Role
-					</button>
-				)}
-			</div>
 
-			{/* Role List */}
-			<div className="wh-box mt-4">
 				{isLoading ? (
 					<div className="py-8 flex gap-2 justify-center items-center text-brand-700 text-[18px] font-semibold">
 						<CircularProgress size="24px" color="inherit" sx={{ color: "theme(colors.brand.700)" }} />{" "}
@@ -189,37 +191,91 @@ const SubscriberRolesPage = () => {
 				) : roles.length === 0 ? (
 					<Typography className="text-gray-600 dark:text-gray-300">No roles found.</Typography>
 				) : (
-					<TableContainer>
-						<Table>
-							<TableHead>
-								<TableRow>
-									<TableCell>Role Name</TableCell>
-									<TableCell align="right">Actions</TableCell>
-								</TableRow>
-							</TableHead>
-							<TableBody>
-								{roles.map((role) => (
-									<TableRow key={role.id}>
-										<TableCell className="!align-middle">{role.name}</TableCell>
-										<TableCell className="!align-middle" align="right">
-											<PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
-												<button
-													className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-													onClick={(e) => handleMenuClick(e, role)}
-												>
-													<img
-														src="/images/icons/edit-dots-dark-icon.svg"
-														alt=""
-														className="w-5 dark:brightness-1 dark:invert"
-													/>
-												</button>
-											</PermissionGate>
+					<>
+						<TableContainer>
+							<Table className="default v3">
+								<TableHead>
+									<TableRow>
+										<TableCell>Role Name</TableCell>
+										<TableCell align="center" className="w-25">
+											Actions
 										</TableCell>
 									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</TableContainer>
+								</TableHead>
+								<TableBody>
+									{roles.map((role) => (
+										<TableRow key={role.id}>
+											<TableCell className="!align-middle">{role.name}</TableCell>
+											<TableCell className="!align-middle" align="center">
+												<div className="flex items-center justify-center gap-1">
+													<Tooltip placement="top" title="Edit">
+														<button className="icon-btn">
+															<img src="/images/icons/edit-icon-2.svg" alt="" />
+														</button>
+													</Tooltip>
+													<Tooltip placement="top" title="Delete">
+														<button className="icon-btn del">
+															<img src="/images/icons/delete-icon-3.svg" alt="" />
+														</button>
+													</Tooltip>
+												</div>
+												{/* <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
+													<button
+														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+														onClick={(e) => handleMenuClick(e, role)}
+													>
+														<img
+															src="/images/icons/edit-dots-dark-icon.svg"
+															alt=""
+															className="w-5 dark:brightness-1 dark:invert"
+														/>
+													</button>
+												</PermissionGate> */}
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+
+						<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+							<button className="site-btn border-btn gray">
+								<ArrowLeft size={20} />
+								Previous
+							</button>
+							{/* Page Numbers */}
+							<ul className="c-pagination">
+								<li>
+									<button className={`number active`}>1</button>
+								</li>
+								<li>
+									<button className={`number`}>2</button>
+								</li>
+								<li>
+									<button className={`number`}>3</button>
+								</li>
+								<li>
+									<button className={`number disabled`}>...</button>
+								</li>
+								<li>
+									<button className={`number`}>8</button>
+								</li>
+								<li>
+									<button className={`number`}>9</button>
+								</li>
+								<li>
+									<button className={`number`}>10</button>
+								</li>
+								<li>
+									<button className={`number`}>1</button>
+								</li>
+							</ul>
+							<button className="site-btn border-btn gray">
+								Next
+								<ArrowRight size={20} />
+							</button>
+						</div>
+					</>
 				)}
 			</div>
 

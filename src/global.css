@@ -961,19 +961,36 @@ button:disabled {
 
 /* TAB */
 .MuiTabs-root {
-	@apply !min-h-8 lg:!min-h-11;
-}
-.MuiTabs-root .MuiTabs-list {
-	@apply gap-3 md:gap-4;
-}
-.MuiTabs-root .MuiTabs-list .MuiButtonBase-root {
-	@apply text-[var(--brand-600)] bg-[var(--brand-200)] rounded-[8px] px-3 lg:px-4 py-2 lg:py-3 min-h-8 lg:min-h-11 capitalize;
-}
-.MuiTabs-root .MuiTabs-list .MuiButtonBase-root.Mui-selected {
-	@apply text-white bg-[var(--brand-600)];
-}
-.MuiTabs-root .MuiTabs-indicator {
-	@apply hidden;
+	&:not(.c-tab) {
+		@apply !min-h-8 lg:!min-h-11;
+		.MuiTabs-list {
+			@apply gap-3 md:gap-4;
+			.MuiButtonBase-root {
+				@apply text-[var(--brand-600)] bg-[var(--brand-200)] rounded-[8px] px-3 lg:px-4 py-2 lg:py-3 min-h-8 lg:min-h-11 capitalize;
+				&.Mui-selected {
+					@apply text-white bg-[var(--brand-600)];
+				}
+			}
+		}
+		.MuiTabs-indicator {
+			@apply hidden;
+		}
+	}
+	&.c-tab {
+		@apply border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] min-h-0;
+		.MuiButtonBase-root {
+			@apply text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 min-w-0 -my-0.25 px-3.5 py-1 transition-all duration-500 capitalize;
+			&:not(.Mui-selected) {
+				@apply text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer;
+			}
+			&.Mui-selected {
+				@apply text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default;
+			}
+		}
+		.MuiTabs-indicator {
+			@apply hidden;
+		}
+	}
 }
 
 /* TABLE */
@@ -1297,6 +1314,9 @@ body .MuiTooltip-tooltip {
 		@apply inline-flex;
 		.number {
 			@apply inline-flex justify-center items-center p-1 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 cursor-pointer [&.active]:cursor-default;
+			&.disabled {
+				@apply !bg-transparent !cursor-default;
+			}
 		}
 	}
 }
@@ -1523,6 +1543,9 @@ button {
 		img {
 			@apply h-4;
 		}
+	}
+	&.del {
+		@apply [&_img]:filter [&_img]:grayscale [&_img]:opacity-80;
 	}
 }
 /* BUTTON STYLE END */

@@ -78,27 +78,19 @@ const AdminManagementPage = () => {
 
 	return (
 		<>
-			<div className="mb-4">
-				<Tabs value={tab} onChange={(_e, v) => setTab(v)} aria-label="Admin tabs">
+			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+				<h2 className="text-gray-900 dark:text-white text-[24px] leading-[32px] font-semibold">Admin</h2>
+			</div>
+
+			<div className="my-7">
+				<Tabs value={tab} onChange={(_e, v) => setTab(v)} aria-label="Admin tabs" className="c-tab">
 					{canViewRoles && (
-						<Tab
-							value="roles"
-							label={
-								<span className="inline-flex items-center gap-2">
-									<ShieldCheck size={16} /> Roles
-								</span>
-							}
-						/>
+						<Tab value="roles" label={<span className="inline-flex items-center gap-2">Roles</span>} />
 					)}
 					{canViewUsers && (
 						<Tab
 							value="users"
-							label={
-								<span className="inline-flex items-center gap-2">
-									<UserIcon size={16} />
-									Team Members
-								</span>
-							}
+							label={<span className="inline-flex items-center gap-2">Team Members</span>}
 						/>
 					)}
 				</Tabs>
