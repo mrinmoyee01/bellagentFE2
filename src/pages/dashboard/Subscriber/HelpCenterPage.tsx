@@ -360,23 +360,6 @@ const HelpCenterPage = () => {
 				/>
 			)}
 
-			{/* For pagination */}
-			{/* {pagination && (
-				<TablePagination
-					component="div"
-					count={pagination.total}
-					page={page - 1} // MUI is 0-based
-					onPageChange={(_, newPage) => {
-						setPage(newPage + 1);
-					}}
-					rowsPerPage={rowsPerPage}
-					onRowsPerPageChange={(event) => {
-						setRowsPerPage(parseInt(event.target.value, 10));
-						setPage(1); // reset to first page
-					}}
-					rowsPerPageOptions={[10, 20, 50]}
-				/>
-			)} */}
 			<div className="flex items-center justify-between gap-3 mt-4">
 				<button
 					className="site-btn border-btn gray"

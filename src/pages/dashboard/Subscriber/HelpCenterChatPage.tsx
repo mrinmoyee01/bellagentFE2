@@ -111,7 +111,7 @@ const HelpCenterChatPage = () => {
 					<span className="font-semibold">Subject:</span> {helpData.subject}
 				</span>
 				<span className="inline-flex gap-0.25 ml-auto">
-					<span className="font-semibold">Reference:</span> TKT-2025-0012
+					<span className="font-semibold">Reference:</span> {id}
 				</span>
 			</div>
 
@@ -135,7 +135,7 @@ const HelpCenterChatPage = () => {
 									<div className="message-top">
 										<span className="nm">You</span>
 										{/* ai-nm */}
-										<span className="time">{dayjs(msg.createdAt).format("h:mm A")}</span>
+										<span className="time">{dayjs(msg.createdAt).format("dddd h:mma")}</span>
 									</div>
 									<div className={`message-box !px-3 !py-2 ${isMe ? "" : "ai"}`}>{msg.message}</div>
 								</div>
@@ -168,7 +168,7 @@ const HelpCenterChatPage = () => {
 						>
 							{isSending ? (
 								<svg
-									className="animate-spin h-5 w-5 text-brand-600"
+									className="animate-spin h-5 w-5 text-white"
 									xmlns="http://www.w3.org/2000/svg"
 									fill="none"
 									viewBox="0 0 24 24"
