@@ -250,7 +250,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							<input
 								type="file"
 								multiple
-								accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+								accept=".pdf,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" //.doc,.docx, as not supported in backend yet.
 								ref={(el) => {
 									fileInputRef.current = el;
 								}}

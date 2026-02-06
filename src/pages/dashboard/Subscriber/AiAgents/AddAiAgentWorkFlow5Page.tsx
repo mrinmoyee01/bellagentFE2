@@ -694,8 +694,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
 					onClose={() => setModal({})}
 					initialData={formDataNode1}
-					canModifyFiles={canModifyKnowledgeBaseFiles}
-					readOnly={isEditWorkflow}
+					canModifyFiles={true} //canModifyKnowledgeBaseFiles
+					readOnly={false} //isEditWorkflow
 					onSubmit={async (data) => {
 						const nodePayload = {
 							templateId,
