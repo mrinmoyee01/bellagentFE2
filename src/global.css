@@ -1038,6 +1038,16 @@ button:disabled {
 	@apply border-0;
 }
 
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
+	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 text-gray-500 dark:text-gray-400 text-xs leading-[16px];
+}
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
+	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
+}
+/* .MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
+	@apply border-b-0;
+} */
+
 /* MOBILE VIEW */
 .MuiTable-root.mobile-view .MuiTableHead-root {
 	@apply hidden sm:table-header-group;
@@ -1158,6 +1168,9 @@ table.sm-view {
 		@apply dark:text-gray-200;
 	}
 }
+.MuiChip-root.status-chip {
+	@apply !bg-white dark:!bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-sm pl-0.75 min-h-5.5 shadow-xs;
+}
 
 /* WORKFLOW INFO BOX */
 body .introjs-tooltip {
@@ -1269,6 +1282,16 @@ body .MuiTooltip-tooltip {
 }
 .MuiTablePaginationActions-root .MuiButtonBase-root svg {
 	@apply dark:fill-gray-200;
+}
+
+.c-pagination {
+	@apply flex flex-wrap justify-center items-center p-0 m-0 gap-2;
+	li {
+		@apply inline-flex;
+		.number {
+			@apply inline-flex justify-center items-center p-1 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 cursor-pointer [&.active]:cursor-default;
+		}
+	}
 }
 
 button {
