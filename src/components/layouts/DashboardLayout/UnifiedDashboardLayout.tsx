@@ -995,7 +995,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 																Agent
 															</TableSortLabel>
 														</TableCell>
-														<TableCell>
+														<TableCell className="min-w-50">
 															<span className="inline-flex gap-1 items-center">
 																Framework{" "}
 																<img
