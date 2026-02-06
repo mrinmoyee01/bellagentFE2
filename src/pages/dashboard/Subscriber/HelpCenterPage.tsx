@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Tooltip, Chip } from "@mui/material";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
 
 import AddHelpDialog from "@/components/ui/AddHelpDialog";
 // eslint-disable-next-line import/order
 import { useCreateHelpMutation, useGetHelpsQuery } from "@/store/api/helpCenterApi";
-// import type { iHelp } from "@/types/helpCenterTypes";
-
 import { usePermissions } from "@/hooks/usePermissions";
+import type { iHelp } from "@/types/helpCenterTypes";
 
 const HelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
@@ -25,6 +24,9 @@ const HelpCenterPage = () => {
 
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
+	const [statusSort, setStatusSort] = useState<"asc" | "desc">("desc");
+
+	const STATUS_ORDER: readonly iHelp["status"][] = ["open", "inprogress", "resolved"] as const;
 
 	const helps = data?.data ?? [];
 	const pagination = data?.pagination;
@@ -95,6 +97,13 @@ const HelpCenterPage = () => {
 			setSubmitting(false);
 		}
 	};
+
+	const sortedHelps = [...helps].sort((a, b) => {
+		const aIndex = STATUS_ORDER.indexOf(a.status);
+		const bIndex = STATUS_ORDER.indexOf(b.status);
+
+		return statusSort === "asc" ? aIndex - bIndex : bIndex - aIndex;
+	});
 
 	return (
 		<div className="space-y-4">
@@ -222,7 +231,20 @@ const HelpCenterPage = () => {
 									</Tooltip>
 								</TableCell>
 								<TableCell>Created</TableCell>
-								<TableCell>Status</TableCell>
+								<TableCell
+									className="cursor-pointer select-none"
+									onClick={() => setStatusSort((prev) => (prev === "asc" ? "desc" : "asc"))}
+								>
+									<span className="inline-flex items-center gap-1">
+										Status
+										<ArrowDown
+											size={14}
+											className={`transition-transform duration-150 ${
+												statusSort === "asc" ? "rotate-180" : ""
+											}`}
+										/>
+									</span>
+								</TableCell>
 								<TableCell>Actions</TableCell>
 							</TableRow>
 						</TableHead>
@@ -246,7 +268,7 @@ const HelpCenterPage = () => {
 									</TableCell>
 								</TableRow>
 							) : (
-								helps.map((help) => (
+								sortedHelps.map((help) => (
 									<TableRow
 										key={help.id}
 										className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
@@ -328,34 +350,39 @@ const HelpCenterPage = () => {
 					</Table>
 				</TableContainer>
 
-				<div className="flex items-center justify-between gap-3 px-4 py-3.5">
-					<button
-						className="site-btn border-btn gray"
-						disabled={page === 1}
-						onClick={() => setPage((p) => p - 1)}
-					>
-						<ArrowLeft size={20} />
-						Previous
-					</button>
-					{/* Page Numbers */}
-					<ul className="c-pagination">
-						{pages.map((p) => (
-							<li key={p}>
-								<button className={`number ${p === page ? "active" : ""}`} onClick={() => setPage(p)}>
-									{p}
-								</button>
-							</li>
-						))}
-					</ul>
-					<button
-						className="site-btn border-btn gray"
-						disabled={page === totalPages}
-						onClick={() => setPage((p) => p + 1)}
-					>
-						Next
-						<ArrowRight size={20} />
-					</button>
-				</div>
+				{!isLoading && helps.length > 0 && (
+					<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+						<button
+							className="site-btn border-btn gray"
+							disabled={page === 1}
+							onClick={() => setPage((p) => p - 1)}
+						>
+							<ArrowLeft size={20} />
+							Previous
+						</button>
+						{/* Page Numbers */}
+						<ul className="c-pagination">
+							{pages.map((p) => (
+								<li key={p}>
+									<button
+										className={`number ${p === page ? "active" : ""}`}
+										onClick={() => setPage(p)}
+									>
+										{p}
+									</button>
+								</li>
+							))}
+						</ul>
+						<button
+							className="site-btn border-btn gray"
+							disabled={page === totalPages}
+							onClick={() => setPage((p) => p + 1)}
+						>
+							Next
+							<ArrowRight size={20} />
+						</button>
+					</div>
+				)}
 			</div>
 
 			{/* View-only message */}
