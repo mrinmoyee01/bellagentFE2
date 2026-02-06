@@ -685,7 +685,12 @@ const BlogCreatePage = () => {
 														});
 													}
 												}}
-												acceptedFormats={["image/jpeg", "image/png", "image/webp"]}
+												acceptedFormats={[
+													"image/jpeg",
+													"image/png",
+													"image/webp",
+													"image/svg+xml",
+												]}
 												maxSizeMB={2}
 												autoResize
 												maxWidth={200}
@@ -771,7 +776,13 @@ const BlogCreatePage = () => {
 										}}
 										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
 										maxSizeMB={20}
-										acceptedFormats={["image/jpeg", "image/jpg", "image/png", "image/webp"]}
+										acceptedFormats={[
+											"image/jpeg",
+											"image/jpg",
+											"image/png",
+											"image/webp",
+											"image/svg+xml",
+										]}
 										autoResize={true}
 										maxWidth={400}
 										maxHeight={300}
