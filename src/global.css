@@ -1039,14 +1039,14 @@ button:disabled {
 }
 
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
-	@apply !px-2 !py-4.25 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-500 dark:text-gray-400 text-xs leading-1;
+	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 text-gray-500 dark:text-gray-400 text-xs leading-[16px];
 }
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
 	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
 }
-.MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
+/* .MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
 	@apply border-b-0;
-}
+} */
 
 /* MOBILE VIEW */
 .MuiTable-root.mobile-view .MuiTableHead-root {

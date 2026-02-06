@@ -107,8 +107,8 @@ const HelpCenterChatPage = () => {
 				</h2>
 			</div>
 			<div className="flex flex-wrap gap-4 items-center text-[16px] leading-[20px] text-gray-900 dark:text-white font-normal py-4">
-				<span className="inline-flex gap-0.25">
-					<span className="font-semibold">Subject:</span> {helpData.subject}
+				<span className="inline-flex gap-1">
+					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
 				<span className="inline-flex gap-0.25 ml-auto">
 					<span className="font-semibold">Reference:</span> {id}
@@ -120,7 +120,8 @@ const HelpCenterChatPage = () => {
 					{(helpData.messages || []).map((msg: any) => {
 						const isMe = msg.userId === loggedInUserId;
 						const user = msg.user;
-						const avatarSrc = user?.avatarUrl || "/images/bellagent-logo-icon2.svg";
+						// const avatarSrc = user?.avatarUrl || "/images/bellagent-logo-icon2.svg";
+						const avatarSrc = "/images/bellagent-logo-icon2.svg";
 						const altText = user?.fullName || "Admin";
 						return (
 							<div key={msg.id} className={`chat-list ${isMe ? "justify-end" : "pl-14"}`}>
@@ -130,10 +131,13 @@ const HelpCenterChatPage = () => {
 									sx={{ width: 40, height: 40 }}
 									className={`chat-avatar ${isMe ? "!hidden" : "left-0"}`}
 								/>
-								{/* <span className="nm sm-view">You</span> */}
+								<span className="nm sm-view">{isMe ? "You" : "Support: Kiel M."}</span>
+								<span className={`time ml-auto sm:!hidden self-center mb-2`}>
+									{dayjs(msg.createdAt).format("dddd h:mm A")}
+								</span>
 								<div className="message-area max-w-[760px] w-full">
-									<div className="message-top">
-										<span className="nm">You</span>
+									<div className={`message-top !hidden sm:!flex`}>
+										<span className="nm">{isMe ? "You" : "Support: Kiel M."}</span>
 										{/* ai-nm */}
 										<span className="time">{dayjs(msg.createdAt).format("dddd h:mma")}</span>
 									</div>
