@@ -949,13 +949,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<table className="w-full border-collapse">
 										<thead>
 											<tr className="border-b border-gray-200 dark:border-gray-600">
-												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
+												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold min-w-46">
 													Date & Time
 												</th>
 												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
 													Reason
 												</th>
-												<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
+												<th className="text-right p-3 text-gray-900 dark:text-white font-semibold text-nowrap">
 													Credits Used
 												</th>
 											</tr>

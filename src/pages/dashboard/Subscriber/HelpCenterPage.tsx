@@ -217,8 +217,8 @@ const HelpCenterPage = () => {
 					<Table className="default v3">
 						<TableHead>
 							<TableRow>
-								<TableCell className="whitespace-nowrap">Reference Numbers</TableCell>
-								<TableCell>
+								<TableCell className="text-nowrap min-w-80">Reference Numbers</TableCell>
+								<TableCell className="min-w-100">
 									Subject
 									<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
 										<button className="icon-btn sm -my-2.5 relative top-1 ml-1">
@@ -338,7 +338,7 @@ const HelpCenterPage = () => {
 												// component={Link}
 												to={`/dashboard/help-center/chat/${help.id}`}
 												// onClick={handleMenuClose}
-												className="site-btn sm border-btn gray v2"
+												className="site-btn sm border-btn gray v2 text-nowrap"
 											>
 												View Ticket
 											</Link>

@@ -107,10 +107,10 @@ const HelpCenterChatPage = () => {
 				</h2>
 			</div>
 			<div className="flex flex-wrap gap-4 items-center text-[16px] leading-[20px] text-gray-900 dark:text-white font-normal py-4">
-				<span className="inline-flex gap-1">
+				<span className="inline-flex gap-1 mr-auto">
 					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
-				<span className="inline-flex gap-0.25 ml-auto">
+				<span className="inline-flex gap-0.25 ">
 					<span className="font-semibold">Reference:</span> {id}
 				</span>
 			</div>
@@ -153,7 +153,7 @@ const HelpCenterChatPage = () => {
 					<div className="w-full relative mt-8">
 						<textarea
 							className="block field !pb-13 sm:!pb-0 sm:!pr-30 !h-[104px] !min-h-[104px]"
-							placeholder="Type your message..."
+							placeholder="Send a message"
 							value={inputValue}
 							onChange={(e) => setInputValue(e.target.value)}
 							onKeyDown={(e) => {
