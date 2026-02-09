@@ -6,7 +6,7 @@ import "intro.js/introjs.css";
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
-import { Avatar } from "@mui/material";
+import { Avatar, Dialog } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -51,6 +51,8 @@ import DeterministicStep3, { type QualificationFactor } from "@/components/Deter
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+import { SelectChatMethodDialog } from "./components/SelectChatMethodDialog";
+import { RequestCustomApiDialog } from "./components/RequestCustomApiDialog";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
@@ -113,6 +115,9 @@ const AddAiAgentWorkFlow4Page = () => {
 		deterministicStep4: false,
 		deterministicStep5: false,
 		customizeChatModal: false,
+		selectChatMethod: false,
+		requestCustomApi: false,
+		customApiSuccess: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		// instructAgentForAgenticConversation: false,
@@ -128,6 +133,7 @@ const AddAiAgentWorkFlow4Page = () => {
 		deterministicStep4: false,
 		deterministicStep5: false,
 		customizeChatModal: false,
+		selectChatMethod: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
 	const selectedChannelRef = useRef(selectedChannel);
@@ -143,6 +149,15 @@ const AddAiAgentWorkFlow4Page = () => {
 	const [, setLoading] = useState<boolean>(true);
 
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
+		{
+			id: "0",
+			type: "text",
+			data: {
+				label: "Select Chat Method",
+				subLabel: "Choose communication channel.",
+				status: NODE_STATUS.PENDING,
+			},
+		},
 		{
 			id: "1",
 			type: "text",
@@ -188,6 +203,7 @@ const AddAiAgentWorkFlow4Page = () => {
 
 	const edges: SimpleEdge[] = useMemo(
 		() => [
+			{ id: "e0-1", source: "0", target: "1" },
 			{ id: "e1-2", source: "1", target: "2" },
 			{ id: "e2-3", source: "2", target: "3" },
 			{ id: "e3-4", source: "3", target: "4" },
@@ -250,6 +266,9 @@ const AddAiAgentWorkFlow4Page = () => {
 			if (modalType === "instructAgentForAgenticConversation") {
 				handleDialogSubmit("deterministicStep1");
 			}
+			if (modalType === "selectChatMethod") {
+				handleDialogSubmit("selectChatMethod");
+			}
 		});
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
@@ -263,7 +282,7 @@ const AddAiAgentWorkFlow4Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 5
+							: step < 5 // logic might need adjustment if step 0 is not completed
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -289,13 +308,6 @@ const AddAiAgentWorkFlow4Page = () => {
 
 				case "calendly_booking":
 					if (nd.formData) setQualifiedData(nd.formData);
-					break;
-
-				case "select_channel":
-					if (nd.selectedChannel) {
-						setSelectedChannel(nd.selectedChannel);
-					}
-
 					break;
 
 				default:
@@ -326,7 +338,15 @@ const AddAiAgentWorkFlow4Page = () => {
 		const status = nodeStatusRef.current; // latest status
 
 		switch (node.id) {
+			case "0":
+				setDialogStates((d) => ({ ...d, selectChatMethod: true }));
+				break;
+
 			case "1":
+				if (!status.selectChatMethod) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 				break;
 
@@ -798,7 +818,6 @@ const AddAiAgentWorkFlow4Page = () => {
 			<DeterministicStep1
 				customMutationFn={industryFlowV2}
 				open={dialogStates?.deterministicStep1}
-				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
 				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
@@ -809,6 +828,201 @@ const AddAiAgentWorkFlow4Page = () => {
 				stepLabels={WORKFLOW_STEPS}
 				currentStepIndex={0}
 			/>
+
+			<SelectChatMethodDialog
+				open={dialogStates.selectChatMethod}
+				onClose={() => setDialogStates((d) => ({ ...d, selectChatMethod: false }))}
+				initialValue={selectedChannel}
+				onSubmit={async (method) => {
+					if (method === "embedded_chatbot") {
+						// Logic for embedded chatbot: Just mark as complete and save
+						try {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 0,
+								isActive: true,
+								nodeCatalogKey: "select_channel",
+								config: {
+									nodeData: {
+										completedModal: ["selectChatMethod"],
+										completedNodeId: 0,
+										selectedChannel: method,
+									},
+								},
+							};
+
+							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+
+							setSelectedChannel(method);
+							handleDialogSubmit("selectChatMethod");
+							showSuccessMessage();
+							await getAllNodes().unwrap();
+						} catch (error) {
+							console.error("Failed to save channel selection:", error);
+							toast.error("Failed to save selection.");
+						}
+					} else if (method === "email_conversation") {
+						// Logic for Email/Gmail
+						try {
+							// Close the selection dialog first
+							setDialogStates((d) => ({ ...d, selectChatMethod: false }));
+
+							// Find 'gmail' integration
+							const gmailIntegration = allIntegrationChannels.find((i) => i.key === "gmail");
+							if (!gmailIntegration) {
+								toast.error("Gmail integration not found.");
+								return;
+							}
+
+							// Open integration-app modal
+							await integrationApp.integration(gmailIntegration.id).open({
+								onClose: async () => {
+									console.log("Integration UI closed");
+									try {
+										const conns = await integrationApp.connections.find({
+											integrationId: gmailIntegration.id,
+										});
+										const active = conns.items.find((c) => !c.disconnected);
+
+										if (active) {
+											// Save the node state
+											const nodePayload = {
+												templateId,
+												agentId: id!,
+												nodeOrder: 0,
+												isActive: true,
+												nodeCatalogKey: "select_channel",
+												config: {
+													active, // Store active connection details
+													nodeData: {
+														completedModal: ["selectChatMethod"],
+														completedNodeId: 0,
+														selectedChannel: method,
+														active,
+													},
+												},
+											};
+
+											const existing = allAgentNodes?.find(
+												(n) => n.nodeCatalog.key === "select_channel"
+											);
+											if (existing) {
+												await updateAgentNode({
+													id: existing.id,
+													changes: nodePayload,
+												}).unwrap();
+											} else {
+												await createAgentNode(nodePayload).unwrap();
+											}
+
+											setSelectedChannel(method);
+											// Update local state to reflect completion
+											setNodeStatus((prev) => ({ ...prev, selectChatMethod: true }));
+											showSuccessMessage();
+											await getAllNodes().unwrap();
+										}
+									} catch (err) {
+										console.error("Failed to fetch/save Gmail config:", err);
+									}
+								},
+							});
+						} catch (error) {
+							console.error("Error opening integration:", error);
+						}
+					} else if (method === "custom_api") {
+						setDialogStates((d) => ({ ...d, selectChatMethod: false, requestCustomApi: true }));
+					}
+				}}
+			/>
+
+			<RequestCustomApiDialog
+				open={dialogStates.requestCustomApi}
+				onClose={() => setDialogStates((d) => ({ ...d, requestCustomApi: false }))}
+				onBack={() => setDialogStates((d) => ({ ...d, requestCustomApi: false, selectChatMethod: true }))}
+				onSubmit={async (data) => {
+					// Save using the same nodePayload structure
+					try {
+						const nodePayload = {
+							templateId,
+							agentId: id!,
+							nodeOrder: 0,
+							isActive: true,
+							nodeCatalogKey: "select_channel",
+							config: {
+								formData: data,
+								nodeData: {
+									completedModal: ["selectChatMethod"],
+									completedNodeId: 0,
+									selectedChannel: "custom_api",
+									formData: data,
+								},
+							},
+						};
+
+						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+						} else {
+							await createAgentNode(nodePayload).unwrap();
+						}
+
+						setSelectedChannel("custom_api");
+						setNodeStatus((prev) => ({ ...prev, selectChatMethod: true }));
+						await getAllNodes().unwrap();
+
+						setDialogStates((d) => ({ ...d, requestCustomApi: false, customApiSuccess: true }));
+					} catch (error) {
+						console.error("Failed to save custom request:", error);
+						toast.error("Failed to submit request.");
+					}
+				}}
+			/>
+
+			<Dialog
+				open={dialogStates.customApiSuccess}
+				onClose={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
+				PaperProps={{
+					sx: { borderRadius: "12px", padding: "24px", maxWidth: "400px", textAlign: "center" },
+				}}
+			>
+				<div className="flex flex-col items-center">
+					<div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center mb-4 border-2 border-purple-100">
+						<img
+							src="/images/icons/check-circle.svg"
+							alt="Success"
+							className="w-8 h-8 text-purple-600"
+							style={{
+								filter: "brightness(0) saturate(100%) invert(31%) sepia(94%) saturate(1354%) hue-rotate(245deg) brightness(89%) contrast(92%)",
+							}}
+						/>
+					</div>
+					<h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Request Sent Successfully</h3>
+					<p className="text-gray-500 text-sm mb-6">
+						We’ve received your request and our team will be in touch soon. You’re welcome to create a new
+						agent and keep building while you wait.
+					</p>
+					<div className="flex gap-3 w-full">
+						<button
+							className="flex-1 py-2 px-4 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+							onClick={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
+						>
+							Cancel
+						</button>
+						<button
+							className="flex-1 py-2 px-4 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-colors"
+							onClick={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
+						>
+							Continue
+						</button>
+					</div>
+				</div>
+			</Dialog>
 
 			<DeterministicStep2
 				customMutationFn={generateCustomerIcpV2}
