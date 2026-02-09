@@ -1052,7 +1052,7 @@ button:disabled {
 	@apply pr-0;
 }
 .MuiTable-root.default.v2 .MuiTableRow-root:last-child .MuiTableCell-body {
-	@apply border-0;
+	@apply border-b-0;
 }
 
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {

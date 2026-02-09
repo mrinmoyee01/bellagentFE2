@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import {
 	Dialog,
 	DialogTitle,
@@ -9,7 +10,7 @@ import {
 	MenuItem,
 	FormHelperText,
 } from "@mui/material";
-import React, { useEffect } from "react";
+import { X } from "lucide-react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller, FormProvider } from "react-hook-form";
@@ -105,12 +106,20 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "670px",
+					maxWidth: "560px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle>{isEdit ? "Update Team Member" : "Invite Team Member"}</DialogTitle>
+			<DialogTitle className="flex items-center justify-between">
+				{isEdit ? "Update Team Member" : "Invite Team Member"}
+				<button
+					onClick={onClose}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
+			</DialogTitle>
 			<FormProvider {...methods}>
 				<form onSubmit={handleSubmit(onSubmit)}>
 					<DialogContent dividers>
@@ -190,8 +199,13 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 						</div>
 					</DialogContent>
 					<DialogActions className="!px-6 !py-3">
-						<div className="flex flex-wrap gap-3 justify-between items-center w-full">
-							<button type="button" className="cancel-btn" onClick={onClose} disabled={!!loading}>
+						<div className="flex flex-wrap gap-3 justify-end items-center w-full">
+							<button
+								type="button"
+								className="site-btn border-btn gray v2"
+								onClick={onClose}
+								disabled={!!loading}
+							>
 								Cancel
 							</button>
 							<button type="submit" className="site-btn" disabled={!isValid || !!loading}>
