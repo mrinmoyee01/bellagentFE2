@@ -109,6 +109,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 	const subIdFromQuery = searchParams.get("subId");
 	const reasonFromQuery = searchParams.get("reason");
+	console.log(sub?.id, "==>currentSubscription", subIdFromQuery);
 
 	const [showTrialCancelConfirm, setShowTrialCancelConfirm] = useState(false);
 	const [trialCancelSubId, setTrialCancelSubId] = useState<string | null>(null);
@@ -157,6 +158,7 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 	// Upgrade Instead
 	const handleUpgradeInstead = () => {
+		// close modal state
 		setShowTrialCancelConfirm(false);
 		setTrialCancelSubId(null);
 
@@ -169,17 +171,40 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 			{ replace: true }
 		);
 
-		// redirect to upgrade
-		navigate("/dashboard/subscription-plans");
+		// then redirect based on plan
+		if (currentPlanKey === "business") {
+			window.open(`${envConfig.PUBLIC_URL}/calendly`, "_blank", "noopener,noreferrer");
+		} else {
+			navigate("/dashboard/subscription-plans");
+		}
 	};
 
 	useEffect(() => {
-		if (subIdFromQuery && reasonFromQuery === "trial-ending" && !trialCancelHandledRef.current) {
+		// wait until subscription is loaded
+		if (!sub?.id) return;
+
+		const isValidTrialCancel = subIdFromQuery && reasonFromQuery === "trial-ending" && sub.id === subIdFromQuery;
+
+		// ✅ valid case → open popup ONLY ONCE
+		if (isValidTrialCancel && !trialCancelHandledRef.current) {
 			trialCancelHandledRef.current = true;
 			setTrialCancelSubId(subIdFromQuery);
 			setShowTrialCancelConfirm(true);
+			return;
 		}
-	}, [subIdFromQuery, reasonFromQuery]);
+
+		// ❌ invalid case → clean URL
+
+		if (!isValidTrialCancel && !showTrialCancelConfirm && (subIdFromQuery || reasonFromQuery)) {
+			navigate(
+				{
+					pathname: location.pathname,
+					search: "?tab=Plan",
+				},
+				{ replace: true }
+			);
+		}
+	}, [sub?.id, subIdFromQuery, reasonFromQuery, showTrialCancelConfirm, navigate, location.pathname]);
 
 	// End For Trial cancel TrialPopup
 
