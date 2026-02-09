@@ -6,12 +6,12 @@ import {
 	DialogActions,
 	Button,
 	Typography,
-	Box,
-	Paper,
+	Select,
+	MenuItem,
+	FormControl,
+	type SelectChangeEvent,
 	useTheme,
-	alpha,
 } from "@mui/material";
-import { MessageSquare, Mail, Code2 } from "lucide-react";
 
 interface SelectChatMethodDialogProps {
 	open: boolean;
@@ -36,8 +36,8 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 		}
 	}, [open, initialValue]);
 
-	const handleSelect = (method: string) => {
-		setSelectedMethod(method);
+	const handleChange = (event: SelectChangeEvent) => {
+		setSelectedMethod(event.target.value as string);
 	};
 
 	const handleSubmit = () => {
@@ -50,20 +50,14 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 		{
 			id: "embedded_chatbot",
 			title: "Embedded Website Chatbot",
-			description: "Add a chat widget to your existing website.",
-			icon: <MessageSquare size={24} />,
 		},
 		{
 			id: "email_conversation",
 			title: "Email-based conversations with Gmail",
-			description: "Connect your Gmail account to handle lead conversations via email.",
-			icon: <Mail size={24} />,
 		},
 		{
 			id: "custom_api",
 			title: "Request custom API integration",
-			description: "Need something specific? Let us know what you're building.",
-			icon: <Code2 size={24} />,
 		},
 	];
 
@@ -71,130 +65,76 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			maxWidth="sm"
+			maxWidth="md"
 			fullWidth
 			PaperProps={{
 				sx: {
-					borderRadius: "16px",
-					backgroundImage: "none",
+					borderRadius: "12px",
+					padding: "24px",
+					maxWidth: "600px",
 				},
 			}}
 		>
-			<DialogTitle sx={{ pb: 1 }}>
-				<Typography variant="h6" fontWeight={700}>
+			<DialogTitle sx={{ padding: "0 0 8px 0" }}>
+				<Typography variant="h6" fontWeight={700} sx={{ fontSize: "1.25rem" }}>
 					Select Chat Method
 				</Typography>
-				<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+				<Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontSize: "0.95rem" }}>
 					Choose how leads will communicate with your inbound qualification agent.
 				</Typography>
 			</DialogTitle>
 
-			<DialogContent>
-				<Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
-					{options.map((option) => {
-						const isSelected = selectedMethod === option.id;
-						return (
-							<Paper
-								key={option.id}
-								elevation={0}
-								onClick={() => handleSelect(option.id)}
-								sx={{
-									p: 2.5,
-									cursor: "pointer",
-									border: "2px solid",
-									borderRadius: "12px",
-									borderColor: isSelected ? "primary.main" : "divider",
-									bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.04) : "background.paper",
-									transition: "all 0.2s ease-in-out",
-									display: "flex",
-									alignItems: "flex-start",
-									gap: 2,
-									"&:hover": {
-										borderColor: isSelected ? "primary.main" : "text.secondary",
-										transform: "translateY(-1px)",
-										boxShadow: theme.shadows[2],
-									},
-								}}
-							>
-								<Box
-									sx={{
-										p: 1,
-										borderRadius: "8px",
-										bgcolor: isSelected ? alpha(theme.palette.primary.main, 0.1) : "action.hover",
-										color: isSelected ? "primary.main" : "text.secondary",
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-									}}
-								>
-									{option.icon}
-								</Box>
-
-								<Box sx={{ flex: 1 }}>
-									<Typography
-										variant="subtitle1"
-										fontWeight={600}
-										color={isSelected ? "primary.main" : "text.primary"}
-									>
-										{option.title}
-									</Typography>
-									<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-										{option.description}
-									</Typography>
-								</Box>
-
-								<Box
-									sx={{
-										width: 20,
-										height: 20,
-										borderRadius: "50%",
-										border: "2px solid",
-										borderColor: isSelected ? "primary.main" : "divider",
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-										mt: 0.5,
-									}}
-								>
-									{isSelected && (
-										<Box
-											sx={{
-												width: 10,
-												height: 10,
-												borderRadius: "50%",
-												bgcolor: "primary.main",
-											}}
-										/>
-									)}
-								</Box>
-							</Paper>
-						);
-					})}
-				</Box>
+			<DialogContent sx={{ padding: "16px 0" }}>
+				<FormControl fullWidth sx={{ mt: 1 }}>
+					<Select
+						displayEmpty
+						value={selectedMethod}
+						onChange={handleChange}
+						sx={{
+							borderRadius: "8px",
+							backgroundColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "#fff",
+							"& .MuiSelect-select": {
+								padding: "12px 14px",
+							},
+							"& fieldset": {
+								borderColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.23)" : "#e0e0e0",
+							},
+						}}
+						renderValue={(selected) => {
+							if (!selected) {
+								return <Typography color="text.secondary">Select chat method type</Typography>;
+							}
+							const option = options.find((opt) => opt.id === selected);
+							return option ? option.title : selected;
+						}}
+					>
+						{options.map((option) => (
+							<MenuItem key={option.id} value={option.id}>
+								<Typography fontWeight={500}>{option.title}</Typography>
+							</MenuItem>
+						))}
+					</Select>
+				</FormControl>
 			</DialogContent>
 
-			<DialogActions sx={{ p: 3, pt: 1 }}>
-				<Button onClick={onClose} color="inherit" sx={{ borderRadius: "8px", px: 2 }}>
-					Cancel
-				</Button>
+			<DialogActions sx={{ padding: "16px 0 0 0" }}>
 				<Button
 					onClick={handleSubmit}
 					variant="contained"
 					disabled={!selectedMethod}
 					sx={{
 						borderRadius: "8px",
-						px: 3,
-						py: 1,
+						padding: "10px 24px",
 						textTransform: "none",
 						fontWeight: 600,
-						boxShadow: "none",
+						backgroundColor: "#6d28d9", // specific purple from image/theme
 						"&:hover": {
-							boxShadow: "none",
-							bgcolor: "primary.dark",
+							backgroundColor: "#5b21b6",
 						},
+						minWidth: "120px",
 					}}
 				>
-					Save & Continue
+					Select
 				</Button>
 			</DialogActions>
 		</Dialog>
