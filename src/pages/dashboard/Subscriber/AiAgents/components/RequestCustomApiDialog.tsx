@@ -57,7 +57,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 						<div className="flex flex-col gap-4">
 							<div>
 								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									What is your use case?
+									Let us know where this experience will live.
 								</label>
 								<TextField
 									fullWidth
@@ -70,7 +70,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 							</div>
 							<div>
 								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									Expected monthly volume?
+									Describe how users should interact with the agent.
 								</label>
 								<TextField
 									fullWidth
@@ -83,7 +83,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 							</div>
 							<div>
 								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									Implementation timeline?
+									Share the platform or technology stack involved.
 								</label>
 								<TextField
 									fullWidth
