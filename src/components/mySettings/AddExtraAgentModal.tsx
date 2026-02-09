@@ -29,7 +29,7 @@ const schema = z.object({
 		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
 		.min(1, "Please select at least 1 agent")
-		.max(100, "You can only add up to 100 agents at a time"),
+		.max(150, "You can only add up to 150 agents at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -73,6 +73,8 @@ export default function AddExtraAgentModal({
 		if (!ENABLE_PURCHASE) return;
 		onCheckout(data.qty);
 	};
+
+	const isPacksValid = qty >= 1 && qty <= 150;
 
 	return (
 		<Dialog
@@ -118,6 +120,21 @@ export default function AddExtraAgentModal({
 								<label className="field-label">Quantity</label>
 								<input
 									type="number"
+									min={1}
+									max={150}
+									step={1}
+									{...register("qty", { valueAsNumber: true })}
+									onKeyDown={(e) => {
+										if (["e", "E", "+", "-", "."].includes(e.key)) {
+											e.preventDefault();
+										}
+									}}
+									onPaste={(e) => {
+										const paste = e.clipboardData.getData("text");
+										if (!/^\d+$/.test(paste)) {
+											e.preventDefault();
+										}
+									}}
 									{...register("qty", { valueAsNumber: true })}
 									onInput={(e) => {
 										if (e.currentTarget.value.length > 3) {
@@ -139,10 +156,18 @@ export default function AddExtraAgentModal({
 						{/* Total Cost */}
 						<div className="pt-3">
 							<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
-							<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
-								{qty || 0} agent{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_AGENT} each ={" "}
-								<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
-							</p>
+							{isPacksValid ? (
+								<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
+									{qty || 0} agent{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_AGENT} each ={" "}
+									<span className="font-bold text-gray-800 dark:text-white">
+										${totalCost.toLocaleString()}/month
+									</span>
+								</p>
+							) : (
+								<p className="text-sm text-gray-500 mt-1">
+									Enter a valid number of agent (1–150) to see total cost
+								</p>
+							)}
 						</div>
 
 						<div className="flex flex-wrap justify-end gap-3 mt-10">
