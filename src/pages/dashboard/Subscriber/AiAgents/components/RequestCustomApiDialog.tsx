@@ -11,9 +11,9 @@ interface RequestCustomApiDialogProps {
 
 export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ open, onClose, onSubmit, onBack }) => {
 	const [formData, setFormData] = useState({
-		useCase: "",
-		volume: "",
-		timeline: "",
+		deploymentLocation: "",
+		interactionModel: "",
+		techStack: "",
 	});
 
 	const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,9 +61,9 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 								</label>
 								<TextField
 									fullWidth
-									placeholder="e.g. Real-time voice agent for support"
-									value={formData.useCase}
-									onChange={handleChange("useCase")}
+									placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
+									value={formData.deploymentLocation}
+									onChange={handleChange("deploymentLocation")}
 									className="bg-white dark:bg-gray-800"
 									size="small"
 								/>
@@ -74,9 +74,9 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 								</label>
 								<TextField
 									fullWidth
-									placeholder="e.g. 10,000 calls/month"
-									value={formData.volume}
-									onChange={handleChange("volume")}
+									placeholder="e.g. Voice commands for searching products"
+									value={formData.interactionModel}
+									onChange={handleChange("interactionModel")}
 									className="bg-white dark:bg-gray-800"
 									size="small"
 								/>
@@ -87,9 +87,9 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 								</label>
 								<TextField
 									fullWidth
-									placeholder="e.g. Next 3 months"
-									value={formData.timeline}
-									onChange={handleChange("timeline")}
+									placeholder="e.g. Next.js, Node.js, Python"
+									value={formData.techStack}
+									onChange={handleChange("techStack")}
 									className="bg-white dark:bg-gray-800"
 									size="small"
 								/>
