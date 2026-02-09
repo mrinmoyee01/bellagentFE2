@@ -1,14 +1,14 @@
 import React, { useEffect } from "react";
-import { Dialog, DialogContent, Typography, TextField } from "@mui/material";
+import { Dialog, DialogContent, Typography, TextField, CircularProgress } from "@mui/material";
 import { PlayCircle } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 
 const formSchema = z.object({
-	deploymentLocation: z.string().min(1, "Deployment location is required"),
-	interactionModel: z.string().min(1, "Interaction model is required"),
-	techStack: z.string().min(1, "Tech stack is required"),
+	deploymentLocation: z.string().trim().min(1, "Deployment location is required"),
+	interactionModel: z.string().trim().min(1, "Interaction model is required"),
+	techStack: z.string().trim().min(1, "Tech stack is required"),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -16,7 +16,7 @@ type FormData = z.infer<typeof formSchema>;
 interface RequestCustomApiDialogProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (data: FormData) => void;
+	onSubmit: (data: FormData) => Promise<void> | void;
 	onBack: () => void;
 	initialValues?: FormData;
 }
@@ -32,7 +32,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 		control,
 		handleSubmit,
 		reset,
-		formState: { errors },
+		formState: { errors, isSubmitting },
 	} = useForm<FormData>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
@@ -54,8 +54,8 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 		}
 	}, [open, initialValues, reset]);
 
-	const onFormSubmit = (data: FormData) => {
-		onSubmit(data);
+	const onFormSubmit = async (data: FormData) => {
+		await onSubmit(data);
 	};
 
 	return (
@@ -101,6 +101,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 											<TextField
 												{...field}
 												fullWidth
+												disabled={isSubmitting}
 												placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
 												className="bg-white dark:bg-gray-800"
 												size="small"
@@ -121,6 +122,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 											<TextField
 												{...field}
 												fullWidth
+												disabled={isSubmitting}
 												placeholder="e.g. Voice commands for searching products"
 												className="bg-white dark:bg-gray-800"
 												size="small"
@@ -141,6 +143,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 											<TextField
 												{...field}
 												fullWidth
+												disabled={isSubmitting}
 												placeholder="e.g. Next.js, Node.js, Python"
 												className="bg-white dark:bg-gray-800"
 												size="small"
@@ -167,11 +170,16 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 					</div>
 
 					<div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100 dark:border-gray-800">
-						<button type="button" className="site-btn border-btn gray v2 md" onClick={onBack}>
+						<button
+							type="button"
+							className="site-btn border-btn gray v2 md"
+							onClick={onBack}
+							disabled={isSubmitting}
+						>
 							Previous Step
 						</button>
-						<button type="submit" className="site-btn md">
-							Submit Request
+						<button type="submit" className="site-btn md flex items-center gap-2" disabled={isSubmitting}>
+							{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Submit Request"}
 						</button>
 					</div>
 				</form>
