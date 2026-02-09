@@ -6,7 +6,7 @@ import "intro.js/introjs.css";
 import type { Integration } from "@integration-app/sdk";
 import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
-import { Avatar, Dialog } from "@mui/material";
+import { Avatar } from "@mui/material";
 
 import MapCrmModal1 from "./components/MapCrmModal1";
 
@@ -53,6 +53,7 @@ import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
 import { SelectChatMethodDialog } from "./components/SelectChatMethodDialog";
 import { RequestCustomApiDialog } from "./components/RequestCustomApiDialog";
+import { CustomApiSuccessDialog } from "./components/CustomApiSuccessDialog";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
@@ -984,45 +985,11 @@ const AddAiAgentWorkFlow4Page = () => {
 				}}
 			/>
 
-			<Dialog
+			<CustomApiSuccessDialog
 				open={dialogStates.customApiSuccess}
 				onClose={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
-				PaperProps={{
-					sx: { borderRadius: "12px", padding: "24px", maxWidth: "400px", textAlign: "center" },
-				}}
-			>
-				<div className="flex flex-col items-center">
-					<div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center mb-4 border-2 border-purple-100">
-						<img
-							src="/images/icons/check-circle.svg"
-							alt="Success"
-							className="w-8 h-8 text-purple-600"
-							style={{
-								filter: "brightness(0) saturate(100%) invert(31%) sepia(94%) saturate(1354%) hue-rotate(245deg) brightness(89%) contrast(92%)",
-							}}
-						/>
-					</div>
-					<h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Request Sent Successfully</h3>
-					<p className="text-gray-500 text-sm mb-6">
-						We’ve received your request and our team will be in touch soon. You’re welcome to create a new
-						agent and keep building while you wait.
-					</p>
-					<div className="flex gap-3 w-full">
-						<button
-							className="flex-1 py-2 px-4 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-							onClick={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
-						>
-							Cancel
-						</button>
-						<button
-							className="flex-1 py-2 px-4 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-colors"
-							onClick={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
-						>
-							Continue
-						</button>
-					</div>
-				</div>
-			</Dialog>
+				onContinue={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
+			/>
 
 			<DeterministicStep2
 				customMutationFn={generateCustomerIcpV2}
