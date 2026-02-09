@@ -1,27 +1,61 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { Dialog, DialogContent, Typography, TextField } from "@mui/material";
 import { PlayCircle } from "lucide-react";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const formSchema = z.object({
+	deploymentLocation: z.string().min(1, "Deployment location is required"),
+	interactionModel: z.string().min(1, "Interaction model is required"),
+	techStack: z.string().min(1, "Tech stack is required"),
+});
+
+type FormData = z.infer<typeof formSchema>;
 
 interface RequestCustomApiDialogProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (data: any) => void;
+	onSubmit: (data: FormData) => void;
 	onBack: () => void;
+	initialValues?: FormData;
 }
 
-export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ open, onClose, onSubmit, onBack }) => {
-	const [formData, setFormData] = useState({
-		deploymentLocation: "",
-		interactionModel: "",
-		techStack: "",
+export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
+	open,
+	onClose,
+	onSubmit,
+	onBack,
+	initialValues,
+}) => {
+	const {
+		control,
+		handleSubmit,
+		reset,
+		formState: { errors },
+	} = useForm<FormData>({
+		resolver: zodResolver(formSchema),
+		defaultValues: {
+			deploymentLocation: "",
+			interactionModel: "",
+			techStack: "",
+		},
 	});
 
-	const handleChange = (field: string) => (event: React.ChangeEvent<HTMLInputElement>) => {
-		setFormData({ ...formData, [field]: event.target.value });
-	};
+	useEffect(() => {
+		if (open && initialValues) {
+			reset(initialValues);
+		} else if (open) {
+			reset({
+				deploymentLocation: "",
+				interactionModel: "",
+				techStack: "",
+			});
+		}
+	}, [open, initialValues, reset]);
 
-	const handleSubmit = () => {
-		onSubmit(formData);
+	const onFormSubmit = (data: FormData) => {
+		onSubmit(data);
 	};
 
 	return (
@@ -48,76 +82,99 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({ 
 			</div>
 
 			<DialogContent sx={{ padding: "20px 0" }}>
-				<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-					{/* Left Column: Questionnaire */}
-					<div>
-						<Typography variant="subtitle1" fontWeight={600} sx={{ marginBottom: 2 }}>
-							Request Questionnaire
-						</Typography>
-						<div className="flex flex-col gap-4">
-							<div>
-								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									Let us know where this experience will live.
-								</label>
-								<TextField
-									fullWidth
-									placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
-									value={formData.deploymentLocation}
-									onChange={handleChange("deploymentLocation")}
-									className="bg-white dark:bg-gray-800"
-									size="small"
-								/>
+				<form onSubmit={handleSubmit(onFormSubmit)}>
+					<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+						{/* Left Column: Questionnaire */}
+						<div>
+							<Typography variant="subtitle1" fontWeight={600} sx={{ marginBottom: 2 }}>
+								Request Questionnaire
+							</Typography>
+							<div className="flex flex-col gap-4">
+								<div>
+									<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+										Let us know where this experience will live.
+									</label>
+									<Controller
+										name="deploymentLocation"
+										control={control}
+										render={({ field }) => (
+											<TextField
+												{...field}
+												fullWidth
+												placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
+												className="bg-white dark:bg-gray-800"
+												size="small"
+												error={!!errors.deploymentLocation}
+												helperText={errors.deploymentLocation?.message}
+											/>
+										)}
+									/>
+								</div>
+								<div>
+									<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+										Describe how users should interact with the agent.
+									</label>
+									<Controller
+										name="interactionModel"
+										control={control}
+										render={({ field }) => (
+											<TextField
+												{...field}
+												fullWidth
+												placeholder="e.g. Voice commands for searching products"
+												className="bg-white dark:bg-gray-800"
+												size="small"
+												error={!!errors.interactionModel}
+												helperText={errors.interactionModel?.message}
+											/>
+										)}
+									/>
+								</div>
+								<div>
+									<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+										Share the platform or technology stack involved.
+									</label>
+									<Controller
+										name="techStack"
+										control={control}
+										render={({ field }) => (
+											<TextField
+												{...field}
+												fullWidth
+												placeholder="e.g. Next.js, Node.js, Python"
+												className="bg-white dark:bg-gray-800"
+												size="small"
+												error={!!errors.techStack}
+												helperText={errors.techStack?.message}
+											/>
+										)}
+									/>
+								</div>
 							</div>
-							<div>
-								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									Describe how users should interact with the agent.
-								</label>
-								<TextField
-									fullWidth
-									placeholder="e.g. Voice commands for searching products"
-									value={formData.interactionModel}
-									onChange={handleChange("interactionModel")}
-									className="bg-white dark:bg-gray-800"
-									size="small"
-								/>
-							</div>
-							<div>
-								<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-									Share the platform or technology stack involved.
-								</label>
-								<TextField
-									fullWidth
-									placeholder="e.g. Next.js, Node.js, Python"
-									value={formData.techStack}
-									onChange={handleChange("techStack")}
-									className="bg-white dark:bg-gray-800"
-									size="small"
-								/>
+						</div>
+
+						{/* Right Column: Video Placeholder */}
+						<div>
+							<Typography variant="subtitle1" fontWeight={600} sx={{ marginBottom: 2 }}>
+								Watch an Example of Custom Integration
+							</Typography>
+							<div className="w-full aspect-video bg-gray-900 rounded-lg flex items-center justify-center relative overflow-hidden group cursor-pointer">
+								{/* Determine if we should show a thumbnail or just a dark background */}
+								<div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-all" />
+								<PlayCircle className="text-white w-16 h-16 relative z-10 opacity-90 group-hover:opacity-100 transition-all transform group-hover:scale-110" />
 							</div>
 						</div>
 					</div>
 
-					{/* Right Column: Video Placeholder */}
-					<div>
-						<Typography variant="subtitle1" fontWeight={600} sx={{ marginBottom: 2 }}>
-							Watch an Example of Custom Integration
-						</Typography>
-						<div className="w-full aspect-video bg-gray-900 rounded-lg flex items-center justify-center relative overflow-hidden group cursor-pointer">
-							{/* Determine if we should show a thumbnail or just a dark background */}
-							<div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-all" />
-							<PlayCircle className="text-white w-16 h-16 relative z-10 opacity-90 group-hover:opacity-100 transition-all transform group-hover:scale-110" />
-						</div>
+					<div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100 dark:border-gray-800">
+						<button type="button" className="site-btn border-btn gray v2 md" onClick={onBack}>
+							Previous Step
+						</button>
+						<button type="submit" className="site-btn md">
+							Submit Request
+						</button>
 					</div>
-				</div>
-
-				<div className="flex justify-end gap-3 mt-8 pt-4 border-t border-gray-100 dark:border-gray-800">
-					<button className="site-btn border-btn gray v2 md" onClick={onBack}>
-						Previous Step
-					</button>
-					<button className="site-btn md" onClick={handleSubmit}>
-						Submit Request
-					</button>
-				</div>
+				</form>
 			</DialogContent>
 		</Dialog>
 	);

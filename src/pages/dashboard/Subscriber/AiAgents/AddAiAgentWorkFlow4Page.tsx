@@ -8,13 +8,17 @@ import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
 import { Avatar } from "@mui/material";
 
-import MapCrmModal1 from "./components/MapCrmModal1";
+import MapCrmModal1 from "@/pages/dashboard/Subscriber/AiAgents/components/MapCrmModal1";
 
 // import { useIntegrationApp } from '@integration-app/react';
 
-import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
-import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
-import { SimpleTextNode } from "./components/SimpleTextNode";
+import {
+	SimpleDagCanvas,
+	type SimpleFlowNode,
+	type SimpleEdge,
+} from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleDropdownNode";
+import { SimpleTextNode } from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleTextNode";
 
 import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -51,9 +55,9 @@ import DeterministicStep3, { type QualificationFactor } from "@/components/Deter
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
-import { SelectChatMethodDialog } from "./components/SelectChatMethodDialog";
-import { RequestCustomApiDialog } from "./components/RequestCustomApiDialog";
-import { CustomApiSuccessDialog } from "./components/CustomApiSuccessDialog";
+import { SelectChatMethodDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/SelectChatMethodDialog";
+import { RequestCustomApiDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/RequestCustomApiDialog";
+import { CustomApiSuccessDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/CustomApiSuccessDialog";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
@@ -101,6 +105,8 @@ const AddAiAgentWorkFlow4Page = () => {
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
+	const [customApiFormData, setCustomApiFormData] = useState<any>(null); // State for custom API form data
+
 	const [dialogStates, setDialogStates] = useState({
 		// instructAgentForAgenticConversation: false,
 		inputChannel: false,
@@ -296,6 +302,15 @@ const AddAiAgentWorkFlow4Page = () => {
 			if (!nd) return;
 
 			switch (apiNode.nodeCatalog.key) {
+				case "select_channel":
+					if (nd.formData) {
+						setCustomApiFormData(nd.formData);
+					}
+					if (nd.selectedChannel) {
+						setSelectedChannel(nd.selectedChannel);
+					}
+					break;
+
 				case "ai_qualify":
 					if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
 					if (nd.formData) {
@@ -945,6 +960,7 @@ const AddAiAgentWorkFlow4Page = () => {
 			<RequestCustomApiDialog
 				open={dialogStates.requestCustomApi}
 				onClose={() => setDialogStates((d) => ({ ...d, requestCustomApi: false }))}
+				initialValues={customApiFormData}
 				onBack={() => setDialogStates((d) => ({ ...d, requestCustomApi: false, selectChatMethod: true }))}
 				onSubmit={async (data) => {
 					// Save using the same nodePayload structure
