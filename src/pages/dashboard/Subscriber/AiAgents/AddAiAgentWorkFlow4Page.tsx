@@ -901,6 +901,8 @@ const AddAiAgentWorkFlow4Page = () => {
 			/>
 
 			<CustomizeChatModal
+				agentId={id!}
+				iAiAgent={aiAgentDetail}
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
 				onSubmit={async (chatBotConfig) => {
