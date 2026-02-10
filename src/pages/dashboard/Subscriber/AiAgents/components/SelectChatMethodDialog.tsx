@@ -12,12 +12,14 @@ import {
 	type SelectChangeEvent,
 	useTheme,
 } from "@mui/material";
+import { useCreateAgentQuestionnaireMutation } from "@/store/api/aiAgentApi";
 
 interface SelectChatMethodDialogProps {
 	open: boolean;
 	onClose: () => void;
 	onSubmit: (method: string) => void;
 	initialValue?: string;
+	agentId: string;
 }
 
 export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
@@ -25,24 +27,57 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 	onClose,
 	onSubmit,
 	initialValue = "",
+	agentId,
 }) => {
 	const theme = useTheme();
-	const [selectedMethod, setSelectedMethod] = useState(initialValue);
+	const [createAgentQuestionnaire, { isLoading }] = useCreateAgentQuestionnaireMutation();
+
+	// State matching the API payload structure
+	const [formData, setFormData] = useState({
+		agentId: agentId,
+		experienceLocation: "",
+		userInteractionDescription: "",
+		platformStack: initialValue,
+	});
 
 	// Sync local state when open prop or initialValue changes
 	useEffect(() => {
 		if (open) {
-			setSelectedMethod(initialValue);
+			setFormData((prev) => ({
+				...prev,
+				agentId,
+				platformStack: initialValue,
+			}));
 		}
-	}, [open, initialValue]);
+	}, [open, initialValue, agentId]);
 
 	const handleChange = (event: SelectChangeEvent) => {
-		setSelectedMethod(event.target.value as string);
+		setFormData((prev) => ({
+			...prev,
+			platformStack: event.target.value as string,
+		}));
 	};
 
-	const handleSubmit = () => {
-		if (selectedMethod) {
-			onSubmit(selectedMethod);
+	const handleSubmit = async () => {
+		if (formData.platformStack) {
+			try {
+				await createAgentQuestionnaire({
+					agentId: formData.agentId,
+					experienceLocation: formData.experienceLocation,
+					userInteractionDescription: formData.userInteractionDescription,
+					platformStack: formData.platformStack,
+				}).unwrap();
+			} catch (error) {
+				console.error("Failed to submit agent questionnaire request:", error);
+				// Optional: show error toast, but requirements say "not break existing behavior"
+				// toast.error("Failed to submit questionnaire request");
+			}
+
+			// Proceed with existing logic regardless of API success/failure (as per "not break existing behavior" implies soft failure shouldn't stop flow?)
+			// Or should it block? Requirement says "executed alongside".
+			// "The new API call must not break or replace the existing submit behavior."
+			// I will await it to ensure it's triggered, but catch error so it doesn't block `onSubmit`.
+			onSubmit(formData.platformStack);
 		}
 	};
 
@@ -88,7 +123,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 				<FormControl fullWidth sx={{ mt: 1 }}>
 					<Select
 						displayEmpty
-						value={selectedMethod}
+						value={formData.platformStack}
 						onChange={handleChange}
 						sx={{
 							borderRadius: "8px",
@@ -121,7 +156,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 				<Button
 					onClick={handleSubmit}
 					variant="contained"
-					disabled={!selectedMethod}
+					disabled={!formData.platformStack || isLoading}
 					sx={{
 						borderRadius: "8px",
 						padding: "10px 24px",

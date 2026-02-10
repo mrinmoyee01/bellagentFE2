@@ -774,6 +774,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					handleChatMethodSelection(method);
 					setModal({}); // Close the main modal after selection, hook handles the rest
 				}}
+				agentId={id!}
 			/>
 
 			<RequestCustomApiDialog
