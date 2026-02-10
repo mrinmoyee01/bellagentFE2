@@ -38,7 +38,14 @@ import MapCrmModal3 from "@/pages/dashboard/Subscriber/AiAgents/components/MapCr
 import { useGenerateCustomerTokenMutation } from "@/store/api/integrationAppApi";
 import { AutomateCrmDialog } from "./components/AutomateCrmDialog";
 
+// New Imports
+import { SelectChatMethodDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/SelectChatMethodDialog";
+import { RequestCustomApiDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/RequestCustomApiDialog";
+import { CustomApiSuccessDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/CustomApiSuccessDialog";
+import { useSelectChatMethod } from "@/pages/dashboard/Subscriber/AiAgents/hooks/useSelectChatMethod";
+
 const NODE_CATALOG = {
+	SELECT_CHAT_METHOD: "select_channel",
 	CREATE_KNOWLEDGE_BASE: "template_5_create_knowledge_base",
 	INSTRUCT_AGENT: "template_5_instruct_your_ai_agent",
 	SET_UP_EMAIL_SLACK: "template_5_set_up_email_slack",
@@ -48,6 +55,7 @@ const NODE_CATALOG = {
 } as const;
 
 const ALL_MODAL_TYPES = {
+	SELECT_CHAT_METHOD: "SELECT_CHAT_METHOD",
 	CREATE_KNOWLWDGE_BASE: "CREATE_KNOWLWDGE_BASE",
 	INSTRUCT_AGENT: "INSTRUCT_AGENT",
 	SET_UP_EMAIL_SLACK: "SET_UP_EMAIL_SLACK",
@@ -104,6 +112,7 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	const [channelError, setChannelError] = useState<string | null>(null);
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]: boolean }>({
+		SELECT_CHAT_METHOD: false,
 		INSTRUCT_AGENT: false,
 		CREATE_KNOWLWDGE_BASE: false,
 		API_TESTER: false,
@@ -142,6 +151,10 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
 	const [, setMapping] = useState<any>([]);
 
+	// Hook for Select Chat Method logic
+	const [customApiFormData, setCustomApiFormData] = useState<any>(null);
+	const [selectedChannel, setSelectedChannel] = useState<string>("");
+
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
 	const fetchToken = async () => {
@@ -163,6 +176,35 @@ const AddAiAgentWorkFlow5Page = () => {
 		})();
 	}, []);
 
+	const {
+		requestCustomApiOpen,
+		setRequestCustomApiOpen,
+		customApiSuccessOpen,
+		setCustomApiSuccessOpen,
+		handleChatMethodSelection,
+		handleCustomApiSubmit,
+		setSelectedMethod,
+	} = useSelectChatMethod({
+		templateId,
+		agentId: id!,
+		integrationApp,
+		allIntegrationChannels,
+		allAgentNodes: allAgentNodes || [],
+		createAgentNode,
+		updateAgentNode,
+		getAllNodes: getAllNodes as any,
+		setNodeStatus: (key, status) => {
+			// Map specific key to modal type if different, or just use key if it matches
+			if (key === "selectChatMethod") {
+				setCompletedModals((prev) => ({ ...prev, SELECT_CHAT_METHOD: status }));
+			}
+		},
+		onSuccess: () => {
+			setShowSuccess(true);
+			setModal({});
+		},
+	});
+
 	const dummyCrmHeaders = [
 		{ key: "name", type: "string", value: "John Doe" },
 		{ key: "email", type: "string", value: "john.doe@example.com" },
@@ -183,16 +225,36 @@ const AddAiAgentWorkFlow5Page = () => {
 
 	const [nodes, setNodes] = useState<Node[]>([
 		{
-			id: "1",
+			id: "0",
 			type: "textNode",
 			position: { x: 0, y: 200 },
+			data: {
+				label: "Select Chat Method",
+				subtitle: "Choose communication channel.",
+				text: "",
+				onThreeDots: () => {
+					setModal({ type: ALL_MODAL_TYPES.SELECT_CHAT_METHOD });
+				},
+				status: NODE_STATUS.PENDING,
+			},
+			className: "select-channel-node",
+		},
+		{
+			id: "1",
+			type: "textNode",
+			position: { x: 280, y: 200 },
 			data: {
 				label: "Create knowledge base",
 				subtitle: "Teach your agent key info and FAQs.",
 				text: "",
 				dropdownOptions: [],
 				onThreeDots: () => {
-					setModal({ type: ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE });
+					const { SELECT_CHAT_METHOD } = modalStatusRef.current;
+					if (SELECT_CHAT_METHOD) {
+						setModal({ type: ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -201,7 +263,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "2",
 			type: "textNode",
-			position: { x: 280, y: 200 },
+			position: { x: 560, y: 200 },
 			data: {
 				label: "Instruct your AI Agent",
 				subtitle: "Define how your agent responds.",
@@ -224,7 +286,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "3",
 			type: "textNode",
-			position: { x: 560, y: 200 },
+			position: { x: 840, y: 200 },
 			data: {
 				label: "Connect Email/Slack",
 				subtitle: "Configure your email or slack.",
@@ -244,7 +306,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "4",
 			type: "textNode",
-			position: { x: 840, y: 200 },
+			position: { x: 1120, y: 200 },
 			data: {
 				label: "Sync CRM",
 				subtitle: "Connect & map your CRM data",
@@ -262,7 +324,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "5",
 			type: "textNode",
-			position: { x: 1120, y: 200 },
+			position: { x: 1400, y: 200 },
 			data: {
 				label: "Customize Chat",
 				subtitle: "Personalize to visual look of your agent.",
@@ -281,7 +343,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "6",
 			type: "textNode",
-			position: { x: 1400, y: 200 },
+			position: { x: 1680, y: 200 },
 			className: "api-test",
 			data: {
 				label: "Preview and test",
@@ -304,7 +366,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "7",
 			type: "textNode",
-			position: { x: 1680, y: 200 },
+			position: { x: 1960, y: 200 },
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -344,7 +406,12 @@ const AddAiAgentWorkFlow5Page = () => {
 		setCompletedModals((prev) => {
 			const next = { ...prev };
 			completedFromApi.forEach((modalType) => {
-				if (modalType in next) next[modalType as keyof typeof next] = true;
+				// Handle both new and legacy key names if needed
+				if (modalType === "selectChatMethod") {
+					next.SELECT_CHAT_METHOD = true;
+				} else if (modalType in next) {
+					next[modalType as keyof typeof next] = true;
+				}
 			});
 			return next;
 		});
@@ -360,7 +427,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 6
+							: step < 7 // adjusted for 8 nodes (0-7)
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -375,6 +442,16 @@ const AddAiAgentWorkFlow5Page = () => {
 			if (!nd || !config) return;
 
 			switch (apiNode.nodeCatalog.key) {
+				case NODE_CATALOG.SELECT_CHAT_METHOD:
+					if (nd.formData) {
+						setCustomApiFormData(nd.formData);
+					}
+					if (nd.selectedChannel) {
+						setSelectedMethod(nd.selectedChannel);
+						setSelectedChannel(nd.selectedChannel);
+					}
+					break;
+
 				case NODE_CATALOG.CREATE_KNOWLEDGE_BASE:
 					if (nd.formData) setFormDataNode1(nd.formData);
 					break;
@@ -688,6 +765,33 @@ const AddAiAgentWorkFlow5Page = () => {
 					)}
 				</div>
 			)}
+
+			<SelectChatMethodDialog
+				open={modal.type === ALL_MODAL_TYPES.SELECT_CHAT_METHOD}
+				onClose={() => setModal({})}
+				initialValue={selectedChannel}
+				onSubmit={(method) => {
+					handleChatMethodSelection(method);
+					setModal({}); // Close the main modal after selection, hook handles the rest
+				}}
+			/>
+
+			<RequestCustomApiDialog
+				open={requestCustomApiOpen}
+				onClose={() => setRequestCustomApiOpen(false)}
+				initialValues={customApiFormData}
+				onBack={() => {
+					setRequestCustomApiOpen(false);
+					setModal({ type: ALL_MODAL_TYPES.SELECT_CHAT_METHOD });
+				}}
+				onSubmit={handleCustomApiSubmit}
+			/>
+
+			<CustomApiSuccessDialog
+				open={customApiSuccessOpen}
+				onClose={() => setCustomApiSuccessOpen(false)}
+				onContinue={() => setCustomApiSuccessOpen(false)}
+			/>
 
 			{modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE && (
 				<CreateKnowledgeBase
