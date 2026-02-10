@@ -2,17 +2,18 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import type { IntegrationAppClient } from "@integration-app/sdk";
 import type { Integration } from "@integration-app/sdk";
+import type { iAgentNode, iCreateAgentNodeRequest, iUpdateAgentNodeRequest } from "@/types/agentNodeTypes";
 
 interface UseSelectChatMethodProps {
 	templateId: string;
 	agentId: string;
 	integrationApp: IntegrationAppClient;
 	allIntegrationChannels: Integration[];
-	allAgentNodes: any[]; // Replace 'any' with your specific Node type if available
-	createAgentNode: (data: any) => Promise<any>;
-	updateAgentNode: (data: { id: string; changes: any }) => Promise<any>;
-	getAllNodes: () => Promise<any>; // RTK Query refetch returns a promise-like object
-	setNodeStatus: (key: string, status: boolean) => void; // Callback to update parent's completion state
+	allAgentNodes: iAgentNode[];
+	createAgentNode: (data: iCreateAgentNodeRequest) => Promise<any>;
+	updateAgentNode: (data: { id: string; changes: iUpdateAgentNodeRequest }) => Promise<any>;
+	getAllNodes: () => Promise<any>;
+	setNodeStatus: (key: string, status: boolean) => void;
 	onSuccess?: () => void;
 }
 
@@ -33,8 +34,12 @@ export const useSelectChatMethod = ({
 	const [customApiSuccessOpen, setCustomApiSuccessOpen] = useState(false);
 	const [selectedMethod, setSelectedMethod] = useState("");
 
-	const checkAndSaveNode = async (method: string, configData: any, nodeCatalogKey: string = "select_channel") => {
-		const nodePayload = {
+	const checkAndSaveNode = async (
+		method: string,
+		configData: Record<string, any>,
+		nodeCatalogKey: string = "select_channel"
+	) => {
+		const nodePayload: iCreateAgentNodeRequest = {
 			templateId,
 			agentId,
 			nodeOrder: 0,

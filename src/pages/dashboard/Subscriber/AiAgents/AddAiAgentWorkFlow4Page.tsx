@@ -61,6 +61,7 @@ import { CustomApiSuccessDialog } from "@/pages/dashboard/Subscriber/AiAgents/co
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
+import { useSelectChatMethod } from "@/pages/dashboard/Subscriber/AiAgents/hooks/useSelectChatMethod";
 
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
@@ -152,6 +153,34 @@ const AddAiAgentWorkFlow4Page = () => {
 	}, [id]);
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
+
+	// Hook for Select Chat Method logic
+	const {
+		requestCustomApiOpen,
+		setRequestCustomApiOpen,
+		customApiSuccessOpen,
+		setCustomApiSuccessOpen,
+		handleChatMethodSelection,
+		handleCustomApiSubmit,
+	} = useSelectChatMethod({
+		templateId,
+		agentId: id!,
+		integrationApp,
+		allIntegrationChannels,
+		allAgentNodes: allAgentNodes || [],
+		createAgentNode,
+		updateAgentNode,
+		getAllNodes: getAllNodes as any,
+		setNodeStatus: (key) => {
+			if (key === "selectChatMethod") {
+				handleDialogSubmit("selectChatMethod");
+				showSuccessMessage();
+			}
+		},
+		onSuccess: () => {
+			setDialogStates((d) => ({ ...d, selectChatMethod: false }));
+		},
+	});
 
 	const [, setLoading] = useState<boolean>(true);
 
@@ -849,162 +878,29 @@ const AddAiAgentWorkFlow4Page = () => {
 				open={dialogStates.selectChatMethod}
 				onClose={() => setDialogStates((d) => ({ ...d, selectChatMethod: false }))}
 				initialValue={selectedChannel}
-				onSubmit={async (method) => {
-					if (method === "embedded_chatbot") {
-						// Logic for embedded chatbot: Just mark as complete and save
-						try {
-							const nodePayload = {
-								templateId,
-								agentId: id!,
-								nodeOrder: 0,
-								isActive: true,
-								nodeCatalogKey: "select_channel",
-								config: {
-									nodeData: {
-										completedModal: ["selectChatMethod"],
-										completedNodeId: 0,
-										selectedChannel: method,
-									},
-								},
-							};
-
-							const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-							if (existing) {
-								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							} else {
-								await createAgentNode(nodePayload).unwrap();
-							}
-
-							setSelectedChannel(method);
-							handleDialogSubmit("selectChatMethod");
-							showSuccessMessage();
-							await getAllNodes().unwrap();
-						} catch (error) {
-							console.error("Failed to save channel selection:", error);
-							toast.error("Failed to save selection.");
-						}
-					} else if (method === "email_conversation") {
-						// Logic for Email/Gmail
-						try {
-							// Close the selection dialog first
-							setDialogStates((d) => ({ ...d, selectChatMethod: false }));
-
-							// Find 'gmail' integration
-							const gmailIntegration = allIntegrationChannels.find((i) => i.key === "gmail");
-							if (!gmailIntegration) {
-								toast.error("Gmail integration not found.");
-								return;
-							}
-
-							// Open integration-app modal
-							await integrationApp.integration(gmailIntegration.id).open({
-								onClose: async () => {
-									console.log("Integration UI closed");
-									try {
-										const conns = await integrationApp.connections.find({
-											integrationId: gmailIntegration.id,
-										});
-										const active = conns.items.find((c) => !c.disconnected);
-
-										if (active) {
-											// Save the node state
-											const nodePayload = {
-												templateId,
-												agentId: id!,
-												nodeOrder: 0,
-												isActive: true,
-												nodeCatalogKey: "select_channel",
-												config: {
-													active, // Store active connection details
-													nodeData: {
-														completedModal: ["selectChatMethod"],
-														completedNodeId: 0,
-														selectedChannel: method,
-														active,
-													},
-												},
-											};
-
-											const existing = allAgentNodes?.find(
-												(n) => n.nodeCatalog.key === "select_channel"
-											);
-											if (existing) {
-												await updateAgentNode({
-													id: existing.id,
-													changes: nodePayload,
-												}).unwrap();
-											} else {
-												await createAgentNode(nodePayload).unwrap();
-											}
-
-											setSelectedChannel(method);
-											// Update local state to reflect completion
-											setNodeStatus((prev) => ({ ...prev, selectChatMethod: true }));
-											showSuccessMessage();
-											await getAllNodes().unwrap();
-										}
-									} catch (err) {
-										console.error("Failed to fetch/save Gmail config:", err);
-									}
-								},
-							});
-						} catch (error) {
-							console.error("Error opening integration:", error);
-						}
-					} else if (method === "custom_api") {
+				onSubmit={(method) => {
+					handleChatMethodSelection(method);
+					if (method === "custom_api") {
 						setDialogStates((d) => ({ ...d, selectChatMethod: false, requestCustomApi: true }));
 					}
 				}}
 			/>
 
 			<RequestCustomApiDialog
-				open={dialogStates.requestCustomApi}
-				onClose={() => setDialogStates((d) => ({ ...d, requestCustomApi: false }))}
+				open={requestCustomApiOpen}
+				onClose={() => setRequestCustomApiOpen(false)}
 				initialValues={customApiFormData}
-				onBack={() => setDialogStates((d) => ({ ...d, requestCustomApi: false, selectChatMethod: true }))}
-				onSubmit={async (data) => {
-					// Save using the same nodePayload structure
-					try {
-						const nodePayload = {
-							templateId,
-							agentId: id!,
-							nodeOrder: 0,
-							isActive: true,
-							nodeCatalogKey: "select_channel",
-							config: {
-								formData: data,
-								nodeData: {
-									completedModal: ["selectChatMethod"],
-									completedNodeId: 0,
-									selectedChannel: "custom_api",
-									formData: data,
-								},
-							},
-						};
-
-						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === "select_channel");
-						if (existing) {
-							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-						} else {
-							await createAgentNode(nodePayload).unwrap();
-						}
-
-						setSelectedChannel("custom_api");
-						setNodeStatus((prev) => ({ ...prev, selectChatMethod: true }));
-						await getAllNodes().unwrap();
-
-						setDialogStates((d) => ({ ...d, requestCustomApi: false, customApiSuccess: true }));
-					} catch (error) {
-						console.error("Failed to save custom request:", error);
-						toast.error("Failed to submit request.");
-					}
+				onBack={() => {
+					setRequestCustomApiOpen(false);
+					setDialogStates((d) => ({ ...d, selectChatMethod: true }));
 				}}
+				onSubmit={handleCustomApiSubmit}
 			/>
 
 			<CustomApiSuccessDialog
-				open={dialogStates.customApiSuccess}
-				onClose={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
-				onContinue={() => setDialogStates((d) => ({ ...d, customApiSuccess: false }))}
+				open={customApiSuccessOpen}
+				onClose={() => setCustomApiSuccessOpen(false)}
+				onContinue={() => setCustomApiSuccessOpen(false)}
 			/>
 
 			<DeterministicStep2
