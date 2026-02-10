@@ -92,12 +92,17 @@ const ExampleChatBubble: React.FC<{
 	);
 };
 
+const iconOptions = ["Use default icon", "Upload a JPG or PNG file (max 5MB)"];
+const defaultAvatarUrl = "/assets/icons/bot.png";
+
 export default function CustomizeChatModal({ open, onClose, onSubmit, previousData, agentId, iAiAgent }: Props) {
 	const [selectedTheme, setSelectedTheme] = useState<string>("purple");
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [previewUrl, setPreviewUrl] = useState<string | null>(iAiAgent?.profilePic || null);
+	const [previewUrl, setPreviewUrl] = useState<string | null>(iAiAgent?.profilePic || defaultAvatarUrl);
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
-	const [iconOption, setIconOption] = useState<string>("Use default icon");
+	const [iconOption, setIconOption] = useState<string>(
+		iAiAgent?.profilePic == defaultAvatarUrl ? iconOptions[0] : iconOptions[1]
+	);
 	const [fileError, setFileError] = useState<string>("");
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
@@ -109,13 +114,15 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
 		setIconOption(value);
-		setPreviewUrl(iAiAgent?.profilePic || null);
+
 		if (!fileInputRef?.current) return;
 
-		if (value === "Use default icon") {
+		if (value === iconOptions[0]) {
 			fileInputRef.current.files = null;
+			setPreviewUrl(defaultAvatarUrl);
 		} else {
 			fileInputRef.current.click();
+			setPreviewUrl(iAiAgent?.profilePic || null);
 		}
 	};
 
@@ -165,16 +172,14 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 				setIsSubmitting(false);
 			}
 		} else {
-			if (!previewUrl) {
-				setIsSubmitting(true);
-				await updateAiAgentDetail({
-					id: agentId,
-					changes: {
-						profilePic: "",
-					},
-				}).unwrap();
-				setIsSubmitting(false);
-			}
+			setIsSubmitting(true);
+			await updateAiAgentDetail({
+				id: agentId,
+				changes: {
+					profilePic: previewUrl || "",
+				},
+			}).unwrap();
+			setIsSubmitting(false);
 
 			onSubmit(selectedTheme);
 			onClose();
@@ -296,7 +301,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						<div className="mt-1">
 							<input
 								type="file"
-								accept="image/png, image/jpeg"
+								accept="image/png"
 								ref={fileInputRef}
 								className="hidden"
 								onChange={(e) => {
@@ -336,13 +341,9 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									onChange={handleChangeFileOption}
 									size="small"
 									renderValue={(value) => {
-										const t =
-											["Use default icon", "Upload a JPG or PNG file (max 5MB)"].find(
-												(x) => x === value
-											) || "Use default icon";
+										const t = iconOptions.find((x) => x === value) || "Use default icon";
 										return (
 											<div className="flex gap-2.5 items-center text-[15px] leading-[20px] font-semibold">
-												<Box />
 												<span>{t}</span>
 											</div>
 										);
@@ -351,7 +352,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 										PaperProps: { sx: { maxHeight: 320 } },
 									}}
 								>
-									{["Use default icon", "Upload a JPG or PNG file (max 5MB)"].map((t) => (
+									{iconOptions.map((t) => (
 										<MenuItem key={t} value={t} className="flex gap-0 items-center">
 											<ListItemIcon sx={{ minWidth: 36 }}>
 												<Box
@@ -380,7 +381,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 					>
 						<div className="flex items-center gap-3 mb-4">
 							<img
-								src={previewUrl || "/default-avatar.png"}
+								src={previewUrl || defaultAvatarUrl}
 								alt="Chat avatar"
 								className="w-8 h-8 rounded-full border border-gray-300 dark:border-gray-600"
 							/>
@@ -395,53 +396,82 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						<div className="space-y-4">
 							{/* Customer message */}
 							<div
-								className="p-3 rounded-lg max-w-xs"
-								style={{
-									backgroundColor: current.colors.userMessage.bg,
-									color: current.colors.userMessage.text,
-								}}
+								className="n-border-box !mt-0 text-gray-900 dark:text-white"
+								style={{ backgroundColor: current.colors.chatBody.bg }} // Apply body background to preview container
 							>
-								Hi there! I found your company on LinkedIn and wanted to learn more about your services.
-							</div>
+								<span
+									className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6"
+									style={{ color: current.colors.chatBody.text }}
+								>
+									Example Response
+								</span>
+								<div className="ai-chat-container">
+									<div className="chat-list justify-end">
+										<div className="message-area">
+											<div className="message-top">
+												{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+										Customer
+									</span> */}
+												{/* <span className="time">Friday 2:20pm</span> */}
+											</div>
+											<div
+												className="message-box !border-0"
+												style={{
+													backgroundColor: current.colors.userMessage.bg,
+													color: current.colors.userMessage.text,
+												}}
+											>
+												Hi there! I found your company on LinkedIn and wanted to learn more
+												about your services.
+											</div>
+										</div>
+									</div>
 
-							{/* Agent message */}
-							<ExampleChatBubble
-								from="agent"
-								text={
-									"Hi! 👋 Great to meet you — I can help with that.\nCan I ask a few quick questions to better understand your needs?"
-								}
-								theme={current}
-							/>
+									{/* agent message with avatar */}
+									<ExampleChatBubble
+										from="agent"
+										text={
+											"Hi! 👋 Great to meet you — I can help with that.\nCan I ask a few quick questions to better understand your needs?"
+										}
+										// time="Friday 2:20pm"
+										theme={current}
+									/>
 
-							{/* Customer reply */}
-							<div
-								className="p-3 rounded-lg max-w-xs"
-								style={{
-									backgroundColor: current.colors.userMessage.bg,
-									color: current.colors.userMessage.text,
-								}}
-							>
-								Sure!
+									<div className="chat-list justify-end">
+										<div className="message-area">
+											<div className="message-top">
+												{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
+										Customer
+									</span>
+									<span className="time">Friday 2:20pm</span> */}
+											</div>
+											<div
+												className="message-box !border-0"
+												style={{
+													backgroundColor: current.colors.userMessage.bg,
+													color: current.colors.userMessage.text,
+												}}
+											>
+												Sure!
+											</div>
+										</div>
+									</div>
+								</div>
 							</div>
 						</div>
 
 						{/* Action buttons */}
-						<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-6">
+						<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
 							{/* {previewUrl && (<button type="button" className="mt-2 text-sm text-red-600 hover:underline" onClick={() => setPreviewUrl(null)} > Remove icon </button>)} */}
 							<button
 								type="button"
-								className="px-4 py-2 rounded-md border border-gray-400 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+								className="site-btn border-btn gray v2"
 								onClick={resetToDefault}
 								disabled={isSubmitting || selectedTheme === "purple"}
 							>
 								Use default
 							</button>
-							<button
-								type="button"
-								className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-								onClick={saveTheme}
-								disabled={isSubmitting}
-							>
+							<button type="button" className="site-btn" onClick={saveTheme} disabled={isSubmitting}>
 								{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
 							</button>
 						</div>
