@@ -96,12 +96,43 @@ function useParams() {
 	return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
 }
 
+function createRandomIdWithTimestamp() {
+	// Get the current Unix timestamp in milliseconds
+	const timestamp = new Date().getTime();
+
+	// Generate a random integer (e.g., between 0 and 999999)
+	const randomNum = Math.floor(Math.random() * 1000000);
+
+	// Concatenate them to create the ID
+	// Using a separator (like '-') can improve readability
+	const randomId = `${timestamp}-${randomNum}`;
+
+	return randomId;
+}
+
+const newId = createRandomIdWithTimestamp();
+
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName: initialAgentName } = useParams() as Record<string, string>;
 
 	// State
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
+
+	const [sessionId, setSessionId] = useState<string>("");
+
+	useEffect(() => {
+		// Try to get existing session ID from localStorage
+		const existingId = localStorage.getItem("chatbot_session_id");
+
+		if (existingId) {
+			setSessionId(existingId);
+			return;
+		}
+		const id = createRandomIdWithTimestamp();
+		setSessionId(id);
+		localStorage.setItem("chatbot_session_id", id);
+	}, []);
 
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
@@ -222,7 +253,7 @@ export default function App() {
 			const payload = {
 				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { session_id: "1234", phone: null, message: text },
+				sender_data: { session_id: sessionId, phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
