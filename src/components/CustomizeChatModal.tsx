@@ -99,7 +99,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
 	const [iconOption, setIconOption] = useState<string>("Use default icon");
 	const [fileError, setFileError] = useState<string>("");
-	const [isLocked, setIsLocked] = useState(false);
+
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 	const [displayName, setDisplayName] = useState("Prospect Link Qualifier");
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -135,6 +135,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 				const file = fileInputRef.current.files?.[0];
 				console.log(fileInputRef.current);
 				if (!file) return;
+				setIsSubmitting(true);
 				const fileName = file.name;
 				const ext = fileName.split(".").pop();
 				const {
@@ -149,7 +150,6 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 					body: file,
 				});
 
-				setIsLocked(true);
 				await updateAiAgentDetail({
 					id: agentId,
 					changes: {
@@ -166,12 +166,14 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 			}
 		} else {
 			if (!previewUrl) {
+				setIsSubmitting(true);
 				await updateAiAgentDetail({
 					id: agentId,
 					changes: {
 						profilePic: "",
 					},
 				}).unwrap();
+				setIsSubmitting(false);
 			}
 
 			onSubmit(selectedTheme);
@@ -438,7 +440,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 								type="button"
 								className="px-6 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
 								onClick={saveTheme}
-								// disabled={isSubmitting}
+								disabled={isSubmitting}
 							>
 								{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
 							</button>
