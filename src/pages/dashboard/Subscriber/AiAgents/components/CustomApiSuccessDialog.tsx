@@ -43,20 +43,6 @@ export const CustomApiSuccessDialog: React.FC<CustomApiSuccessDialogProps> = ({ 
 				</Typography>
 				<div className="flex gap-3 w-full">
 					<Button
-						variant="outlined"
-						color="inherit"
-						fullWidth
-						onClick={onClose}
-						sx={{
-							textTransform: "none",
-							fontWeight: 500,
-							borderColor: "divider",
-							"&:hover": { bgcolor: "action.hover" },
-						}}
-					>
-						Cancel
-					</Button>
-					<Button
 						variant="contained"
 						color="primary"
 						fullWidth
