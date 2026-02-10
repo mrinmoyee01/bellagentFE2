@@ -110,8 +110,6 @@ function createRandomIdWithTimestamp() {
 	return randomId;
 }
 
-const newId = createRandomIdWithTimestamp();
-
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName: initialAgentName } = useParams() as Record<string, string>;
 
