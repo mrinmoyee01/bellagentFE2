@@ -378,68 +378,6 @@ const BlogCreatePage = () => {
 
 	const getBannerImage = () => formData.images[1] || "";
 
-	const resizeAndCropImage = (file: File, targetWidth: number, targetHeight: number): Promise<File> => {
-		return new Promise((resolve, reject) => {
-			const img = new Image();
-			const reader = new FileReader();
-
-			reader.onload = () => {
-				img.src = reader.result as string;
-			};
-
-			img.onload = () => {
-				const canvas = document.createElement("canvas");
-				canvas.width = targetWidth;
-				canvas.height = targetHeight;
-
-				const ctx = canvas.getContext("2d");
-				if (!ctx) return reject("Canvas not supported");
-
-				const srcRatio = img.width / img.height;
-				const targetRatio = targetWidth / targetHeight;
-
-				let drawWidth = 0;
-				let drawHeight = 0;
-				let offsetX = 0;
-				let offsetY = 0;
-
-				if (srcRatio > targetRatio) {
-					// image is wider → crop sides
-					drawHeight = targetHeight;
-					drawWidth = targetHeight * srcRatio;
-					offsetX = -(drawWidth - targetWidth) / 2;
-				} else {
-					// image is taller → crop top/bottom
-					drawWidth = targetWidth;
-					drawHeight = targetWidth / srcRatio;
-					offsetY = -(drawHeight - targetHeight) / 2;
-				}
-
-				ctx.imageSmoothingEnabled = true;
-				ctx.imageSmoothingQuality = "high";
-
-				ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-
-				canvas.toBlob(
-					(blob) => {
-						if (!blob) return reject("Resize failed");
-						resolve(
-							new File([blob], file.name, {
-								type: file.type || "image/jpeg",
-								lastModified: Date.now(),
-							})
-						);
-					},
-					file.type || "image/jpeg",
-					0.9
-				);
-			};
-
-			img.onerror = () => reject("Invalid image");
-			reader.readAsDataURL(file);
-		});
-	};
-
 	// --- JSX (kept same structure & UI as original, only submit logic changed) ---
 	if (showPreview) {
 		return (
@@ -829,24 +767,14 @@ const BlogCreatePage = () => {
 									<ImageUploader
 										label="Thumbnail Image *"
 										value={formData.images[1]}
-										onChange={async (file: any, errorMsg: any) => {
+										onChange={(url: any, errorMsg: any) => {
 											if (errorMsg) {
 												setValidationErrors((prev) => ({ ...prev, thumbnailImage: errorMsg }));
-												return;
-											}
-
-											if (file instanceof File) {
-												try {
-													const processed = await resizeAndCropImage(file, 608, 405);
-													handleImageUploaderChange(processed, null);
-												} catch {
-													handleImageUploaderChange(file, null); // fallback
-												}
 											} else {
-												handleImageUploaderChange(file, null);
+												handleImageUploaderChange(url, null);
 											}
 										}}
-										helperText="Auto cropped to 608 × 405"
+										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
 										maxSizeMB={20}
 										acceptedFormats={[
 											"image/jpeg",
