@@ -115,7 +115,7 @@ export async function saveTranscript(botSlug: string, req: SaveTranscriptRequest
 export interface DataFeedPayload {
 	customer: { id: string; name: string };
 	sender_app: { id: string; key: string; name: string };
-	sender_data: { email: string; phone: string | null; message: string };
+	sender_data: { session_id: string; phone: string | null; message: string };
 }
 
 export interface ApiEnvelope<T> {
@@ -145,7 +145,7 @@ export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedRe
 				[
 					payload?.customer?.id,
 					payload?.sender_app?.key,
-					payload?.sender_data?.email,
+					payload?.sender_data?.session_id,
 					payload?.sender_data?.message?.slice(0, 64),
 				]
 					.filter(Boolean)

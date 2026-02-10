@@ -110,7 +110,7 @@ export default function App() {
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
-	const [email, setEmail] = useState<string>("");
+	// const [email, setEmail] = useState<string>("");
 
 	const chatRef = useRef<HTMLDivElement | null>(null);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -186,36 +186,37 @@ export default function App() {
 	});
 	type EmailForm = z.infer<typeof EmailSchema>;
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors, isValid, isSubmitting: isEmailSubmitting },
-	} = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
+	// const {
+	// 	register,
+	// 	handleSubmit,
+	// 	formState: { errors, isValid, isSubmitting: isEmailSubmitting },
+	// } = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
 
-	const onSubmitEmail = handleSubmit(async (data) => {
-		const e = data.email.trim();
-		if (!e) return;
-		setEmail(e);
-		setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
-		setIsBotTyping(true); // Immediate feedback
+	// const onSubmitEmail = handleSubmit(async (data) => {
+	// 	const e = data.email.trim();
+	// 	if (!e) return;
+	// 	setEmail(e);
+	// 	setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
+	// 	setIsBotTyping(true); // Immediate feedback
 
-		try {
-			const payload = {
-				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
-				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email: e, phone: null, message: e },
-			};
-			const res = await postDataFeed(payload);
-			const responseMsg = res?.data?.message;
-			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
-			}
-			setIsBotTyping(false);
-		} catch (err) {
-			console.error(err);
-			setIsBotTyping(false);
-		}
-	});
+	// 	try {
+	// 		const payload = {
+	// 			customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+	// 			sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+	// 			sender_data: { email: e, phone: null, message: e },
+
+	// 		};
+	// 		const res = await postDataFeed(payload);
+	// 		const responseMsg = res?.data?.message;
+	// 		if (responseMsg) {
+	// 			setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+	// 		}
+	// 		setIsBotTyping(false);
+	// 	} catch (err) {
+	// 		console.error(err);
+	// 		setIsBotTyping(false);
+	// 	}
+	// });
 
 	// Logic: Send Chat
 	async function onSend() {
@@ -229,7 +230,7 @@ export default function App() {
 			const payload = {
 				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email, phone: null, message: text },
+				sender_data: { session_id: "1234", phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
@@ -364,98 +365,49 @@ export default function App() {
 							borderColor: themeConfig.colors.footer.border,
 						}}
 					>
-						{!email ? (
-							// Email Form
-							<Stack
-								component="form"
-								onSubmit={onSubmitEmail}
-								direction="row"
-								spacing={1}
-								alignItems="flex-start"
+						<Stack direction="row" spacing={1}>
+							<TextField
+								fullWidth
+								size="small"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								placeholder="Type a message…"
+								sx={{
+									"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+									"& .MuiOutlinedInput-root": {
+										bgcolor: themeConfig.colors.input.bg,
+										"&.Mui-focused fieldset": {
+											borderColor: themeConfig.colors.input.focus,
+										},
+									},
+								}}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void onSend();
+									}
+								}}
+							/>
+							<Button
+								variant="contained"
+								disableElevation
+								disabled={!input.trim() || isBotTyping}
+								onClick={() => void onSend()}
+								sx={{
+									height: 40,
+									bgcolor: themeConfig.colors.button.bg,
+									color: themeConfig.colors.button.text,
+									"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+									"&:disabled": {
+										bgcolor: themeConfig.colors.button.bg,
+										color: themeConfig.colors.button.text,
+										opacity: 0.3,
+									},
+								}}
 							>
-								<TextField
-									fullWidth
-									size="small"
-									placeholder="Enter your email"
-									{...register("email")}
-									error={!!errors.email}
-									helperText={errors.email?.message}
-									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
-										"& .MuiOutlinedInput-root": {
-											bgcolor: themeConfig.colors.input.bg,
-											"&.Mui-focused fieldset": {
-												borderColor: themeConfig.colors.input.focus,
-											},
-										},
-									}}
-								/>
-								<Button
-									type="submit"
-									variant="contained"
-									disableElevation
-									disabled={!isValid || isEmailSubmitting}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
-								>
-									Send
-								</Button>
-							</Stack>
-						) : (
-							// Chat Input
-							<Stack direction="row" spacing={1}>
-								<TextField
-									fullWidth
-									size="small"
-									value={input}
-									onChange={(e) => setInput(e.target.value)}
-									placeholder="Type a message…"
-									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
-										"& .MuiOutlinedInput-root": {
-											bgcolor: themeConfig.colors.input.bg,
-											"&.Mui-focused fieldset": {
-												borderColor: themeConfig.colors.input.focus,
-											},
-										},
-									}}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											void onSend();
-										}
-									}}
-								/>
-								<Button
-									variant="contained"
-									disableElevation
-									disabled={!input.trim() || isBotTyping}
-									onClick={() => void onSend()}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
-								>
-									Send
-								</Button>
-							</Stack>
-						)}
+								Send
+							</Button>
+						</Stack>
 					</Box>
 
 					{/* <Divider /> */}
