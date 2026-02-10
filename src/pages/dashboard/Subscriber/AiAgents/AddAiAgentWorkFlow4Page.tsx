@@ -884,7 +884,6 @@ const AddAiAgentWorkFlow4Page = () => {
 						setDialogStates((d) => ({ ...d, selectChatMethod: false, requestCustomApi: true }));
 					}
 				}}
-				agentId={id!}
 			/>
 
 			<RequestCustomApiDialog
@@ -896,6 +895,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					setDialogStates((d) => ({ ...d, selectChatMethod: true }));
 				}}
 				onSubmit={handleCustomApiSubmit}
+				agentId={id!}
 			/>
 
 			<CustomApiSuccessDialog

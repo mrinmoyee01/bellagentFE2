@@ -4,11 +4,12 @@ import { PlayCircle } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useCreateAgentQuestionnaireMutation } from "@/store/api/aiAgentApi";
 
 const formSchema = z.object({
-	deploymentLocation: z.string().trim().min(1, "Deployment location is required"),
-	interactionModel: z.string().trim().min(1, "Interaction model is required"),
-	techStack: z.string().trim().min(1, "Tech stack is required"),
+	experienceLocation: z.string().trim().min(1, "Deployment location is required"),
+	userInteractionDescription: z.string().trim().min(1, "Interaction model is required"),
+	platformStack: z.string().trim().min(1, "Tech stack is required"),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -19,6 +20,7 @@ interface RequestCustomApiDialogProps {
 	onSubmit: (data: FormData) => Promise<void> | void;
 	onBack: () => void;
 	initialValues?: FormData;
+	agentId: string;
 }
 
 export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
@@ -27,6 +29,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 	onSubmit,
 	onBack,
 	initialValues,
+	agentId,
 }) => {
 	const {
 		control,
@@ -36,25 +39,39 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 	} = useForm<FormData>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
-			deploymentLocation: "",
-			interactionModel: "",
-			techStack: "",
+			experienceLocation: "",
+			userInteractionDescription: "",
+			platformStack: "",
 		},
 	});
+
+	const [createAgentQuestionnaire] = useCreateAgentQuestionnaireMutation();
 
 	useEffect(() => {
 		if (open && initialValues) {
 			reset(initialValues);
 		} else if (open) {
 			reset({
-				deploymentLocation: "",
-				interactionModel: "",
-				techStack: "",
+				experienceLocation: "",
+				userInteractionDescription: "",
+				platformStack: "",
 			});
 		}
 	}, [open, initialValues, reset]);
 
 	const onFormSubmit = async (data: FormData) => {
+		try {
+			await createAgentQuestionnaire({
+				agentId,
+				experienceLocation: data.experienceLocation,
+				userInteractionDescription: data.userInteractionDescription,
+				platformStack: data.platformStack,
+			}).unwrap();
+			// toast.success("Request submitted successfully"); // Requirement check: "The new API call must not break or replace the existing submit behavior."
+		} catch (error) {
+			console.error("Failed to submit agent questionnaire request:", error);
+			// toast.error("Failed to submit questionnaire request");
+		}
 		await onSubmit(data);
 	};
 
@@ -95,7 +112,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 										Let us know where this experience will live.
 									</label>
 									<Controller
-										name="deploymentLocation"
+										name="experienceLocation"
 										control={control}
 										render={({ field }) => (
 											<TextField
@@ -105,8 +122,8 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 												placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
 												className="bg-white dark:bg-gray-800"
 												size="small"
-												error={!!errors.deploymentLocation}
-												helperText={errors.deploymentLocation?.message}
+												error={!!errors.experienceLocation}
+												helperText={errors.experienceLocation?.message}
 											/>
 										)}
 									/>
@@ -116,7 +133,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 										Describe how users should interact with the agent.
 									</label>
 									<Controller
-										name="interactionModel"
+										name="userInteractionDescription"
 										control={control}
 										render={({ field }) => (
 											<TextField
@@ -126,8 +143,8 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 												placeholder="e.g. Voice commands for searching products"
 												className="bg-white dark:bg-gray-800"
 												size="small"
-												error={!!errors.interactionModel}
-												helperText={errors.interactionModel?.message}
+												error={!!errors.userInteractionDescription}
+												helperText={errors.userInteractionDescription?.message}
 											/>
 										)}
 									/>
@@ -137,7 +154,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 										Share the platform or technology stack involved.
 									</label>
 									<Controller
-										name="techStack"
+										name="platformStack"
 										control={control}
 										render={({ field }) => (
 											<TextField
@@ -147,8 +164,8 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 												placeholder="e.g. Next.js, Node.js, Python"
 												className="bg-white dark:bg-gray-800"
 												size="small"
-												error={!!errors.techStack}
-												helperText={errors.techStack?.message}
+												error={!!errors.platformStack}
+												helperText={errors.platformStack?.message}
 											/>
 										)}
 									/>
