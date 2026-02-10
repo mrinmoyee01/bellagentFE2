@@ -99,7 +99,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [selectedTheme, setSelectedTheme] = useState<string>("purple");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [previewUrl, setPreviewUrl] = useState<string | null>(iAiAgent?.profilePic || defaultAvatarUrl);
-	const [updateAiAgentDetail, { isLoading: updatingDetail }] = useUpdateAiAgentMutation();
+	const [updateAiAgentDetail] = useUpdateAiAgentMutation();
 	const [iconOption, setIconOption] = useState<string>(
 		iAiAgent?.profilePic == defaultAvatarUrl ? iconOptions[0] : iconOptions[1]
 	);

@@ -15,10 +15,8 @@ import {
 	Typography,
 	createTheme,
 } from "@mui/material";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, type Message, fetchCustomizeChat, getAgentName, fetchCustomizeChatV2 } from "./api";
+
+import { postDataFeed, type Message, getAgentName, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
@@ -179,12 +177,6 @@ export default function App() {
 			return window.location.origin;
 		}
 	}
-
-	// Logic: Email Capture
-	const EmailSchema = z.object({
-		email: z.string().email("Please enter a valid email"),
-	});
-	type EmailForm = z.infer<typeof EmailSchema>;
 
 	// const {
 	// 	register,
