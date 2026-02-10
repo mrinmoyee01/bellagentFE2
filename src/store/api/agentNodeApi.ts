@@ -39,12 +39,13 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 		}),
 
 		// 3️⃣ Create agent node
-		createAgentNode: builder.mutation<iAgentNode, iCreateAgentNodeRequest>({
-			query: (body) => ({
+		createAgentNode: builder.mutation<iAgentNode, iCreateAgentNodeRequest & { skipErrToast?: boolean }>({
+			query: ({ skipErrToast, ...body }) => ({
 				url: API_AGENT_NODE_PATHS.CREATE.path,
 				method: API_AGENT_NODE_PATHS.CREATE.method,
 				body,
 				skipSuccessToast: true,
+				skipErrToast,
 			}),
 			transformResponse: (res: ApiResponse<iAgentNode>) => {
 				if (!res.success) throw new Error(res.message);
@@ -54,12 +55,16 @@ export const agentNodeApi = apiSlice.injectEndpoints({
 		}),
 
 		// 4️⃣ Update agent node
-		updateAgentNode: builder.mutation<iAgentNode, { id: string; changes: iUpdateAgentNodeRequest }>({
-			query: ({ id, changes }) => ({
+		updateAgentNode: builder.mutation<
+			iAgentNode,
+			{ id: string; changes: iUpdateAgentNodeRequest; skipErrToast?: boolean }
+		>({
+			query: ({ id, changes, skipErrToast }) => ({
 				url: API_AGENT_NODE_PATHS.UPDATE(id).path,
 				method: API_AGENT_NODE_PATHS.UPDATE(id).method,
 				body: changes,
 				skipSuccessToast: true,
+				skipErrToast,
 			}),
 			transformResponse: (res: ApiResponse<iAgentNode>) => {
 				if (!res.success) throw new Error(res.message);
