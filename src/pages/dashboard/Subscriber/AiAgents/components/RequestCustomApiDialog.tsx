@@ -67,12 +67,12 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 				userInteractionDescription: data.userInteractionDescription,
 				platformStack: data.platformStack,
 			}).unwrap();
+			await onSubmit(data);
 			// toast.success("Request submitted successfully"); // Requirement check: "The new API call must not break or replace the existing submit behavior."
 		} catch (error) {
 			console.error("Failed to submit agent questionnaire request:", error);
 			// toast.error("Failed to submit questionnaire request");
 		}
-		await onSubmit(data);
 	};
 
 	return (
