@@ -171,6 +171,17 @@ export async function fetchCustomizeChat(agentId: string): Promise<CustomizeChat
 	if (!json?.success || !json?.data?.config) return null;
 	return json.data.config;
 }
+export async function fetchCustomizeChatV2(agentId: string): Promise<CustomizeChatApiResponse["data"] | null> {
+	const url = apiUrlWithQuery(`/template-engine/agent-nodes/public/${encodeURIComponent(agentId)}/customize-chat`);
+	const r = await fetch(url, { method: "GET", credentials: "omit" });
+	if (!r.ok) {
+		console.warn("fetchCustomizeChat failed:", r.status, url);
+		return null;
+	}
+	const json = await r.json();
+	if (!json?.success || !json?.data) return null;
+	return json.data;
+}
 
 export async function getAgentName(agentId: string): Promise<string | null> {
 	try {

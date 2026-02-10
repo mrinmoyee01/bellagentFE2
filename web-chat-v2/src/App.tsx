@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+	Avatar,
 	Box,
 	Button,
+	CardHeader,
 	CircularProgress,
 	CssBaseline,
 	Paper,
@@ -16,11 +18,11 @@ import {
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./api";
+import { postDataFeed, type Message, fetchCustomizeChat, getAgentName, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
-
+const defaultAvatarUrl = "/assets/icons/bot.png";
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
 	palette: {
@@ -115,6 +117,7 @@ export default function App() {
 
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
+	const [avatarUrl, setAvatarUrl] = useState(defaultAvatarUrl);
 
 	// Fetch Customization & Name Effect
 	useEffect(() => {
@@ -126,9 +129,12 @@ export default function App() {
 				return;
 			}
 			try {
-				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
+				const [cfg, name] = await Promise.all([fetchCustomizeChatV2(agentId), getAgentName(agentId)]);
+
 				if (cancelled) return;
-				setCustomize(cfg);
+				setCustomize(cfg?.config || null);
+				console.log(cfg?.agent?.profilePic);
+				setAvatarUrl(cfg?.agent?.profilePic || defaultAvatarUrl);
 				if (name) setDynamicAgentName(name);
 			} catch (e) {
 				console.warn("customize-chat/name load error", e);
@@ -295,9 +301,15 @@ export default function App() {
 						}}
 					>
 						<div>
-							<Typography variant="h6" fontWeight={600}>
-								{headerTitle}
-							</Typography>
+							<CardHeader
+								avatar={<Avatar aria-label="recipe" src={avatarUrl} />}
+								title={
+									<Typography variant="h6" fontWeight={600}>
+										{headerTitle}
+									</Typography>
+								}
+								// subheader="September 14, 2016"
+							/>
 						</div>
 					</Box>
 
