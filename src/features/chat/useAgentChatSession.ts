@@ -14,6 +14,7 @@ export interface ChatMessage {
 		status?: string;
 		escalation_level?: string;
 		transfer_to_human?: boolean;
+		end_chat?: boolean;
 	};
 }
 
@@ -22,12 +23,14 @@ export interface AgentResponsePayload {
 	response?: string;
 	escalation_level?: string;
 	transfer_to_human?: boolean;
+	end_chat?: boolean;
 	inboundMessageId?: string;
 	aiResponse?: {
 		status: string;
 		response: string;
 		escalation_level?: string;
 		transfer_to_human: boolean;
+		end_chat: boolean;
 	};
 }
 
@@ -123,6 +126,7 @@ export function useAgentChatSession({
 				const status = data.aiResponse?.status || data.status;
 				const escalationLevel = data.aiResponse?.escalation_level || data.escalation_level;
 				const transferToHuman = data.aiResponse?.transfer_to_human ?? data.transfer_to_human;
+				const endChat = data.aiResponse?.end_chat ?? data.end_chat;
 
 				if (data.inboundMessageId) {
 					setInboundMessageId(data.inboundMessageId);
@@ -142,6 +146,7 @@ export function useAgentChatSession({
 							status: status,
 							escalation_level: escalationLevel,
 							transfer_to_human: transferToHuman,
+							end_chat: endChat,
 						},
 					},
 				]);
