@@ -665,12 +665,28 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 		}),
 
 		// ✅ Get credit logs with optional limit
-		getCreditLogs: builder.query<CreditLog[], { limit?: number }>({
-			query: (params = {}) => ({
-				url: "/subscription/credits/logs",
+		// getCreditLogs: builder.query<CreditLog[], { limit?: number }>({
+		// 	query: (params = {}) => ({
+		// 		url: "/subscription/credits/logs",
+		// 		method: "GET",
+		// 		params: {
+		// 			limit: params.limit || 50,
+		// 		},
+		// 	}),
+		// 	transformResponse: (response: CreditLogsResponse) => {
+		// 		if (!response.success) throw new Error(response.message);
+		// 		return response.data;
+		// 	},
+		// 	providesTags: ["Subscription"],
+		// }),
+
+		getMonthlyCreditSummary: builder.query<CreditLog[], { limit?: number; month: string }>({
+			query: ({ limit = 50, month }) => ({
+				url: "/subscription/credits/monthly-credit-summary",
 				method: "GET",
 				params: {
-					limit: params.limit || 50,
+					limit,
+					month,
 				},
 			}),
 			transformResponse: (response: CreditLogsResponse) => {
@@ -793,7 +809,8 @@ export const {
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetBillingTransactionsQuery,
-	useGetCreditLogsQuery,
+	// useGetCreditLogsQuery,
+	useGetMonthlyCreditSummaryQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
 	useGetSubscriberActiveAddonsQuery,
