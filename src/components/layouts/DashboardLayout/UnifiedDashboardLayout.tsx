@@ -2,23 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import {
-	LinearProgress,
-	Tooltip,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	CircularProgress,
-	Avatar,
-	Select,
-	Table,
-	TableContainer,
-	TableHead,
-	TableRow,
-	TableCell,
-	TableBody,
-	TableSortLabel,
-} from "@mui/material";
+import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { IconButton } from "@mui/material";
@@ -455,22 +439,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	if (!user) {
 		return <div>Loading...</div>;
 	}
-
-	const initialData = [
-		{ agent: "QualifyBot", framework: "Inbound Qualification Flow", credits: 500 },
-		{ agent: "SupportPilot", framework: "Advance Support Flow", credits: 1000 },
-		{ agent: "SalesSight", framework: "Sales Intelligence Flow", credits: 500 },
-		{ agent: "LeadFilter", framework: "Advance Support Flow", credits: 500 },
-	];
-	const [order, setOrder] = useState("asc");
-	const handleSortClick = () => {
-		setOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-	};
-
-	const sortedData = [...initialData].sort((a, b) => {
-		if (order === "asc") return a.agent.localeCompare(b.agent);
-		return b.agent.localeCompare(a.agent);
-	});
 
 	return (
 		<>
@@ -927,50 +895,29 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						maxWidth="md"
 						fullWidth
 						PaperProps={{
-							sx: {
-								width: "100%",
-								maxWidth: "568px",
-								borderRadius: "10px",
-							},
+							className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl",
 						}}
 					>
-						<DialogTitle>
-							<div className="flex flex-col font-medium">
-								Credit Usage Logs
-								<span className="text-sm text-gray-700 dark:text-gray-300 mt-1">
-									Recent credit activity
-								</span>
+						<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
+							<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
+								<div>
+									<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+										Credit Usage Logs
+									</h2>
+									<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+										Recent credit consumption activity
+									</p>
+								</div>
+								<IconButton
+									onClick={() => setShowCreditLogs(false)}
+									className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
+								>
+									<CloseIcon fontSize="small" />
+								</IconButton>
 							</div>
-							<IconButton
-								onClick={() => setShowCreditLogs(false)}
-								className="!absolute !top-4 !right-4 icon-btn"
-							>
-								<CloseIcon fontSize="small" className="dark:filter dark:brightness-0 dark:invert" />
-							</IconButton>
 						</DialogTitle>
 
-						<DialogContent>
-							<div className="w-full mb-4">
-								<Select
-									value={"January"}
-									size="small"
-									// onChange={(e) => setValue(e.target.value)}
-									className="field !w-[140px] max-w-full"
-								>
-									<MenuItem value="January">January</MenuItem>
-									<MenuItem value="February">February</MenuItem>
-									<MenuItem value="March">March</MenuItem>
-									<MenuItem value="April">April</MenuItem>
-									<MenuItem value="May">May</MenuItem>
-									<MenuItem value="June">June</MenuItem>
-									<MenuItem value="July">July</MenuItem>
-									<MenuItem value="August">August</MenuItem>
-									<MenuItem value="September">September</MenuItem>
-									<MenuItem value="October">October</MenuItem>
-									<MenuItem value="November">November</MenuItem>
-									<MenuItem value="December">December</MenuItem>
-								</Select>
-							</div>
+						<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
 							{creditLogsLoading ? (
 								<div className="flex justify-center items-center py-8">
 									<CircularProgress />
@@ -980,94 +927,43 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 									<p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
 								</div>
 							) : creditLogs && creditLogs.length > 0 ? (
-								<>
-									<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
-										<TableContainer>
-											<Table className="default v3 with-height">
-												<TableHead>
-													<TableRow>
-														<TableCell>
-															<TableSortLabel
-																active={true}
-																direction={order}
-																onClick={handleSortClick}
-															>
-																Agent
-															</TableSortLabel>
-														</TableCell>
-														<TableCell className="min-w-50">
-															<span className="inline-flex gap-1 items-center">
-																Framework{" "}
-																<img
-																	src="/images/icons/chevron-selector.svg"
-																	alt=""
-																	className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-																/>
-															</span>
-														</TableCell>
-														<TableCell>
-															<span className="inline-flex gap-1 items-center">
-																Total Credits Used{" "}
-																<img
-																	src="/images/icons/chevron-selector.svg"
-																	alt=""
-																	className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-																/>
-															</span>
-														</TableCell>
-													</TableRow>
-												</TableHead>
-
-												<TableBody>
-													{sortedData.map((row) => (
-														<TableRow key={row.agent}>
-															<TableCell>{row.agent}</TableCell>
-															<TableCell>{row.framework}</TableCell>
-															<TableCell>{row.credits}</TableCell>
-														</TableRow>
-													))}
-												</TableBody>
-											</Table>
-										</TableContainer>
-									</div>
-									{/* <div className="overflow-x-auto">
-										<table className="w-full border-collapse">
-											<thead>
-												<tr className="border-b border-gray-200 dark:border-gray-600">
-													<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-														Date & Time
-													</th>
-													<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-														Reason
-													</th>
-													<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
-														Credits Used
-													</th>
+								<div className="overflow-x-auto">
+									<table className="w-full border-collapse">
+										<thead>
+											<tr className="border-b border-gray-200 dark:border-gray-600">
+												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
+													Date & Time
+												</th>
+												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
+													Reason
+												</th>
+												<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
+													Credits Used
+												</th>
+											</tr>
+										</thead>
+										<tbody>
+											{creditLogs.map((log, index) => (
+												<tr
+													key={index}
+													className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
+												>
+													<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
+														{formatDate(log.at)}
+													</td>
+													<td className="p-3">
+														<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
+															{formatReason(log.reason)}
+														</span>
+													</td>
+													<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
+														{log.amount.toLocaleString()}
+													</td>
 												</tr>
-											</thead>
-											<tbody>
-												{creditLogs.map((log, index) => (
-													<tr
-														key={index}
-														className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
-													>
-														<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
-															{formatDate(log.at)}
-														</td>
-														<td className="p-3">
-															<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-																{formatReason(log.reason)}
-															</span>
-														</td>
-														<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
-															{log.amount.toLocaleString()}
-														</td>
-													</tr>
-												))}
-											</tbody>
-										</table>
-									</div> */}
-								</>
+											))}
+										</tbody>
+									</table>
+								</div>
 							) : (
 								<div className="text-center py-8">
 									<p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
