@@ -219,7 +219,7 @@ const SubscriberRolesPage = () => {
 														</button>
 													</Tooltip>
 												</div>
-												{/* <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
+												<PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
 													<button
 														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
 														onClick={(e) => handleMenuClick(e, role)}
@@ -230,7 +230,7 @@ const SubscriberRolesPage = () => {
 															className="w-5 dark:brightness-1 dark:invert"
 														/>
 													</button>
-												</PermissionGate> */}
+												</PermissionGate>
 											</TableCell>
 										</TableRow>
 									))}

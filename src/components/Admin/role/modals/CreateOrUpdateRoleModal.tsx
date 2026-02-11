@@ -313,7 +313,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 	return (
 		<div className="fixed inset-0 bg-black/50 z-50 flex flex-col items-center justify-center p-4">
-			<div className="relative bg-white dark:bg-neutral-900 max-w-2xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
+			<div className="relative bg-white dark:bg-neutral-900 max-w-6xl w-full rounded-lg shadow-xl border border-gray-200 dark:border-neutral-700 flex flex-col max-h-[90vh]">
 				{isLoading && (
 					<div className="absolute inset-0 bg-white/70 dark:bg-neutral-900/70 flex items-center justify-center z-50">
 						<div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-8 w-8"></div>
@@ -370,15 +370,10 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 							/>
 						</div>
 
-						<div className="space-y-3">
-							<div className="mb-4">
-								<h3 className="text-sm font-medium mb-3 text-gray-700 dark:text-gray-300">
-									Permissions <span className="text-red-500">*</span>
-								</h3>
-								<div className="text-xs text-gray-500 dark:text-gray-300 mb-3">
-									Select the permissions this role should have access to.
-								</div>
-							</div>
+						<div className="flex flex-col">
+							<h3 className="text-gray-900 dark:text-white text-xl font-medium">
+								Allows Permissions for
+							</h3>
 
 							{groupedPermissions.map((group) => {
 								// Keep parent in sync with children (always boolean)
@@ -393,9 +388,92 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 								return (
 									<div
 										key={group.category}
-										className="border rounded-lg border-gray-300 dark:border-neutral-700 p-4 space-y-3"
+										className="border-b border-b-gray-300 dark:border-b-gray-200 py-4 space-y-3"
 									>
-										<div className="flex items-center justify-between">
+										<div className="flex flex-wrap">
+											<div className="inline-flex w-[336px] max-w-1/3 pr-6 text-gray-700 font-medium">
+												{group.name}
+											</div>
+											<div className="flex flex-col w-full flex-1">
+												<div className="flex flex-col w-full flex-1 gap-8">
+													{/* {hasAnySelected && ( */}
+													<>
+														{group.viewPermission && (
+															<FormControlLabel
+																control={
+																	<Checkbox
+																		size="small"
+																		checked={selectedPermissions.has(
+																			group.viewPermission.id
+																		)}
+																		onChange={() =>
+																			togglePermission(group.viewPermission!.id)
+																		}
+																		disabled={isViewPermissionDisabled(
+																			group.viewPermission.id
+																		)}
+																		className="circle-check"
+																	/>
+																}
+																label={
+																	<div className="text-xs">
+																		<div
+																			className={`text-gray-700 dark:text-gray-300 ${isViewPermissionDisabled(group.viewPermission.id) ? "opacity-60" : ""}`}
+																		>
+																			{group.viewPermission.name}
+																			{isViewPermissionDisabled(
+																				group.viewPermission.id
+																			) && (
+																				<span className="text-gray-500 text-[10px] ml-1">
+																					(required)
+																				</span>
+																			)}
+																		</div>
+																		<div
+																			className={`text-gray-500 text-[11px] ${isViewPermissionDisabled(group.viewPermission.id) ? "opacity-60" : ""}`}
+																		>
+																			{group.viewPermission.description}
+																		</div>
+																	</div>
+																}
+																className="checkbox-formlabel !items-start [&>.MuiCheckbox-root]:!top-0"
+															/>
+														)}
+														{group.managePermission && (
+															<FormControlLabel
+																control={
+																	<Checkbox
+																		size="small"
+																		checked={selectedPermissions.has(
+																			group.managePermission.id
+																		)}
+																		onChange={() =>
+																			togglePermission(group.managePermission!.id)
+																		}
+																		disabled={viewOnly}
+																		className="circle-check"
+																	/>
+																}
+																label={
+																	<div className="text-xs">
+																		<div className="text-gray-700 dark:text-gray-300">
+																			{group.managePermission.name}
+																		</div>
+																		<div className="text-gray-500 text-[11px]">
+																			{group.managePermission.description}
+																		</div>
+																	</div>
+																}
+																className="checkbox-formlabel !items-start [&>.MuiCheckbox-root]:!top-0"
+															/>
+														)}
+													</>
+													{/* )} */}
+												</div>
+											</div>
+										</div>
+
+										<div className="flex items-center justify-between !hidden">
 											<div className="flex items-center gap-2">
 												<FormControlLabel
 													control={
@@ -434,7 +512,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 										</div>
 
 										{hasAnySelected && (
-											<div className="flex flex-wrap gap-2.5 ml-4 border-l-2 border-gray-200 dark:border-neutral-600 pl-3">
+											<div className="flex flex-wrap gap-2.5 ml-4 border-l-2 border-gray-200 dark:border-neutral-600 pl-3 !hidden">
 												{group.viewPermission && (
 													<FormControlLabel
 														control={
