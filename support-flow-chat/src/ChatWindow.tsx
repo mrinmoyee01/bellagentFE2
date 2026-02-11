@@ -146,8 +146,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	}, [messages, isSending, isLoading]);
 
 	const lastMessage = messages[messages.length - 1];
-	const isTransferredToHuman = lastMessage?.meta?.transfer_to_human === true;
-	const canSend = inputValue.trim().length > 0 && !isTransferredToHuman;
+	const isChatEnded = lastMessage?.meta?.end_chat === true;
+	const canSend = inputValue.trim().length > 0 && !isChatEnded;
 
 	if (!agentId) {
 		return (
@@ -283,8 +283,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						size="small"
 						value={inputValue}
 						onChange={(e) => setInputValue(e.target.value)}
-						placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
-						disabled={isTransferredToHuman}
+						placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+						disabled={isChatEnded}
 						onKeyDown={(e) => {
 							if (e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();
@@ -304,7 +304,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<Button
 						variant="contained"
 						disableElevation
-						disabled={!canSend || isSending || isTransferredToHuman}
+						disabled={!canSend || isSending || isChatEnded}
 						onClick={() => void handleSend()}
 						sx={{
 							height: 40,
