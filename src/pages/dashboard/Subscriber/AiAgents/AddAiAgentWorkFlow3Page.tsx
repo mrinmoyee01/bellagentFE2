@@ -895,42 +895,50 @@ const AddAiAgentWorkFlow3Page = () => {
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse?.task_id;
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						}
+						// const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1); // already declared above
+						// let finalTaskId = "";
+						// let finalNodeRunId = "";
 
-						// If no task id → close modal
-						if (!finalTaskId) {
-							setModal({});
-							return;
-						}
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({
+									id: existing.id,
+									changes: nodePayload,
+									skipErrToast: true,
+								}).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
+								// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode({ ...nodePayload, skipErrToast: true }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
+								finalTaskId = resp.aiResponse?.task_id;
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
 
-						// Start loader modal
-						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+							// If no task id → close modal
+							if (!finalTaskId) {
+								setModal({});
+								return;
+							}
 
-						// 2️⃣ Poll API until done
-						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
+							// Start loader modal
+							setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
-						while (!isCompleted) {
-							try {
+							// 2️⃣ Poll API until done
+							let isCompleted = false;
+							let profileList: ExtractedDataPayload = [];
+
+							while (!isCompleted) {
 								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
@@ -951,77 +959,85 @@ const AddAiAgentWorkFlow3Page = () => {
 									await new Promise((res) => setTimeout(res, 2000));
 									continue;
 								}
-							} catch (err) {
-								console.error("Polling failed", err);
-								break;
 							}
-						}
 
-						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							/* ============================
+							✅ HERE IS THE VALIDATION
+							============================ */
+							if (!profileList || profileList.length === 0) {
+								setTaskProgress(0);
+
+								setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
+								return;
+							}
+
+							if (isCompleted) {
+								// 3️⃣ Fetch latest nodes to get the one we need to update
+								const { data: nodesResponse } = await getAllNodes();
+								// nodesResponse is AgentNode[] based on usage, let's find node 1
+								// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
+								// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
+								// Assuming unwrap returns the payload. If it's Array:
+								const nodesList = Array.isArray(nodesResponse)
+									? nodesResponse
+									: (nodesResponse as any).data;
+
+								const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+								if (node1) {
+									const nodePayload = {
+										templateId,
+										agentId: id!,
+										nodeOrder: 1,
+										isActive: true,
+										nodeCatalogKey: NODE_CATELOG1,
+										config: {
+											...node1.config,
+											nodeData: {
+												completedModal: ["instructAgentForAgenticConversation"],
+												completedNodeId: 1,
+											},
+										},
+									};
+
+									await updateAgentNode({ id: node1.id, changes: nodePayload }).unwrap();
+									// 5️⃣ Fetch nodes again to refresh UI/state
+									await getAllNodes();
+								}
+							}
+
+							setColumnMappingData(profileList as any[][]);
+							columnMappingDataRef.current = profileList;
+							setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true, // ⭐ disable the node
+													// onThreeDots: () => {}, // ⭐ clicking does nothing
+												},
+											}
+										: n
+								)
+							);
+						} catch (err: any) {
+							// 🛑 Handle specific error locally
 							setTaskProgress(0);
+							setModal({}); // close loader
 
-							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+							const specificError = err?.data?.meta?.error?.detail?.detail;
+							const fallbackError =
+								err?.data?.message || err?.message || "Failed to create/update agent node";
 
+							toast.error(specificError || fallbackError);
 							return;
 						}
-
-						if (isCompleted) {
-							// 3️⃣ Fetch latest nodes to get the one we need to update
-							const { data: nodesResponse } = await getAllNodes();
-							// nodesResponse is AgentNode[] based on usage, let's find node 1
-							// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
-							// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
-							// Assuming unwrap returns the payload. If it's Array:
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								const nodePayload = {
-									templateId,
-									agentId: id!,
-									nodeOrder: 1,
-									isActive: true,
-									nodeCatalogKey: NODE_CATELOG1,
-									config: {
-										...node1.config,
-										nodeData: {
-											completedModal: ["instructAgentForAgenticConversation"],
-											completedNodeId: 1,
-										},
-									},
-								};
-
-								await updateAgentNode({ id: node1.id, changes: nodePayload }).unwrap();
-								// 5️⃣ Fetch nodes again to refresh UI/state
-								await getAllNodes();
-							}
-						}
-
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true, // ⭐ disable the node
-												// onThreeDots: () => {}, // ⭐ clicking does nothing
-											},
-										}
-									: n
-							)
-						);
 					}}
 				/>
 			)}
@@ -1059,133 +1075,150 @@ const AddAiAgentWorkFlow3Page = () => {
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
-
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-
-							finalTaskId = resp.aiResponse?.task_id;
-
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						}
-
-						// If no task id → close modal
-						if (!finalTaskId) {
-							setModal({});
-							return;
-						}
-
-						// Start loader modal
-						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-
-						// 2️⃣ Poll API until done
-						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
-
-						while (!isCompleted) {
-							try {
-								const result = await checkProfileExtractStatus({
-									taskId: finalTaskId,
-									nodeRunId: finalNodeRunId,
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({
+									id: existing.id,
+									changes: nodePayload,
+									skipErrToast: true,
 								}).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-								// Update loader progress
-								if (result.progress !== undefined) {
-									setTaskProgress(result.progress);
-								}
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || [];
-								} else if (result.status === "failed") {
-									console.error("Extraction failed");
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode({ ...nodePayload, skipErrToast: true }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
+
+								finalTaskId = resp.aiResponse?.task_id;
+
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
+
+							// If no task id → close modal
+							if (!finalTaskId) {
+								setModal({});
+								return;
+							}
+
+							// Start loader modal
+							setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+
+							// 2️⃣ Poll API until done
+							let isCompleted = false;
+							let profileList: ExtractedDataPayload = [];
+
+							while (!isCompleted) {
+								try {
+									const result = await checkProfileExtractStatus({
+										taskId: finalTaskId,
+										nodeRunId: finalNodeRunId,
+									}).unwrap();
+
+									// Update loader progress
+									if (result.progress !== undefined) {
+										setTaskProgress(result.progress);
+									}
+
+									if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
+										isCompleted = true;
+										profileList = result.profiles || [];
+									} else if (result.status === "failed") {
+										console.error("Extraction failed");
+										break;
+									} else {
+										await new Promise((res) => setTimeout(res, 2000));
+										continue;
+									}
+								} catch (err) {
+									console.error("Polling failed", err);
 									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
 								}
-							} catch (err) {
-								console.error("Polling failed", err);
-								break;
 							}
-						}
 
-						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							/* ============================
+							✅ HERE IS THE VALIDATION
+							============================ */
+							if (!profileList || profileList.length === 0) {
+								setTaskProgress(0);
+
+								setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
+								return;
+							}
+
+							if (isCompleted) {
+								// 3️⃣ Fetch latest nodes to get the one we need to update
+								const { data: nodesResponse } = await getAllNodes();
+								const nodesList = Array.isArray(nodesResponse)
+									? nodesResponse
+									: (nodesResponse as any).data;
+								const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+								if (node1) {
+									// 4️⃣ Update node 1 config with extracted data
+									const updatedConfig = {
+										...node1.config,
+										data: profileList,
+									};
+
+									await updateAgentNode({
+										id: node1.id,
+										changes: {
+											config: updatedConfig,
+										},
+									}).unwrap();
+
+									// 5️⃣ Fetch nodes again to refresh UI/state
+									await getAllNodes();
+								}
+							}
+
+							setColumnMappingData(profileList as any[][]);
+							columnMappingDataRef.current = profileList;
+							setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+							// setNodes((prev) =>
+							// 	prev.map((n) =>
+							// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							// 	)
+							// );
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true, // ⭐ disable the node
+													// onThreeDots: () => {}, // ⭐ clicking does nothing
+												},
+											}
+										: n
+								)
+							);
+							await getAllNodes().unwrap();
+						} catch (err: any) {
+							// 🛑 Handle specific error locally
 							setTaskProgress(0);
+							setModal({}); // close loader
 
-							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+							const specificError = err?.data?.meta?.error?.detail?.detail;
+							const fallbackError =
+								err?.data?.message || err?.message || "Failed to create/update agent node";
 
+							toast.error(specificError || fallbackError);
 							return;
 						}
-
-						if (isCompleted) {
-							// 3️⃣ Fetch latest nodes to get the one we need to update
-							const { data: nodesResponse } = await getAllNodes();
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								// 4️⃣ Update node 1 config with extracted data
-								const updatedConfig = {
-									...node1.config,
-									data: profileList,
-								};
-
-								await updateAgentNode({
-									id: node1.id,
-									changes: {
-										config: updatedConfig,
-									},
-								}).unwrap();
-
-								// 5️⃣ Fetch nodes again to refresh UI/state
-								await getAllNodes();
-							}
-						}
-
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true, // ⭐ disable the node
-												// onThreeDots: () => {}, // ⭐ clicking does nothing
-											},
-										}
-									: n
-							)
-						);
-						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
@@ -1220,126 +1253,143 @@ const AddAiAgentWorkFlow3Page = () => {
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
-
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-
-							finalTaskId = resp.aiResponse?.task_id;
-
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						}
-
-						// If no task id → close modal
-						if (!finalTaskId) {
-							setModal({});
-							return;
-						}
-
-						// Start loader modal
-						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
-
-						// 2️⃣ Poll API until done
-						let isCompleted = false;
-						let profileList;
-
-						while (!isCompleted) {
-							try {
-								const result: any = await checkProfileExtractStatus({
-									taskId: finalTaskId,
-									nodeRunId: finalNodeRunId,
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({
+									id: existing.id,
+									changes: nodePayload,
+									skipErrToast: true,
 								}).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-								// Update loader progress
-								if (result.progress !== undefined) {
-									setTaskProgress(result.progress);
-								}
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 
-								if (result.progress < 100) {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
-								}
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode({ ...nodePayload, skipErrToast: true }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || [];
-									// console.error("Extraction failed");
+								finalTaskId = resp.aiResponse?.task_id;
+
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
+
+							// If no task id → close modal
+							if (!finalTaskId) {
+								setModal({});
+								return;
+							}
+
+							// Start loader modal
+							setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+
+							// 2️⃣ Poll API until done
+							let isCompleted = false;
+							let profileList;
+
+							while (!isCompleted) {
+								try {
+									const result: any = await checkProfileExtractStatus({
+										taskId: finalTaskId,
+										nodeRunId: finalNodeRunId,
+									}).unwrap();
+
+									// Update loader progress
+									if (result.progress !== undefined) {
+										setTaskProgress(result.progress);
+									}
+
+									if (result.progress < 100) {
+										await new Promise((res) => setTimeout(res, 2000));
+										continue;
+									}
+
+									if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
+										isCompleted = true;
+										profileList = result.profiles || [];
+										// console.error("Extraction failed");
+										break;
+									} else {
+										await new Promise((res) => setTimeout(res, 2000));
+										continue;
+									}
+								} catch (err) {
+									console.error("Polling failed", err);
 									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
 								}
-							} catch (err) {
-								console.error("Polling failed", err);
-								break;
 							}
-						}
 
-						if (!profileList || profileList.length === 0) {
+							if (!profileList || profileList.length === 0) {
+								setTaskProgress(0);
+								setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+								return;
+							}
+
+							if (isCompleted) {
+								const { data: nodesResponse } = await getAllNodes();
+								const nodesList = Array.isArray(nodesResponse)
+									? nodesResponse
+									: (nodesResponse as any).data;
+								const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
+
+								if (node1) {
+									await updateAgentNode({
+										id: node1.id,
+										changes: {
+											config: {
+												...node1.config,
+												nodeData: {
+													completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
+													completedNodeId: 1,
+												},
+												data: profileList,
+											},
+										},
+									}).unwrap();
+									await getAllNodes();
+								}
+							}
+
+							setColumnMappingData(profileList);
+							columnMappingDataRef.current = profileList;
+							setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true,
+													// onThreeDots: () => {},
+												},
+											}
+										: n
+								)
+							);
+							await getAllNodes().unwrap();
+						} catch (err: any) {
+							// 🛑 Handle specific error locally
 							setTaskProgress(0);
-							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+							setModal({}); // close loader
+
+							const specificError = err?.data?.meta?.error?.detail?.detail;
+							const fallbackError =
+								err?.data?.message || err?.message || "Failed to create/update agent node";
+
+							toast.error(specificError || fallbackError);
 							return;
 						}
-
-						if (isCompleted) {
-							const { data: nodesResponse } = await getAllNodes();
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								await updateAgentNode({
-									id: node1.id,
-									changes: {
-										config: {
-											...node1.config,
-											nodeData: {
-												completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
-												completedNodeId: 1,
-											},
-											data: profileList,
-										},
-									},
-								}).unwrap();
-								await getAllNodes();
-							}
-						}
-
-						setColumnMappingData(profileList);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true,
-												// onThreeDots: () => {},
-											},
-										}
-									: n
-							)
-						);
-						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
