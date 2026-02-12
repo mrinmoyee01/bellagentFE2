@@ -25,7 +25,7 @@ const ManagerDashboardPage = () => {
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<div className="p-4 border rounded-lg shadow-sm">
 					<h2 className="text-lg font-semibold">My Agents</h2>
-					<p className="text-sm text-gray-500">View or manage your AI agents.</p>
+					<p className="text-sm text-gray-500">View or manage your AI Agents.</p>
 				</div>
 				<div className="p-4 border rounded-lg shadow-sm">
 					<h2 className="text-lg font-semibold">Integrations</h2>
