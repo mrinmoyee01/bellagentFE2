@@ -1,6 +1,6 @@
 // import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,9 @@ import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
 	const { id } = useParams();
+	const location = useLocation();
+	const referenceNumber = location.state?.ref;
+
 	const [markTicketAsRead] = useMarkTicketAsReadMutation();
 	const messagesEndRef = useRef<HTMLDivElement | null>(null);
 	const { getResourcePermissions } = usePermissions();
@@ -111,7 +114,7 @@ const HelpCenterChatPage = () => {
 					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
 				<span className="inline-flex gap-0.25 ">
-					<span className="font-semibold">Reference:</span> {id}
+					<span className="font-semibold">Reference:</span> {referenceNumber}
 				</span>
 			</div>
 
