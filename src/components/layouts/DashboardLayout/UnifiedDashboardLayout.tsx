@@ -21,7 +21,7 @@ import { useGetPlansCatalogQuery, useGetCreditLogsQuery, useChangePlanMutation }
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";
 import BusinessPlanGateModal from "@/components/modals/BusinessPlanGateModal";
-import { getBillingCancelUrl, getDashboardBillingSuccessUrl } from "@/configs/env";
+import { getBillingCancelUrl, getDashboardBillingSuccessUrl, IS_PRODUCTION } from "@/configs/env";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -656,8 +656,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<Tooltip title="View Credit Usage Logs" arrow>
 													<IconButton
 														size="small"
-														disabled
-														// onClick={() => setShowCreditLogs(true)}
+														disabled={IS_PRODUCTION}
+														onClick={() => {
+															if (!IS_PRODUCTION) {
+																setShowCreditLogs(true);
+															}
+														}}
 														className="!bh-white"
 													>
 														<HistoryIcon fontSize="small" className="dark:!fill-white" />
