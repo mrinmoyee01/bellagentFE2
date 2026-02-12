@@ -97,8 +97,8 @@ const SubscriberTemplatesManagementPage = () => {
 					<h1 className="text-2xl font-semibold text-foreground tracking-tight">Template Management</h1>
 					<p className="text-sm text-muted-foreground">
 						{templatePermissions.canManage
-							? "Manage your AI agent templates — customize, duplicate, or delete them."
-							: "View your AI agent templates and their configurations."}
+							? "Manage your AI Agent templates — customize, duplicate, or delete them."
+							: "View your AI Agent templates and their configurations."}
 					</p>
 				</div>
 				{templatePermissions.canManage && (

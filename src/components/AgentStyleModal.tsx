@@ -50,7 +50,7 @@ const AgentStyleModal: React.FC<AgentResponseStyleModalProps> = ({
 			<DialogContent>
 				<div className="canvas-modal-box text-gray-900 !p-0 !border-0 !bg-transparent">
 					<span>
-						Choose how your AI agent should interact with leads, either respond freely in a natural,
+						Choose how your AI Agent should interact with leads, either respond freely in a natural,
 						conversational way or stick to specific questions you define.
 					</span>
 					<div className="n-border-box">

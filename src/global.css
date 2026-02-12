@@ -1193,9 +1193,6 @@ table.sm-view {
 		@apply dark:text-gray-200;
 	}
 }
-.MuiChip-root.status-chip {
-	@apply !bg-white dark:!bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-sm pl-0.75 min-h-5.5 shadow-xs;
-}
 
 /* WORKFLOW INFO BOX */
 body .introjs-tooltip {

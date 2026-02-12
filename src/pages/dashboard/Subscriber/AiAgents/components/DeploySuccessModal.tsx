@@ -29,7 +29,7 @@ const DeploySuccessModal: FC<DeploySuccessModalProps> = ({ open, onClose, onSubm
 							<img src="/images/icons/rocket-icon.svg" alt="" className="w-12.5 h-auto" />
 						</div>
 						<h2 className="text-gray-900 dark:text-white text-lg text-center font-semibold mt-3">
-							Your AI agent is up and running!
+							Your AI Agent is up and running!
 						</h2>
 						<span className="block w-full text-[#717680] dark:text-gray-200 text-[16px] leading-[24px] text-center font-sm mt-4">
 							{/* It was in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and
