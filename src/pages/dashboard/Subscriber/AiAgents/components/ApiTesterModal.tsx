@@ -200,7 +200,8 @@ export default function ApiTesterModal({
 
 	const renderBasicTab = () => {
 		const lastMessage = messages[messages.length - 1];
-		const disabledInput = lastMessage?.meta?.transfer_to_human === true;
+		// ... existing code ...
+		const disabledInput = lastMessage?.meta?.end_chat === true;
 
 		return (
 			<div className="flex flex-col">
@@ -298,9 +299,8 @@ export default function ApiTesterModal({
 							<div className="mt-auto w-full">
 								<div className="mt-3 w-full relative">
 									<TextField
-										placeholder={
-											disabledInput ? "Transferred to human support" : "Type a message..."
-										}
+										// ... existing code ...
+										placeholder={disabledInput ? "Chat ended" : "Type a message..."}
 										value={chatInput}
 										onChange={(e) => setChatInput(e.target.value)}
 										onKeyDown={(e) => {
