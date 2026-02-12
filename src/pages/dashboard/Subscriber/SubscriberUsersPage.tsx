@@ -246,7 +246,7 @@ const SubscriberUsersPage: React.FC = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
-				<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+				<div className="c-pagination-container px-4 py-3.5">
 					<button className="site-btn border-btn gray">
 						<ArrowLeft size={20} />
 						Previous
@@ -273,9 +273,6 @@ const SubscriberUsersPage: React.FC = () => {
 						</li>
 						<li>
 							<button className={`number`}>10</button>
-						</li>
-						<li>
-							<button className={`number`}>1</button>
 						</li>
 					</ul>
 					<button className="site-btn border-btn gray">

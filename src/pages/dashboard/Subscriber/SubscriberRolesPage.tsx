@@ -16,6 +16,7 @@ import {
 	CircularProgress,
 	Tooltip,
 } from "@mui/material";
+import { X } from "lucide-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 import {
@@ -238,7 +239,7 @@ const SubscriberRolesPage = () => {
 							</Table>
 						</TableContainer>
 
-						<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+						<div className="c-pagination-container px-4 py-3.5">
 							<button className="site-btn border-btn gray">
 								<ArrowLeft size={20} />
 								Previous
@@ -265,9 +266,6 @@ const SubscriberRolesPage = () => {
 								</li>
 								<li>
 									<button className={`number`}>10</button>
-								</li>
-								<li>
-									<button className={`number`}>1</button>
 								</li>
 							</ul>
 							<button className="site-btn border-btn gray">
@@ -299,32 +297,41 @@ const SubscriberRolesPage = () => {
 			<Dialog
 				open={confirmDeleteOpen}
 				onClose={() => setConfirmDeleteOpen(false)}
-				PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "560px",
+						borderRadius: "10px",
+					},
+				}}
 			>
-				<DialogTitle>Confirm Delete</DialogTitle>
-				<DialogContent className="!pb-10">
-					<Typography>
+				<DialogTitle className="flex items-center justify-between">
+					Confirm Delete
+					<button
+						onClick={() => setConfirmDeleteOpen(false)}
+						className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+					>
+						<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+					</button>
+				</DialogTitle>
+				<DialogContent className="!pt-3">
+					<span className="text-md text-gray-600 dark:text-gray-100">
 						Are you sure you want to delete {menuRole?.name ? `the role "${menuRole.name}"` : "this role"}?
-					</Typography>
-				</DialogContent>
-				<DialogActions className="!px-6 !py-4">
-					<div className="flex flex-wrap gap-4 justify-center items-center w-full">
-						<span
-							className="text-gray-600 dark:text-gray-200 hover:text-[var(--error-500)] text-sm font-semibold cursor-pointer"
-							onClick={() => setConfirmDeleteOpen(false)}
-						>
+					</span>
+					<div className="flex flex-wrap gap-4 justify-end items-center w-full mt-8">
+						<span className="site-btn border-btn gray" onClick={() => setConfirmDeleteOpen(false)}>
 							Cancel
 						</span>
 						<button
 							type="submit"
-							className="w-auto py-2 px-4 ml-auto min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition duration-300 cursor-pointer outline-none"
+							className="site-btn danger"
 							onClick={handleConfirmDelete}
 							disabled={isDeleting}
 						>
 							Delete
 						</button>
 					</div>
-				</DialogActions>
+				</DialogContent>
 			</Dialog>
 
 			{/* Create/Update Modal */}

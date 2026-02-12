@@ -835,12 +835,18 @@ button:disabled {
 }
 .MuiCheckbox-root.circle-check {
 	@apply before:content-[''] before:w-3.5 before:h-3.5 before:rounded-full before:border-2 before:border-gray-300 dark:before:border-gray-400 -top-1;
-}
-.MuiCheckbox-root.circle-check.Mui-checked {
-	@apply before:bg-[url('/images/icons/tick-white-icon.svg')] before:bg-no-repeat before:bg-[length:14px_auto] before:bg-center before:bg-[#B8A1FF] before:border-0;
-}
-.MuiCheckbox-root.circle-check svg {
-	@apply opacity-100 hidden;
+	&.Mui-checked {
+		@apply before:bg-[url('/images/icons/tick-white-icon.svg')] before:bg-no-repeat before:bg-[length:14px_auto] before:bg-center before:bg-[#B8A1FF] before:border-0;
+	}
+	svg {
+		@apply opacity-100 hidden;
+	}
+	&.v2 {
+		@apply before:w-4 before:h-4;
+		&.Mui-checked {
+			@apply before:!bg-transparent before:border-5 before:border-[var(--brand-600)];
+		}
+	}
 }
 
 .MuiRadio-root {
@@ -1056,7 +1062,8 @@ button:disabled {
 }
 
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
-	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] first:rounded-tl-[10px] last:rounded-tr-[10px];
+	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
+	/* first:rounded-tl-[10px] last:rounded-tr-[10px] */;
 	.MuiTableSortLabel-root {
 		@apply text-gray-500 dark:text-gray-300 [&_svg]:w-3.75 [&_svg]:h-3.75 dark:[&_svg]:filter dark:[&_svg]:brightness-0 dark:[&_svg]:invert;
 	}
@@ -1307,13 +1314,20 @@ body .MuiTooltip-tooltip {
 .MuiTablePaginationActions-root .MuiButtonBase-root svg {
 	@apply dark:fill-gray-200;
 }
-
+.c-pagination-container {
+	@apply flex items-center justify-between gap-3;
+	.site-btn {
+		@apply text-[0px] sm:text-[14px] gap-0 sm:gap-2;
+	}
+}
 .c-pagination {
 	@apply flex flex-wrap justify-center items-center p-0 m-0 gap-2;
 	li {
 		@apply inline-flex;
 		.number {
-			@apply inline-flex justify-center items-center p-1 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 cursor-pointer [&.active]:cursor-default;
+			@apply inline-flex justify-center items-center p-1 text-gray-500 dark:text-gray-300 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 
+			hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 
+			hover:text-gray-700 [&.active]:text-gray-700 dark:hover:text-gray-100 dark:[&.active]:text-gray-100 cursor-pointer [&.active]:cursor-default;
 			&.disabled {
 				@apply !bg-transparent !cursor-default;
 			}
