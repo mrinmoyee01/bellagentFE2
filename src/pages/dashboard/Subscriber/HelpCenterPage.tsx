@@ -12,7 +12,7 @@ import type { iHelp } from "@/types/helpCenterTypes";
 const HelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const [page, setPage] = useState(1);
-	const limit = 2;
+	const limit = 10;
 	const { data, isLoading, isError, isFetching } = useGetHelpsQuery({
 		page,
 		limit: limit,
