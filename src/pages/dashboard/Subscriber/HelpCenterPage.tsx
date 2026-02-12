@@ -12,8 +12,8 @@ import type { iHelp } from "@/types/helpCenterTypes";
 const HelpCenterPage = () => {
 	const { getResourcePermissions } = usePermissions();
 	const [page, setPage] = useState(1);
-	const limit = 10;
-	const { data, isLoading, isError } = useGetHelpsQuery({
+	const limit = 2;
+	const { data, isLoading, isError, isFetching } = useGetHelpsQuery({
 		page,
 		limit: limit,
 	});
@@ -249,7 +249,7 @@ const HelpCenterPage = () => {
 							</TableRow>
 						</TableHead>
 						<TableBody>
-							{isLoading ? (
+							{isLoading || isFetching ? (
 								<TableRow>
 									<TableCell colSpan={5} align="center">
 										Loading...
@@ -268,15 +268,15 @@ const HelpCenterPage = () => {
 									</TableCell>
 								</TableRow>
 							) : (
-								sortedHelps.map((help) => (
+								sortedHelps.map((help, index) => (
 									<TableRow
 										key={help.id}
 										className={`align-center ${help?.unreadForUser > 0 ? "bg-blue-50 dark:bg-blue-900/10" : ""}`}
 									>
 										<TableCell>
 											<span className="text-gray-900 dark:text-white font-medium">
-												{/* TKT-2026-001{index + 1} */}
-												{help.id}
+												{(page - 1) * limit + index + 1}
+												{/* {help.id} */}
 											</span>
 										</TableCell>
 										{/* <TableCell>
@@ -337,6 +337,7 @@ const HelpCenterPage = () => {
 											<Link
 												// component={Link}
 												to={`/dashboard/help-center/chat/${help.id}`}
+												state={{ ref: (page - 1) * limit + index + 1 }}
 												// onClick={handleMenuClose}
 												className="site-btn sm border-btn gray v2 text-nowrap"
 											>
