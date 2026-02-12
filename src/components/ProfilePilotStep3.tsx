@@ -185,6 +185,8 @@ export default function ProfilepilotStep3({
 
 	// const canProceedRef = useRef(false); // unused
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	// Ref to control auto-scrolling
+	const shouldScrollRef = useRef(false);
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const [qualificationsFlow] = useProfilePilotQualificationsFlowMutation();
 
@@ -240,7 +242,7 @@ export default function ProfilepilotStep3({
 
 	// Auto-scroll whenever timeline updates
 	useEffect(() => {
-		if (messagesEndRef.current) {
+		if (shouldScrollRef.current && messagesEndRef.current) {
 			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
 		}
 	}, [timeline]);
@@ -263,8 +265,12 @@ export default function ProfilepilotStep3({
 		}
 
 		if (Number(initialQualificationData?.completeChat?.length) > 0) {
+			// Resuming -> allow scroll
+			shouldScrollRef.current = true;
 			loadSavedState(initialQualificationData);
 		} else {
+			// Starting fresh -> NO auto scroll
+			shouldScrollRef.current = false;
 			void fetchInitialCase();
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -431,6 +437,7 @@ export default function ProfilepilotStep3({
 	};
 
 	const handleSaveFactors = async (values: FactorsFormValues) => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		setIsSavingFactors(true);
 		setUidOfEditableComparison(null);
@@ -487,6 +494,7 @@ export default function ProfilepilotStep3({
 	};
 
 	const submitFinal = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
@@ -535,6 +543,7 @@ export default function ProfilepilotStep3({
 	};
 
 	const handleSeeAnotherComparison = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		const valid = await triggerExamples();
 		if (!valid) return;
@@ -624,6 +633,7 @@ export default function ProfilepilotStep3({
 
 	// Save inline edited examples for the editable comparison block
 	const saveEditedExamplesInline = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		const valid = await triggerExamples();
 		if (!valid) return;
