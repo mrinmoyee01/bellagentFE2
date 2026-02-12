@@ -22,7 +22,6 @@ export const performLogout = async (
 		localStorage.removeItem("bellagent_token");
 		localStorage.removeItem("bellagent_user");
 		localStorage.removeItem("bellagent_refresh_token"); // <-- critical
-		localStorage.removeItem("bellagent_session_version");
 
 		// Reset RTK Query caches so no query retries after logout
 		try {

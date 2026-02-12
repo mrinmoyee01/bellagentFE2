@@ -86,11 +86,6 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 				localStorage.setItem("bellagent_token", accessToken);
 				if (refreshToken) localStorage.setItem("bellagent_refresh_token", refreshToken);
 
-				// Update session version from refresh response if available
-				if (user?.sessionVersion) {
-					localStorage.setItem("bellagent_session_version", user.sessionVersion);
-				}
-
 				// user may be explicitly null from backend — try stored user safely
 				let currentUser = user ?? null;
 				if (!currentUser) {
@@ -141,15 +136,9 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const token = state?.auth?.token || localStorage.getItem("bellagent_token");
 			if (token) headers.set("Authorization", `Bearer ${token}`);
 
+			// If you decide to also send refresh token per-request:
 			// const rt = localStorage.getItem("bellagent_refresh_token");
 			// if (rt) headers.set("x-refresh-token", rt);
-
-			// Inject session version if available
-			const sessionVersion =
-				state?.auth?.user?.sessionVersion || localStorage.getItem("bellagent_session_version");
-			if (sessionVersion) {
-				headers.set("x-session-version", sessionVersion);
-			}
 
 			return headers;
 		},
@@ -270,7 +259,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 							localStorage.removeItem("bellagent_token");
 							localStorage.removeItem("bellagent_user");
 							localStorage.removeItem("bellagent_refresh_token");
-							localStorage.removeItem("bellagent_session_version");
 							localStorage.removeItem("persist:auth");
 							localStorage.removeItem("persist:root");
 							sessionStorage.clear();
@@ -316,7 +304,6 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					localStorage.removeItem("bellagent_token");
 					localStorage.removeItem("bellagent_user");
 					localStorage.removeItem("bellagent_refresh_token");
-					localStorage.removeItem("bellagent_session_version");
 					localStorage.removeItem("persist:auth");
 					localStorage.removeItem("persist:root"); // Sometimes redux-persist uses this
 

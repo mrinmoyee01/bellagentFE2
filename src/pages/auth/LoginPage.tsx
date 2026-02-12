@@ -92,10 +92,6 @@ const LoginPage = () => {
 				if (refreshToken) {
 					localStorage.setItem("bellagent_refresh_token", refreshToken);
 				}
-
-				if (user.sessionVersion) {
-					localStorage.setItem("bellagent_session_version", user.sessionVersion);
-				}
 			}
 
 			// Resolve post-login target honoring last allowed route

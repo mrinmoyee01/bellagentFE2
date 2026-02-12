@@ -34,7 +34,6 @@ export interface iUser {
 	isQuestionnairesCompleted: boolean;
 	hasProfile: boolean;
 	profileCompleted?: boolean;
-	sessionVersion?: string; // New field for session version tracking
 	profile?: {
 		id: string;
 		aiTaskId: string;
