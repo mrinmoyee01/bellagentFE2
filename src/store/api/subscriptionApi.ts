@@ -320,15 +320,24 @@ interface BillingTransactionsResponse {
 
 // ---------- Credit Logs Types ----------
 interface CreditLog {
-	at: string;
-	reason: string;
-	amount: number;
+	agentId: string;
+	agentName: string;
+	frameworkType: string;
+	creditsUsed: number;
+}
+
+export interface CreditLogsMeta {
+	month: string;
+	limit: number;
+	totalAgents: number;
+	totalCreditsUsed: number;
 }
 
 interface CreditLogsResponse {
 	success: boolean;
 	message: string;
 	data: CreditLog[];
+	meta: CreditLogsMeta;
 }
 
 // ---------- Template Types ----------
@@ -680,7 +689,10 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 		// 	providesTags: ["Subscription"],
 		// }),
 
-		getMonthlyCreditSummary: builder.query<CreditLog[], { limit?: number; month: string }>({
+		getMonthlyCreditSummary: builder.query<
+			{ data: CreditLog[]; meta: CreditLogsMeta },
+			{ limit?: number; month: string }
+		>({
 			query: ({ limit = 50, month }) => ({
 				url: "/subscription/credits/monthly-credit-summary",
 				method: "GET",
@@ -691,7 +703,10 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			}),
 			transformResponse: (response: CreditLogsResponse) => {
 				if (!response.success) throw new Error(response.message);
-				return response.data;
+				return {
+					data: response.data,
+					meta: response.meta,
+				};
 			},
 			providesTags: ["Subscription"],
 		}),

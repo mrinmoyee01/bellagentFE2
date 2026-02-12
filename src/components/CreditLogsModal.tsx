@@ -34,12 +34,16 @@ const CreditLogsModal = ({ open, onClose }: CreditLogsModalProps) => {
 	const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
 
 	const {
-		data: creditLogs,
+		data: creditLogsData,
 		isLoading,
+		isFetching,
 		error,
 	} = useGetMonthlyCreditSummaryQuery({ limit: 10, month: selectedMonth }, { skip: !open });
 
-	console.log(creditLogs, "==creditLogs");
+	const creditLogs = creditLogsData?.data;
+	const pagination = creditLogsData?.meta;
+
+	console.log(creditLogs, "==creditLogs", pagination);
 
 	const monthOptions = useMemo(() => {
 		const now = new Date();
@@ -56,11 +60,6 @@ const CreditLogsModal = ({ open, onClose }: CreditLogsModalProps) => {
 			return { value, label };
 		});
 	}, []);
-
-	const initialData = [
-		{ agent: "QualifyBot", framework: "Inbound Qualification Flow", credits: 500 },
-		{ agent: "SupportPilot", framework: "Advance Support Flow", credits: 1000 },
-	];
 
 	return (
 		<Dialog
@@ -102,56 +101,53 @@ const CreditLogsModal = ({ open, onClose }: CreditLogsModalProps) => {
 					</Select>
 				</div>
 
-				{isLoading ? (
-					<div className="flex justify-center items-center py-8">
-						<CircularProgress />
-					</div>
-				) : error ? (
-					<div className="text-center py-8">
-						<p className="text-red-600">Failed to load credit logs</p>
-					</div>
-				) : (
-					<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
-						<TableContainer>
-							<Table className="default v3 with-height">
-								<TableHead>
+				<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+					<TableContainer>
+						<Table className="default v3 with-height">
+							<TableHead>
+								<TableRow>
+									<TableCell>Agent</TableCell>
+									<TableCell className="min-w-50">Framework</TableCell>
+									<TableCell>Total Credits Used</TableCell>
+								</TableRow>
+							</TableHead>
+
+							<TableBody>
+								{isLoading || isFetching ? (
 									<TableRow>
-										<TableCell>Agent</TableCell>
-										<TableCell className="min-w-50">
-											<span className="inline-flex gap-1 items-center">
-												Framework{" "}
-												<img
-													src="/images/icons/chevron-selector.svg"
-													alt=""
-													className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-												/>
-											</span>
-										</TableCell>
-										<TableCell>
-											<span className="inline-flex gap-1 items-center">
-												Total Credits Used{" "}
-												<img
-													src="/images/icons/chevron-selector.svg"
-													alt=""
-													className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-												/>
-											</span>
+										<TableCell colSpan={3} align="center">
+											<div className="py-8 flex justify-center">
+												<CircularProgress size={24} />
+											</div>
 										</TableCell>
 									</TableRow>
-								</TableHead>
-								<TableBody>
-									{initialData.map((row) => (
-										<TableRow key={row.agent}>
-											<TableCell>{row.agent}</TableCell>
-											<TableCell>{row.framework}</TableCell>
-											<TableCell>{row.credits}</TableCell>
+								) : error ? (
+									<TableRow>
+										<TableCell colSpan={3} align="center">
+											<div className="py-8 text-red-600 text-sm">Failed to load credit logs</div>
+										</TableCell>
+									</TableRow>
+								) : creditLogs && creditLogs.length > 0 ? (
+									creditLogs.map((row) => (
+										<TableRow key={row.agentId}>
+											<TableCell>{row.agentName}</TableCell>
+											<TableCell>{row.frameworkType}</TableCell>
+											<TableCell>{row.creditsUsed}</TableCell>
 										</TableRow>
-									))}
-								</TableBody>
-							</Table>
-						</TableContainer>
-					</div>
-				)}
+									))
+								) : (
+									<TableRow>
+										<TableCell colSpan={3} align="center">
+											<div className="py-8 text-gray-500 dark:text-gray-400 text-sm">
+												No credit logs found for this month.
+											</div>
+										</TableCell>
+									</TableRow>
+								)}
+							</TableBody>
+						</Table>
+					</TableContainer>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);
