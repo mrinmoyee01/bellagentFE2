@@ -656,7 +656,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<Tooltip title="View Credit Usage Logs" arrow>
 													<IconButton
 														size="small"
-														onClick={() => setShowCreditLogs(true)}
+														disabled
+														// onClick={() => setShowCreditLogs(true)}
 														className="!bh-white"
 													>
 														<HistoryIcon fontSize="small" className="dark:!fill-white" />
