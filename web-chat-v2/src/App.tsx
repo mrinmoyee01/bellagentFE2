@@ -16,7 +16,7 @@ import {
 	createTheme,
 } from "@mui/material";
 
-import { postDataFeed, type Message, getAgentName, fetchCustomizeChatV2 } from "./api";
+import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
@@ -156,13 +156,45 @@ export default function App() {
 				return;
 			}
 			try {
-				const [cfg, name] = await Promise.all([fetchCustomizeChatV2(agentId), getAgentName(agentId)]);
+				const cfg = await fetchCustomizeChatV2(agentId);
 
 				if (cancelled) return;
-				setCustomize(cfg?.config || null);
-				console.log(cfg?.agent?.profilePic);
-				setAvatarUrl(cfg?.agent?.profilePic || defaultAvatarUrl);
-				if (name) setDynamicAgentName(name);
+				const configRaw = cfg?.config?.chatBotConfig;
+				let themeVal = "purple";
+				let nameVal = cfg?.agent?.name;
+				let iconVal = cfg?.agent?.profilePic;
+
+				if (configRaw) {
+					try {
+						let c = configRaw;
+						if (typeof c === "string" && c.startsWith("{")) {
+							c = JSON.parse(c);
+						} else if (typeof c === "string") {
+							// fallback old style
+							themeVal = c;
+						}
+
+						if (typeof c === "object" && c !== null) {
+							if (c.theme) themeVal = c.theme;
+							if (c.name) nameVal = c.name;
+							if (c.icon) iconVal = c.icon;
+						}
+					} catch (e) {
+						console.warn("failed to parse chatBotConfig", e);
+						if (typeof configRaw === "string") themeVal = configRaw;
+					}
+				}
+
+				// We can update the customize object to match what getThemeById expects?
+				// getThemeById expects just the ID string usually, or we can update getThemeById?
+				// Actually `getThemeById(customize?.chatBotConfig)` was the old usage.
+				// If I change customize structure locally, I should update usage below.
+
+				// Let's attach our parsed values to a local state or normalized object
+				setCustomize({ ...cfg?.config, chatBotConfig: themeVal }); // Passing just ID here for backward compatibility with getThemeById
+
+				setAvatarUrl(iconVal || defaultAvatarUrl);
+				if (nameVal) setDynamicAgentName(nameVal);
 			} catch (e) {
 				console.warn("customize-chat/name load error", e);
 			} finally {

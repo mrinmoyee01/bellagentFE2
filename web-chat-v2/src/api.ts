@@ -47,7 +47,7 @@ export interface CustomizeChatApiResponse {
 		isActive: boolean;
 		config: {
 			nodeData?: Record<string, unknown>;
-			chatBotConfig?: any; // keep flexible; UI may evolve
+			chatBotConfig?: string | { theme: string; name?: string; icon?: string }; // keep flexible; UI may evolve
 			[k: string]: unknown;
 		};
 	};
@@ -181,16 +181,4 @@ export async function fetchCustomizeChatV2(agentId: string): Promise<CustomizeCh
 	const json = await r.json();
 	if (!json?.success || !json?.data) return null;
 	return json.data;
-}
-
-export async function getAgentName(agentId: string): Promise<string | null> {
-	try {
-		const r = await fetch(apiUrl(`/public/agents/${agentId}/name`));
-		if (!r.ok) return null;
-		const json = await r.json();
-		return json.success ? json.data.name : null;
-	} catch (e) {
-		console.warn("getAgentName failed:", e);
-		return null;
-	}
 }

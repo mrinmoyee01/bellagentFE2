@@ -16,7 +16,6 @@ import {
 import CheckIcon from "@mui/icons-material/Check";
 
 import { THEME_OPTIONS, type ChatbotTheme } from "../constants/chatbotThemes";
-import { useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 
@@ -29,7 +28,6 @@ type Props = {
 		completedModal: string[];
 		completedNodeId: number;
 	};
-	agentId: string;
 	iAiAgent: iAiAgent | undefined;
 };
 
@@ -95,14 +93,11 @@ const ExampleChatBubble: React.FC<{
 const iconOptions = ["Use default icon", "Upload a JPG or PNG file (max 5MB)"];
 const defaultAvatarUrl = "/assets/icons/bot.png";
 
-export default function CustomizeChatModal({ open, onClose, onSubmit, previousData, agentId, iAiAgent }: Props) {
+export default function CustomizeChatModal({ open, onClose, onSubmit, previousData, iAiAgent }: Props) {
 	const [selectedTheme, setSelectedTheme] = useState<string>("purple");
 	const [isSubmitting, setIsSubmitting] = useState(false);
-	const [previewUrl, setPreviewUrl] = useState<string | null>(iAiAgent?.profilePic || defaultAvatarUrl);
-	const [updateAiAgentDetail] = useUpdateAiAgentMutation();
-	const [iconOption, setIconOption] = useState<string>(
-		iAiAgent?.profilePic == defaultAvatarUrl ? iconOptions[0] : iconOptions[1]
-	);
+	const [previewUrl, setPreviewUrl] = useState<string | null>(defaultAvatarUrl);
+	const [iconOption, setIconOption] = useState<string>(iconOptions[0]);
 	const [fileError, setFileError] = useState<string>("");
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
@@ -111,6 +106,55 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
 
+	// Initialize state from previousData
+	useEffect(() => {
+		if (previousData?.chatBotConfig) {
+			try {
+				let config: any = previousData.chatBotConfig;
+				// Parse if it's a stringified JSON, otherwise it might be just the theme string (old format)
+				if (typeof config === "string") {
+					if (config.startsWith("{")) {
+						config = JSON.parse(config);
+					} else {
+						// Old format: just theme string
+						config = { theme: config };
+					}
+				}
+
+				if (config.theme) setSelectedTheme(config.theme);
+				if (config.name) setDisplayName(config.name);
+				if (config.icon) {
+					setPreviewUrl(config.icon);
+					if (config.icon !== defaultAvatarUrl) {
+						setIconOption(iconOptions[1]);
+					} else {
+						setIconOption(iconOptions[0]);
+					}
+				} else if (iAiAgent?.profilePic) {
+					// Fallback to agent profile pic if no icon in config yet
+					setPreviewUrl(iAiAgent.profilePic);
+					if (iAiAgent.profilePic !== defaultAvatarUrl) {
+						setIconOption(iconOptions[1]);
+					}
+				}
+			} catch (e) {
+				console.error("Failed to parse chatBotConfig", e);
+				// Fallback to treating it as just theme string
+				if (typeof previousData.chatBotConfig === "string") {
+					setSelectedTheme(previousData.chatBotConfig);
+				}
+			}
+		} else if (iAiAgent) {
+			// Fallback if no previous config -> use agent details
+			if (iAiAgent.profilePic) {
+				setPreviewUrl(iAiAgent.profilePic);
+				if (iAiAgent.profilePic !== defaultAvatarUrl) {
+					setIconOption(iconOptions[1]);
+				}
+			}
+		}
+	}, [previousData, iAiAgent]);
+
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
 		setIconOption(value);
@@ -118,11 +162,13 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		if (!fileInputRef?.current) return;
 
 		if (value === iconOptions[0]) {
-			fileInputRef.current.files = null;
+			fileInputRef.current.value = ""; // Reset file input
 			setPreviewUrl(defaultAvatarUrl);
 		} else {
 			fileInputRef.current.click();
-			setPreviewUrl(iAiAgent?.profilePic || null);
+			// If we have an existing custom icon, keep showing it until new one picked?
+			// Or reset? Let's keep current if it's not default, otherwise null
+			// setPreviewUrl(null);
 		}
 	};
 
@@ -132,71 +178,65 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const resetToDefault = () => {
 		setSelectedTheme("purple");
+		setDisplayName("Prospect Link Qualifier");
+		setPreviewUrl(defaultAvatarUrl);
+		setIconOption(iconOptions[0]);
+		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
 	const saveTheme = async () => {
-		// setIsSubmitting(true);
+		setIsSubmitting(true);
+		let finalIconUrl = previewUrl || defaultAvatarUrl;
 
-		if (fileInputRef.current && fileInputRef.current.files && fileInputRef.current.files.length > 0) {
-			try {
-				const file = fileInputRef.current.files?.[0];
-				console.log(fileInputRef.current);
-				if (!file) return;
-				setIsSubmitting(true);
-				const fileName = file.name;
-				const ext = fileName.split(".").pop();
-				const {
-					data: { presignedUrl, publicUrl },
-				} = await getUploadUrl({
-					filename_frontend: fileName || "",
-					extension: ext,
-				}).unwrap();
-				await fetch(presignedUrl, {
-					method: "PUT",
-					headers: { "Content-Type": file.type },
-					body: file,
-				});
+		try {
+			if (
+				iconOption === iconOptions[1] &&
+				fileInputRef.current &&
+				fileInputRef.current.files &&
+				fileInputRef.current.files.length > 0
+			) {
+				const file = fileInputRef.current.files[0];
+				if (file) {
+					const fileName = file.name;
+					const ext = fileName.split(".").pop();
+					const {
+						data: { presignedUrl, publicUrl },
+					} = await getUploadUrl({
+						filename_frontend: fileName || "",
+						extension: ext,
+					}).unwrap();
 
-				await updateAiAgentDetail({
-					id: agentId,
-					changes: {
-						profilePic: publicUrl,
-					},
-				}).unwrap();
-
-				onSubmit(selectedTheme);
-				onClose();
-			} catch (e: any) {
-				console.error(e?.message);
-			} finally {
-				setIsSubmitting(false);
+					await fetch(presignedUrl, {
+						method: "PUT",
+						headers: { "Content-Type": file.type },
+						body: file,
+					});
+					finalIconUrl = publicUrl;
+				}
 			}
-		} else {
-			setIsSubmitting(true);
-			await updateAiAgentDetail({
-				id: agentId,
-				changes: {
-					profilePic: previewUrl || "",
-				},
-			}).unwrap();
-			setIsSubmitting(false);
 
-			onSubmit(selectedTheme);
+			const configToSave = {
+				theme: selectedTheme,
+				name: displayName,
+				icon: finalIconUrl,
+			};
+
+			// Pass stringified config to parent (since parent expects string currently, or update parent type)
+			// The prompt said "Update the corresponding TypeScript types accordingly".
+			// I will pass the object/string as requested. The parent likely handles saving it.
+			await onSubmit(JSON.stringify(configToSave));
 			onClose();
+		} catch (e: any) {
+			console.error(e?.message);
+		} finally {
+			setIsSubmitting(false);
 		}
-		// setIsSubmitting(false);
 	};
-
-	useEffect(() => {
-		if (previousData) {
-			setSelectedTheme(previousData.chatBotConfig);
-		}
-	}, [previousData]);
 
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={!isSubmitting ? onClose : undefined} // Prevent closing while submitting
 			aria-labelledby="customize-chat-title"
 			PaperProps={{
 				sx: {
@@ -211,7 +251,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 			<DialogContent>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 					{/* Left column: customization */}
-					<div>
+					<div className={isSubmitting ? "opacity-50 pointer-events-none" : ""}>
 						{/* Display name */}
 						<div className="mt-1">
 							<label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -223,6 +263,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 								onChange={(e) => setDisplayName(e.target.value)}
 								className="w-full px-3 py-2 border rounded-md dark:bg-gray-800 dark:text-white"
 								placeholder="Enter chat display name"
+								disabled={isSubmitting}
 							/>
 						</div>
 						{/* Theme selector */}
@@ -237,6 +278,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									value={selectedTheme}
 									onChange={handleChange}
 									size="small"
+									disabled={isSubmitting}
 									renderValue={(value) => {
 										const t = THEME_OPTIONS.find((x) => x.id === value) || THEME_OPTIONS[0];
 										return (
@@ -309,23 +351,21 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									if (!file) return;
 
 									const ALLOWED_TYPES = ["image/png"];
-									const MAX_FILE_SIZE = 1 * 1024 * 1024;
+									const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB as per UI text
 
 									if (!ALLOWED_TYPES.includes(file.type)) {
 										setFileError("Only PNG files are allowed.");
-										setIconOption("Use default icon");
+										setIconOption(iconOptions[0]);
 										return;
 									}
-
-									console.log("here", file);
-
 									if (file.size > MAX_FILE_SIZE) {
-										setFileError("File size cannot exceed 1mb.");
-										setIconOption("Use default icon");
+										setFileError("File size cannot exceed 5mb.");
+										setIconOption(iconOptions[0]);
 										return;
 									}
-
+									setFileError("");
 									setPreviewUrl(URL.createObjectURL(file));
+									setIconOption(iconOptions[1]);
 								}}
 							/>
 							{fileError && <p className="text-red-600 text-sm mt-2">{fileError}</p>}
@@ -336,12 +376,13 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 							<FormControl fullWidth sx={{ mb: 3 }}>
 								<Select
-									labelId="theme-select-label"
+									labelId="icon-select-label"
 									value={iconOption}
 									onChange={handleChangeFileOption}
 									size="small"
+									disabled={isSubmitting}
 									renderValue={(value) => {
-										const t = iconOptions.find((x) => x === value) || "Use default icon";
+										const t = iconOptions.find((x) => x === value) || iconOptions[0];
 										return (
 											<div className="flex gap-2.5 items-center text-[15px] leading-[20px] font-semibold">
 												<span>{t}</span>
@@ -408,12 +449,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 								<div className="ai-chat-container">
 									<div className="chat-list justify-end">
 										<div className="message-area">
-											<div className="message-top">
-												{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-										Customer
-									</span> */}
-												{/* <span className="time">Friday 2:20pm</span> */}
-											</div>
+											<div className="message-top"></div>
 											<div
 												className="message-box !border-0"
 												style={{
@@ -439,12 +475,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 									<div className="chat-list justify-end">
 										<div className="message-area">
-											<div className="message-top">
-												{/* <span className="text-gray-700 dark:text-gray-200 text-sm leading-[16px]">
-										Customer
-									</span>
-									<span className="time">Friday 2:20pm</span> */}
-											</div>
+											<div className="message-top"></div>
 											<div
 												className="message-box !border-0"
 												style={{
@@ -462,12 +493,11 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 						{/* Action buttons */}
 						<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4">
-							{/* {previewUrl && (<button type="button" className="mt-2 text-sm text-red-600 hover:underline" onClick={() => setPreviewUrl(null)} > Remove icon </button>)} */}
 							<button
 								type="button"
 								className="site-btn border-btn gray v2"
 								onClick={resetToDefault}
-								disabled={isSubmitting || selectedTheme === "purple"}
+								disabled={isSubmitting} // Enable reset even if theme is purple, but disable on submit
 							>
 								Use default
 							</button>

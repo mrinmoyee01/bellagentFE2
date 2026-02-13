@@ -901,10 +901,14 @@ const AddAiAgentWorkFlow4Page = () => {
 			/>
 
 			<CustomizeChatModal
-				agentId={id!}
 				iAiAgent={aiAgentDetail}
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+				previousData={
+					allAgentNodes?.find(
+						(n) => n?.nodeCatalog?.key === "inbound_lead_qualifier_customize_chat" && n?.nodeOrder === 3
+					)?.config?.nodeData || undefined
+				}
 				onSubmit={async (chatBotConfig) => {
 					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
 					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
