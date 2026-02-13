@@ -114,7 +114,7 @@ const HelpCenterChatPage = () => {
 					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
 				<span className="inline-flex gap-0.25 ">
-					<span className="font-semibold">Reference:</span> {referenceNumber}
+					<span className="font-semibold">Number:</span> {referenceNumber}
 				</span>
 			</div>
 
