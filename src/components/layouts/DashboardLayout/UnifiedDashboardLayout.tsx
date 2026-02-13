@@ -84,26 +84,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		return sessionStorage.getItem("billingBannerClosed") === "true" ? false : true;
 	});
 
-	const bannerMessage = successMessage || planWelcomeMessage;
-
-	const formattedMessage = useMemo(() => {
-		if (!bannerMessage) return null;
-
-		const splitIndex = bannerMessage.indexOf("!") + 1;
-
-		if (splitIndex <= 0) {
-			return {
-				bold: bannerMessage,
-				rest: "",
-			};
-		}
-
-		return {
-			bold: bannerMessage.slice(0, splitIndex),
-			rest: bannerMessage.slice(splitIndex),
-		};
-	}, [bannerMessage]);
-
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
 
 	useEffect(() => {
@@ -452,13 +432,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 w-full z-[999999]">
 						{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the
 					scale and performance needed for high-volume automation. */}
-						{/* {successMessage || planWelcomeMessage} */}
-						{formattedMessage && (
-							<>
-								<span className="font-semibold">{formattedMessage.bold}</span>
-								{formattedMessage.rest}
-							</>
-						)}
+						{successMessage || planWelcomeMessage}
+
 						<button
 							className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 							onClick={closeBanner}
