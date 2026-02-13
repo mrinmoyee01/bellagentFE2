@@ -320,15 +320,24 @@ interface BillingTransactionsResponse {
 
 // ---------- Credit Logs Types ----------
 interface CreditLog {
-	at: string;
-	reason: string;
-	amount: number;
+	agentId: string;
+	agentName: string;
+	frameworkType: string;
+	creditsUsed: number;
+}
+
+export interface CreditLogsMeta {
+	month: string;
+	limit: number;
+	totalAgents: number;
+	totalCreditsUsed: number;
 }
 
 interface CreditLogsResponse {
 	success: boolean;
 	message: string;
 	data: CreditLog[];
+	meta: CreditLogsMeta;
 }
 
 // ---------- Template Types ----------
@@ -665,17 +674,39 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 		}),
 
 		// ✅ Get credit logs with optional limit
-		getCreditLogs: builder.query<CreditLog[], { limit?: number }>({
-			query: (params = {}) => ({
-				url: "/subscription/credits/logs",
+		// getCreditLogs: builder.query<CreditLog[], { limit?: number }>({
+		// 	query: (params = {}) => ({
+		// 		url: "/subscription/credits/logs",
+		// 		method: "GET",
+		// 		params: {
+		// 			limit: params.limit || 50,
+		// 		},
+		// 	}),
+		// 	transformResponse: (response: CreditLogsResponse) => {
+		// 		if (!response.success) throw new Error(response.message);
+		// 		return response.data;
+		// 	},
+		// 	providesTags: ["Subscription"],
+		// }),
+
+		getMonthlyCreditSummary: builder.query<
+			{ data: CreditLog[]; meta: CreditLogsMeta },
+			{ limit?: number; month: string }
+		>({
+			query: ({ limit = 50, month }) => ({
+				url: "/subscription/credits/monthly-credit-summary",
 				method: "GET",
 				params: {
-					limit: params.limit || 50,
+					limit,
+					month,
 				},
 			}),
 			transformResponse: (response: CreditLogsResponse) => {
 				if (!response.success) throw new Error(response.message);
-				return response.data;
+				return {
+					data: response.data,
+					meta: response.meta,
+				};
 			},
 			providesTags: ["Subscription"],
 		}),
@@ -793,7 +824,8 @@ export const {
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetBillingTransactionsQuery,
-	useGetCreditLogsQuery,
+	// useGetCreditLogsQuery,
+	useGetMonthlyCreditSummaryQuery,
 	useGetTemplatesForSubscriptionQuery,
 	useGetSelectedTemplatesQuery,
 	useGetSubscriberActiveAddonsQuery,

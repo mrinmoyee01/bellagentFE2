@@ -217,7 +217,7 @@ const HelpCenterPage = () => {
 					<Table className="default v3">
 						<TableHead>
 							<TableRow>
-								<TableCell className="text-nowrap min-w-80">Reference Numbers</TableCell>
+								<TableCell className="text-nowrap min-w-80">Number</TableCell>
 								<TableCell className="min-w-100">
 									Subject
 									<Tooltip arrow placement="right" title="Chat with Bellagent Directly">
