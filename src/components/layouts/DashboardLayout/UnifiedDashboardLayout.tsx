@@ -41,8 +41,8 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		trial: "Your free trial is ready! Let’s start shaping your first workflow together.",
-		starter: "Your Starter plan is set up! You’re ready to build your first agent.",
+		trial: "Your account has been successfully set up! You’re ready to build your first agent.",
+		starter: "Your account has been successfully set up! You’re ready to build your first agent.",
 		pro: "Your Pro plan is active! Let’s begin optimizing your automation work.",
 		business: "Your Business plan is ready! Your team can now begin building at scale.",
 	};
@@ -83,6 +83,26 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [showSuccessBanner, setShowSuccessBanner] = useState(() => {
 		return sessionStorage.getItem("billingBannerClosed") === "true" ? false : true;
 	});
+
+	const bannerMessage = successMessage || planWelcomeMessage;
+
+	const formattedMessage = useMemo(() => {
+		if (!bannerMessage) return null;
+
+		const splitIndex = bannerMessage.indexOf("!") + 1;
+
+		if (splitIndex <= 0) {
+			return {
+				bold: bannerMessage,
+				rest: "",
+			};
+		}
+
+		return {
+			bold: bannerMessage.slice(0, splitIndex),
+			rest: bannerMessage.slice(splitIndex),
+		};
+	}, [bannerMessage]);
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
 
@@ -432,7 +452,13 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					<div className="flex flex-wrap items-center justify-center text-center bg-[var(--success-500)] text-white min-h-13 pl-4 pr-10 py-2.5 w-full z-[999999]">
 						{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the
 					scale and performance needed for high-volume automation. */}
-						{successMessage || planWelcomeMessage}
+						{/* {successMessage || planWelcomeMessage} */}
+						{formattedMessage && (
+							<>
+								<span className="font-semibold">{formattedMessage.bold}</span>
+								{formattedMessage.rest}
+							</>
+						)}
 						<button
 							className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 							onClick={closeBanner}
