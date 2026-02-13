@@ -220,7 +220,9 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]?: boolean }>({});
 
-	const [flowRunId, setFlowRunId] = useState("");
+	const [flowRunId, setFlowRunId] = useState<string>(() => {
+		return localStorage.getItem("template3:flowRunId") || "";
+	});
 	const [nodeRunId, setNodeRunId] = useState("");
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
