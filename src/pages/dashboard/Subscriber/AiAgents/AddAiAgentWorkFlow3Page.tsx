@@ -1412,11 +1412,12 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={dialogStates?.deterministicStep2}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 					// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
-					onNextStep={(finalIcpData) => {
+					onNextStep={async (finalIcpData) => {
 						setQualificationContext((prev) => ({
 							...prev,
 							icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
 						}));
+						await getAllNodes().unwrap();
 
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
