@@ -885,7 +885,6 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 
 			<CustomizeChatModal
 				iAiAgent={aiAgentDetail}
-				agentId={id!}
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
 				onSubmit={async (chatBotConfig) => {

@@ -1056,7 +1056,6 @@ const AddAiAgentWorkFlow5Page = () => {
 			{modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT && (
 				<CustomizeChatModal
 					iAiAgent={aiAgentDetail}
-					agentId={id!}
 					open={modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT}
 					onClose={() => setModal({})}
 					previousData={
