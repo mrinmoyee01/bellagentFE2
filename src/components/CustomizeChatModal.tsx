@@ -101,10 +101,21 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [fileError, setFileError] = useState<string>("");
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
-	const [displayName, setDisplayName] = useState("Prospect Link Qualifier");
+	const [displayName, setDisplayName] = useState(iAiAgent?.name || "Prospect Link Qualifier");
+	const [nameError, setNameError] = useState<string>("");
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
+
+	const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const value = e.target.value;
+		if (value.length > 20) {
+			setNameError("Display name cannot exceed 20 characters.");
+		} else {
+			setNameError("");
+		}
+		setDisplayName(value);
+	};
 
 	// Initialize state from previousData
 	useEffect(() => {
@@ -145,6 +156,9 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 				}
 			}
 		} else if (iAiAgent) {
+			// Unsaved/New: Default to agent name
+			if (iAiAgent.name) setDisplayName(iAiAgent.name);
+
 			// Fallback if no previous config -> use agent details
 			if (iAiAgent.profilePic) {
 				setPreviewUrl(iAiAgent.profilePic);
@@ -178,13 +192,20 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const resetToDefault = () => {
 		setSelectedTheme("purple");
-		setDisplayName("Prospect Link Qualifier");
+		setDisplayName(iAiAgent?.name || "Prospect Link Qualifier");
 		setPreviewUrl(defaultAvatarUrl);
 		setIconOption(iconOptions[0]);
+		setNameError("");
 		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
 	const saveTheme = async () => {
+		if (nameError) return;
+		if (displayName.length > 20) {
+			setNameError("Display name cannot exceed 20 characters.");
+			return;
+		}
+
 		setIsSubmitting(true);
 		let finalIconUrl = previewUrl || defaultAvatarUrl;
 
@@ -260,11 +281,14 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<input
 								type="text"
 								value={displayName}
-								onChange={(e) => setDisplayName(e.target.value)}
-								className="w-full px-3 py-2 border rounded-md dark:bg-gray-800 dark:text-white"
+								onChange={handleNameChange}
+								className={`w-full px-3 py-2 border rounded-md dark:bg-gray-800 dark:text-white ${
+									nameError ? "border-red-500 focus:border-red-500" : ""
+								}`}
 								placeholder="Enter chat display name"
 								disabled={isSubmitting}
 							/>
+							{nameError && <p className="text-red-500 text-sm mt-1">{nameError}</p>}
 						</div>
 						{/* Theme selector */}
 
@@ -501,7 +525,12 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							>
 								Use default
 							</button>
-							<button type="button" className="site-btn" onClick={saveTheme} disabled={isSubmitting}>
+							<button
+								type="button"
+								className="site-btn"
+								onClick={saveTheme}
+								disabled={isSubmitting || !!nameError}
+							>
 								{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
 							</button>
 						</div>
