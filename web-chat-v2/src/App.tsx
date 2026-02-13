@@ -181,7 +181,7 @@ export default function App() {
 
 	// Initial Message
 	useEffect(() => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
+		setMessages([{ role: "assistant", text: "Hi, may I know your name?", ts: Date.now() }]);
 		const t = setTimeout(() => {
 			// Rely on the main loading effect if agentId exists
 		}, 800);
