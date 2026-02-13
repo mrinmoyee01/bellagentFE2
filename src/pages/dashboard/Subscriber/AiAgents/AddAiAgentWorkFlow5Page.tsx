@@ -84,6 +84,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [formDataNode1, setFormDataNode1] = useState<any>(null);
 	const [loaderOpen, setLoaderOpen] = useState(false);
 	const [showSuccess, setShowSuccess] = useState(false);
+	const [isProcessingDocuments, setIsProcessingDocuments] = useState(false);
 	const [formDataNode3, setFormDataNode3] = useState<{
 		threshold: Threshold;
 		level1?: string;
@@ -97,7 +98,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
 	const { data: docStatus } = useCheckDocumentStatusQuery(id!, {
 		skip: !loaderOpen,
-		pollingInterval: 5000,
+		pollingInterval: isProcessingDocuments ? 5000 : 0,
 	});
 
 	const [deleteKnowledgeBase] = useDeleteKnowledgeBaseFileMutation();
@@ -114,6 +115,8 @@ const AddAiAgentWorkFlow5Page = () => {
 	});
 
 	const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
+	const [isKbSaving, setIsKbSaving] = useState(false);
+	const [progress, setProgress] = useState(0);
 	// const hasRunIntro = useRef<boolean>(false);
 
 	const modalStatusRef = useRef(completedModals);
@@ -404,9 +407,23 @@ const AddAiAgentWorkFlow5Page = () => {
 		});
 	}, [allAgentNodes]);
 
+	// useEffect(() => {
+	// 	if (docStatus?.status === "completed") {
+	// 		setLoaderOpen(false);
+	// 	}
+	// }, [docStatus]);
 	useEffect(() => {
-		if (docStatus?.status === "completed") {
+		if (!docStatus) return;
+
+		// update dynamic progress
+		if (typeof docStatus.progress === "number") {
+			setProgress(docStatus.progress);
+		}
+
+		// close loader only when 100% and status completed
+		if (docStatus.progress === 100 && docStatus.status === "completed") {
 			setLoaderOpen(false);
+			setIsProcessingDocuments(false); // 🛑 stop polling
 		}
 	}, [docStatus]);
 	useEffect(() => {
@@ -694,42 +711,67 @@ const AddAiAgentWorkFlow5Page = () => {
 					canModifyFiles={true} //canModifyKnowledgeBaseFiles
 					readOnly={false} //isEditWorkflow
 					onSubmit={async (data) => {
-						const nodePayload = {
-							templateId,
-							agentId: id!,
-							nodeOrder: 1,
-							isActive: true,
-							nodeCatalogKey: NODE_CATALOG.CREATE_KNOWLEDGE_BASE,
-							config: {
-								formData: data,
-								nodeData: {
-									completedModal: [ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE],
-									completedNodeId: 1,
+						try {
+							setIsKbSaving(true);
+
+							const existing = allAgentNodes?.find(
+								(n) => n.nodeCatalog.key === NODE_CATALOG.CREATE_KNOWLEDGE_BASE
+							);
+
+							// 🔴 1️⃣ HARD DELETE FIRST
+							if (existing && data.deletedLinks?.length) {
+								await Promise.all(
+									data.deletedLinks.map((link) =>
+										deleteKnowledgeBase({
+											nodeId: existing.id,
+											publicUrl: link,
+										}).unwrap()
+									)
+								);
+							}
+
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 1,
+								isActive: true,
+								nodeCatalogKey: NODE_CATALOG.CREATE_KNOWLEDGE_BASE,
+								config: {
 									formData: data,
+									nodeData: {
+										completedModal: [ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE],
+										completedNodeId: 1,
+										formData: data,
+									},
 								},
-							},
-						};
-						const existing = allAgentNodes?.find(
-							(n) => n.nodeCatalog.key === NODE_CATALOG.CREATE_KNOWLEDGE_BASE
-						);
-						if (existing) {
-							const resp = await updateAgentNode({
-								id: existing.id,
-								changes: nodePayload,
-							}).unwrap();
-							setResponse1(resp);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setResponse1(resp);
+							};
+
+							if (existing) {
+								const resp = await updateAgentNode({
+									id: existing.id,
+									changes: nodePayload,
+								}).unwrap();
+								setResponse1(resp);
+							} else {
+								const resp = await createAgentNode(nodePayload).unwrap();
+								setResponse1(resp);
+							}
+							await getAllNodes().unwrap();
+							// if (!showSuccess) {
+							// 	setShowSuccess(true);
+							// }
+							const hasNewFiles = data.link?.length !== existing?.config?.formData?.link?.length;
+							const hasDeletedFiles = (data.deletedLinks?.length ?? 0) > 0;
+							setModal({});
+							if (hasNewFiles || hasDeletedFiles) {
+								setIsProcessingDocuments(true);
+								setLoaderOpen(true);
+								setWasUploading(true);
+							}
+							setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
+						} finally {
+							setIsKbSaving(false); // 🔴 end global saving
 						}
-						await getAllNodes().unwrap();
-						// if (!showSuccess) {
-						// 	setShowSuccess(true);
-						// }
-						setModal({});
-						setLoaderOpen(true);
-						setWasUploading(true);
-						setCompletedModals((prev) => ({ ...prev, CREATE_KNOWLWDGE_BASE: true }));
 					}}
 					onDelete={async (link) => {
 						const existing = allAgentNodes?.find(
@@ -742,6 +784,7 @@ const AddAiAgentWorkFlow5Page = () => {
 							}).unwrap();
 						}
 					}}
+					isParentSaving={isKbSaving}
 				/>
 			)}
 
@@ -1060,7 +1103,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				/>
 			)}
 
-			{loaderOpen && <DataProcessingLoaderModal open={loaderOpen} onClose={() => {}} progress={10} />}
+			{loaderOpen && <DataProcessingLoaderModal open={loaderOpen} onClose={() => {}} progress={progress} />}
 		</ReactFlowProvider>
 	);
 };
