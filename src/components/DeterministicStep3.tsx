@@ -197,9 +197,13 @@ export default function DeterministicStep3({
 
 	const chatContainerRef = useRef<HTMLDivElement | null>(null);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	// Ref to control auto-scrolling
+	const shouldScrollRef = useRef(false);
 
 	const scrollToBottom = () => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (shouldScrollRef.current) {
+			messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
 	};
 
 	useEffect(() => {
@@ -264,6 +268,8 @@ export default function DeterministicStep3({
 	useEffect(() => {
 		if (open) {
 			if (previousData && previousData.final_result) {
+				// Resuming -> allow scroll
+				shouldScrollRef.current = true;
 				setCanProceed(Boolean(previousData.continue_chat));
 
 				setTimeline([
@@ -309,6 +315,8 @@ export default function DeterministicStep3({
 					poor: previousData.final_result.poor_fit_lead || [],
 				});
 			} else {
+				// Starting fresh -> NO auto scroll
+				shouldScrollRef.current = false;
 				void fetchInitialCase();
 			}
 		} else {
@@ -392,6 +400,7 @@ export default function DeterministicStep3({
 	};
 
 	const handleSaveFactors = async (values: FactorsFormValues) => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		setIsSavingFactors(true);
 		setSelectedOption(null);
@@ -461,6 +470,7 @@ export default function DeterministicStep3({
 	};
 
 	const submitFinal = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 		const isValid = await triggerExamples();
 		if (!isValid) return;
@@ -504,6 +514,7 @@ export default function DeterministicStep3({
 	};
 
 	const handleSeeAnotherComparison = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (!ensureContextReady()) return;
 
 		setSelectedOption(2);
