@@ -41,16 +41,34 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		starter: "You’re now on the Starter plan! Your Bellagent Studio now includes more agents and credits.",
-		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
-		business:
-			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+		trial: "Your account has been successfully set up! You’re ready to build your first agent.",
+		starter: "Your account has been successfully set up! You’re ready to build your first agent.",
+		pro: "Your Pro plan is active! Let’s begin optimizing your automation work.",
+		business: "Your Business plan is ready! Your team can now begin building at scale.",
 	};
 
-	const planWelcomeMessage =
-		isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
-			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
-			: null;
+	// const planWelcomeMessage =
+	// 	isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
+	// 		? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
+	// 		: null;
+
+	const planWelcomeMessage = useMemo(() => {
+		if (!isFirstTimeSubscriber || !currentSubscription || sessionStorage.getItem("planWelcomeShown") === "true") {
+			return null;
+		}
+
+		const { planKey, status } = currentSubscription;
+
+		if (planKey === "starter" && status === "trialing") {
+			return PLAN_WELCOME_MESSAGE_MAP.trial;
+		}
+
+		if (planKey === "starter" && status === "active") {
+			return PLAN_WELCOME_MESSAGE_MAP.starter;
+		}
+
+		return PLAN_WELCOME_MESSAGE_MAP[planKey] ?? null;
+	}, [isFirstTimeSubscriber, currentSubscription]);
 
 	const PLAN_UPGRADE_MESSAGE_MAP: Record<string, string> = {
 		pro: "You’ve upgraded to the Pro plan! You now have expanded capacity to automate even more workflows.",
@@ -85,9 +103,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		// ✅ 2. Billing info (only if no upgrade message)
 		if (!msg && billingInfo) {
 			const billingMap: Record<string, string> = {
-				credit_pack_10k: "Your credits have been added!",
-				additional_agent: "Your agent limit has been increased!",
-				additional_user_seat: "Your licenses have been updated!",
+				credit_pack_10k: "Your credits have been added. You can continue running agents without interruption.",
+				additional_agent: "Your additional agents are ready. You can start deploying them right away.",
+				additional_user_seat: "Your team licenses are active. New teammates can now access the workspace.",
 			};
 
 			msg = billingMap[billingInfo] ?? null;
@@ -132,7 +150,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			if (planWelcomeMessage) {
 				sessionStorage.setItem("planWelcomeShown", "true");
 			}
-		}, 20000);
+		}, 7000);
 
 		return () => clearTimeout(timer);
 	}, [successMessage, planWelcomeMessage, showSuccessBanner]);
@@ -448,6 +466,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the
 					scale and performance needed for high-volume automation. */}
 						{successMessage || planWelcomeMessage}
+
 						<button
 							className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 							onClick={closeBanner}
