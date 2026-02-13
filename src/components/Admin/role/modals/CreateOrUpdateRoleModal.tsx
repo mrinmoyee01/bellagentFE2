@@ -390,7 +390,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 										key={group.category}
 										className="flex flex-wrap border-b border-b-[#E9EAEB] dark:border-b-gray-700 py-6"
 									>
-										<div className="inline-flex w-[336px] max-w-1/3 pr-6 text-gray-700 dark:text-gray-200 font-medium">
+										<div className="inline-flex w-full sm:w-[336px] sm:max-w-1/3 sm:pr-6 pb-3 sm:pb-0 text-gray-700 dark:text-gray-200 font-medium">
 											{group.name}
 										</div>
 										<div className="flex flex-col w-full flex-1">

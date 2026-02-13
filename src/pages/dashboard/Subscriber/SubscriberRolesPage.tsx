@@ -6,7 +6,6 @@ import {
 	Dialog,
 	DialogTitle,
 	DialogContent,
-	DialogActions,
 	TableContainer,
 	Table,
 	TableHead,
@@ -16,6 +15,9 @@ import {
 	CircularProgress,
 	Tooltip,
 } from "@mui/material";
+import { Pagination, PaginationItem } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { X } from "lucide-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
@@ -164,6 +166,23 @@ const SubscriberRolesPage = () => {
 		}
 	};
 
+	// ============= TABLE CUSTOM PAGINATION START =============
+	const [page, setPage] = React.useState(1);
+	const rowsPerPage = 1; // Set how many rows you want per page
+
+	// 1. Calculate the indices for the current slice
+	const indexOfLastRow = page * rowsPerPage;
+	const indexOfFirstRow = indexOfLastRow - rowsPerPage;
+
+	// 2. Slice the data
+	const currentRoles = roles.slice(indexOfFirstRow, indexOfLastRow);
+
+	// 3. Handle page change
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+	};
+	// ============= TABLE CUSTOM PAGINATION END =============
+
 	return (
 		<>
 			<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
@@ -204,7 +223,8 @@ const SubscriberRolesPage = () => {
 									</TableRow>
 								</TableHead>
 								<TableBody>
-									{roles.map((role) => (
+									{/* {roles.map((role) => ( */}
+									{currentRoles.map((role) => (
 										<TableRow key={role.id}>
 											<TableCell className="!align-middle">{role.name}</TableCell>
 											<TableCell className="!align-middle" align="center">
@@ -239,40 +259,17 @@ const SubscriberRolesPage = () => {
 							</Table>
 						</TableContainer>
 
-						<div className="c-pagination-container px-4 py-3.5">
-							<button className="site-btn border-btn gray">
-								<ArrowLeft size={20} />
-								Previous
-							</button>
-							{/* Page Numbers */}
-							<ul className="c-pagination">
-								<li>
-									<button className={`number active`}>1</button>
-								</li>
-								<li>
-									<button className={`number`}>2</button>
-								</li>
-								<li>
-									<button className={`number`}>3</button>
-								</li>
-								<li>
-									<button className={`number disabled`}>...</button>
-								</li>
-								<li>
-									<button className={`number`}>8</button>
-								</li>
-								<li>
-									<button className={`number`}>9</button>
-								</li>
-								<li>
-									<button className={`number`}>10</button>
-								</li>
-							</ul>
-							<button className="site-btn border-btn gray">
-								Next
-								<ArrowRight size={20} />
-							</button>
-						</div>
+						<Pagination
+							count={Math.ceil(roles.length / rowsPerPage)}
+							page={page}
+							onChange={handlePageChange}
+							variant="outlined"
+							shape="rounded"
+							className="pagination-v2"
+							renderItem={(item) => (
+								<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+							)}
+						/>
 					</>
 				)}
 			</div>

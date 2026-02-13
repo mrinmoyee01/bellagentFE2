@@ -1305,6 +1305,7 @@ body .MuiTooltip-tooltip {
 .MuiSelect-root svg {
 	@apply w-[1.4em] h-[1.4em] fill-black dark:fill-white top-[calc(50%-.65em)] right-0;
 }
+
 .MuiTablePagination-toolbar {
 	@apply dark:text-gray-200;
 }
@@ -1314,6 +1315,32 @@ body .MuiTooltip-tooltip {
 .MuiTablePaginationActions-root .MuiButtonBase-root svg {
 	@apply dark:fill-gray-200;
 }
+
+.MuiPagination-root {
+	&.pagination-v2 {
+		@apply p-4;
+		.MuiPagination-ul {
+			@apply flex w-full gap-2 justify-center;
+			li {
+				@apply hidden sm:inline-flex first:mr-auto last:ml-auto 
+				first:inline-flex sm:first:[&_.MuiButtonBase-root]:after:content-['Previous'] 
+				last:inline-flex sm:last:[&_.MuiButtonBase-root]:before:content-['Next'];
+				.MuiButtonBase-root {
+					@apply inline-flex justify-center items-center p-1 m-0 text-gray-500 dark:text-gray-300 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 
+					hover:bg-gray-50 [&.Mui-selected]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.Mui-selected]:bg-gray-800 border-0
+					hover:text-gray-700 [&.Mui-selected]:text-gray-700 dark:hover:text-gray-100 dark:[&.Mui-selected]:text-gray-100 cursor-pointer [&.Mui-selected]:cursor-default;
+					&.disabled {
+						@apply !bg-transparent !cursor-default;
+					}
+					&.MuiPaginationItem-previousNext {
+						@apply gap-3 px-4 text-gray-700 border border-gray-300 shadow-[0_1px_1px_0.75px_rgba(16,24,40,0.05)] [&_svg]:text-[#A4A7AE] transition-all duration-300 [&_svg]:transition-all [&_svg]:duration-300 hover:bg-[var(--brand-500)] hover:border-[var(--brand-500)] hover:text-white hover:[&_svg]:text-gray-300;
+					}
+				}
+			}
+		}
+	}
+}
+
 .c-pagination-container {
 	@apply flex items-center justify-between gap-3;
 	.site-btn {
