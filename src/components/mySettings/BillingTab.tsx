@@ -57,6 +57,33 @@ const BillingTab = () => {
 			</div>
 
 			<div className="mt-6">
+				{/* PAYMENT METHOD SECTION */}
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-start w-full lg:w-[280px] xl:pt-3">
+						<label className="field-label lg:!mb-0">Payment Method</label>
+					</div>
+					<div className="flex flex-col w-full lg:flex-1 xl:w-[calc(100%-280px)] lg:pl-6">
+						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
+							<div className="flex flex-wrap items-center gap-4">
+								<div className="inline-flex flex-col flex-1 gap-0.25 text-gray-600 dark:text-gray-400 text-sm leading-[18px] pl-18 relative min-h-10 mr-auto">
+									<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2 dark:bg-gray-200">
+										<img
+											src="/images/icons/visa-logo.svg"
+											alt=""
+											className="w-auto h-auto max-w-full max-h-full"
+										/>
+									</span>
+									<span className="text-gray-700 dark:text-gray-50 font-medium">
+										Visa ending in 1234
+									</span>
+									<span>Expiry 06/2025</span>
+								</div>
+								<button className="site-btn border-btn gray">Edit</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
 				{/* UPCOMING RENEWALS SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
@@ -198,31 +225,6 @@ const BillingTab = () => {
 					</div>
 				</div>
 
-				{/* PAYMENT METHOD SECTION */}
-				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px]">
-						<label className="field-label sm:!mb-0">Payment Method</label>
-					</div>
-					<div className="flex flex-col gap-4 w-full flex-1 sm:pl-6">
-						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
-							<div className="flex flex-wrap items-center gap-4">
-								<div className="inline-flex flex-col gap-0.25 text-gray-600 text-sm leading-[18px] pl-18 relative min-h-10">
-									<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2">
-										<img
-											src="/images/icons/visa-logo.svg"
-											alt=""
-											className="w-auto h-auto max-w-full max-h-full"
-										/>
-									</span>
-									<span className="text-gray-700 font-medium">Visa ending in 1234</span>
-									<span>Expiry 06/2025</span>
-								</div>
-								<button className="site-btn border-btn gray v2 ml-auto">Edit</button>
-							</div>
-						</div>
-					</div>
-				</div> */}
-
 				{/* INVOICE HISTORY SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
@@ -305,14 +307,14 @@ const BillingTab = () => {
 							</TableContainer>
 							{/* PAGINATION */}
 							{billingTransactions && billingTransactions?.length > 0 && (
-								<div className="flex items-center justify-between p-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+								<div className="flex items-center justify-between px-4 py-3 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
 									<p className="text-sm text-gray-500 dark:text-gray-400">
 										Page {currentPage} of {totalPages}
 									</p>
 
 									<div className="flex gap-3">
 										<button
-											className="site-btn border-btn gray"
+											className="site-btn sm border-btn gray"
 											disabled={currentPage === 1}
 											onClick={() => setPage((p) => Math.max(p - 1, 1))}
 										>
@@ -320,7 +322,7 @@ const BillingTab = () => {
 										</button>
 
 										<button
-											className="site-btn border-btn gray"
+											className="site-btn sm border-btn gray"
 											disabled={currentPage === totalPages}
 											onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
 										>
