@@ -835,12 +835,18 @@ button:disabled {
 }
 .MuiCheckbox-root.circle-check {
 	@apply before:content-[''] before:w-3.5 before:h-3.5 before:rounded-full before:border-2 before:border-gray-300 dark:before:border-gray-400 -top-1;
-}
-.MuiCheckbox-root.circle-check.Mui-checked {
-	@apply before:bg-[url('/images/icons/tick-white-icon.svg')] before:bg-no-repeat before:bg-[length:14px_auto] before:bg-center before:bg-[#B8A1FF] before:border-0;
-}
-.MuiCheckbox-root.circle-check svg {
-	@apply opacity-100 hidden;
+	&.Mui-checked {
+		@apply before:bg-[url('/images/icons/tick-white-icon.svg')] before:bg-no-repeat before:bg-[length:14px_auto] before:bg-center before:bg-[#B8A1FF] before:border-0;
+	}
+	svg {
+		@apply opacity-100 hidden;
+	}
+	&.v2 {
+		@apply before:w-4 before:h-4;
+		&.Mui-checked {
+			@apply before:!bg-transparent before:border-5 before:border-[var(--brand-600)];
+		}
+	}
 }
 
 .MuiRadio-root {
@@ -1057,7 +1063,7 @@ button:disabled {
 
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
 	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
-	/* first:rounded-tl-[10px] last:rounded-tr-[10px] remove for ticket page table*/;
+	/* first:rounded-tl-[10px] last:rounded-tr-[10px] */;
 	.MuiTableSortLabel-root {
 		@apply text-gray-500 dark:text-gray-300 [&_svg]:w-3.75 [&_svg]:h-3.75 dark:[&_svg]:filter dark:[&_svg]:brightness-0 dark:[&_svg]:invert;
 	}
@@ -1193,6 +1199,9 @@ table.sm-view {
 		@apply dark:text-gray-200;
 	}
 }
+.MuiChip-root.status-chip {
+	@apply !bg-white dark:!bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-sm pl-0.75 min-h-5.5 shadow-xs;
+}
 
 /* WORKFLOW INFO BOX */
 body .introjs-tooltip {
@@ -1296,6 +1305,7 @@ body .MuiTooltip-tooltip {
 .MuiSelect-root svg {
 	@apply w-[1.4em] h-[1.4em] fill-black dark:fill-white top-[calc(50%-.65em)] right-0;
 }
+
 .MuiTablePagination-toolbar {
 	@apply dark:text-gray-200;
 }
@@ -1306,12 +1316,45 @@ body .MuiTooltip-tooltip {
 	@apply dark:fill-gray-200;
 }
 
+.MuiPagination-root {
+	&.pagination-v2 {
+		@apply p-4;
+		.MuiPagination-ul {
+			@apply flex w-full gap-2 justify-center;
+			li {
+				@apply hidden sm:inline-flex first:mr-auto last:ml-auto 
+				first:inline-flex sm:first:[&_.MuiButtonBase-root]:after:content-['Previous'] 
+				last:inline-flex sm:last:[&_.MuiButtonBase-root]:before:content-['Next'];
+				.MuiButtonBase-root {
+					@apply inline-flex justify-center items-center p-1 m-0 text-gray-500 dark:text-gray-300 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 
+					hover:bg-gray-50 [&.Mui-selected]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.Mui-selected]:bg-gray-800 border-0
+					hover:text-gray-700 [&.Mui-selected]:text-gray-700 dark:hover:text-gray-100 dark:[&.Mui-selected]:text-gray-100 cursor-pointer [&.Mui-selected]:cursor-default;
+					&.disabled {
+						@apply !bg-transparent !cursor-default;
+					}
+					&.MuiPaginationItem-previousNext {
+						@apply gap-3 px-4 text-gray-700 dark:text-gray-200 border border-gray-300 shadow-[0_1px_1px_0.75px_rgba(16,24,40,0.05)] [&_svg]:text-[#A4A7AE] transition-all duration-300 [&_svg]:transition-all [&_svg]:duration-300 hover:bg-[var(--brand-500)] hover:border-[var(--brand-500)] hover:text-white hover:[&_svg]:text-gray-300;
+					}
+				}
+			}
+		}
+	}
+}
+
+.c-pagination-container {
+	@apply flex items-center justify-between gap-3;
+	.site-btn {
+		@apply text-[0px] sm:text-[14px] gap-0 sm:gap-2;
+	}
+}
 .c-pagination {
 	@apply flex flex-wrap justify-center items-center p-0 m-0 gap-2;
 	li {
 		@apply inline-flex;
 		.number {
-			@apply inline-flex justify-center items-center p-1 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 cursor-pointer [&.active]:cursor-default;
+			@apply inline-flex justify-center items-center p-1 text-gray-500 dark:text-gray-300 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 
+			hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 
+			hover:text-gray-700 [&.active]:text-gray-700 dark:hover:text-gray-100 dark:[&.active]:text-gray-100 cursor-pointer [&.active]:cursor-default;
 			&.disabled {
 				@apply !bg-transparent !cursor-default;
 			}

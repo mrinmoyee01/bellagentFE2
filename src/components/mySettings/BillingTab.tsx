@@ -305,7 +305,7 @@ const BillingTab = () => {
 							</TableContainer>
 							{/* PAGINATION */}
 							{billingTransactions && billingTransactions?.length > 0 && (
-								<div className="flex items-center justify-between mt-4 pt-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+								<div className="flex items-center justify-between p-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
 									<p className="text-sm text-gray-500 dark:text-gray-400">
 										Page {currentPage} of {totalPages}
 									</p>
