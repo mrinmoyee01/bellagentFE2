@@ -961,19 +961,36 @@ button:disabled {
 
 /* TAB */
 .MuiTabs-root {
-	@apply !min-h-8 lg:!min-h-11;
-}
-.MuiTabs-root .MuiTabs-list {
-	@apply gap-3 md:gap-4;
-}
-.MuiTabs-root .MuiTabs-list .MuiButtonBase-root {
-	@apply text-[var(--brand-600)] bg-[var(--brand-200)] rounded-[8px] px-3 lg:px-4 py-2 lg:py-3 min-h-8 lg:min-h-11 capitalize;
-}
-.MuiTabs-root .MuiTabs-list .MuiButtonBase-root.Mui-selected {
-	@apply text-white bg-[var(--brand-600)];
-}
-.MuiTabs-root .MuiTabs-indicator {
-	@apply hidden;
+	&:not(.c-tab) {
+		@apply !min-h-8 lg:!min-h-11;
+		.MuiTabs-list {
+			@apply gap-3 md:gap-4;
+			.MuiButtonBase-root {
+				@apply text-[var(--brand-600)] bg-[var(--brand-200)] rounded-[8px] px-3 lg:px-4 py-2 lg:py-3 min-h-8 lg:min-h-11 capitalize;
+				&.Mui-selected {
+					@apply text-white bg-[var(--brand-600)];
+				}
+			}
+		}
+		.MuiTabs-indicator {
+			@apply hidden;
+		}
+	}
+	&.c-tab {
+		@apply border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] min-h-0;
+		.MuiButtonBase-root {
+			@apply text-sm leading-[16px] font-semibold border rounded-[10px] min-h-9 min-w-0 -my-0.25 px-3.5 py-1 transition-all duration-500 capitalize;
+			&:not(.Mui-selected) {
+				@apply text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-50 border-transparent cursor-pointer;
+			}
+			&.Mui-selected {
+				@apply text-gray-700 dark:text-gray-50 border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 cursor-default;
+			}
+		}
+		.MuiTabs-indicator {
+			@apply hidden;
+		}
+	}
 }
 
 /* TABLE */
@@ -1035,8 +1052,26 @@ button:disabled {
 	@apply pr-0;
 }
 .MuiTable-root.default.v2 .MuiTableRow-root:last-child .MuiTableCell-body {
-	@apply border-0;
+	@apply border-b-0;
 }
+
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
+	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
+	/* first:rounded-tl-[10px] last:rounded-tr-[10px] remove for ticket page table*/;
+	.MuiTableSortLabel-root {
+		@apply text-gray-500 dark:text-gray-300 [&_svg]:w-3.75 [&_svg]:h-3.75 dark:[&_svg]:filter dark:[&_svg]:brightness-0 dark:[&_svg]:invert;
+	}
+}
+.MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
+	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
+}
+.MuiTable-root.default.v3.with-height .MuiTableRow-root .MuiTableCell-body {
+	@apply !h-17.5;
+}
+
+/* .MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
+	@apply border-b-0;
+} */
 
 /* MOBILE VIEW */
 .MuiTable-root.mobile-view .MuiTableHead-root {
@@ -1049,7 +1084,7 @@ button:disabled {
 	@apply block sm:table-row border border-[#E9EAEB] dark:border-gray-600 dark:bg-gray-800 rounded-[10px] sm:border-none sm:rounded-[0px] mt-3 first:mt-0 sm:m-0 py-2 sm:py-0;
 }
 .MuiTable-root.mobile-view .MuiTableRow-root .MuiTableCell-body {
-	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-0 sm:border-1 sm:border-[#E9EAEB] dark:sm:border-gray-600 first:border-l-0 !py-1 sm:!py-5;
+	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-0 sm:border-1 sm:border-[#E9EAEB] dark:sm:border-gray-600 first:border-l-0 last:border-r-0 !py-1 sm:!py-5;
 }
 
 .table-head {
@@ -1269,6 +1304,19 @@ body .MuiTooltip-tooltip {
 }
 .MuiTablePaginationActions-root .MuiButtonBase-root svg {
 	@apply dark:fill-gray-200;
+}
+
+.c-pagination {
+	@apply flex flex-wrap justify-center items-center p-0 m-0 gap-2;
+	li {
+		@apply inline-flex;
+		.number {
+			@apply inline-flex justify-center items-center p-1 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md min-w-10 min-h-10 transition-all duration-500 hover:bg-gray-50 [&.active]:bg-gray-50 dark:hover:bg-gray-800 dark:[&.active]:bg-gray-800 cursor-pointer [&.active]:cursor-default;
+			&.disabled {
+				@apply !bg-transparent !cursor-default;
+			}
+		}
+	}
 }
 
 button {
@@ -1493,6 +1541,9 @@ button {
 		img {
 			@apply h-4;
 		}
+	}
+	&.del {
+		@apply [&_img]:filter [&_img]:grayscale [&_img]:opacity-80;
 	}
 }
 /* BUTTON STYLE END */
