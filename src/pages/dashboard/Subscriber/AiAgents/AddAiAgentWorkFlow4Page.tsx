@@ -212,15 +212,7 @@ const AddAiAgentWorkFlow4Page = () => {
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		{
-			id: "3",
-			type: "text",
-			data: {
-				label: "Customize Chat",
-				subLabel: "Personalize to visual look of your agent.",
-				status: NODE_STATUS.PENDING,
-			},
-		},
+		// Node 3 is conditional and added via useEffect
 		{
 			id: "4",
 			type: "text",
@@ -237,16 +229,24 @@ const AddAiAgentWorkFlow4Page = () => {
 		}, */
 	]);
 
-	const edges: SimpleEdge[] = useMemo(
-		() => [
+	const edges: SimpleEdge[] = useMemo(() => {
+		const baseEdges = [
 			{ id: "e0-1", source: "0", target: "1" },
 			{ id: "e1-2", source: "1", target: "2" },
-			{ id: "e2-3", source: "2", target: "3" },
-			{ id: "e3-4", source: "3", target: "4" },
-			{ id: "e4-5", source: "4", target: "5" },
-		],
-		[]
-	);
+		];
+
+		if (selectedChannel === "embedded_chatbot") {
+			return [
+				...baseEdges,
+				{ id: "e2-3", source: "2", target: "3" },
+				{ id: "e3-4", source: "3", target: "4" },
+				{ id: "e4-5", source: "4", target: "5" },
+			];
+		}
+
+		// If not embedded_chatbot, skip node 3 (Customize Chat)
+		return [...baseEdges, { id: "e2-4", source: "2", target: "4" }, { id: "e4-5", source: "4", target: "5" }];
+	}, [selectedChannel]);
 
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
@@ -309,8 +309,65 @@ const AddAiAgentWorkFlow4Page = () => {
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
+		// Define all possible nodes
+		const allNodes: SimpleFlowNode[] = [
+			{
+				id: "0",
+				type: "text",
+				data: {
+					label: "Select Chat Method",
+					subLabel: "Choose communication channel.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "1",
+				type: "text",
+				data: {
+					label: "Instruct AI agent",
+					subLabel: "Define how your agent responds.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "2",
+				type: "text",
+				data: {
+					label: "Connect Database",
+					subLabel: "Link your customer database or use ours.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "3",
+				type: "text",
+				data: {
+					label: "Customize Chat",
+					subLabel: "Personalize to visual look of your agent.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "4",
+				type: "text",
+				data: {
+					label: "Preview & Test",
+					subLabel: "Try your setup before launch.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+		];
+
+		// Filter nodes based on selectedChannel
+		const visibleNodes = allNodes.filter((node) => {
+			if (node.id === "3") {
+				return selectedChannel === "embedded_chatbot";
+			}
+			return true;
+		});
+
+		setNodes(
+			visibleNodes.map((node) => {
 				const step = Number(node.id);
 				return {
 					...node,
@@ -359,7 +416,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					break;
 			}
 		});
-	}, [allAgentNodes]);
+	}, [allAgentNodes, selectedChannel]);
 
 	// ---------- Helpers ----------
 	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
@@ -381,6 +438,7 @@ const AddAiAgentWorkFlow4Page = () => {
 
 	const openModalForNode = (node: SimpleFlowNode) => {
 		const status = nodeStatusRef.current; // latest status
+		const currentSelectedChannel = selectedChannelRef.current;
 
 		switch (node.id) {
 			case "0":
@@ -404,6 +462,8 @@ const AddAiAgentWorkFlow4Page = () => {
 				break;
 
 			case "3":
+				// This node is only visible if embedded_chatbot is selected.
+				// Prerequisite: Node 2 (crm) must be completed.
 				if (!status.crm) {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
@@ -412,9 +472,19 @@ const AddAiAgentWorkFlow4Page = () => {
 				break;
 
 			case "4":
-				if (!status.customizeChatModal) {
-					toast.warning("Please complete the previous step before proceeding.");
-					return;
+				// Prerequisite depends on whether Node 3 is part of the flow.
+				if (currentSelectedChannel === "embedded_chatbot") {
+					// If customize chat is enabled, it must be completed.
+					if (!status.customizeChatModal) {
+						toast.warning("Please complete the previous step before proceeding.");
+						return;
+					}
+				} else {
+					// If customize chat is skipped, verify Node 2 (crm) completion.
+					if (!status.crm) {
+						toast.warning("Please complete the previous step before proceeding.");
+						return;
+					}
 				}
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
 				break;
