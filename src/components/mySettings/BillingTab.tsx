@@ -57,6 +57,81 @@ const BillingTab = () => {
 			</div>
 
 			<div className="mt-6">
+				{/* UPCOMING RENEWALS SECTION */}
+				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
+						<label className="field-label xl:!mb-0">Upcoming Renewals</label>
+					</div>
+					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
+						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
+							<TableContainer>
+								<Table className="default v2 mobile-view">
+									<TableHead>
+										<TableRow>
+											<TableCell>Subscription</TableCell>
+											<TableCell>Renewal Date</TableCell>
+										</TableRow>
+									</TableHead>
+									<TableBody>
+										{/* Loading */}
+										{/* {isLoadingTransactions && (
+											<TableRow>
+												<TableCell
+													colSpan={3}
+													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+												>
+													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
+													Loading...
+												</TableCell>
+											</TableRow>
+										)} */}
+										<TableRow>
+											<TableCell data-th={`Subscription: `}>
+												<span className="font-medium">
+													Starter Plan (Jan 1, 2026 → Dec 31, 2026)
+												</span>
+											</TableCell>
+
+											<TableCell data-th={`Billing Date: `}>
+												<span className="text-nowrap font-normal">December 31, 2026</span>
+											</TableCell>
+										</TableRow>
+										<TableRow>
+											<TableCell data-th={`Subscription: `}>
+												<span className="font-medium">Team Seat Add-on (5 seats)</span>
+											</TableCell>
+
+											<TableCell data-th={`Billing Date: `}>
+												<span className="text-nowrap font-normal">March 15, 2026</span>
+											</TableCell>
+										</TableRow>
+										<TableRow>
+											<TableCell data-th={`Subscription: `}>
+												<span className="font-medium">Credit Pack (1,000 credits)</span>
+											</TableCell>
+
+											<TableCell data-th={`Billing Date: `}>
+												<span className="text-nowrap font-normal">April 1, 2026</span>
+											</TableCell>
+										</TableRow>
+
+										{/* No Invoice */}
+										{/* {!isLoadingTransactions && billingTransactions?.length === 0 && (
+											<TableRow>
+												<TableCell colSpan={4}>
+													<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
+														No data found
+													</span>
+												</TableCell>
+											</TableRow>
+										)} */}
+									</TableBody>
+								</Table>
+							</TableContainer>
+						</div>
+					</div>
+				</div>
+
 				{/* RENEWAL DATE SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full lg:w-[180px] xl:w-[280px] lg:pt-3">
@@ -228,34 +303,33 @@ const BillingTab = () => {
 									</TableBody>
 								</Table>
 							</TableContainer>
-						</div>
+							{/* PAGINATION */}
+							{billingTransactions && billingTransactions?.length > 0 && (
+								<div className="flex items-center justify-between mt-4 pt-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+									<p className="text-sm text-gray-500 dark:text-gray-400">
+										Page {currentPage} of {totalPages}
+									</p>
 
-						{/* PAGINATION */}
-						{billingTransactions && billingTransactions?.length > 0 && (
-							<div className="flex items-center justify-between mt-4 pt-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
-								<p className="text-sm text-gray-500 dark:text-gray-400">
-									Page {currentPage} of {totalPages}
-								</p>
+									<div className="flex gap-3">
+										<button
+											className="site-btn border-btn gray"
+											disabled={currentPage === 1}
+											onClick={() => setPage((p) => Math.max(p - 1, 1))}
+										>
+											Previous
+										</button>
 
-								<div className="flex gap-3">
-									<button
-										className="site-btn border-btn gray"
-										disabled={currentPage === 1}
-										onClick={() => setPage((p) => Math.max(p - 1, 1))}
-									>
-										Previous
-									</button>
-
-									<button
-										className="site-btn border-btn gray"
-										disabled={currentPage === totalPages}
-										onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-									>
-										Next
-									</button>
+										<button
+											className="site-btn border-btn gray"
+											disabled={currentPage === totalPages}
+											onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+										>
+											Next
+										</button>
+									</div>
 								</div>
-							</div>
-						)}
+							)}
+						</div>
 					</div>
 				</div>
 			</div>
