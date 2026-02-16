@@ -1,5 +1,6 @@
 import {
 	Alert,
+	Avatar,
 	Box,
 	Button,
 	CircularProgress,
@@ -82,6 +83,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	const [isLoading, setIsLoading] = useState(true);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 	const [customize, setCustomize] = useState<CustomizeChatData | null>(null);
+	const [avatarUrl, setAvatarUrl] = useState("/assets/icons/bot.png");
 
 	// Derived values
 	const heading = useMemo(
@@ -119,7 +121,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					// Logic to handle backward compatibility for chatBotConfig
 					let themeVal = "purple";
 					let nameVal = data.agent?.name;
-					// let iconVal = data.agent?.profilePic; // Unused in this component currently but logic is here
+					let iconVal = data.agent?.profilePic;
 
 					const configRaw = data.config?.chatBotConfig;
 
@@ -136,7 +138,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 							if (typeof c === "object" && c !== null) {
 								if (c.theme) themeVal = c.theme;
 								if (c.name) nameVal = c.name;
-								// if (c.icon) iconVal = c.icon;
+								if (c.icon) iconVal = c.icon;
 							}
 						} catch (e) {
 							console.warn("failed to parse chatBotConfig", e);
@@ -145,6 +147,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					}
 
 					if (nameVal) setDynamicAgentName(nameVal);
+					if (iconVal) setAvatarUrl(iconVal);
 
 					// We construct a normalized object to allow getThemeById to work
 					// The getThemeById function expects a string ID.
@@ -258,9 +261,10 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						color: themeConfig.colors.header.text,
 						display: "flex",
 						alignItems: "center",
-						justifyContent: "space-between",
+						gap: 2,
 					}}
 				>
+					<Avatar src={avatarUrl} alt={heading} />
 					<div>
 						<Typography variant="h6" fontWeight={600}>
 							{heading}
