@@ -89,7 +89,9 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 		[dynamicAgentName, initialAgentName]
 	);
 
-	const themeConfig = getThemeById(customize?.config.chatBotConfig);
+	// In init(), we normalize chatBotConfig to be the theme ID string.
+	// However, TS sees it as `string | unknown`. We cast it here because we know our normalization logic ensures it's a string (theme ID) or undefined.
+	const themeConfig = getThemeById((customize?.config.chatBotConfig as string) || undefined);
 
 	const { messages, isSending, sendMessage } = useAgentChatSession({
 		agentId,
@@ -114,10 +116,50 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 				if (cancelled) return;
 
 				if (data) {
-					setCustomize(data);
-					if (data.agent?.name) {
-						setDynamicAgentName(data.agent.name);
+					// Logic to handle backward compatibility for chatBotConfig
+					let themeVal = "purple";
+					let nameVal = data.agent?.name;
+					// let iconVal = data.agent?.profilePic; // Unused in this component currently but logic is here
+
+					const configRaw = data.config?.chatBotConfig;
+
+					if (configRaw) {
+						try {
+							let c: any = configRaw;
+							if (typeof c === "string" && c.startsWith("{")) {
+								c = JSON.parse(c);
+							} else if (typeof c === "string") {
+								// fallback old style
+								themeVal = c;
+							}
+
+							if (typeof c === "object" && c !== null) {
+								if (c.theme) themeVal = c.theme;
+								if (c.name) nameVal = c.name;
+								// if (c.icon) iconVal = c.icon;
+							}
+						} catch (e) {
+							console.warn("failed to parse chatBotConfig", e);
+							if (typeof configRaw === "string") themeVal = configRaw;
+						}
 					}
+
+					if (nameVal) setDynamicAgentName(nameVal);
+
+					// We construct a normalized object to allow getThemeById to work
+					// The getThemeById function expects a string ID.
+					// We'll update the 'customize' state to hold this normalized ID in a way that getThemeById usage below works.
+					// Existing usage: const themeConfig = getThemeById(customize?.config.chatBotConfig);
+					// So we need to mutate data.config.chatBotConfig to be the theme ID string.
+					const normalizedData = {
+						...data,
+						config: {
+							...data.config,
+							chatBotConfig: themeVal,
+						},
+					};
+
+					setCustomize(normalizedData);
 				}
 			} catch (e) {
 				console.warn("Chat init failed", e);
@@ -146,8 +188,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	}, [messages, isSending, isLoading]);
 
 	const lastMessage = messages[messages.length - 1];
-	const isTransferredToHuman = lastMessage?.meta?.transfer_to_human === true;
-	const canSend = inputValue.trim().length > 0 && !isTransferredToHuman;
+	const isChatEnded = lastMessage?.meta?.end_chat === true;
+	const canSend = inputValue.trim().length > 0 && !isChatEnded;
 
 	if (!agentId) {
 		return (
@@ -283,8 +325,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						size="small"
 						value={inputValue}
 						onChange={(e) => setInputValue(e.target.value)}
-						placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
-						disabled={isTransferredToHuman}
+						placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+						disabled={isChatEnded}
 						onKeyDown={(e) => {
 							if (e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();
@@ -304,7 +346,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<Button
 						variant="contained"
 						disableElevation
-						disabled={!canSend || isSending || isTransferredToHuman}
+						disabled={!canSend || isSending || isChatEnded}
 						onClick={() => void handleSend()}
 						sx={{
 							height: 40,

@@ -56,8 +56,10 @@ export interface SupportAgentConvoResponse {
 	aiResponse: {
 		status: string;
 		response: string;
+		// ... existing code ...
 		escalation_level?: string;
 		transfer_to_human: boolean;
+		end_chat: boolean;
 	};
 }
 

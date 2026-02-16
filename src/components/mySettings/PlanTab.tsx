@@ -1,6 +1,6 @@
 // PlanTab.tsx
 import { Link } from "react-router-dom";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -8,9 +8,11 @@ import CreditPackModal from "./CreditPackModal";
 import AddExtraAgentModal from "./AddExtraAgentModal";
 import AddAdditionalSeatModal from "./AddAdditionalSeatModal";
 import ManageSingleAddonModal from "./ManageSingleAddonModal";
+import TrialCancelConfirmModal from "./TrialCancelConfirmModal";
 
 import {
 	useCancelSubscriberAddonsMutation,
+	useCancelSubscriptionMutation,
 	// useGetAddonsCatalogQuery,
 	useGetCurrentSubscriptionQuery,
 	useGetSubscriberActiveAddonsQuery,
@@ -29,16 +31,11 @@ interface PlanTabProps {
 	onCreditModalConsumed?: () => void;
 }
 
-// Determine bar color based on percentage
-// const getProgressColor = (percentage: number) => {
-// 	if (percentage < 70) return "bg-brand-600";
-// 	if (percentage < 90) return "bg-warning-600";
-// 	return "bg-error-600"; // including 90–100%
-// };
-
 const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsumed }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
+	const searchParams = new URLSearchParams(location.search);
+	const trialCancelHandledRef = useRef(false);
 
 	const { hasPermission } = usePermissions();
 	const [showCreditModal, setShowCreditModal] = useState(false);
@@ -107,6 +104,109 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 	const additionalAgents = additionalAgentAddon?.quantity || 0;
 	const additionalUserSeats = additionalUserSeatAddon?.quantity || 0;
+
+	// Start For Trial cancel TrialPopup
+
+	const subIdFromQuery = searchParams.get("subId");
+	const reasonFromQuery = searchParams.get("reason");
+	console.log(sub?.id, "==>currentSubscription", subIdFromQuery);
+
+	const [showTrialCancelConfirm, setShowTrialCancelConfirm] = useState(false);
+	const [trialCancelSubId, setTrialCancelSubId] = useState<string | null>(null);
+
+	const [cancelSubscription, { isLoading: isCancellingTrial }] = useCancelSubscriptionMutation();
+
+	const handleConfirmTrialCancel = async () => {
+		if (!trialCancelSubId) return;
+
+		try {
+			await cancelSubscription().unwrap();
+
+			// clean URL
+			navigate(
+				{
+					pathname: location.pathname,
+					search: "?tab=Plan",
+				},
+				{ replace: true }
+			);
+
+			// modal close
+			setShowTrialCancelConfirm(false);
+			setTrialCancelSubId(null);
+
+			// subscription state refresh
+			await refetchSubscription();
+		} catch (err: any) {
+			toast.error(err?.message || "Failed to cancel trial. Please try again.");
+		}
+	};
+
+	//  Just close modal (X icon)
+	const handleCloseTrialModalOnly = () => {
+		setShowTrialCancelConfirm(false);
+		setTrialCancelSubId(null);
+		// clean URL
+		navigate(
+			{
+				pathname: location.pathname,
+				search: "?tab=Plan",
+			},
+			{ replace: true }
+		);
+	};
+
+	// Upgrade Instead
+	const handleUpgradeInstead = () => {
+		// close modal state
+		setShowTrialCancelConfirm(false);
+		setTrialCancelSubId(null);
+
+		// clean URL
+		navigate(
+			{
+				pathname: location.pathname,
+				search: "?tab=Plan",
+			},
+			{ replace: true }
+		);
+
+		// then redirect based on plan
+		if (currentPlanKey === "business") {
+			window.open(`${envConfig.PUBLIC_URL}/calendly`, "_blank", "noopener,noreferrer");
+		} else {
+			navigate("/dashboard/subscription-plans");
+		}
+	};
+
+	useEffect(() => {
+		// wait until subscription is loaded
+		if (!sub?.id) return;
+
+		const isValidTrialCancel = subIdFromQuery && reasonFromQuery === "trial-ending" && sub.id === subIdFromQuery;
+
+		// ✅ valid case → open popup ONLY ONCE
+		if (isValidTrialCancel && !trialCancelHandledRef.current) {
+			trialCancelHandledRef.current = true;
+			setTrialCancelSubId(subIdFromQuery);
+			setShowTrialCancelConfirm(true);
+			return;
+		}
+
+		// ❌ invalid case → clean URL
+
+		if (!isValidTrialCancel && !showTrialCancelConfirm && (subIdFromQuery || reasonFromQuery)) {
+			navigate(
+				{
+					pathname: location.pathname,
+					search: "?tab=Plan",
+				},
+				{ replace: true }
+			);
+		}
+	}, [sub?.id, subIdFromQuery, reasonFromQuery, showTrialCancelConfirm, navigate, location.pathname]);
+
+	// End For Trial cancel TrialPopup
 
 	useEffect(() => {
 		if (openCreditModal) {
@@ -567,6 +667,14 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 				addon={selectedAddon}
 				onCancel={handleCancelSingleAddon}
 				isCancelling={isCancelling}
+			/>
+
+			<TrialCancelConfirmModal
+				open={showTrialCancelConfirm}
+				onClose={handleCloseTrialModalOnly}
+				onUpgrade={handleUpgradeInstead}
+				onConfirm={handleConfirmTrialCancel}
+				isCancelling={isCancellingTrial}
 			/>
 		</div>
 	);

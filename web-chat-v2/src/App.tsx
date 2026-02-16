@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+	Avatar,
 	Box,
 	Button,
+	CardHeader,
 	CircularProgress,
 	CssBaseline,
 	Paper,
@@ -13,14 +15,12 @@ import {
 	Typography,
 	createTheme,
 } from "@mui/material";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./api";
+
+import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
-
+const defaultAvatarUrl = "/assets/icons/bot.png";
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
 	palette: {
@@ -96,6 +96,20 @@ function useParams() {
 	return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
 }
 
+function createRandomIdWithTimestamp() {
+	// Get the current Unix timestamp in milliseconds
+	const timestamp = new Date().getTime();
+
+	// Generate a random integer (e.g., between 0 and 999999)
+	const randomNum = Math.floor(Math.random() * 1000000);
+
+	// Concatenate them to create the ID
+	// Using a separator (like '-') can improve readability
+	const randomId = `${timestamp}-${randomNum}`;
+
+	return randomId;
+}
+
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName: initialAgentName } = useParams() as Record<string, string>;
 
@@ -103,18 +117,34 @@ export default function App() {
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
+	const [sessionId, setSessionId] = useState<string>("");
+
+	useEffect(() => {
+		// Try to get existing session ID from localStorage
+		const existingId = localStorage.getItem("chatbot_session_id");
+
+		if (existingId) {
+			setSessionId(existingId);
+			return;
+		}
+		const id = createRandomIdWithTimestamp();
+		setSessionId(id);
+		localStorage.setItem("chatbot_session_id", id);
+	}, []);
+
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
-	const [email, setEmail] = useState<string>("");
+	// const [email, setEmail] = useState<string>("");
 
 	const chatRef = useRef<HTMLDivElement | null>(null);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
+	const [avatarUrl, setAvatarUrl] = useState(defaultAvatarUrl);
 
 	// Fetch Customization & Name Effect
 	useEffect(() => {
@@ -126,10 +156,45 @@ export default function App() {
 				return;
 			}
 			try {
-				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
+				const cfg = await fetchCustomizeChatV2(agentId);
+
 				if (cancelled) return;
-				setCustomize(cfg);
-				if (name) setDynamicAgentName(name);
+				const configRaw = cfg?.config?.chatBotConfig;
+				let themeVal = "purple";
+				let nameVal = cfg?.agent?.name;
+				let iconVal = cfg?.agent?.profilePic;
+
+				if (configRaw) {
+					try {
+						let c = configRaw;
+						if (typeof c === "string" && c.startsWith("{")) {
+							c = JSON.parse(c);
+						} else if (typeof c === "string") {
+							// fallback old style
+							themeVal = c;
+						}
+
+						if (typeof c === "object" && c !== null) {
+							if (c.theme) themeVal = c.theme;
+							if (c.name) nameVal = c.name;
+							if (c.icon) iconVal = c.icon;
+						}
+					} catch (e) {
+						console.warn("failed to parse chatBotConfig", e);
+						if (typeof configRaw === "string") themeVal = configRaw;
+					}
+				}
+
+				// We can update the customize object to match what getThemeById expects?
+				// getThemeById expects just the ID string usually, or we can update getThemeById?
+				// Actually `getThemeById(customize?.chatBotConfig)` was the old usage.
+				// If I change customize structure locally, I should update usage below.
+
+				// Let's attach our parsed values to a local state or normalized object
+				setCustomize({ ...cfg?.config, chatBotConfig: themeVal }); // Passing just ID here for backward compatibility with getThemeById
+
+				setAvatarUrl(iconVal || defaultAvatarUrl);
+				if (nameVal) setDynamicAgentName(nameVal);
 			} catch (e) {
 				console.warn("customize-chat/name load error", e);
 			} finally {
@@ -148,7 +213,7 @@ export default function App() {
 
 	// Initial Message
 	useEffect(() => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
+		setMessages([{ role: "assistant", text: "Hi, may I know your name?", ts: Date.now() }]);
 		const t = setTimeout(() => {
 			// Rely on the main loading effect if agentId exists
 		}, 800);
@@ -174,42 +239,37 @@ export default function App() {
 		}
 	}
 
-	// Logic: Email Capture
-	const EmailSchema = z.object({
-		email: z.string().email("Please enter a valid email"),
-	});
-	type EmailForm = z.infer<typeof EmailSchema>;
+	// const {
+	// 	register,
+	// 	handleSubmit,
+	// 	formState: { errors, isValid, isSubmitting: isEmailSubmitting },
+	// } = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors, isValid, isSubmitting: isEmailSubmitting },
-	} = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
+	// const onSubmitEmail = handleSubmit(async (data) => {
+	// 	const e = data.email.trim();
+	// 	if (!e) return;
+	// 	setEmail(e);
+	// 	setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
+	// 	setIsBotTyping(true); // Immediate feedback
 
-	const onSubmitEmail = handleSubmit(async (data) => {
-		const e = data.email.trim();
-		if (!e) return;
-		setEmail(e);
-		setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
-		setIsBotTyping(true); // Immediate feedback
+	// 	try {
+	// 		const payload = {
+	// 			customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+	// 			sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+	// 			sender_data: { email: e, phone: null, message: e },
 
-		try {
-			const payload = {
-				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
-				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email: e, phone: null, message: e },
-			};
-			const res = await postDataFeed(payload);
-			const responseMsg = res?.data?.message;
-			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
-			}
-			setIsBotTyping(false);
-		} catch (err) {
-			console.error(err);
-			setIsBotTyping(false);
-		}
-	});
+	// 		};
+	// 		const res = await postDataFeed(payload);
+	// 		const responseMsg = res?.data?.message;
+	// 		if (responseMsg) {
+	// 			setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+	// 		}
+	// 		setIsBotTyping(false);
+	// 	} catch (err) {
+	// 		console.error(err);
+	// 		setIsBotTyping(false);
+	// 	}
+	// });
 
 	// Logic: Send Chat
 	async function onSend() {
@@ -223,7 +283,7 @@ export default function App() {
 			const payload = {
 				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email, phone: null, message: text },
+				sender_data: { session_id: sessionId, phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
@@ -295,9 +355,15 @@ export default function App() {
 						}}
 					>
 						<div>
-							<Typography variant="h6" fontWeight={600}>
-								{headerTitle}
-							</Typography>
+							<CardHeader
+								avatar={<Avatar aria-label="recipe" src={avatarUrl} />}
+								title={
+									<Typography variant="h6" fontWeight={600}>
+										{headerTitle}
+									</Typography>
+								}
+								// subheader="September 14, 2016"
+							/>
 						</div>
 					</Box>
 
@@ -352,98 +418,49 @@ export default function App() {
 							borderColor: themeConfig.colors.footer.border,
 						}}
 					>
-						{!email ? (
-							// Email Form
-							<Stack
-								component="form"
-								onSubmit={onSubmitEmail}
-								direction="row"
-								spacing={1}
-								alignItems="flex-start"
+						<Stack direction="row" spacing={1}>
+							<TextField
+								fullWidth
+								size="small"
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								placeholder="Type a message…"
+								sx={{
+									"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+									"& .MuiOutlinedInput-root": {
+										bgcolor: themeConfig.colors.input.bg,
+										"&.Mui-focused fieldset": {
+											borderColor: themeConfig.colors.input.focus,
+										},
+									},
+								}}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void onSend();
+									}
+								}}
+							/>
+							<Button
+								variant="contained"
+								disableElevation
+								disabled={!input.trim() || isBotTyping}
+								onClick={() => void onSend()}
+								sx={{
+									height: 40,
+									bgcolor: themeConfig.colors.button.bg,
+									color: themeConfig.colors.button.text,
+									"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
+									"&:disabled": {
+										bgcolor: themeConfig.colors.button.bg,
+										color: themeConfig.colors.button.text,
+										opacity: 0.3,
+									},
+								}}
 							>
-								<TextField
-									fullWidth
-									size="small"
-									placeholder="Enter your email"
-									{...register("email")}
-									error={!!errors.email}
-									helperText={errors.email?.message}
-									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
-										"& .MuiOutlinedInput-root": {
-											bgcolor: themeConfig.colors.input.bg,
-											"&.Mui-focused fieldset": {
-												borderColor: themeConfig.colors.input.focus,
-											},
-										},
-									}}
-								/>
-								<Button
-									type="submit"
-									variant="contained"
-									disableElevation
-									disabled={!isValid || isEmailSubmitting}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
-								>
-									Send
-								</Button>
-							</Stack>
-						) : (
-							// Chat Input
-							<Stack direction="row" spacing={1}>
-								<TextField
-									fullWidth
-									size="small"
-									value={input}
-									onChange={(e) => setInput(e.target.value)}
-									placeholder="Type a message…"
-									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
-										"& .MuiOutlinedInput-root": {
-											bgcolor: themeConfig.colors.input.bg,
-											"&.Mui-focused fieldset": {
-												borderColor: themeConfig.colors.input.focus,
-											},
-										},
-									}}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											void onSend();
-										}
-									}}
-								/>
-								<Button
-									variant="contained"
-									disableElevation
-									disabled={!input.trim() || isBotTyping}
-									onClick={() => void onSend()}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
-								>
-									Send
-								</Button>
-							</Stack>
-						)}
+								Send
+							</Button>
+						</Stack>
 					</Box>
 
 					{/* <Divider /> */}
