@@ -75,7 +75,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 				},
 			}}
 		>
-			<DialogTitle sx={{ padding: "0 0 8px 0" }}>
+			<DialogTitle component="div" sx={{ padding: "0 0 8px 0" }}>
 				<Typography variant="h6" fontWeight={700} sx={{ fontSize: "1.25rem" }}>
 					Select Chat Method
 				</Typography>
