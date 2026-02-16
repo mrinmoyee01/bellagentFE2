@@ -47,9 +47,19 @@ interface AddonSelection {
 
 const OnBoardingPlans = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
+	const isSubscriber = user?.roleWithPermission?.slug === "subscriber";
+
 	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	// Removed unused variables: anchorEl, open, userDropdownClick, handleClose, anchorEl1, open1, handleClick1, handleClose1
+
+	React.useEffect(() => {
+		if (!user) return;
+
+		if (!isSubscriber) {
+			navigate("/dashboard", { replace: true });
+		}
+	}, [user, isSubscriber, navigate]);
 
 	// Handle payment failure toast
 	React.useEffect(() => {
