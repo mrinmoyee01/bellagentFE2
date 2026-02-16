@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
 	Dialog,
 	DialogTitle,
@@ -11,12 +11,13 @@ import {
 	FormControl,
 	type SelectChangeEvent,
 	useTheme,
+	CircularProgress,
 } from "@mui/material";
 
 interface SelectChatMethodDialogProps {
 	open: boolean;
 	onClose: () => void;
-	onSubmit: (method: string) => void;
+	onSubmit: (method: string) => void | Promise<void>;
 	initialValue?: string;
 }
 
@@ -28,6 +29,15 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 }) => {
 	const theme = useTheme();
 	const [selectedMethod, setSelectedMethod] = useState(initialValue);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const isMounted = useRef(true);
+
+	useEffect(() => {
+		isMounted.current = true;
+		return () => {
+			isMounted.current = false;
+		};
+	}, []);
 
 	// Sync local state when open prop or initialValue changes
 	useEffect(() => {
@@ -40,9 +50,16 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 		setSelectedMethod(event.target.value as string);
 	};
 
-	const handleSubmit = () => {
+	const handleSubmit = async () => {
 		if (selectedMethod) {
-			onSubmit(selectedMethod);
+			try {
+				setIsSubmitting(true);
+				await onSubmit(selectedMethod);
+			} finally {
+				if (isMounted.current) {
+					setIsSubmitting(false);
+				}
+			}
 		}
 	};
 
@@ -90,6 +107,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 						displayEmpty
 						value={selectedMethod}
 						onChange={handleChange}
+						disabled={isSubmitting}
 						sx={{
 							borderRadius: "8px",
 							backgroundColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "#fff",
@@ -121,7 +139,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 				<Button
 					onClick={handleSubmit}
 					variant="contained"
-					disabled={!selectedMethod}
+					disabled={!selectedMethod || isSubmitting}
 					sx={{
 						borderRadius: "8px",
 						padding: "10px 24px",
@@ -134,7 +152,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 						minWidth: "120px",
 					}}
 				>
-					Select
+					{isSubmitting ? <CircularProgress size={24} color="inherit" /> : "Select"}
 				</Button>
 			</DialogActions>
 		</Dialog>
