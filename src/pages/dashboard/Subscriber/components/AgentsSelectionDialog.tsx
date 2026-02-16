@@ -120,7 +120,7 @@ const AgentsSelectionDialog: React.FC<AgentsSelectionDialogProps> = (props) => {
 				<Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
 					<Stack direction="row" alignItems="center" gap={1.25} sx={{ flexWrap: "wrap" }}>
 						<Typography variant="h6" fontWeight={700}>
-							Select AI agents to KEEP
+							Select AI Agents to KEEP
 						</Typography>
 
 						<Chip

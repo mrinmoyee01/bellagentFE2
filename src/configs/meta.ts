@@ -44,7 +44,7 @@ const PROTECTED_PAGE_META = {
 	},
 	MY_AI_AGENTS: {
 		title: "My AI Agents",
-		description: "Manage and monitor your AI agents.",
+		description: "Manage and monitor your AI Agents.",
 	},
 	SUBSCRIPTION_PLANS: {
 		title: "Subscription Plans",
@@ -56,7 +56,7 @@ const PROTECTED_PAGE_META = {
 	},
 	AGENT_PERFORMANCE: {
 		title: "Agent Performance",
-		description: "Monitor the performance of your AI agents.",
+		description: "Monitor the performance of your AI Agents.",
 	},
 	HELP_CENTER: {
 		title: "Help Center",
