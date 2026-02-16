@@ -321,44 +321,18 @@ const AddAiAgentWorkFlow5Page = () => {
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		{
-			id: "5",
-			type: "textNode",
-			position: { x: 1400, y: 200 },
-			data: {
-				label: "Customize Chat",
-				subtitle: "Personalize to visual look of your agent.",
-				text: "",
-				onThreeDots: () => {
-					const { SYNC_CRM } = modalStatusRef.current;
-					if (SYNC_CRM) {
-						setModal({ type: ALL_MODAL_TYPES.CUSTOMIZE_CHAT });
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
-				},
-				status: NODE_STATUS.PENDING,
-			},
-		},
+		// Node 5 (Customize Chat) is handled dynamically in useEffect
 		{
 			id: "6",
 			type: "textNode",
-			position: { x: 1680, y: 200 },
+			position: { x: 1400, y: 200 }, // Initial position assuming Node 5 is hidden
 			className: "api-test",
 			data: {
 				label: "Preview and test",
 				subtitle: "Try your setup before launch",
 				text: "",
 				onThreeDots: () => {
-					const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM, CUSTOMIZE_CHAT } = modalStatusRef.current;
-					if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK && SYNC_CRM && CUSTOMIZE_CHAT) {
-						setModal({
-							type: ALL_MODAL_TYPES.API_TESTER,
-							data: { request: apiTestDefaults },
-						});
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
+					// Logic will be updated in useEffect
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -366,7 +340,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		{
 			id: "7",
 			type: "textNode",
-			position: { x: 1960, y: 200 },
+			position: { x: 1680, y: 200 }, // Initial position assuming Node 5 is hidden
 			className: "deploy",
 			data: {
 				label: "Launch",
@@ -374,19 +348,7 @@ const AddAiAgentWorkFlow5Page = () => {
 				subtitle: "Deploy your agent and go live",
 				text: "",
 				onThreeDots: async () => {
-					const { API_TESTER } = modalStatusRef.current;
-					console.log(API_TESTER, "API_TESTER");
-					if (isEditWorkflow && API_TESTER) {
-						toast.info("Deployment already exists. Redirecting to the Agents page.");
-						navigate(pagePaths.aiAgent.list);
-						return;
-					}
-
-					if (API_TESTER) {
-						navigate(pagePaths.aiAgent.deploy("add", 3, id!));
-					} else {
-						toast.warning("Please complete the previous step before proceeding.");
-					}
+					// Logic will be updated in useEffect
 				},
 			},
 		},
@@ -418,8 +380,200 @@ const AddAiAgentWorkFlow5Page = () => {
 
 		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
+		// Base nodes that are always present
+		const baseNodes = [
+			{
+				id: "0",
+				type: "textNode",
+				position: { x: 0, y: 200 },
+				data: {
+					label: "Select Chat Method",
+					subtitle: "Choose communication channel.",
+					text: "",
+					onThreeDots: () => {
+						setModal({ type: ALL_MODAL_TYPES.SELECT_CHAT_METHOD });
+					},
+					status: NODE_STATUS.PENDING,
+				},
+				className: "select-channel-node",
+			},
+			{
+				id: "1",
+				type: "textNode",
+				position: { x: 280, y: 200 },
+				data: {
+					label: "Create knowledge base",
+					subtitle: "Teach your agent key info and FAQs.",
+					text: "",
+					dropdownOptions: [],
+					onThreeDots: () => {
+						const { SELECT_CHAT_METHOD } = modalStatusRef.current;
+						if (SELECT_CHAT_METHOD) {
+							setModal({ type: ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE });
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+					status: NODE_STATUS.PENDING,
+				},
+				className: "select-channel-node",
+			},
+			{
+				id: "2",
+				type: "textNode",
+				position: { x: 560, y: 200 },
+				data: {
+					label: "Instruct your AI Agent",
+					subtitle: "Define how your agent responds.",
+					text: "",
+					onThreeDots: () => {
+						const { CREATE_KNOWLWDGE_BASE } = modalStatusRef.current;
+						if (CREATE_KNOWLWDGE_BASE) {
+							setModal({ type: ALL_MODAL_TYPES.INSTRUCT_AGENT });
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+					status: NODE_STATUS.PENDING,
+				},
+				className: "instruct-your-ai-agent",
+			},
+			{
+				id: "3",
+				type: "textNode",
+				position: { x: 840, y: 200 },
+				data: {
+					label: "Connect Email/Slack",
+					subtitle: "Configure your email or slack.",
+					text: "",
+					onThreeDots: () => {
+						const { INSTRUCT_AGENT } = modalStatusRef.current;
+						if (INSTRUCT_AGENT) {
+							setModal({ type: ALL_MODAL_TYPES.SET_UP_EMAIL_SLACK });
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+					status: NODE_STATUS.PENDING,
+				},
+				className: "instruct-your-ai-agent",
+			},
+			{
+				id: "4",
+				type: "textNode",
+				position: { x: 1120, y: 200 },
+				data: {
+					label: "Sync CRM",
+					subtitle: "Connect & map your CRM data",
+					onThreeDots: () => {
+						const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK } = modalStatusRef.current;
+						if (INSTRUCT_AGENT && SET_UP_EMAIL_SLACK) {
+							setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+					status: NODE_STATUS.PENDING,
+				},
+			},
+		];
+
+		const customizeChatNode = {
+			id: "5",
+			type: "textNode",
+			position: { x: 1400, y: 200 },
+			data: {
+				label: "Customize Chat",
+				subtitle: "Personalize to visual look of your agent.",
+				text: "",
+				onThreeDots: () => {
+					const { SYNC_CRM } = modalStatusRef.current;
+					if (SYNC_CRM) {
+						setModal({ type: ALL_MODAL_TYPES.CUSTOMIZE_CHAT });
+					} else {
+						toast.warning("Please complete the previous step before proceeding.");
+					}
+				},
+				status: NODE_STATUS.PENDING,
+			},
+		};
+
+		const getNodes6And7 = (offsetX: number, hasCustomizeChat: boolean) => [
+			{
+				id: "6",
+				type: "textNode",
+				position: { x: 1400 + offsetX, y: 200 },
+				className: "api-test",
+				data: {
+					label: "Preview and test",
+					subtitle: "Try your setup before launch",
+					text: "",
+					onThreeDots: () => {
+						const { INSTRUCT_AGENT, SET_UP_EMAIL_SLACK, SYNC_CRM, CUSTOMIZE_CHAT } = modalStatusRef.current;
+						const required =
+							INSTRUCT_AGENT &&
+							SET_UP_EMAIL_SLACK &&
+							SYNC_CRM &&
+							(hasCustomizeChat ? CUSTOMIZE_CHAT : true);
+
+						if (required) {
+							setModal({
+								type: ALL_MODAL_TYPES.API_TESTER,
+								data: { request: apiTestDefaults },
+							});
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "7",
+				type: "textNode",
+				position: { x: 1680 + offsetX, y: 200 },
+				className: "deploy",
+				data: {
+					label: "Launch",
+					buttonLabel: "Launch",
+					subtitle: "Deploy your agent and go live",
+					text: "",
+					onThreeDots: async () => {
+						const { API_TESTER } = modalStatusRef.current;
+						if (isEditWorkflow && API_TESTER) {
+							toast.info("Deployment already exists. Redirecting to the Agents page.");
+							navigate(pagePaths.aiAgent.list);
+							return;
+						}
+
+						if (API_TESTER) {
+							navigate(pagePaths.aiAgent.deploy("add", 3, id!));
+						} else {
+							toast.warning("Please complete the previous step before proceeding.");
+						}
+					},
+				},
+			},
+		];
+
+		let newNodes: any[] = [];
+
+		if (selectedChannel === "embedded_chatbot") {
+			// Include Node 5, keep offsets 0
+			newNodes = [...baseNodes, customizeChatNode, ...getNodes6And7(280, true)];
+		} else {
+			// Skip Node 5, shift 6 & 7 left (effectively x positions become 1400 and 1680)
+			// Offset relative to base 1400/1680 if we assume they were at +280?
+			// Wait, the function uses 1400 + offsetX.
+			// If we want Node 6 at 1400, offsetX should be 0.
+			// In "embedded_chatbot" case: Node 5 is at 1400. Node 6 at 1680 (1400+280).
+			// So getNodes6And7(280) is correct for chatbot.
+			// For non-chatbot: Node 6 at 1400. getNodes6And7(0).
+			newNodes = [...baseNodes, ...getNodes6And7(0, false)];
+		}
+
+		setNodes(
+			newNodes.map((node) => {
 				const step = Number(node.id);
 				return {
 					...node,
@@ -427,7 +581,7 @@ const AddAiAgentWorkFlow5Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 7 // adjusted for 8 nodes (0-7)
+							: step < 7 // adjusted for 8 nodes (0-7) // This logic might need refinement if node count changes
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -482,7 +636,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					break;
 			}
 		});
-	}, [allAgentNodes]);
+	}, [allAgentNodes, selectedChannel]);
 
 	useEffect(() => {
 		if (docStatus?.status === "completed") {
