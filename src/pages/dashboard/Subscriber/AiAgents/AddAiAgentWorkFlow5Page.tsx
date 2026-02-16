@@ -154,6 +154,7 @@ const AddAiAgentWorkFlow5Page = () => {
 	// Hook for Select Chat Method logic
 	const [customApiFormData, setCustomApiFormData] = useState<any>(null);
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
+	const selectedChannelRef = useRef(selectedChannel);
 
 	const [generateToken] = useGenerateCustomerTokenMutation();
 
@@ -539,14 +540,18 @@ const AddAiAgentWorkFlow5Page = () => {
 					subtitle: "Deploy your agent and go live",
 					text: "",
 					onThreeDots: async () => {
-						const { API_TESTER } = modalStatusRef.current;
-						if (isEditWorkflow && API_TESTER) {
+						const { API_TESTER, CUSTOMIZE_CHAT } = modalStatusRef.current;
+						const isEmbedded = selectedChannelRef.current === "embedded_chatbot"; // Use Ref for fresh value
+
+						const canLaunch = API_TESTER && (!isEmbedded || (isEmbedded && CUSTOMIZE_CHAT));
+
+						if (isEditWorkflow && canLaunch) {
 							toast.info("Deployment already exists. Redirecting to the Agents page.");
 							navigate(pagePaths.aiAgent.list);
 							return;
 						}
 
-						if (API_TESTER) {
+						if (canLaunch) {
 							navigate(pagePaths.aiAgent.deploy("add", 3, id!));
 						} else {
 							toast.warning("Please complete the previous step before proceeding.");
@@ -637,6 +642,10 @@ const AddAiAgentWorkFlow5Page = () => {
 			}
 		});
 	}, [allAgentNodes, selectedChannel]);
+
+	useEffect(() => {
+		selectedChannelRef.current = selectedChannel;
+	}, [selectedChannel]);
 
 	useEffect(() => {
 		if (docStatus?.status === "completed") {
