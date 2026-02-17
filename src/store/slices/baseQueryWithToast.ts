@@ -140,6 +140,11 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			// const rt = localStorage.getItem("bellagent_refresh_token");
 			// if (rt) headers.set("x-refresh-token", rt);
 
+			const sessionVersion = localStorage.getItem("bellagent_session_version");
+			if (sessionVersion) {
+				headers.set("x-session-version", sessionVersion);
+			}
+
 			return headers;
 		},
 	});
@@ -259,6 +264,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 							localStorage.removeItem("bellagent_token");
 							localStorage.removeItem("bellagent_user");
 							localStorage.removeItem("bellagent_refresh_token");
+							localStorage.removeItem("bellagent_session_version");
 							localStorage.removeItem("persist:auth");
 							localStorage.removeItem("persist:root");
 							sessionStorage.clear();
@@ -304,6 +310,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					localStorage.removeItem("bellagent_token");
 					localStorage.removeItem("bellagent_user");
 					localStorage.removeItem("bellagent_refresh_token");
+					localStorage.removeItem("bellagent_session_version");
 					localStorage.removeItem("persist:auth");
 					localStorage.removeItem("persist:root"); // Sometimes redux-persist uses this
 
