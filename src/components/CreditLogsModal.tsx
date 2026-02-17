@@ -41,9 +41,9 @@ const CreditLogsModal = ({ open, onClose }: CreditLogsModalProps) => {
 	} = useGetMonthlyCreditSummaryQuery({ limit: 10, month: selectedMonth }, { skip: !open });
 
 	const creditLogs = creditLogsData?.data;
-	const pagination = creditLogsData?.meta;
+	// const pagination = creditLogsData?.meta;
 
-	console.log(creditLogs, "==creditLogs", pagination);
+	// console.log(creditLogs, "==creditLogs", pagination);
 
 	const monthOptions = useMemo(() => {
 		const now = new Date();
