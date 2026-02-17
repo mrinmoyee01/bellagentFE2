@@ -215,6 +215,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				return;
 			}
 			if (previousData && previousData.continue_chat === 1) {
+				// Resuming -> allow scroll
+				shouldScrollRef.current = true;
 				const history: KnowledgeTurn[] = previousData.converstation.map((turn) => ({
 					system_msg: turn.system_msg ?? "",
 					user_msg: turn.user_msg ?? "",
@@ -257,15 +259,21 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 				setUserInput("");
 			} else {
+				// Starting fresh -> NO auto scroll
+				shouldScrollRef.current = false;
 				void fetchInitialMessage();
 			}
 		}
 	}, [open, previousData]);
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	// Ref to control auto-scrolling
+	const shouldScrollRef = useRef(false);
 
 	const scrollToBottom = () => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (shouldScrollRef.current) {
+			messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
 	};
 
 	useEffect(() => {
@@ -513,6 +521,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		}));
 
 	const sendConversation = async (reply: string, opts?: { includeFallback?: boolean }) => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return false;
@@ -591,6 +600,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const processFiles = (list: File[]) => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 

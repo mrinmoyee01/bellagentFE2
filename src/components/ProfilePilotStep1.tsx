@@ -101,6 +101,8 @@ export default function ProfilepilotStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	// Ref to control auto-scrolling
+	const shouldScrollRef = useRef(false);
 
 	const [industryFlow] = useIndustryPilotFlowMutation();
 
@@ -122,6 +124,8 @@ export default function ProfilepilotStep1({
 				// If we have persisted history, we don't fetch initial message again
 				// unless we want to resume an interrupted active turn.
 				// For now, assuming hydration is sufficient.
+				// Resuming -> scroll to bottom allowed
+				shouldScrollRef.current = true;
 
 				// Restore chat completion state
 				const isComplete =
@@ -134,6 +138,8 @@ export default function ProfilepilotStep1({
 			} else {
 				setConversation([...INITIAL_CONVERSATION]);
 				setChatComplete(false);
+				// Starting fresh -> NO auto scroll
+				shouldScrollRef.current = false;
 				// Only fetch if we have NO messages at all
 				void fetchInitialMessage();
 			}
@@ -146,7 +152,9 @@ export default function ProfilepilotStep1({
 	}, [open, initialMessages]);
 
 	useEffect(() => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (shouldScrollRef.current) {
+			messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
 	}, [conversation]);
 
 	const fetchInitialMessage = async () => {
@@ -254,6 +262,7 @@ export default function ProfilepilotStep1({
 	};
 
 	const submitConversation = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		const trimmed = userInput.trim();
 		if (!trimmed || isSubmitting) return;
 		if (!hasPendingPrompt) {
