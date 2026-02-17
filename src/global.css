@@ -1071,6 +1071,9 @@ button:disabled {
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
 	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
 }
+.MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
+	@apply border-b-0;
+}
 .MuiTable-root.default.v3.with-height .MuiTableRow-root .MuiTableCell-body {
 	@apply !h-17.5;
 }
@@ -1091,6 +1094,12 @@ button:disabled {
 }
 .MuiTable-root.mobile-view .MuiTableRow-root .MuiTableCell-body {
 	@apply before:content-[attr(data-th)] sm:before:hidden before:mb-1 before:text-[13px] before:font-semibold block sm:table-cell border-0 sm:border-1 sm:border-[#E9EAEB] dark:sm:border-gray-600 first:border-l-0 last:border-r-0 !py-1 sm:!py-5;
+}
+.MuiTable-root.v3.mobile-view .MuiTableRow-root .MuiTableCell-body {
+	@apply !px-4 sm:!px-2;
+}
+.MuiTable-root.mobile-view.no-vertical-border .MuiTableRow-root .MuiTableCell-body {
+	@apply border-l-0 border-r-0;
 }
 
 .table-head {

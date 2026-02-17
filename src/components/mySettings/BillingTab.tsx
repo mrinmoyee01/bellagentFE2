@@ -92,7 +92,7 @@ const BillingTab = () => {
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
 						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
 							<TableContainer>
-								<Table className="default v2 mobile-view">
+								<Table className="default v3 mobile-view">
 									<TableHead>
 										<TableRow>
 											<TableCell>Subscription</TableCell>
@@ -233,7 +233,7 @@ const BillingTab = () => {
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
 						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
 							<TableContainer>
-								<Table className="default v2 mobile-view">
+								<Table className="default v3 mobile-view no-vertical-border">
 									<TableHead>
 										<TableRow>
 											<TableCell>Invoice</TableCell>
