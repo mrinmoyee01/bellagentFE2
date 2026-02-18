@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, Typography, Button } from "@mui/material";
+import { Dialog, Typography, Button, DialogTitle, DialogContent } from "@mui/material";
 
 interface CustomApiSuccessDialogProps {
 	open: boolean;
@@ -14,50 +14,34 @@ export const CustomApiSuccessDialog: React.FC<CustomApiSuccessDialogProps> = ({ 
 			onClose={onClose}
 			PaperProps={{
 				sx: {
-					borderRadius: "12px",
-					padding: "24px",
-					maxWidth: "400px",
-					textAlign: "center",
-					// Minimal dark mode support via sx if not using global theme
-					bgcolor: "background.paper",
+					width: "100%",
+					maxWidth: "598px",
+					borderRadius: "10px",
 				},
 			}}
 		>
-			<div className="flex flex-col items-center">
-				<div className="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center mb-4 border-2 border-purple-100 dark:bg-purple-900/20 dark:border-purple-800">
+			<DialogContent>
+				<div className="text-center py-4">
 					<img
-						src="/images/icons/check-circle.svg"
+						src="/images/icons/check-circle-purple.svg"
 						alt="Success"
-						className="w-8 h-8 text-purple-600"
-						style={{
-							filter: "brightness(0) saturate(100%) invert(31%) sepia(94%) saturate(1354%) hue-rotate(245deg) brightness(89%) contrast(92%)",
-						}}
+						className="mx-auto w-9.5 h-9.5 mb-4"
 					/>
+					<h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+						Request Sent Successfully
+					</h2>
+					<p className="text-gray-600 dark:text-gray-300">
+						We’ve received your request and our team will be in touch soon. You’re welcome to create a new
+						agent and keep building while you wait.
+					</p>
+					<div className="inline-flex flex-wrap justify-center items-center gap-x-8 gap-y-4 mt-6">
+						<button className="site-btn md w-full sm:w-auto" onClick={onContinue}>
+							Create New Agent
+						</button>
+						<button className="site-btn md border-btn gray v2 w-full sm:w-auto">View Message Sent</button>
+					</div>
 				</div>
-				<Typography variant="h6" fontWeight={700} gutterBottom>
-					Request Sent Successfully
-				</Typography>
-				<Typography variant="body2" color="text.secondary" sx={{ marginBottom: 3 }}>
-					We’ve received your request and our team will be in touch soon. You’re welcome to create a new agent
-					and keep building while you wait.
-				</Typography>
-				<div className="flex gap-3 w-full">
-					<Button
-						variant="contained"
-						color="primary"
-						fullWidth
-						onClick={onContinue}
-						sx={{
-							textTransform: "none",
-							fontWeight: 500,
-							bgcolor: "#7c3aed", // specific purple
-							"&:hover": { bgcolor: "#6d28d9" },
-						}}
-					>
-						Continue
-					</Button>
-				</div>
-			</div>
+			</DialogContent>
 		</Dialog>
 	);
 };

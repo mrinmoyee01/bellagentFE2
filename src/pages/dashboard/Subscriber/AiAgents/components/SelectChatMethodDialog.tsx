@@ -3,9 +3,6 @@ import {
 	Dialog,
 	DialogTitle,
 	DialogContent,
-	DialogActions,
-	Button,
-	Typography,
 	Select,
 	MenuItem,
 	FormControl,
@@ -82,45 +79,31 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			maxWidth="md"
 			fullWidth
 			PaperProps={{
 				sx: {
-					borderRadius: "12px",
-					padding: "24px",
-					maxWidth: "600px",
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogTitle component="div" sx={{ padding: "0 0 8px 0" }}>
-				<Typography variant="h6" fontWeight={700} sx={{ fontSize: "1.25rem" }}>
-					Select Chat Method
-				</Typography>
-				<Typography variant="body2" color="text.secondary" sx={{ mt: 1, fontSize: "0.95rem" }}>
-					Choose how leads will communicate with your inbound qualification agent.
-				</Typography>
-			</DialogTitle>
+			<DialogTitle>Select Chat Method</DialogTitle>
 
-			<DialogContent sx={{ padding: "16px 0" }}>
-				<FormControl fullWidth sx={{ mt: 1 }}>
+			<DialogContent>
+				<span className="block mb-5 text-gray-600 dark:text-gray-300">
+					Choose how leads will communicate with your inbound qualification agent.
+				</span>
+				<FormControl className="w-full !mb-4">
 					<Select
 						displayEmpty
 						value={selectedMethod}
 						onChange={handleChange}
 						disabled={isSubmitting}
-						sx={{
-							borderRadius: "8px",
-							backgroundColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "#fff",
-							"& .MuiSelect-select": {
-								padding: "12px 14px",
-							},
-							"& fieldset": {
-								borderColor: theme.palette.mode === "dark" ? "rgba(255, 255, 255, 0.23)" : "#e0e0e0",
-							},
-						}}
+						className="field"
 						renderValue={(selected) => {
 							if (!selected) {
-								return <Typography color="text.secondary">Select chat method type</Typography>;
+								return <>Select chat method type</>;
 							}
 							const option = options.find((opt) => opt.id === selected);
 							return option ? option.title : selected;
@@ -128,33 +111,17 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 					>
 						{options.map((option) => (
 							<MenuItem key={option.id} value={option.id}>
-								<Typography fontWeight={500}>{option.title}</Typography>
+								{option.title}
 							</MenuItem>
 						))}
 					</Select>
 				</FormControl>
+				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
+					<button onClick={handleSubmit} disabled={!selectedMethod || isSubmitting} className="site-btn md">
+						{isSubmitting ? <CircularProgress size={24} color="inherit" /> : "Select"}
+					</button>
+				</div>
 			</DialogContent>
-
-			<DialogActions sx={{ padding: "16px 0 0 0" }}>
-				<Button
-					onClick={handleSubmit}
-					variant="contained"
-					disabled={!selectedMethod || isSubmitting}
-					sx={{
-						borderRadius: "8px",
-						padding: "10px 24px",
-						textTransform: "none",
-						fontWeight: 600,
-						backgroundColor: "#6d28d9", // specific purple from image/theme
-						"&:hover": {
-							backgroundColor: "#5b21b6",
-						},
-						minWidth: "120px",
-					}}
-				>
-					{isSubmitting ? <CircularProgress size={24} color="inherit" /> : "Select"}
-				</Button>
-			</DialogActions>
 		</Dialog>
 	);
 };
