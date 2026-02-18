@@ -187,15 +187,29 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		setIconOption(newIconOption);
 	}, [previousData, iAiAgent, reset]);
 
+	// const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
+	// 	const value = e.target.value as string;
+	// 	setIconOption(value);
+
+	// 	if (!fileInputRef?.current) return;
+
+	// 	if (value === iconOptions[0]) {
+	// 		fileInputRef.current.value = ""; // Reset file input
+	// 		setPreviewUrl(defaultAvatarUrl);
+	// 	} else {
+	// 		fileInputRef.current.click();
+	// 	}
+	// };
+
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
-		setIconOption(value);
 
 		if (!fileInputRef?.current) return;
 
 		if (value === iconOptions[0]) {
-			fileInputRef.current.value = ""; // Reset file input
+			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
+			if (fileInputRef.current) fileInputRef.current.value = "";
 		} else {
 			fileInputRef.current.click();
 		}
@@ -388,18 +402,18 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<div className="mt-1">
 								<input
 									type="file"
-									accept="image/png"
+									accept="image/png, image/jpeg"
 									ref={fileInputRef}
 									className="hidden"
 									onChange={(e) => {
 										const file = e.target.files?.[0];
 										if (!file) return;
 
-										const ALLOWED_TYPES = ["image/png"];
+										const ALLOWED_TYPES = ["image/png", "image/jpeg"];
 										const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB as per UI text
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
-											setFileError("Only PNG files are allowed.");
+											setFileError("Only JPG or PNG files are allowed.");
 											setIconOption(iconOptions[0]);
 											return;
 										}
@@ -439,7 +453,17 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 										}}
 									>
 										{iconOptions.map((t) => (
-											<MenuItem key={t} value={t} className="flex gap-0 items-center">
+											<MenuItem
+												key={t}
+												value={t}
+												className="flex gap-0 items-center"
+												onClick={() => {
+													if (t === iconOptions[1] && fileInputRef.current) {
+														fileInputRef.current.value = ""; // reset to allow reselect same file
+														fileInputRef.current.click();
+													}
+												}}
+											>
 												<ListItemIcon sx={{ minWidth: 36 }}>
 													<Box
 														sx={{
