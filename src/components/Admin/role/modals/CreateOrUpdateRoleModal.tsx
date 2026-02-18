@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { X, Info } from "lucide-react";
+import { X } from "lucide-react";
 import { Checkbox, FormControlLabel } from "@mui/material";
 import { useSelector } from "react-redux";
 
@@ -136,7 +136,7 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 				try {
 					const roleData = await getRole(String(role.id)).unwrap();
 					// Filter out permissions that are not allowed for the current user role
-					const allowedPermissionIds = roleData.permissions.map((p: iPermissions) => p.id) || [];
+					const allowedPermissionIds = roleData?.permissions?.map((p) => p.id) ?? [];
 
 					const permissionIds = new Set<string>(allowedPermissionIds);
 					setSelectedPermissions(permissionIds);
@@ -219,30 +219,30 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 		});
 	};
 
-	const handleGroupToggle = (group: PermissionGroup) => {
-		const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
-		const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
-		const hasAnySelected = hasViewSelected || hasManageSelected;
+	// const handleGroupToggle = (group: PermissionGroup) => {
+	// 	const hasViewSelected = group.viewPermission && selectedPermissions.has(group.viewPermission.id);
+	// 	const hasManageSelected = group.managePermission && selectedPermissions.has(group.managePermission.id);
+	// 	const hasAnySelected = hasViewSelected || hasManageSelected;
 
-		setSelectedPermissions((prev) => {
-			const newSet = new Set(prev);
+	// 	setSelectedPermissions((prev) => {
+	// 		const newSet = new Set(prev);
 
-			if (hasAnySelected) {
-				// Remove all permissions for this group when parent is deselected
-				if (group.viewPermission) newSet.delete(group.viewPermission.id);
-				if (group.managePermission) newSet.delete(group.managePermission.id);
-			} else {
-				// Add view permission (auto-selected and will be disabled when parent is selected)
-				if (group.viewPermission) newSet.add(group.viewPermission.id);
-			}
+	// 		if (hasAnySelected) {
+	// 			// Remove all permissions for this group when parent is deselected
+	// 			if (group.viewPermission) newSet.delete(group.viewPermission.id);
+	// 			if (group.managePermission) newSet.delete(group.managePermission.id);
+	// 		} else {
+	// 			// Add view permission (auto-selected and will be disabled when parent is selected)
+	// 			if (group.viewPermission) newSet.add(group.viewPermission.id);
+	// 		}
 
-			if (newSet.size > 0) {
-				setPermissionError("");
-			}
+	// 		if (newSet.size > 0) {
+	// 			setPermissionError("");
+	// 		}
 
-			return newSet;
-		});
-	};
+	// 		return newSet;
+	// 	});
+	// };
 
 	// Helper function to check if view permission should be disabled
 	const isViewPermissionDisabled = (viewPermissionId: string) => {
@@ -377,13 +377,13 @@ const CreateOrUpdateRoleModal = ({ onClose, onSave, role, availablePermissions, 
 
 							{groupedPermissions.map((group) => {
 								// Keep parent in sync with children (always boolean)
-								const hasViewSelected = !!(
-									group.viewPermission && selectedPermissions.has(group.viewPermission.id)
-								);
-								const hasManageSelected = !!(
-									group.managePermission && selectedPermissions.has(group.managePermission.id)
-								);
-								const hasAnySelected = hasViewSelected || hasManageSelected;
+								// const hasViewSelected = !!(
+								// 	group.viewPermission && selectedPermissions.has(group.viewPermission.id)
+								// );
+								// const hasManageSelected = !!(
+								// 	group.managePermission && selectedPermissions.has(group.managePermission.id)
+								// );
+								// const hasAnySelected = hasViewSelected || hasManageSelected;
 
 								return (
 									<div

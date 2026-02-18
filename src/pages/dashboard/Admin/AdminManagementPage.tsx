@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Tabs, Tab } from "@mui/material";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ShieldCheck, User as UserIcon } from "lucide-react";
+// import { ShieldCheck, User as UserIcon } from "lucide-react";
 import { useSelector } from "react-redux";
 
 import { usePermissions } from "@/hooks/usePermissions";

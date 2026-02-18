@@ -159,6 +159,36 @@ export const protectedRoutes: RouteObject[] = [
 						),
 					},
 					{
+						path: "admin/role-form",
+						element: (
+							<PermissionMiddleware
+								permissions={[PERMISSION_SLUGS.ROLES.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}
+							>
+								{lazyLoader(
+									() => import("@/pages/dashboard/Admin/RoleFormPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.ADMIN_MANAGEMENT) as any
+								)}
+							</PermissionMiddleware>
+						),
+					},
+
+					{
+						path: "admin/role-form/:id",
+						element: (
+							<PermissionMiddleware
+								permissions={[PERMISSION_SLUGS.ROLES.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}
+							>
+								{lazyLoader(
+									() => import("@/pages/dashboard/Admin/RoleFormPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.ADMIN_MANAGEMENT) as any
+								)}
+							</PermissionMiddleware>
+						),
+					},
+
+					{
 						path: "audit-logs",
 						element: (
 							<PermissionMiddleware
@@ -306,7 +336,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -322,7 +354,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -422,7 +456,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,

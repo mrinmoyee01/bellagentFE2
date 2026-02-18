@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import {
 	Typography,
-	Menu,
-	MenuItem,
 	Dialog,
 	DialogTitle,
 	DialogContent,
@@ -19,8 +17,8 @@ import { Pagination, PaginationItem } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { X } from "lucide-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
+import { useNavigate } from "react-router-dom";
+
 import {
 	useGetRolesQuery,
 	useCreateRoleMutation,
@@ -30,6 +28,8 @@ import {
 } from "@/store/api/rolePermissionApi";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { PermissionGate } from "@/components/auth/PermissionGate";
+import type { iRoles } from "@/types/rolePermissionDataTypes";
+import CreateOrUpdateRoleModal from "@/components/Admin/role/modals/CreateOrUpdateRoleModal";
 
 // ✅ Use a wider param type matching the modal's onSave
 type RoleSaveArg = {
@@ -40,14 +40,36 @@ type RoleSaveArg = {
 };
 
 const SubscriberRolesPage = () => {
+	const navigate = useNavigate();
+
+	const [page, setPage] = useState(1);
+	const rowsPerPage = 10; // Set how many rows you want per page
+
 	const { getResourcePermissions } = usePermissions();
 	const [showModal, setShowModal] = useState(false);
 	const [selectedRole, setSelectedRole] = useState<any | null>(null);
-	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+
 	const [menuRole, setMenuRole] = useState<any | null>(null);
 	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
-	const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
+	// const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
+	const {
+		data: rolesData,
+		isLoading,
+		refetch,
+	} = useGetRolesQuery({
+		page,
+		limit: rowsPerPage,
+	});
+
+	const roles = rolesData?.roles ?? [];
+	const meta = rolesData?.meta;
+	const total = meta?.total ?? 0;
+
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+	};
+
 	const { data: permissions = [] } = useGetPermissionsQuery();
 	const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
 	const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();
@@ -99,28 +121,39 @@ const SubscriberRolesPage = () => {
 	}
 
 	const handleNew = () => {
-		setSelectedRole(null);
-		setShowModal(true);
+		// setSelectedRole(null);
+		// setShowModal(true);
+		navigate("/dashboard/admin/role-form");
 	};
 
-	const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>, role: any) => {
-		setAnchorEl(event.currentTarget);
+	// const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>, role: any) => {
+	// 	setAnchorEl(event.currentTarget);
+	// 	setMenuRole(role);
+	// };
+
+	// const handleMenuClose = () => {
+	// 	setAnchorEl(null);
+	// };
+
+	// const handleEdit = () => {
+	// 	setSelectedRole(menuRole);
+	// 	setShowModal(true);
+
+	// };
+
+	const handleEdit = (role: iRoles) => {
+		navigate(`/dashboard/admin/role-form/${role.id}`);
+		// setMenuRole(role);
+		// setSelectedRole(role);
+		// setShowModal(true);
+	};
+
+	// const handleDeleteClick = () => {
+	// 	setConfirmDeleteOpen(true);
+	// };
+	const handleDeleteClick = (role: iRoles) => {
 		setMenuRole(role);
-	};
-
-	const handleMenuClose = () => {
-		setAnchorEl(null);
-	};
-
-	const handleEdit = () => {
-		setSelectedRole(menuRole);
-		setShowModal(true);
-		handleMenuClose();
-	};
-
-	const handleDeleteClick = () => {
 		setConfirmDeleteOpen(true);
-		handleMenuClose();
 	};
 
 	const handleConfirmDelete = async () => {
@@ -136,7 +169,6 @@ const SubscriberRolesPage = () => {
 			// ❗ keep modal open;
 		} finally {
 			setMenuRole(null);
-			handleMenuClose();
 		}
 	};
 
@@ -165,23 +197,6 @@ const SubscriberRolesPage = () => {
 			setSelectedRole(null);
 		}
 	};
-
-	// ============= TABLE CUSTOM PAGINATION START =============
-	const [page, setPage] = React.useState(1);
-	const rowsPerPage = 1; // Set how many rows you want per page
-
-	// 1. Calculate the indices for the current slice
-	const indexOfLastRow = page * rowsPerPage;
-	const indexOfFirstRow = indexOfLastRow - rowsPerPage;
-
-	// 2. Slice the data
-	const currentRoles = roles.slice(indexOfFirstRow, indexOfLastRow);
-
-	// 3. Handle page change
-	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
-		setPage(value);
-	};
-	// ============= TABLE CUSTOM PAGINATION END =============
 
 	return (
 		<>
@@ -224,34 +239,44 @@ const SubscriberRolesPage = () => {
 								</TableHead>
 								<TableBody>
 									{/* {roles.map((role) => ( */}
-									{currentRoles.map((role) => (
+									{roles.map((role) => (
 										<TableRow key={role.id}>
 											<TableCell className="!align-middle">{role.name}</TableCell>
 											<TableCell className="!align-middle" align="center">
 												<div className="flex items-center justify-center gap-1">
-													<Tooltip placement="top" title="Edit">
-														<button className="icon-btn">
-															<img src="/images/icons/edit-icon-2.svg" alt="" />
-														</button>
-													</Tooltip>
-													<Tooltip placement="top" title="Delete">
-														<button className="icon-btn del">
-															<img src="/images/icons/delete-icon-3.svg" alt="" />
-														</button>
-													</Tooltip>
+													<PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
+														<Tooltip placement="top" title="Edit">
+															<button
+																className="icon-btn"
+																onClick={() => handleEdit(role)}
+															>
+																<img src="/images/icons/edit-icon-2.svg" alt="" />
+															</button>
+														</Tooltip>
+														{rolePermissions.canManage && (
+															<Tooltip placement="top" title="Delete">
+																<button
+																	className="icon-btn del"
+																	onClick={() => handleDeleteClick(role)}
+																>
+																	<img src="/images/icons/delete-icon-3.svg" alt="" />
+																</button>
+															</Tooltip>
+														)}
+													</PermissionGate>
 												</div>
-												<PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
-													<button
-														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-														onClick={(e) => handleMenuClick(e, role)}
-													>
-														<img
-															src="/images/icons/edit-dots-dark-icon.svg"
-															alt=""
-															className="w-5 dark:brightness-1 dark:invert"
-														/>
-													</button>
-												</PermissionGate>
+												{/* <PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
+														<button
+															className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
+															onClick={(e) => handleMenuClick(e, role)}
+														>
+															<img
+																src="/images/icons/edit-dots-dark-icon.svg"
+																alt=""
+																className="w-5 dark:brightness-1 dark:invert"
+															/>
+														</button>
+													</PermissionGate> */}
 											</TableCell>
 										</TableRow>
 									))}
@@ -260,7 +285,7 @@ const SubscriberRolesPage = () => {
 						</TableContainer>
 
 						<Pagination
-							count={Math.ceil(roles.length / rowsPerPage)}
+							count={Math.ceil(total / rowsPerPage)}
 							page={page}
 							onChange={handlePageChange}
 							variant="outlined"
@@ -275,20 +300,20 @@ const SubscriberRolesPage = () => {
 			</div>
 
 			{/* Context Menu */}
-			<Menu
-				anchorEl={anchorEl}
-				open={Boolean(anchorEl)}
-				onClose={handleMenuClose}
-				anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-				transformOrigin={{ vertical: "bottom", horizontal: "right" }}
-			>
-				<MenuItem onClick={handleEdit}>{rolePermissions.canManage ? "Edit" : "View"}</MenuItem>
-				{rolePermissions.canManage && (
-					<MenuItem onClick={handleDeleteClick} className="danger">
-						Delete
-					</MenuItem>
-				)}
-			</Menu>
+			{/* <Menu
+					anchorEl={anchorEl}
+					open={Boolean(anchorEl)}
+					onClose={handleMenuClose}
+					anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+					transformOrigin={{ vertical: "bottom", horizontal: "right" }}
+				>
+					<MenuItem onClick={handleEdit}>{rolePermissions.canManage ? "Edit" : "View"}</MenuItem>
+					{rolePermissions.canManage && (
+						<MenuItem onClick={handleDeleteClick} className="danger">
+							Delete
+						</MenuItem>
+					)}
+				</Menu> */}
 
 			{/* Delete Confirmation Dialog */}
 			<Dialog

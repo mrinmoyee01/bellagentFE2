@@ -156,7 +156,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 											placeholder="Email"
 											fullWidth
 											className="field"
-											disabled={isEdit}
+											// disabled={isEdit}
 											error={!!errors.email}
 											helperText={errors.email?.message}
 										/>
