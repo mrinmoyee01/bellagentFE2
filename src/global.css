@@ -844,7 +844,7 @@ button:disabled {
 	&.v2 {
 		@apply before:w-4 before:h-4;
 		&.Mui-checked {
-			@apply before:!bg-transparent before:border-5 before:border-[var(--brand-600)];
+			@apply before:!bg-transparent before:!bg-none before:border-5 before:border-[var(--brand-600)];
 		}
 	}
 }
