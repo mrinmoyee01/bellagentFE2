@@ -1,6 +1,6 @@
 // import { useState } from "react";
 import { Avatar, CircularProgress } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
 import { useEffect, useRef, useState } from "react";
@@ -12,6 +12,9 @@ import type { RootState } from "@/store/store";
 
 const HelpCenterChatPage = () => {
 	const { id } = useParams();
+	const location = useLocation();
+	const referenceNumber = location.state?.ref;
+
 	const [markTicketAsRead] = useMarkTicketAsReadMutation();
 	const messagesEndRef = useRef<HTMLDivElement | null>(null);
 	const { getResourcePermissions } = usePermissions();
@@ -107,11 +110,11 @@ const HelpCenterChatPage = () => {
 				</h2>
 			</div>
 			<div className="flex flex-wrap gap-4 items-center text-[16px] leading-[20px] text-gray-900 dark:text-white font-normal py-4">
-				<span className="inline-flex gap-1">
+				<span className="inline-flex gap-1 mr-auto">
 					<span className="font-semibold">Subject: </span> {helpData.subject}
 				</span>
-				<span className="inline-flex gap-1 ml-auto">
-					<span className="font-semibold">Reference: </span> TKT-2025-0012
+				<span className="inline-flex gap-0.25 ">
+					<span className="font-semibold">Number:</span> {referenceNumber}
 				</span>
 			</div>
 
@@ -139,7 +142,7 @@ const HelpCenterChatPage = () => {
 									<div className={`message-top !hidden sm:!flex`}>
 										<span className="nm">{isMe ? "You" : "Support: Kiel M."}</span>
 										{/* ai-nm */}
-										<span className="time">{dayjs(msg.createdAt).format("dddd h:mm A")}</span>
+										<span className="time">{dayjs(msg.createdAt).format("dddd h:mma")}</span>
 									</div>
 									<div className={`message-box !px-3 !py-2 ${isMe ? "" : "ai"}`}>{msg.message}</div>
 								</div>
@@ -153,7 +156,7 @@ const HelpCenterChatPage = () => {
 					<div className="w-full relative mt-8">
 						<textarea
 							className="block field !pb-13 sm:!pb-0 sm:!pr-30 !h-[104px] !min-h-[104px]"
-							placeholder="Type your message..."
+							placeholder="Send a message"
 							value={inputValue}
 							onChange={(e) => setInputValue(e.target.value)}
 							onKeyDown={(e) => {
@@ -172,7 +175,7 @@ const HelpCenterChatPage = () => {
 						>
 							{isSending ? (
 								<svg
-									className="animate-spin h-5 w-5 text-brand-600"
+									className="animate-spin h-5 w-5 text-white"
 									xmlns="http://www.w3.org/2000/svg"
 									fill="none"
 									viewBox="0 0 24 24"

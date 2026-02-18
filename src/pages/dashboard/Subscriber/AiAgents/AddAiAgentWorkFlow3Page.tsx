@@ -241,6 +241,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const resetType = location.state?.resetType; // "linkedin-reset"
 	// const isEdit = location.pathname.includes("/edit");
+	const isEdit = location.pathname.includes("/edit");
 	const [checkProfileExtractStatus] = useCheckProfileExtractStatusMutation();
 	const [checkScoreStatus] = useCheckScoreStatusMutation();
 
@@ -377,6 +378,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				disabled: false,
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
 				},
 				status: NODE_STATUS.PENDING,
@@ -391,6 +396,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					// kept original guard check but those modals were removed, so user must complete
 					// column mapping or upload step manually via UI to proceed
 					// const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
@@ -415,6 +424,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
 				onThreeDots: () => {
+					if (isEdit) {
+						toast.warning("Editable only at creation time");
+						return;
+					}
 					const nodes = allAgentNodesRef.current;
 					if (!nodes || nodes.length === 0) {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -443,7 +456,11 @@ const AddAiAgentWorkFlow3Page = () => {
 				text: "",
 				onThreeDots: () => {
 					const { COLUMN_MAPPING, VIEW_RESULTS } = modalStatusRef.current;
-					if (COLUMN_MAPPING || VIEW_RESULTS) {
+					const nodes = allAgentNodesRef.current;
+					const isNode3Completed = nodes?.some(
+						(n) => n.nodeOrder === 3 && Number(n.config?.nodeData?.completedNodeId) === 3
+					);
+					if (COLUMN_MAPPING || VIEW_RESULTS || isNode3Completed) {
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -454,7 +471,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		},
 	]);
 
-	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), []);
+	const onNodesChange = useCallback((changes: any) => setNodes((nds) => applyNodeChanges(changes, nds)), [isEdit]);
 
 	const getInitials = (name?: string): string => {
 		if (!name || typeof name !== "string") return "M";
@@ -684,7 +701,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
 											<h2>Welcome to the Bellagent Studio</h2>
-											<p>This is where you’ll configure your AI agent’s workflow.</p>
+											<p>This is where you’ll configure your AI Agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
 												<li>Click on any node to configure it.</li>

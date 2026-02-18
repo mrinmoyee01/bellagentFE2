@@ -2,28 +2,11 @@ import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import {
-	LinearProgress,
-	Tooltip,
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	CircularProgress,
-	Avatar,
-	Select,
-	Table,
-	TableContainer,
-	TableHead,
-	TableRow,
-	TableCell,
-	TableBody,
-	TableSortLabel,
-} from "@mui/material";
+import { LinearProgress, Tooltip, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
-import CloseIcon from "@mui/icons-material/Close";
 import { PanelLeft, Check, Search } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
@@ -32,12 +15,13 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
-import { useGetPlansCatalogQuery, useGetCreditLogsQuery, useChangePlanMutation } from "@/store/api/subscriptionApi";
+import { useGetPlansCatalogQuery, useChangePlanMutation } from "@/store/api/subscriptionApi";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";
 import BusinessPlanGateModal from "@/components/modals/BusinessPlanGateModal";
 import { getBillingCancelUrl, getDashboardBillingSuccessUrl } from "@/configs/env";
+import CreditLogsModal from "@/components/CreditLogsModal";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -57,16 +41,34 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	// billing success banner logic
 
 	const PLAN_WELCOME_MESSAGE_MAP: Record<string, string> = {
-		starter: "You’re now on the Starter plan! Your Bellagent Studio now includes more agents and credits.",
-		pro: "You’re now on the Pro plan! You now have expanded capacity to automate even more workflows.",
-		business:
-			"You’re now on the Business plan! Your team now has the scale and performance needed for high-volume automation.",
+		trial: "Your account has been successfully set up! You’re ready to build your first agent.",
+		starter: "Your account has been successfully set up! You’re ready to build your first agent.",
+		pro: "Your Pro plan is active! Let’s begin optimizing your automation work.",
+		business: "Your Business plan is ready! Your team can now begin building at scale.",
 	};
 
-	const planWelcomeMessage =
-		isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
-			? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
-			: null;
+	// const planWelcomeMessage =
+	// 	isFirstTimeSubscriber && currentSubscription?.planKey && sessionStorage.getItem("planWelcomeShown") !== "true"
+	// 		? PLAN_WELCOME_MESSAGE_MAP[currentSubscription.planKey]
+	// 		: null;
+
+	const planWelcomeMessage = useMemo(() => {
+		if (!isFirstTimeSubscriber || !currentSubscription || sessionStorage.getItem("planWelcomeShown") === "true") {
+			return null;
+		}
+
+		const { planKey, status } = currentSubscription;
+
+		if (planKey === "starter" && status === "trialing") {
+			return PLAN_WELCOME_MESSAGE_MAP.trial;
+		}
+
+		if (planKey === "starter" && status === "active") {
+			return PLAN_WELCOME_MESSAGE_MAP.starter;
+		}
+
+		return PLAN_WELCOME_MESSAGE_MAP[planKey] ?? null;
+	}, [isFirstTimeSubscriber, currentSubscription]);
 
 	const PLAN_UPGRADE_MESSAGE_MAP: Record<string, string> = {
 		pro: "You’ve upgraded to the Pro plan! You now have expanded capacity to automate even more workflows.",
@@ -101,9 +103,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		// ✅ 2. Billing info (only if no upgrade message)
 		if (!msg && billingInfo) {
 			const billingMap: Record<string, string> = {
-				credit_pack_10k: "Your credits have been added!",
-				additional_agent: "Your agent limit has been increased!",
-				additional_user_seat: "Your licenses have been updated!",
+				credit_pack_10k: "Your credits have been added. You can continue running agents without interruption.",
+				additional_agent: "Your additional agents are ready. You can start deploying them right away.",
+				additional_user_seat: "Your team licenses are active. New teammates can now access the workspace.",
 			};
 
 			msg = billingMap[billingInfo] ?? null;
@@ -148,7 +150,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 			if (planWelcomeMessage) {
 				sessionStorage.setItem("planWelcomeShown", "true");
 			}
-		}, 20000);
+		}, 7000);
 
 		return () => clearTimeout(timer);
 	}, [successMessage, planWelcomeMessage, showSuccessBanner]);
@@ -222,13 +224,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [showBusinessGate, setShowBusinessGate] = useState(false);
 
-	// Get credit logs when modal is open
-	const {
-		data: creditLogs,
-		isLoading: creditLogsLoading,
-		error: creditLogsError,
-	} = useGetCreditLogsQuery({ limit: 50 }, { skip: !showCreditLogs });
-
 	// Get credit usage from subscription data
 	const used = currentSubscription?.usage?.creditsUsed ?? 0;
 	const limit = currentSubscription?.limits?.creditsLimit ?? 0;
@@ -293,32 +288,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		if (nextUpgradePlan) {
 			setShowUpgradeModal(false);
 			navigate(`/dashboard/subscription-plans?upgrade=${nextUpgradePlan.key}`);
-		}
-	};
-
-	// Helper function to format dates
-	const formatDate = (dateString: string) => {
-		const date = new Date(dateString);
-		return date.toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-		});
-	};
-
-	// Helper function to format credit log reasons
-	const formatReason = (reason: string) => {
-		switch (reason) {
-			case "agent_infer_v2":
-				return "AI Agent Inference";
-			case "agent_run":
-				return "Agent Run";
-			case "template_usage":
-				return "Template Usage";
-			default:
-				return reason.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 		}
 	};
 
@@ -456,22 +425,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		return <div>Loading...</div>;
 	}
 
-	const initialData = [
-		{ agent: "QualifyBot", framework: "Inbound Qualification Flow", credits: 500 },
-		{ agent: "SupportPilot", framework: "Advance Support Flow", credits: 1000 },
-		{ agent: "SalesSight", framework: "Sales Intelligence Flow", credits: 500 },
-		{ agent: "LeadFilter", framework: "Advance Support Flow", credits: 500 },
-	];
-	const [order, setOrder] = useState("asc");
-	const handleSortClick = () => {
-		setOrder((prev) => (prev === "asc" ? "desc" : "asc"));
-	};
-
-	const sortedData = [...initialData].sort((a, b) => {
-		if (order === "asc") return a.agent.localeCompare(b.agent);
-		return b.agent.localeCompare(a.agent);
-	});
-
 	return (
 		<>
 			<div className="flex flex-col h-screen">
@@ -480,6 +433,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 						{/* <span className="font-semibold">You’ve upgraded to the Business plan!</span> Your team now has the
 					scale and performance needed for high-volume automation. */}
 						{successMessage || planWelcomeMessage}
+
 						<button
 							className="icon-btn absolute top-2.5 right-1.5 hover:!bg-black/10 !p-0 !w-7 !min-w-7 !h-7"
 							onClick={closeBanner}
@@ -688,7 +642,12 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<Tooltip title="View Credit Usage Logs" arrow>
 													<IconButton
 														size="small"
-														onClick={() => setShowCreditLogs(true)}
+														// disabled={IS_PRODUCTION}
+														onClick={() => {
+															// if (!IS_PRODUCTION) {
+															setShowCreditLogs(true);
+															// }
+														}}
 														className="!bh-white"
 													>
 														<HistoryIcon fontSize="small" className="dark:!fill-white" />
@@ -921,160 +880,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					/>
 
 					{/* Credit Logs Modal */}
-					<Dialog
-						open={showCreditLogs}
-						onClose={() => setShowCreditLogs(false)}
-						maxWidth="md"
-						fullWidth
-						PaperProps={{
-							sx: {
-								width: "100%",
-								maxWidth: "568px",
-								borderRadius: "10px",
-							},
-						}}
-					>
-						<DialogTitle>
-							<div className="flex flex-col font-medium">
-								Credit Usage Logs
-								<span className="text-sm text-gray-700 dark:text-gray-300 mt-1">
-									Recent credit activity
-								</span>
-							</div>
-							<IconButton
-								onClick={() => setShowCreditLogs(false)}
-								className="!absolute !top-4 !right-4 icon-btn"
-							>
-								<CloseIcon fontSize="small" className="dark:filter dark:brightness-0 dark:invert" />
-							</IconButton>
-						</DialogTitle>
-
-						<DialogContent>
-							<div className="w-full mb-4">
-								<Select
-									value={"January"}
-									size="small"
-									// onChange={(e) => setValue(e.target.value)}
-									className="field !w-[140px] max-w-full"
-								>
-									<MenuItem value="January">January</MenuItem>
-									<MenuItem value="February">February</MenuItem>
-									<MenuItem value="March">March</MenuItem>
-									<MenuItem value="April">April</MenuItem>
-									<MenuItem value="May">May</MenuItem>
-									<MenuItem value="June">June</MenuItem>
-									<MenuItem value="July">July</MenuItem>
-									<MenuItem value="August">August</MenuItem>
-									<MenuItem value="September">September</MenuItem>
-									<MenuItem value="October">October</MenuItem>
-									<MenuItem value="November">November</MenuItem>
-									<MenuItem value="December">December</MenuItem>
-								</Select>
-							</div>
-							{creditLogsLoading ? (
-								<div className="flex justify-center items-center py-8">
-									<CircularProgress />
-								</div>
-							) : creditLogsError ? (
-								<div className="text-center py-8">
-									<p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
-								</div>
-							) : creditLogs && creditLogs.length > 0 ? (
-								<>
-									<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
-										<TableContainer>
-											<Table className="default v3 with-height">
-												<TableHead>
-													<TableRow>
-														<TableCell>
-															<TableSortLabel
-																active={true}
-																direction={order}
-																onClick={handleSortClick}
-															>
-																Agent
-															</TableSortLabel>
-														</TableCell>
-														<TableCell className="min-w-50">
-															<span className="inline-flex gap-1 items-center">
-																Framework{" "}
-																<img
-																	src="/images/icons/chevron-selector.svg"
-																	alt=""
-																	className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-																/>
-															</span>
-														</TableCell>
-														<TableCell>
-															<span className="inline-flex gap-1 items-center">
-																Total Credits Used{" "}
-																<img
-																	src="/images/icons/chevron-selector.svg"
-																	alt=""
-																	className="h-3 w-3 dark:filter dark:brightness-0 dark:invert dark:opacity-70"
-																/>
-															</span>
-														</TableCell>
-													</TableRow>
-												</TableHead>
-
-												<TableBody>
-													{sortedData.map((row) => (
-														<TableRow key={row.agent}>
-															<TableCell>{row.agent}</TableCell>
-															<TableCell>{row.framework}</TableCell>
-															<TableCell>{row.credits}</TableCell>
-														</TableRow>
-													))}
-												</TableBody>
-											</Table>
-										</TableContainer>
-									</div>
-									{/* <div className="overflow-x-auto">
-										<table className="w-full border-collapse">
-											<thead>
-												<tr className="border-b border-gray-200 dark:border-gray-600">
-													<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-														Date & Time
-													</th>
-													<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-														Reason
-													</th>
-													<th className="text-right p-3 text-gray-900 dark:text-white font-semibold">
-														Credits Used
-													</th>
-												</tr>
-											</thead>
-											<tbody>
-												{creditLogs.map((log, index) => (
-													<tr
-														key={index}
-														className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
-													>
-														<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
-															{formatDate(log.at)}
-														</td>
-														<td className="p-3">
-															<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-																{formatReason(log.reason)}
-															</span>
-														</td>
-														<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
-															{log.amount.toLocaleString()}
-														</td>
-													</tr>
-												))}
-											</tbody>
-										</table>
-									</div> */}
-								</>
-							) : (
-								<div className="text-center py-8">
-									<p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
-								</div>
-							)}
-						</DialogContent>
-					</Dialog>
+					<CreditLogsModal open={showCreditLogs} onClose={() => setShowCreditLogs(false)} />
 				</div>
 			</div>
 		</>

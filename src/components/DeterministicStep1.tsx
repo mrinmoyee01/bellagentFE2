@@ -145,9 +145,13 @@ export default function DeterministicStep1({
 
 	// Scroll Ref
 	const messagesEndRef = useRef<HTMLDivElement>(null);
+	// Ref to control auto-scrolling
+	const shouldScrollRef = useRef(false);
 
 	const scrollToBottom = () => {
-		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		if (shouldScrollRef.current) {
+			messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
 	};
 
 	useEffect(() => {
@@ -170,6 +174,7 @@ export default function DeterministicStep1({
 		if (open) {
 			if (previousIndustry?.continue_chat === 1) {
 				// Resuming an existing chat
+				shouldScrollRef.current = true;
 				setShowInstructionPhase(false);
 				setChatComplete(true);
 				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
@@ -182,6 +187,7 @@ export default function DeterministicStep1({
 				// Starting fresh
 				// NOTE: Maybe we should check if they already 'saved' the instruction locally?
 				// For now, per requirements: "When DeterministicStep1 loads: Phase 1 -> Static Instruction"
+				shouldScrollRef.current = false;
 				setShowInstructionPhase(true);
 				setConversation([...INITIAL_CONVERSATION]);
 				setUserInput("");
@@ -199,6 +205,7 @@ export default function DeterministicStep1({
 		// "Store the selected value only in the frontend (state...)"
 		// We have `instructionLevel` state.
 		// "This step is UI-only and for now has no backend impact"
+		shouldScrollRef.current = true; // Enable scroll for the upcoming chat phase
 		setShowInstructionPhase(false);
 		// Start Phase 2
 		void fetchInitialMessage();
@@ -289,6 +296,7 @@ export default function DeterministicStep1({
 	};
 
 	const submitConversation = async () => {
+		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		const trimmed = userInput.trim();
 		if (!trimmed || isSubmitting) return;
 		if (!hasPendingPrompt) {
@@ -361,7 +369,7 @@ export default function DeterministicStep1({
 			}}
 		>
 			<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
-				{showInstructionPhase ? "Instruct Agent for Agentic Conversations" : "Instruct your AI Agent"}
+				{showInstructionPhase ? "Instruct your AI Agent" : "Instruct your AI Agent"}
 				{stepLabels.length > 0 && (
 					<span className="step-text text-gray-500 dark:text-gray-300 text-xs font-medium">
 						Step {currentStepIndex + 1}/{stepLabels.length}

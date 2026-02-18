@@ -117,7 +117,7 @@ const AiAgentListPage = () => {
 		setOpenMenuId(null);
 	};
 
-	// Get AI agents permissions
+	// Get AI Agents permissions
 	const aiAgentsPermissions = getResourcePermissions("ai-agents");
 
 	// Check if user has view permissions
@@ -142,7 +142,7 @@ const AiAgentListPage = () => {
 					</div>
 					<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Access Denied</h3>
 					<p className="text-sm text-gray-600 dark:text-gray-400">
-						You don&apos;t have permission to view AI agents.
+						You don&apos;t have permission to view AI Agents.
 					</p>
 				</div>
 			</div>
@@ -436,26 +436,25 @@ const AiAgentListPage = () => {
 												{openMenuId === aa.id && (
 													<div className="min-w-21 bg-white dark:bg-gray-800 rounded-[10px] shadow-lg absolute top-0 right-0">
 														<div className="">
-															{aiAgentsPermissions.canManage &&
-																aa?.template?.slug !== "template-3" && (
-																	<Tooltip
-																		title="Reconfigure the agent and redeploy if needed"
-																		arrow
-																		placement="left"
+															{aiAgentsPermissions.canManage && (
+																<Tooltip
+																	title="Reconfigure the agent and redeploy if needed"
+																	arrow
+																	placement="left"
+																>
+																	<button
+																		onClick={() => handleEdit(aa.id)}
+																		className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
 																	>
-																		<button
-																			onClick={() => handleEdit(aa.id)}
-																			className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
-																		>
-																			<img
-																				src="/images/icons/edit-icon.svg"
-																				alt=""
-																				className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																			/>
-																			<span>Edit</span>
-																		</button>
-																	</Tooltip>
-																)}
+																		<img
+																			src="/images/icons/edit-icon.svg"
+																			alt=""
+																			className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
+																		/>
+																		<span>Edit</span>
+																	</button>
+																</Tooltip>
+															)}
 															<Tooltip
 																title="View logs of the deployed agent"
 																arrow
@@ -584,18 +583,17 @@ const AiAgentListPage = () => {
 											<div className="h-0.25 w-full bg-[rgba(0,0,0,0.2)] dark:bg-gray-500 mt-8 mb-5.5"></div>
 										</div>
 										<div className="flex flex-wrap items-center gap-2">
-											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) &&
-												aa?.template?.slug !== "template-3" && (
-													<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
-														<button
-															onClick={() => handleEdit(aa.id)}
-															type="button"
-															className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
-														>
-															Edit
-														</button>
-													</Tooltip>
-												)}
+											{hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE) && (
+												<Tooltip title="Reconfigure the agent and redeploy if needed" arrow>
+													<button
+														onClick={() => handleEdit(aa.id)}
+														type="button"
+														className="w-full flex-1 py-2 px-3 min-h-11 bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 hover:dark:bg-gray-500 text-black dark:text-white rounded-full transition cursor-pointer outline-none"
+													>
+														Edit
+													</button>
+												</Tooltip>
+											)}
 											<Tooltip title="View logs of the deployed agent" arrow>
 												<button
 													onClick={() => handlePreview(aa.id)}

@@ -173,16 +173,18 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				</div>
 
 				{/* -------- Change Password -------- */}
-				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-						<label className="field-label sm:!mb-0">Change Password</label>
+				{user?.authProviderType === "password" && (
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label sm:!mb-0">Change Password</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<button className="site-btn border-btn gray v2" onClick={handleChangePassword}>
+								Change password
+							</button>
+						</div>
 					</div>
-					<div className="flex gap-5 w-full sm:w-[512px]">
-						<button className="site-btn border-btn gray v2" onClick={handleChangePassword}>
-							Change password
-						</button>
-					</div>
-				</div>
+				)}
 
 				{/* -------- Appearance -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">

@@ -4,9 +4,12 @@ export interface Blog {
 	id: string;
 	userId?: string;
 	title: string;
+	subTitle: string;
 	description: string;
 	images: string[];
 	authorName: string;
+	authorDesignation: string;
+	authorImage: string;
 	category: string;
 	isActive: boolean;
 	createdAt: string;
@@ -15,9 +18,12 @@ export interface Blog {
 
 export interface BlogFormData {
 	title: string;
+	subTitle: string;
 	description: string;
 	images: string[];
 	authorName: string;
+	authorDesignation: string;
+	authorImage: string;
 	category: string;
 	isActive: boolean;
 	createdAt?: string;
