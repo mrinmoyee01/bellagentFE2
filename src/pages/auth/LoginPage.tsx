@@ -16,7 +16,7 @@ import { supabase } from "@/libs/supabaseClient";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 import { getLastRoute } from "@/utils/lastRouteStorage";
 import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess";
-import { usePermissions } from "@/hooks/usePermissions";
+
 import unifiedMenuList from "@/configs/menuConfig";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
@@ -32,7 +32,6 @@ const LoginPage = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
-	const { hasPermission, hasAnyPermission } = usePermissions();
 
 	const [login, { isLoading }] = useLoginMutation();
 	const [oauthSync] = useOauthSyncMutation();
@@ -81,29 +80,42 @@ const LoginPage = () => {
 		storeIntentParamsFromUrl(searchParams);
 	}, [searchParams]);
 
-	const handleNavigate = (user: any) => {
-		// Resolve post-login target honoring last allowed route
-		const guards = {
-			hasPermission,
-			hasAnyPermission,
-			hasAllPermission: (slugs: string[]) => slugs.every((slug) => hasPermission(slug)),
-		};
-		const isMenuItemVisible = (item: (typeof unifiedMenuList)[number]) => {
-			if (user?.roleWithPermission?.slug === "subscriber" && user?.isQuestionnairesCompleted === false) {
-				return item.text === "Subscription Plans";
-			}
-			const excludedItems = ["Need Help", "Help Center", "Settings"];
-			return !excludedItems.includes(item.text);
-		};
-		const lastRoute = getLastRoute();
-		const allowedLast = lastRoute && isPathAllowedByMenu(lastRoute, guards, isMenuItemVisible);
-		const firstAllowed = getFirstAllowedMenuPath(guards, isMenuItemVisible);
+	const oauthSyncAttempted = React.useRef(false);
 
-		// "Complete profile" flow is deprecated.
-		// After login, all roles (including subscribers) go to the best allowed route.
-		const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
-		navigate(target, { replace: true });
-	};
+	const handleNavigate = React.useCallback(
+		(user: any) => {
+			if (!user) return;
+
+			// Derive permissions directly from the user object to avoid dependency on usePermissions hook
+			const permissions = user.roleWithPermission?.permissions || [];
+			const permissionSlugs = permissions.map((p: any) => p.slug);
+
+			const hasPermission = (slug: string) => permissionSlugs.includes(slug);
+
+			// Resolve post-login target honoring last allowed route
+			const guards = {
+				hasPermission,
+				hasAnyPermission: (slugs: string[]) => slugs.some((slug) => hasPermission(slug)),
+				hasAllPermission: (slugs: string[]) => slugs.every((slug) => hasPermission(slug)),
+			};
+			const isMenuItemVisible = (item: (typeof unifiedMenuList)[number]) => {
+				if (user?.roleWithPermission?.slug === "subscriber" && user?.isQuestionnairesCompleted === false) {
+					return item.text === "Subscription Plans";
+				}
+				const excludedItems = ["Need Help", "Help Center", "Settings"];
+				return !excludedItems.includes(item.text);
+			};
+			const lastRoute = getLastRoute();
+			const allowedLast = lastRoute && isPathAllowedByMenu(lastRoute, guards, isMenuItemVisible);
+			const firstAllowed = getFirstAllowedMenuPath(guards, isMenuItemVisible);
+
+			// "Complete profile" flow is deprecated.
+			// After login, all roles (including subscribers) go to the best allowed route.
+			const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
+			navigate(target, { replace: true });
+		},
+		[navigate]
+	);
 
 	const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
 		try {
@@ -169,6 +181,10 @@ const LoginPage = () => {
 		const handleOAuthCallback = async () => {
 			// Check if we have a hash with tokens (indicates we just came back from Google)
 			if (!window.location.hash.includes("access_token")) return;
+
+			// Prevent duplicate calls
+			if (oauthSyncAttempted.current) return;
+			oauthSyncAttempted.current = true;
 
 			// Get session from Supabase (it parses the hash)
 			const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
