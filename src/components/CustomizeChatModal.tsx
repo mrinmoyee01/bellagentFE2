@@ -122,7 +122,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	} = useForm<CustomizeChatFormValues>({
 		resolver: zodResolver(customizeChatSchema),
 		defaultValues: {
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		},
 	});
@@ -135,7 +135,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	// Initialize state from previousData
 	useEffect(() => {
 		let newTheme = "purple";
-		let newName = iAiAgent?.name || "Prospect Link Qualifier";
+		let newName = iAiAgent?.name || "";
 		let newIcon = defaultAvatarUrl;
 		let newIconOption = iconOptions[0];
 
@@ -204,20 +204,29 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
 
-		if (!fileInputRef?.current) return;
+		if (!fileInputRef.current) return;
 
 		if (value === iconOptions[0]) {
 			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
-			if (fileInputRef.current) fileInputRef.current.value = "";
+			fileInputRef.current.value = "";
 		} else {
-			fileInputRef.current.click();
+			// Important: first set state
+			setIconOption(iconOptions[1]);
+
+			// Clear previous file
+			fileInputRef.current.value = "";
+
+			// Small timeout prevents bounce issue
+			setTimeout(() => {
+				fileInputRef.current?.click();
+			}, 0);
 		}
 	};
 
 	const resetToDefault = () => {
 		reset({
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		});
 		setPreviewUrl(defaultAvatarUrl);
@@ -441,10 +450,27 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 										size="small"
 										disabled={isSubmitting}
 										renderValue={(value) => {
-											const t = iconOptions.find((x) => x === value) || iconOptions[0];
+											const isUpload = value === iconOptions[1];
+
 											return (
-												<div className="flex gap-2.5 items-center text-[15px] leading-[20px] font-semibold">
-													<span>{t}</span>
+												<div className="flex items-center gap-2 text-[15px] leading-[20px] font-semibold">
+													{isUpload && (
+														<svg
+															xmlns="http://www.w3.org/2000/svg"
+															fill="none"
+															viewBox="0 0 24 24"
+															strokeWidth={2}
+															stroke="currentColor"
+															className="w-4 h-4 text-gray-500 dark:text-gray-200"
+														>
+															<path
+																strokeLinecap="round"
+																strokeLinejoin="round"
+																d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
+															/>
+														</svg>
+													)}
+													<span>{value}</span>
 												</div>
 											);
 										}}
@@ -452,33 +478,58 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 											PaperProps: { sx: { maxHeight: 320 } },
 										}}
 									>
-										{iconOptions.map((t) => (
-											<MenuItem
-												key={t}
-												value={t}
-												className="flex gap-0 items-center"
-												onClick={() => {
-													if (t === iconOptions[1] && fileInputRef.current) {
-														fileInputRef.current.value = ""; // reset to allow reselect same file
-														fileInputRef.current.click();
-													}
-												}}
-											>
-												<ListItemIcon sx={{ minWidth: 36 }}>
-													<Box
-														sx={{
-															width: 22,
-															height: 22,
-														}}
-													/>
-												</ListItemIcon>
+										{iconOptions.map((t) => {
+											const isSelected = iconOption === t;
 
-												<ListItemText
-													primary={t}
-													className="text-[15px] leading-[20px] !font-semibold !text-gray-900 dark:!text-white"
-												/>
-											</MenuItem>
-										))}
+											return (
+												<MenuItem
+													key={t}
+													value={t}
+													className="flex items-center"
+													onClick={() => {
+														if (t === iconOptions[1] && fileInputRef.current) {
+															fileInputRef.current.value = "";
+															fileInputRef.current.click();
+														}
+													}}
+												>
+													{/* Left Icon */}
+													<ListItemIcon sx={{ minWidth: 36 }}>
+														{t === iconOptions[1] ? (
+															<svg
+																xmlns="http://www.w3.org/2000/svg"
+																fill="none"
+																viewBox="0 0 24 24"
+																strokeWidth={2}
+																stroke="currentColor"
+																className="w-4 h-4 text-gray-500 dark:text-gray-200"
+															>
+																<path
+																	strokeLinecap="round"
+																	strokeLinejoin="round"
+																	d="M3 16.5V19a2 2 0 002 2h14a2 2 0 002-2v-2.5M16 10l-4-4m0 0L8 10m4-4v12"
+																/>
+															</svg>
+														) : (
+															<Box sx={{ width: 16, height: 16 }} />
+														)}
+													</ListItemIcon>
+
+													{/* Text */}
+													<ListItemText
+														primary={t}
+														className="text-[15px] leading-[20px] !font-semibold !text-gray-900 dark:!text-white"
+													/>
+
+													{/* Right Check Icon */}
+													{isSelected && (
+														<ListItemIcon sx={{ minWidth: 28 }}>
+															<CheckIcon fontSize="small" color="primary" />
+														</ListItemIcon>
+													)}
+												</MenuItem>
+											);
+										})}
 									</Select>
 								</FormControl>
 							</div>
@@ -499,7 +550,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									className="block text-lg font-semibold"
 									style={{ color: current.colors.chatBody.text }}
 								>
-									{displayName || "Prospect Link Qualifier"}
+									{displayName?.trim() ? displayName : iAiAgent?.name}
 								</span>
 							</div>
 
