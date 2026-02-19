@@ -112,7 +112,7 @@ const BillingTab = () => {
 
 			<div className="mt-6">
 				{/* PAYMENT METHOD SECTION */}
-				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-start w-full lg:w-[280px] xl:pt-3">
 						<label className="field-label lg:!mb-0">Payment Method</label>
 					</div>
@@ -136,7 +136,7 @@ const BillingTab = () => {
 							</div>
 						</div>
 					</div>
-				</div>
+				</div> */}
 
 				{/* UPCOMING RENEWALS SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
