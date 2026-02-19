@@ -67,7 +67,7 @@ const unifiedMenuList: MenuConfig[] = [
 		text: "Explore Frameworks",
 		icon: <LayoutGrid size={20} />,
 		to: "/dashboard/ai-agents/add",
-		permissions: [PERMISSION_SLUGS.AI_AGENTS.VIEW, PERMISSION_SLUGS.AI_AGENTS.MANAGE],
+		permissions: [PERMISSION_SLUGS.AI_AGENTS.MANAGE],
 	},
 	// {
 	// 	text: "Agent Performance",
