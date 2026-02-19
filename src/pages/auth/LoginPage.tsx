@@ -7,6 +7,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
 import { CustomInput } from "@/components";
+import PageLoader from "@/components/PageLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { setUser } from "@/store/slices/authSlice";
 // import { USER_ROLES } from "@/helpers/constants";
@@ -42,6 +43,7 @@ const LoginPage = () => {
 		title: string;
 		description: string;
 	} | null>(null);
+	const [isGoogleLoggingIn, setIsGoogleLoggingIn] = React.useState(false);
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
@@ -186,18 +188,25 @@ const LoginPage = () => {
 			if (oauthSyncAttempted.current) return;
 			oauthSyncAttempted.current = true;
 
+			// Set loading state
+			setIsGoogleLoggingIn(true);
+
 			// Get session from Supabase (it parses the hash)
 			const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
 
 			if (sessionError || !sessionData.session) {
 				console.error("Failed to get session from URL:", sessionError);
+				setIsGoogleLoggingIn(false);
 				return;
 			}
 
 			const { session } = sessionData;
 			const { access_token, refresh_token, user: supUser } = session;
 
-			if (!supUser) return;
+			if (!supUser) {
+				setIsGoogleLoggingIn(false);
+				return;
+			}
 
 			// Temporarily store token so oauthSync can use it in Authorization header
 			localStorage.setItem("bellagent_token", access_token);
@@ -241,6 +250,8 @@ const LoginPage = () => {
 				// Clean up if sync fails
 				localStorage.removeItem("bellagent_token");
 				setSuccessMsg(false);
+			} finally {
+				setIsGoogleLoggingIn(false);
 			}
 		};
 
@@ -258,6 +269,15 @@ const LoginPage = () => {
 			console.error("Resend failed:", err);
 		}
 	};
+
+	if (isGoogleLoggingIn) {
+		return (
+			<PageLoader
+				title="Verifying Google Login..."
+				description="Please wait while we secure your session and prepare your workspace."
+			/>
+		);
+	}
 
 	return (
 		<>
