@@ -696,7 +696,7 @@ const AddAiAgentWorkFlow5Page = () => {
 									<div className="w-full lg:w-[49%] lg:pr-8">
 										<div className="welcome-modal-left">
 											<h2>Welcome to the Bellagent Studio</h2>
-											<p>This is where you’ll configure your AI agent’s workflow.</p>
+											<p>This is where you’ll configure your AI Agent’s workflow.</p>
 											<p>Here’s how to get started:</p>
 											<ul className="list-disc pl-5">
 												<li>Click on any node to configure it.</li>
@@ -802,7 +802,7 @@ const AddAiAgentWorkFlow5Page = () => {
 								{/* <span className="step-text">Steps 1/6</span> */}
 							</h2>
 							<span>
-								Choose how your AI agent should interact with leads, either respond freely in a natural,
+								Choose how your AI Agent should interact with leads, either respond freely in a natural,
 								conversational way or stick to specific questions you define.
 							</span>
 							<div className="n-border-box">

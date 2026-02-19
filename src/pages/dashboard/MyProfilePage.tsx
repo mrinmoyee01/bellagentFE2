@@ -29,6 +29,17 @@ const MyProfilePage = () => {
 		setSearchParams(newParams, { replace: true });
 	};
 
+	useEffect(() => {
+		if (!user) return;
+
+		const role = user.roleWithPermission?.slug;
+
+		// Only block restricted tabs
+		if (role !== "subscriber" && (activeTab === "plan" || activeTab === "billing")) {
+			navigate("/dashboard", { replace: true });
+		}
+	}, [user, activeTab, navigate]);
+
 	// 🔐 ROLE GUARD
 	useEffect(() => {
 		if (!user) return;
