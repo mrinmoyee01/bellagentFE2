@@ -146,7 +146,7 @@ const BillingTab = () => {
 					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
 						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] overflow-auto">
 							<TableContainer>
-								<Table className="default v3 mobile-view">
+								<Table className="default v3 mobile-view no-vertical-border">
 									<TableHead>
 										<TableRow>
 											<TableCell>Subscription</TableCell>
@@ -169,7 +169,9 @@ const BillingTab = () => {
 										{currentRenewalRows.map((row) => (
 											<TableRow key={row.id}>
 												<TableCell data-th="Subscription:">
-													<span className="font-medium">{row.name}</span>
+													<span className="font-medium text-gray-900 dark:text-white">
+														{row.name}
+													</span>
 												</TableCell>
 
 												<TableCell data-th="Renewal Date:">
@@ -269,7 +271,9 @@ const BillingTab = () => {
 										{currentInvoices?.map((inv, index) => (
 											<TableRow key={index}>
 												<TableCell>
-													<span className="font-medium">Invoice #{inv.id}</span>
+													<span className="font-medium text-gray-900 dark:text-white">
+														Invoice #{inv.id}
+													</span>
 												</TableCell>
 
 												<TableCell data-th={`Billing Date: `}>
