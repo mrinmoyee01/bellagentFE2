@@ -140,9 +140,8 @@ async function forceLogout(api: BaseQueryApi) {
 		sessionStorage.clear();
 		api.dispatch(logout());
 
-		setTimeout(() => {
-			window.location.replace("/auth/login");
-		}, 100);
+		// Dispatch custom event for seamless redirect (handled by LogoutListener)
+		window.dispatchEvent(new Event("bellagent:force-logout"));
 	} catch {
 		window.location.replace("/auth/login");
 	}
