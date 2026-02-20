@@ -7,6 +7,7 @@ import { protectedRoutes } from "@/routes/protectedRoutes.tsx";
 import RootRedirect from "@/components/RootRedirect";
 import PublicSuccess from "@/pages/PublicSuccess";
 import { GlobalError } from "@/components/GlobalError";
+import { GlobalRootLayout } from "@/components/GlobalRootLayout";
 
 const RouteErrorBoundary = () => {
 	const error = useRouteError();
@@ -16,43 +17,43 @@ const RouteErrorBoundary = () => {
 const basename = envConfig.HOMEPAGE;
 
 const routes: RouteObject[] = [
-	// Default Redirect Based on Auth State
 	{
-		index: true,
-		element: <RootRedirect />,
+		element: <GlobalRootLayout />,
 		errorElement: <RouteErrorBoundary />,
-	},
+		children: [
+			// Default Redirect Based on Auth State
+			{
+				index: true,
+				element: <RootRedirect />,
+			},
 
-	// Authentication Routes (For Unauthenticated Users)
-	{
-		path: "/auth",
-		children: authRoutes,
-		errorElement: <RouteErrorBoundary />,
-	},
+			// Authentication Routes (For Unauthenticated Users)
+			{
+				path: "/auth",
+				children: authRoutes,
+			},
 
-	// Protected Routes (For Authenticated Users) - Now unified, no role-based routing
-	{
-		path: "/",
-		children: protectedRoutes,
-		errorElement: <RouteErrorBoundary />,
-	},
+			// Protected Routes (For Authenticated Users) - Now unified, no role-based routing
+			{
+				path: "/",
+				children: protectedRoutes,
+			},
 
-	{
-		path: "/public/success",
-		element: <PublicSuccess />,
-		errorElement: <RouteErrorBoundary />,
-	},
+			{
+				path: "/public/success",
+				element: <PublicSuccess />,
+			},
 
-	// Not Found Page
-	{
-		path: "/404",
-		element: <NotFoundPage />,
-		errorElement: <RouteErrorBoundary />,
-	},
-	{
-		path: "*",
-		element: <Navigate to="/404" replace />,
-		errorElement: <RouteErrorBoundary />,
+			// Not Found Page
+			{
+				path: "/404",
+				element: <NotFoundPage />,
+			},
+			{
+				path: "*",
+				element: <Navigate to="/404" replace />,
+			},
+		],
 	},
 ] as RouteObject[];
 
