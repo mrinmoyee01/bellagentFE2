@@ -158,6 +158,18 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [lastSystemContext, setLastSystemContext] = useState("");
 	const [showUploadUI, setShowUploadUI] = useState(false);
 	const [showControllerUI, setShowControllerUI] = useState(false);
+	const [showWebsiteUI, setShowWebsiteUI] = useState(false);
+	const [showMeetingUI, setShowMeetingUI] = useState(false);
+	const [showLeadMessageUI, setShowLeadMessageUI] = useState(false);
+	const [websiteUrl, setWebsiteUrl] = useState("");
+	const [meetingLink, setMeetingLink] = useState("");
+	const [qualifiedMsg, setQualifiedMsg] = useState(
+		"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals."
+	);
+	const [unqualifiedMsg, setUnqualifiedMsg] = useState(
+		"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment."
+	);
+
 	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
 	const fallbackCacheRef = useRef<FallbackQuestion[]>([]);
 	const [fallbackLocked, setFallbackLocked] = useState(false);
@@ -196,6 +208,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setLastSystemContext("");
 			setShowUploadUI(false);
 			setShowControllerUI(false);
+			setShowWebsiteUI(false);
+			setShowMeetingUI(false);
+			setShowLeadMessageUI(false);
+			setWebsiteUrl("");
+			setMeetingLink("");
 			setFallbackQuestions([]);
 			fallbackCacheRef.current = [];
 			setFallbackLocked(false);
@@ -393,7 +410,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// 1. Determine which questions to attach to THIS turn (Display Logic)
 		let questionsToDisplay: FallbackQuestion[] = [];
-		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+		if (
+			Boolean(aiResponse.show_fallback_ui) &&
+			Array.isArray(aiResponse.fallback_questions) &&
+			aiResponse.fallback_questions.length > 0
+		) {
 			questionsToDisplay = aiResponse.fallback_questions;
 		}
 
@@ -421,9 +442,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// Issue 2 Fix: Do not combine messages. Keep them separate.
 		// const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		const isLeadMsgUI = Boolean(aiResponse.show_lead_message_ui);
 		const newMsg1 = aiResponse.msg;
-		const newMsg2 = aiResponse.msg_2;
-		const newMsg3 = aiResponse.msg_3;
+		const newMsg2 = isLeadMsgUI ? null : aiResponse.msg_2;
+		const newMsg3 = isLeadMsgUI ? null : aiResponse.msg_3;
 		const hasNewMessage = newMsg1 || newMsg2 || newMsg3;
 
 		if (hasNewMessage) {
@@ -477,6 +499,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setConversation(mergedFromPrevious);
 		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
 		setShowControllerUI(Boolean(aiResponse.show_controller_ui));
+		setShowWebsiteUI(Boolean(aiResponse.show_website_ui));
+		setShowMeetingUI(Boolean(aiResponse.show_meeting_ui));
+		setShowLeadMessageUI(Boolean(aiResponse.show_lead_message_ui));
 		setFallbackQuestions(questionsForCache);
 		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
 		setContinueChat(continueValue);
@@ -1088,6 +1113,145 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</TextField>
 											</div>
 										)}
+
+										{/* WEBSITE UI INJECTED HERE */}
+										{isLastItem && showWebsiteUI && (
+											<div className="w-full mt-4 space-y-3">
+												<TextField
+													fullWidth
+													size="small"
+													placeholder="https://example.com"
+													value={websiteUrl}
+													onChange={(e) => setWebsiteUrl(e.target.value)}
+													disabled={isLoading || continueChat === 1}
+													className="field"
+												/>
+												<div className="flex flex-col gap-2">
+													<button
+														type="button"
+														className="site-btn w-full"
+														onClick={() => sendConversation(websiteUrl)}
+														disabled={!websiteUrl.trim() || isLoading || continueChat === 1}
+													>
+														Save & Continue
+													</button>
+													<button
+														type="button"
+														className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+														onClick={() => sendConversation("skip")}
+														disabled={isLoading || continueChat === 1}
+													>
+														Skip
+													</button>
+												</div>
+											</div>
+										)}
+
+										{/* MEETING UI INJECTED HERE */}
+										{isLastItem && showMeetingUI && (
+											<div className="w-full mt-4 space-y-3">
+												<TextField
+													fullWidth
+													size="small"
+													placeholder="https://calendly.com/your-link"
+													value={meetingLink}
+													onChange={(e) => setMeetingLink(e.target.value)}
+													disabled={isLoading || continueChat === 1}
+													className="field"
+												/>
+												<div className="flex flex-col gap-2">
+													<button
+														type="button"
+														className="site-btn w-full"
+														onClick={() => sendConversation(meetingLink)}
+														disabled={
+															!meetingLink.trim() || isLoading || continueChat === 1
+														}
+													>
+														Save & Continue
+													</button>
+													<button
+														type="button"
+														className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+														onClick={() => sendConversation("skip")}
+														disabled={isLoading || continueChat === 1}
+													>
+														Skip
+													</button>
+												</div>
+											</div>
+										)}
+
+										{/* LEAD MESSAGE UI INJECTED HERE */}
+										{isLastItem && showLeadMessageUI && (
+											<div className="w-full mt-4 space-y-4 text-left">
+												<div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg space-y-3">
+													<div>
+														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+															Message for Qualified Lead
+														</label>
+														<TextField
+															fullWidth
+															multiline
+															minRows={3}
+															size="small"
+															value={qualifiedMsg}
+															onChange={(e) => setQualifiedMsg(e.target.value)}
+															disabled={isLoading || continueChat === 1}
+															className="field"
+														/>
+													</div>
+													<div className="pt-2">
+														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+															Message for Unqualified Lead
+														</label>
+														<TextField
+															fullWidth
+															multiline
+															minRows={3}
+															size="small"
+															value={unqualifiedMsg}
+															onChange={(e) => setUnqualifiedMsg(e.target.value)}
+															disabled={isLoading || continueChat === 1}
+															className="field"
+														/>
+													</div>
+												</div>
+												<div className="flex flex-col gap-2">
+													<button
+														type="button"
+														className="site-btn w-full"
+														onClick={() => {
+															const defaultQualified =
+																"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals.";
+															const defaultUnqualified =
+																"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment.";
+
+															if (
+																qualifiedMsg === defaultQualified &&
+																unqualifiedMsg === defaultUnqualified
+															) {
+																sendConversation(
+																	"i want to use these messages as written"
+																);
+															} else {
+																sendConversation(
+																	`Qualified: ${qualifiedMsg}\nUnqualified: ${unqualifiedMsg}`
+																);
+															}
+														}}
+														disabled={
+															!qualifiedMsg.trim() ||
+															!unqualifiedMsg.trim() ||
+															isLoading ||
+															continueChat === 1
+														}
+													>
+														Save & Continue
+													</button>
+												</div>
+											</div>
+										)}
 									</>
 								);
 							};
@@ -1215,16 +1379,24 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 											{renderUploads()}
 
-											<div className="flex flex-wrap gap-3 items-center mt-4">
+											<div className="flex flex-col gap-2 mt-4">
 												<button
 													type="button"
-													className="site-btn sm w-full"
+													className="site-btn w-full"
 													onClick={handleUploadAndSend}
 													disabled={
 														isLoading || uploading || !uploads.length || continueChat === 1
 													}
 												>
 													{uploading ? "Uploading..." : "Upload & continue"}
+												</button>
+												<button
+													type="button"
+													className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+													onClick={() => sendConversation("skip")}
+													disabled={isLoading || continueChat === 1}
+												>
+													Skip
 												</button>
 											</div>
 										</div>
