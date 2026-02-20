@@ -479,24 +479,6 @@ const AddAiAgentWorkFlow3Page = () => {
 		return parts.map((p) => p[0].toUpperCase()).join("");
 	};
 
-	// const dummyProfileList = [
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Google" },
-	// 		{ key: "website", label: "Website", value: "https://google.com" },
-	// 		{ key: "location", label: "Location", value: "California" },
-	// 	],
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Microsoft" },
-	// 		{ key: "website", label: "Website", value: "https://microsoft.com" },
-	// 		{ key: "location", label: "Location", value: "Washington" },
-	// 	],
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Amazon" },
-	// 		{ key: "website", label: "Website", value: "https://amazon.com" },
-	// 		{ key: "location", label: "Location", value: "Seattle" },
-	// 	],
-	// ];
-
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
 		key: keyof T
@@ -669,6 +651,8 @@ const AddAiAgentWorkFlow3Page = () => {
 			prev.map((n) => (n.id === "3" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n))
 		); */
 	};
+
+	console.log(reviewListData, "==reviewListData");
 
 	return (
 		<ReactFlowProvider>
@@ -1728,14 +1712,14 @@ const AddAiAgentWorkFlow3Page = () => {
 				// 				/>
 				<MapCrmModal3
 					open={true}
-					data={(reviewListData as any)?.results || []}
+					data={(reviewListData as any)?.headers || []}
 					selectedCRM={selectedCRM}
 					// selectionType="Business Profile"
 					selectionType="Person Profile"
 					customerToken={customerToken}
-					headers={
-						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
-					}
+					// headers={
+					// 	allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
+					// }
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
 						setMapping(mapping);

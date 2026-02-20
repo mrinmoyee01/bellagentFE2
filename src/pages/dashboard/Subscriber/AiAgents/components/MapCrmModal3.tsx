@@ -151,21 +151,27 @@ interface CrmFieldDef {
 }
 type CrmPropsMap = Record<string, CrmFieldDef>;
 
-interface HeaderItem {
+// interface HeaderItem {
+// 	key: string;
+// 	type: string;
+// 	value: string | number;
+// }
+
+interface AiFieldItem {
 	key: string;
+	value: string | number | null;
 	type: string;
-	value: string | number;
 }
 
 interface MapCrmModalProps {
 	open: boolean;
 	selectedCRM: string;
-	data: any[]; // Changed to accept raw API results
+	data: AiFieldItem[]; // Changed to accept raw API results
 	onClose: () => void;
 	onSubmit: (syncDataSet: Record<string, string>) => void;
 	selectionType: string;
 	customerToken?: string;
-	headers?: string[] | HeaderItem[];
+	// headers?: string[] | HeaderItem[];
 }
 
 const MapCrmModal3: React.FC<MapCrmModalProps> = ({
@@ -176,8 +182,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	selectedCRM,
 	selectionType,
 	customerToken,
-	headers,
+	// headers,
 }) => {
+	console.log(data, "===> MapCrmModal3");
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string>("");
@@ -479,40 +486,60 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		fieldType: f.type,
 	}));
 
+	const aiFields = React.useMemo(() => {
+		if (!Array.isArray(data)) return [];
+
+		const map = new Map<string, AiFieldItem>();
+
+		data.forEach((item) => {
+			if (!item?.key) return;
+
+			if (!map.has(item.key)) {
+				map.set(item.key, {
+					key: item.key,
+					value: item.value ?? "",
+					type: item.type ?? "string",
+				});
+			}
+		});
+
+		return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+	}, [data]);
+
 	// incoming example fields to map
 	// Use headers if available, otherwise try to extract from keys of the first item
-	const fields = React.useMemo(() => {
-		if (headers && headers.length > 0) {
-			// Check if it's the new object structure
-			if (typeof headers[0] !== "string") {
-				const headerItems = headers as HeaderItem[];
-				return headerItems.map((h) => ({
-					key: h.key,
-					label: h.key,
-					ansType: h.type,
-					value: h.value,
-				}));
-			}
-			// Backward compatibility for string array
-			const headerStrings = headers as string[];
-			const firstRow = data?.[0] || {};
-			return headerStrings.map((key) => ({
-				key,
-				label: key,
-				ansType: "string", // Forced to string as requested
-				value: firstRow[key] || "",
-			}));
-		}
+	// const fields = React.useMemo(() => {
+	// 	if (headers && headers.length > 0) {
+	// 		// Check if it's the new object structure
+	// 		if (typeof headers[0] !== "string") {
+	// 			const headerItems = headers as HeaderItem[];
+	// 			return headerItems.map((h) => ({
+	// 				key: h.key,
+	// 				label: h.key,
+	// 				ansType: h.type,
+	// 				value: h.value,
+	// 			}));
+	// 		}
+	// 		// Backward compatibility for string array
+	// 		const headerStrings = headers as string[];
+	// 		const firstRow = data?.[0] || {};
+	// 		return headerStrings.map((key) => ({
+	// 			key,
+	// 			label: key,
+	// 			ansType: "string", // Forced to string as requested
+	// 			value: firstRow[key] || "",
+	// 		}));
+	// 	}
 
-		const resultKeys = Object.keys(data?.[0] || {});
-		const firstRow = data?.[0] || {};
-		return resultKeys.map((key) => ({
-			key,
-			label: key,
-			ansType: "string", // Forced to string as requested
-			value: firstRow[key] || "",
-		}));
-	}, [headers, data]);
+	// 	const resultKeys = Object.keys(data?.[0] || {});
+	// 	const firstRow = data?.[0] || {};
+	// 	return resultKeys.map((key) => ({
+	// 		key,
+	// 		label: key,
+	// 		ansType: "string", // Forced to string as requested
+	// 		value: firstRow[key] || "",
+	// 	}));
+	// }, [headers, data]);
 
 	const handleSelect = (fieldKey: string, value: string) => {
 		setErrorMsg("");
@@ -885,7 +912,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 							</>
 						)}
 
-						{!showAddFieldForm && (
+						{/* {!showAddFieldForm && (
 							<div className="block mb-6">
 								{fields.length > 0 ? (
 									fields.map(({ key, label, value, ansType }) => {
@@ -944,6 +971,71 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 									</p>
 								)}
 							</div>
+						)} */}
+
+						{!showAddFieldForm && (
+							<div className="block mb-6">
+								{aiFields.length > 0 ? (
+									aiFields.map(({ key, value, type }) => {
+										const selectedValues = Object.values(mapping).filter(Boolean);
+
+										const fieldOptions = options.filter((opt) => {
+											// allow current selection
+											if (opt.value === mapping[key]) return true;
+
+											// prevent duplicate
+											if (selectedValues.includes(opt.value)) return false;
+
+											// strict type match
+											return opt.fieldType === type;
+										});
+
+										return (
+											<div
+												key={key}
+												className="flex flex-col sm:flex-row gap-3 items-start py-3.5 border-b border-gray-200 dark:border-gray-700"
+											>
+												{/* LEFT SIDE */}
+												<div className="w-full sm:w-[60%]">
+													<div className="text-sm font-semibold text-gray-800 dark:text-white">
+														{key}
+													</div>
+
+													{value && (
+														<div className="text-sm text-gray-500 break-all mt-1">
+															Eg: {value}
+														</div>
+													)}
+
+													<div className="text-xs text-gray-400 mt-1">Type: {type}</div>
+												</div>
+
+												{/* RIGHT SIDE */}
+												<div className="w-full sm:w-[40%]">
+													<Select
+														value={mapping[key] || ""}
+														onChange={(e) => handleSelect(key, e.target.value)}
+														size="small"
+														displayEmpty
+														className="field"
+													>
+														<MenuItem value="">Select Field</MenuItem>
+														{fieldOptions.map((opt) => (
+															<MenuItem key={opt.value} value={opt.value}>
+																{opt.label}
+															</MenuItem>
+														))}
+													</Select>
+												</div>
+											</div>
+										);
+									})
+								) : (
+									<p className="text-center text-gray-600 dark:text-gray-300 py-4">
+										No example fields available to map.
+									</p>
+								)}
+							</div>
 						)}
 					</>
 				)}
@@ -956,7 +1048,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 								type="button"
 								className="site-btn w-full max-w-72"
 								onClick={handleSubmitClick}
-								disabled={isLoading || fields.length === 0 || saveLoading}
+								disabled={isLoading || aiFields.length === 0 || saveLoading}
 							>
 								{saveLoading ? "Saving..." : "Submit"}
 							</button>
