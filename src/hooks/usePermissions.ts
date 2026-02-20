@@ -140,6 +140,10 @@ export const PERMISSION_SLUGS = {
 		VIEW: "view-user-subscriptions",
 		MANAGE: "manage-user-subscriptions",
 	},
+	BILLING: {
+		VIEW: "view-billing",
+		MANAGE: "manage-billing",
+	},
 	PLANS: {
 		VIEW: "view-plans",
 		MANAGE: "manage-plans",

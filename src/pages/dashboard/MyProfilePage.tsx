@@ -9,6 +9,7 @@ import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
 import PlanTab from "@/components/mySettings/PlanTab";
 import BillingTab from "@/components/mySettings/BillingTab";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
@@ -17,28 +18,24 @@ const MyProfilePage = () => {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const toastShownRef = useRef(false);
 
+	// Permission related checking
+	const { hasPermission } = usePermissions();
+	const canViewPlanTab = hasPermission(PERMISSION_SLUGS.PLANS.VIEW);
+	const canViewBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.VIEW);
+
+	console.log(canViewPlanTab, "==", canViewBillingTab);
+
 	// Tab state derived from URL
 	const activeTab = searchParams.get("tab")?.toLowerCase() || "account";
 	const [openCreditModal, setOpenCreditModal] = useState(false);
 
-	const isSubscriber = user?.roleWithPermission?.slug === "subscriber";
+	// const isSubscriber = user?.roleWithPermission?.slug === "subscriber";
 
 	const setActiveTab = (tab: string) => {
 		const newParams = new URLSearchParams(searchParams);
 		newParams.set("tab", tab);
 		setSearchParams(newParams, { replace: true });
 	};
-
-	useEffect(() => {
-		if (!user) return;
-
-		const role = user.roleWithPermission?.slug;
-
-		// Only block restricted tabs
-		if (role !== "subscriber" && (activeTab === "plan" || activeTab === "billing")) {
-			navigate("/dashboard", { replace: true });
-		}
-	}, [user, activeTab, navigate]);
 
 	// 🔐 ROLE GUARD
 	useEffect(() => {
@@ -87,9 +84,8 @@ const MyProfilePage = () => {
 				<nav className="flex gap-1">
 					{["account", "plan", "billing"]
 						.filter((type) => {
-							if (type === "plan" || type === "billing") {
-								return isSubscriber;
-							}
+							if (type === "plan") return canViewPlanTab;
+							if (type === "billing") return canViewBillingTab;
 							return true; // account always visible
 						})
 						.map((type) => (
