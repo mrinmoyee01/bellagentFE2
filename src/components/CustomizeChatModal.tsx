@@ -187,40 +187,17 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		setIconOption(newIconOption);
 	}, [previousData, iAiAgent, reset]);
 
-	// const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
-	// 	const value = e.target.value as string;
-	// 	setIconOption(value);
-
-	// 	if (!fileInputRef?.current) return;
-
-	// 	if (value === iconOptions[0]) {
-	// 		fileInputRef.current.value = ""; // Reset file input
-	// 		setPreviewUrl(defaultAvatarUrl);
-	// 	} else {
-	// 		fileInputRef.current.click();
-	// 	}
-	// };
-
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
-
-		if (!fileInputRef.current) return;
 
 		if (value === iconOptions[0]) {
 			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
-			fileInputRef.current.value = "";
+			if (fileInputRef.current) {
+				fileInputRef.current.value = "";
+			}
 		} else {
-			// Important: first set state
 			setIconOption(iconOptions[1]);
-
-			// Clear previous file
-			fileInputRef.current.value = "";
-
-			// Small timeout prevents bounce issue
-			setTimeout(() => {
-				fileInputRef.current?.click();
-			}, 0);
 		}
 	};
 
@@ -423,7 +400,8 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
 											setFileError("Only JPG or PNG files are allowed.");
-											setIconOption(iconOptions[0]);
+											// setIconOption(iconOptions[0]);
+											fileInputRef.current!.value = "";
 											return;
 										}
 										if (file.size > MAX_FILE_SIZE) {
@@ -489,7 +467,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 													onClick={() => {
 														if (t === iconOptions[1] && fileInputRef.current) {
 															fileInputRef.current.value = "";
-															fileInputRef.current.click();
+
+															requestAnimationFrame(() => {
+																fileInputRef.current?.click();
+															});
 														}
 													}}
 												>
