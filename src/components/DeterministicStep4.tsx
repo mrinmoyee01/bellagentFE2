@@ -15,6 +15,14 @@ import { LinkRenderer } from "./LinkRenderer";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const urlSchema = z.object({
+	url: z.string().url("Please enter a valid URL. e.g. https://example.com"),
+});
+type UrlFormValues = z.infer<typeof urlSchema>;
 
 import {
 	useCheckDocumentStatusQuery,
@@ -161,8 +169,25 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [showWebsiteUI, setShowWebsiteUI] = useState(false);
 	const [showMeetingUI, setShowMeetingUI] = useState(false);
 	const [showLeadMessageUI, setShowLeadMessageUI] = useState(false);
-	const [websiteUrl, setWebsiteUrl] = useState("");
-	const [meetingLink, setMeetingLink] = useState("");
+	const {
+		register: registerWebsite,
+		handleSubmit: handleWebsiteSubmit,
+		formState: { errors: websiteErrors },
+		reset: resetWebsite,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(urlSchema),
+		defaultValues: { url: "" },
+	});
+
+	const {
+		register: registerMeeting,
+		handleSubmit: handleMeetingSubmit,
+		formState: { errors: meetingErrors },
+		reset: resetMeeting,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(urlSchema),
+		defaultValues: { url: "" },
+	});
 	const [qualifiedMsg, setQualifiedMsg] = useState(
 		"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals."
 	);
@@ -211,8 +236,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setShowWebsiteUI(false);
 			setShowMeetingUI(false);
 			setShowLeadMessageUI(false);
-			setWebsiteUrl("");
-			setMeetingLink("");
+			resetWebsite({ url: "" });
+			resetMeeting({ url: "" });
 			setFallbackQuestions([]);
 			fallbackCacheRef.current = [];
 			setFallbackLocked(false);
@@ -947,6 +972,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
 	const canSend = !isLoading && !uploading && continueChat === 0;
 
+	const isInteractiveUiActive =
+		showWebsiteUI ||
+		showMeetingUI ||
+		showUploadUI ||
+		showControllerUI ||
+		showLeadMessageUI ||
+		(!fallbackLocked && fallbackQuestions.length > 0);
+
 	return (
 		<Dialog
 			open={open}
@@ -1116,70 +1149,80 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 										{/* WEBSITE UI INJECTED HERE */}
 										{isLastItem && showWebsiteUI && (
-											<div className="w-full mt-4 space-y-3">
+											<form
+												className="w-full mt-4 space-y-3"
+												onSubmit={handleWebsiteSubmit((data) => sendConversation(data.url))}
+											>
 												<TextField
 													fullWidth
 													size="small"
 													placeholder="https://example.com"
-													value={websiteUrl}
-													onChange={(e) => setWebsiteUrl(e.target.value)}
+													{...registerWebsite("url")}
+													error={!!websiteErrors.url}
+													helperText={websiteErrors.url?.message}
 													disabled={isLoading || continueChat === 1}
 													className="field"
 												/>
 												<div className="flex flex-col gap-2">
 													<button
-														type="button"
+														type="submit"
 														className="site-btn w-full"
-														onClick={() => sendConversation(websiteUrl)}
-														disabled={!websiteUrl.trim() || isLoading || continueChat === 1}
+														disabled={isLoading || continueChat === 1}
 													>
 														Save & Continue
 													</button>
 													<button
 														type="button"
 														className="site-btn border-btn gray v2 w-full"
-														onClick={() => sendConversation("skip")}
+														onClick={() => {
+															resetWebsite();
+															sendConversation("skip");
+														}}
 														disabled={isLoading || continueChat === 1}
 													>
 														Skip
 													</button>
 												</div>
-											</div>
+											</form>
 										)}
 
 										{/* MEETING UI INJECTED HERE */}
 										{isLastItem && showMeetingUI && (
-											<div className="w-full mt-4 space-y-3">
+											<form
+												className="w-full mt-4 space-y-3"
+												onSubmit={handleMeetingSubmit((data) => sendConversation(data.url))}
+											>
 												<TextField
 													fullWidth
 													size="small"
 													placeholder="https://calendly.com/your-link"
-													value={meetingLink}
-													onChange={(e) => setMeetingLink(e.target.value)}
+													{...registerMeeting("url")}
+													error={!!meetingErrors.url}
+													helperText={meetingErrors.url?.message}
 													disabled={isLoading || continueChat === 1}
 													className="field"
 												/>
 												<div className="flex flex-col gap-2">
 													<button
-														type="button"
+														type="submit"
 														className="site-btn w-full"
-														onClick={() => sendConversation(meetingLink)}
-														disabled={
-															!meetingLink.trim() || isLoading || continueChat === 1
-														}
+														disabled={isLoading || continueChat === 1}
 													>
 														Save & Continue
 													</button>
 													<button
 														type="button"
 														className="site-btn border-btn gray v2 w-full"
-														onClick={() => sendConversation("skip")}
+														onClick={() => {
+															resetMeeting();
+															sendConversation("skip");
+														}}
 														disabled={isLoading || continueChat === 1}
 													>
 														Skip
 													</button>
 												</div>
-											</div>
+											</form>
 										)}
 
 										{/* LEAD MESSAGE UI INJECTED HERE */}
@@ -1430,7 +1473,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								Complete Instruct Agent Setup
 							</button>
 						</div>
-					) : (
+					) : isInteractiveUiActive ? null : (
 						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
 							<TextField
 								placeholder="Type your answer..."
