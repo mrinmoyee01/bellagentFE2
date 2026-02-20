@@ -42,7 +42,7 @@ To get started, choose how much judgment and flexibility your agent should apply
 
 **We recommend setting this to High for most teams. This controls how adaptive your agent is, not whether it follows your rules, and you can change it at any time.**
 
-**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads..
+**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads.
 
 **Set as Medium**  - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
 
