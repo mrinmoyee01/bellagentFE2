@@ -20,7 +20,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const urlSchema = z.object({
-	url: z.string().url("Please enter a valid URL. e.g. https://example.com"),
+	url: z
+		.string()
+		.regex(
+			/^(https?:\/\/)?([\da-zA-Z\.\-]+)\.([a-zA-Z\.]{2,6})([/\w \.\-]*)*\/?$/,
+			"Please enter a valid URL. e.g. example.com or https://example.com"
+		),
 });
 type UrlFormValues = z.infer<typeof urlSchema>;
 
