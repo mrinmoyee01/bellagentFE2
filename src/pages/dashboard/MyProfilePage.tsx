@@ -9,6 +9,7 @@ import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
 import PlanTab from "@/components/mySettings/PlanTab";
 import BillingTab from "@/components/mySettings/BillingTab";
+import CouponTab from "@/components/mySettings/CouponTab";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
@@ -85,7 +86,7 @@ const MyProfilePage = () => {
 			{/* Tabs */}
 			<div className="border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] mb-8">
 				<nav className="flex gap-1">
-					{["account", "plan", "billing"]
+					{["account", "plan", "billing", "Coupon"]
 						.filter((type) => {
 							if (type === "plan" || type === "billing") {
 								return isSubscriber;
@@ -116,6 +117,7 @@ const MyProfilePage = () => {
 			)}
 			{activeTab === "billing" && <BillingTab />}
 			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
+			{activeTab === "coupon" && <CouponTab />}
 		</>
 	);
 };
