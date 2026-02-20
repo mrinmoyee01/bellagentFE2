@@ -1137,7 +1137,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</button>
 													<button
 														type="button"
-														className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+														className="site-btn border-btn gray v2 w-full"
 														onClick={() => sendConversation("skip")}
 														disabled={isLoading || continueChat === 1}
 													>
@@ -1172,7 +1172,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</button>
 													<button
 														type="button"
-														className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+														className="site-btn border-btn gray v2 w-full"
 														onClick={() => sendConversation("skip")}
 														disabled={isLoading || continueChat === 1}
 													>
@@ -1392,7 +1392,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</button>
 												<button
 													type="button"
-													className="site-btn bg-white !text-gray-700 hover:bg-gray-50 border border-gray-300 w-full"
+													className="site-btn border-btn gray v2 w-full"
 													onClick={() => sendConversation("skip")}
 													disabled={isLoading || continueChat === 1}
 												>
