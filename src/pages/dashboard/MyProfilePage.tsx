@@ -23,8 +23,6 @@ const MyProfilePage = () => {
 	const canViewPlanTab = hasPermission(PERMISSION_SLUGS.PLANS.VIEW);
 	const canViewBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.VIEW);
 
-	console.log(canViewPlanTab, "==", canViewBillingTab);
-
 	// Tab state derived from URL
 	const activeTab = searchParams.get("tab")?.toLowerCase() || "account";
 	const [openCreditModal, setOpenCreditModal] = useState(false);
