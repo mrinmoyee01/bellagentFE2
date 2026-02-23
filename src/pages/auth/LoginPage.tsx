@@ -10,12 +10,13 @@ import { CustomInput } from "@/components";
 import { pagePaths } from "@/configs/pagePaths";
 import { setUser } from "@/store/slices/authSlice";
 // import { USER_ROLES } from "@/helpers/constants";
-import { useLoginMutation, useResendConfirmationMutation } from "@/store/api/authApi";
-import { signInWithGoogle } from "@/libs/supabase/auth";
+import { useLoginMutation, useResendConfirmationMutation, useOauthSyncMutation } from "@/store/api/authApi";
+// import { signInWithGoogle } from "@/libs/supabase/auth"; // No longer used directly
+import { supabase } from "@/libs/supabaseClient";
 import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/intentIdStorage";
 import { getLastRoute } from "@/utils/lastRouteStorage";
 import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess";
-import { usePermissions } from "@/hooks/usePermissions";
+
 import unifiedMenuList from "@/configs/menuConfig";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
@@ -31,9 +32,9 @@ const LoginPage = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const [searchParams] = useSearchParams();
-	const { hasPermission, hasAnyPermission } = usePermissions();
 
 	const [login, { isLoading }] = useLoginMutation();
+	const [oauthSync] = useOauthSyncMutation();
 	const [showEmailVerifyAlert, setShowEmailVerifyAlert] = React.useState(false);
 	const [resendEmail] = useResendConfirmationMutation();
 	const [successMsg, setSuccessMsg] = React.useState(false);
@@ -79,25 +80,22 @@ const LoginPage = () => {
 		storeIntentParamsFromUrl(searchParams);
 	}, [searchParams]);
 
-	const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
-		try {
-			const { user, accessToken, refreshToken } = await login(data).unwrap();
-			if (user && accessToken) {
-				dispatch(setUser({ user, token: accessToken }));
+	const oauthSyncAttempted = React.useRef(false);
 
-				// Save to localStorage for persistence
-				localStorage.setItem("bellagent_token", accessToken);
-				localStorage.setItem("bellagent_user", JSON.stringify(user));
+	const handleNavigate = React.useCallback(
+		(user: any) => {
+			if (!user) return;
 
-				if (refreshToken) {
-					localStorage.setItem("bellagent_refresh_token", refreshToken);
-				}
-			}
+			// Derive permissions directly from the user object to avoid dependency on usePermissions hook
+			const permissions = user.roleWithPermission?.permissions || [];
+			const permissionSlugs = permissions.map((p: any) => p.slug);
+
+			const hasPermission = (slug: string) => permissionSlugs.includes(slug);
 
 			// Resolve post-login target honoring last allowed route
 			const guards = {
 				hasPermission,
-				hasAnyPermission,
+				hasAnyPermission: (slugs: string[]) => slugs.some((slug) => hasPermission(slug)),
 				hasAllPermission: (slugs: string[]) => slugs.every((slug) => hasPermission(slug)),
 			};
 			const isMenuItemVisible = (item: (typeof unifiedMenuList)[number]) => {
@@ -115,6 +113,30 @@ const LoginPage = () => {
 			// After login, all roles (including subscribers) go to the best allowed route.
 			const target = allowedLast ? lastRoute! : firstAllowed || buildUrlWithStoredParams(pagePaths.home);
 			navigate(target, { replace: true });
+		},
+		[navigate]
+	);
+
+	const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
+		try {
+			const { user, accessToken, refreshToken } = await login(data).unwrap();
+			if (user && accessToken) {
+				dispatch(setUser({ user, token: accessToken }));
+
+				// Save to localStorage for persistence
+				localStorage.setItem("bellagent_token", accessToken);
+				localStorage.setItem("bellagent_user", JSON.stringify(user));
+
+				if (user.sessionVersion) {
+					localStorage.setItem("bellagent_session_version", String(user.sessionVersion));
+				}
+
+				if (refreshToken) {
+					localStorage.setItem("bellagent_refresh_token", refreshToken);
+				}
+			}
+
+			handleNavigate(user);
 		} catch (err) {
 			console.error("Login failed:", err);
 
@@ -138,12 +160,92 @@ const LoginPage = () => {
 	};
 
 	const handleGoogleLogin = async () => {
-		const { data, error } = await signInWithGoogle();
+		// Use direct Supabase call to control redirect URL
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: "google",
+			options: {
+				redirectTo: `${window.location.origin}/auth/login`,
+				queryParams: {
+					access_type: "offline",
+					prompt: "consent",
+				},
+			},
+		});
 		if (error) {
 			console.error("Google sign-in error:", error);
 		}
-		console.log(data);
 	};
+
+	// Handle OAuth callback
+	React.useEffect(() => {
+		const handleOAuthCallback = async () => {
+			// Check if we have a hash with tokens (indicates we just came back from Google)
+			if (!window.location.hash.includes("access_token")) return;
+
+			// Prevent duplicate calls
+			if (oauthSyncAttempted.current) return;
+			oauthSyncAttempted.current = true;
+
+			// Get session from Supabase (it parses the hash)
+			const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+
+			if (sessionError || !sessionData.session) {
+				console.error("Failed to get session from URL:", sessionError);
+				return;
+			}
+
+			const { session } = sessionData;
+			const { access_token, refresh_token, user: supUser } = session;
+
+			if (!supUser) return;
+
+			// Temporarily store token so oauthSync can use it in Authorization header
+			localStorage.setItem("bellagent_token", access_token);
+			// Also update Redux so baseQuery picks it up from state if needed (though it prefers localStorage usually)
+			// dispatch(setUser({ user: { ...supUser, id: supUser.id } as any, token: access_token }));
+
+			try {
+				// Call backend to sync and get full user profile + session version
+				const {
+					user,
+					accessToken: syncAccessToken,
+					refreshToken: syncRefreshToken,
+				} = await oauthSync().unwrap();
+
+				if (user) {
+					// Use backend tokens if provided, fallback to Supabase session tokens
+					const finalAccessToken = syncAccessToken || access_token;
+					const finalRefreshToken = syncRefreshToken || refresh_token;
+
+					dispatch(setUser({ user, token: finalAccessToken }));
+
+					localStorage.setItem("bellagent_token", finalAccessToken);
+					localStorage.setItem("bellagent_user", JSON.stringify(user));
+
+					if (user.sessionVersion) {
+						localStorage.setItem("bellagent_session_version", String(user.sessionVersion));
+					}
+
+					if (finalRefreshToken) {
+						localStorage.setItem("bellagent_refresh_token", finalRefreshToken);
+					}
+
+					// Clear hash from URL to keep it clean
+					window.history.replaceState(null, "", window.location.pathname);
+
+					// Navigate
+					handleNavigate(user);
+				}
+			} catch (err) {
+				console.error("OAuth Sync failed:", err);
+				// Clean up if sync fails
+				localStorage.removeItem("bellagent_token");
+				setSuccessMsg(false);
+			}
+		};
+
+		handleOAuthCallback();
+	}, [dispatch, oauthSync, navigate, handleNavigate]); // Check dependencies
 
 	const handleResend = async () => {
 		const email = getValues("email"); // ✨ user typed email

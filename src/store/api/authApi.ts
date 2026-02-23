@@ -68,6 +68,36 @@ export const authApi = apiSlice.injectEndpoints({
 			invalidatesTags: ["Auth", "User"],
 		}),
 
+		oauthSync: builder.mutation<iLoginResponse, void>({
+			query: () => ({
+				url: "/auth/oauth-sync",
+				method: "POST",
+			}),
+			transformResponse: (
+				response: ApiResponse<{
+					accessToken: string;
+					refreshToken: string;
+					user: iUser;
+				}>
+			) => {
+				if (!response.success) throw new Error(response.message);
+				return {
+					accessToken: response.data.accessToken,
+					refreshToken: response.data.refreshToken,
+					user: response.data.user,
+				};
+			},
+			invalidatesTags: ["Auth", "User"],
+			onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+				try {
+					await queryFulfilled;
+					dispatch(authApi.util.invalidateTags(["User"]));
+				} catch {
+					// noop
+				}
+			},
+		}),
+
 		forgotPassword: builder.mutation<void, iForgotPasswordRequest>({
 			query: (body) => ({
 				url: API_AUTH_PATHS.FORGOT_PASSWORD.path,
@@ -352,4 +382,5 @@ export const {
 	// useGetProfileMeQuery,
 	useDeleteAccountMutation,
 	useResendConfirmationMutation,
+	useOauthSyncMutation,
 } = authApi;
