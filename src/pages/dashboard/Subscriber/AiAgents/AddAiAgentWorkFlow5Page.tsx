@@ -171,12 +171,9 @@ const AddAiAgentWorkFlow5Page = () => {
 	];
 
 	const dummyCrmData = [
-		{
-			name: "John Doe",
-			email: "john.doe@example.com",
-			phone: "+1 987 654 3210",
-			// summary: "Interested in AI automation for sales follow-up",
-		},
+		{ key: "name", value: "John Doe", type: "string" },
+		{ key: "email", value: "john.doe@example.com", type: "string" },
+		{ key: "phone", value: "+1 987 654 3210", type: "string" },
 	];
 
 	// end sync crm
