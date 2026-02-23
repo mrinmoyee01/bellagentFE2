@@ -704,10 +704,10 @@ export const protectedRoutes: RouteObject[] = [
 								index: true,
 								element: (
 									<PermissionMiddleware
-									// permissions={[
-									// 	PERMISSION_SLUGS.ADMIN_COUPON.VIEW,
-									// 	PERMISSION_SLUGS.ADMIN_COUPON.MANAGE,
-									// ]}
+										permissions={[
+											PERMISSION_SLUGS.ADMIN_COUPON.VIEW,
+											PERMISSION_SLUGS.ADMIN_COUPON.MANAGE,
+										]}
 									>
 										{lazyLoader(
 											() => import("@/pages/dashboard/CouponPage"),
