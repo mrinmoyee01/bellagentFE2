@@ -120,7 +120,7 @@ if (permission === PERMISSION_SLUGS.DASHBOARD.VIEW_ADMIN || permission === PERMI
 
 **CONSTANT**: `PERMISSION_SLUGS.DASHBOARD.VIEW_SUBSCRIBER`  
 **WHY**: Controls access to subscriber workspace dashboard  
-**WHERE IMPLEMENTED**: Same UnifiedDashboardPage component, shows AI agent metrics, credit usage, workspace stats instead of admin content.
+**WHERE IMPLEMENTED**: Same UnifiedDashboardPage component, shows AI Agent metrics, credit usage, workspace stats instead of admin content.
 
 ---
 
@@ -373,7 +373,7 @@ const adminSettings = getResourcePermissions("settings");
 ### 17. `view-ai-agents`
 
 **CONSTANT**: `PERMISSION_SLUGS.AI_AGENTS.VIEW`  
-**WHY**: View AI agents and their configurations  
+**WHY**: View AI Agents and their configurations  
 **WHERE IMPLEMENTED**:
 
 #### Route Protection (Complex Nested Routes)
@@ -413,12 +413,12 @@ const adminSettings = getResourcePermissions("settings");
 }
 ```
 
-**HOW IT WORKS**: Allows viewing AI agent list, execution history, conversation logs, performance metrics.
+**HOW IT WORKS**: Allows viewing AI Agent list, execution history, conversation logs, performance metrics.
 
 ### 18. `manage-ai-agents`
 
 **CONSTANT**: `PERMISSION_SLUGS.AI_AGENTS.MANAGE`  
-**WHY**: Create, edit, delete, and deploy AI agents  
+**WHY**: Create, edit, delete, and deploy AI Agents  
 **WHERE IMPLEMENTED**: Same routes as view permission PLUS creation/editing routes that require MANAGE permission only:
 
 #### MANAGE-Only Routes
@@ -442,7 +442,7 @@ const adminSettings = getResourcePermissions("settings");
 ### 19. `view-templates`
 
 **CONSTANT**: `PERMISSION_SLUGS.TEMPLATES.VIEW`  
-**WHY**: View AI agent templates and configurations  
+**WHY**: View AI Agent templates and configurations  
 **WHERE IMPLEMENTED**:
 
 #### Route Protection
@@ -472,7 +472,7 @@ const adminSettings = getResourcePermissions("settings");
 ### 20. `manage-templates`
 
 **CONSTANT**: `PERMISSION_SLUGS.TEMPLATES.MANAGE`  
-**WHY**: Create, edit, and delete AI agent templates  
+**WHY**: Create, edit, and delete AI Agent templates  
 **WHERE IMPLEMENTED**: Same route and component as view-templates.
 
 ### 21. `view-subscriber-users`
@@ -756,7 +756,7 @@ Used for shared pages that serve different user types:
 
 ### Pattern 5: Nested Routes with Progressive Permissions
 
-Used for AI agents with different permission requirements:
+Used for AI Agents with different permission requirements:
 
 ```javascript
 // View permission for all routes
@@ -803,7 +803,7 @@ Used for AI agents with different permission requirements:
 | `view-settings`              | `UnifiedSettingsPage.tsx`                          | `/dashboard/settings`             | Settings               |
 | `manage-settings`            | `UnifiedSettingsPage.tsx`                          | `/dashboard/settings`             | Settings               |
 | `view-ai-agents`             | `Subscriber/AiAgents/AiAgentListPage.tsx`          | `/dashboard/ai-agents`            | My AI Agents           |
-| `manage-ai-agents`           | Multiple AI agent components                       | `/dashboard/ai-agents/*`          | My AI Agents           |
+| `manage-ai-agents`           | Multiple AI Agent components                       | `/dashboard/ai-agents/*`          | My AI Agents           |
 | `view-templates`             | `Subscriber/SubscriberTemplatesManagementPage.tsx` | `/dashboard/templates-management` | None (commented)       |
 | `manage-templates`           | `Subscriber/SubscriberTemplatesManagementPage.tsx` | `/dashboard/templates-management` | None (commented)       |
 | `view-subscriber-users`      | `Subscriber/SubscriberUsersPage.tsx`               | `/dashboard/subscriber-users`     | Users                  |
@@ -824,7 +824,7 @@ Used for AI agents with different permission requirements:
 - **Route-only protection**: 20 permissions
 - **Sidebar integration**: 8 permissions
 - **Special middleware handling**: 2 permissions (dashboard)
-- **Multiple routes per permission**: 6 permissions (subscriptions, help center, AI agents)
+- **Multiple routes per permission**: 6 permissions (subscriptions, help center, AI Agents)
 - **Unified components**: 4 permissions (settings, dashboard)
 
 ### Quick Reference for Developers
@@ -1075,7 +1075,7 @@ const subscriberSettings = getResourcePermissions("subscriber-settings");
 
 ### `view-ai-agents` / `manage-ai-agents`
 
-**WHY**: Control access to AI agent creation and management  
+**WHY**: Control access to AI Agent creation and management  
 **WHERE IMPLEMENTED**:
 
 #### Route Protection (Complex Nested Routes)
@@ -1135,7 +1135,7 @@ const subscriberSettings = getResourcePermissions("subscriber-settings");
 
 ### `view-templates` / `manage-templates`
 
-**WHY**: Control access to AI agent template library  
+**WHY**: Control access to AI Agent template library  
 **WHERE IMPLEMENTED**:
 
 #### Route Protection
@@ -1424,7 +1424,7 @@ Used for shared pages (like settings):
 | `view-settings`           | `UnifiedSettingsPage.tsx`                          | Settings interface        |
 | `view-subscriber-users`   | `Subscriber/SubscriberUsersPage.tsx`               | Workspace users           |
 | `view-subscriber-roles`   | `Subscriber/SubscriberRolesPage.tsx`               | Workspace roles           |
-| `view-ai-agents`          | `Subscriber/AiAgents/AiAgentListPage.tsx`          | AI agent management       |
+| `view-ai-agents`          | `Subscriber/AiAgents/AiAgentListPage.tsx`          | AI Agent management       |
 | `view-templates`          | `Subscriber/SubscriberTemplatesManagementPage.tsx` | Template library          |
 | `view-help-center`        | `Subscriber/HelpCenterPage.tsx`                    | Subscriber help           |
 | `view-admin-help-center`  | `Admin/AdminHelpCenterPage.tsx`                    | Admin help                |

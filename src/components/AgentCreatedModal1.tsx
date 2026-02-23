@@ -86,7 +86,7 @@ const AgentCreatedModal1: React.FC<Props> = ({ open, onClose, useV2 }) => {
 				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
 					<RocketLaunchIcon className="!fill-[var(--brand-600)] !w-9 !h-9" />
 					<span className="text-[18px] ledaing-[26px] font-semibold mt-8">
-						Your AI agent is up and running!{" "}
+						Your AI Agent is up and running!{" "}
 					</span>
 					<span className="text-[16px] leading-[24px] mt-4">
 						Many teams save hours and costs with automation. We can’t wait to see how yours performs!

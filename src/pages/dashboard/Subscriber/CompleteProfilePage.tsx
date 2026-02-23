@@ -420,7 +420,7 @@ const Step2 = ({ onNext }: { onNext(): void }) => {
 						</div>
 					</div>
 					<h2 className="text-center text-gray-900 dark:text-white text-[30px] sm:text-[32px] md:text-[36px] font-semibold mt-8">
-						What task or workflow do you want your Ai agent to handle ?
+						What task or workflow do you want your Ai Agent to handle ?
 					</h2>
 					<div className="flex justify-center mt-8">
 						<div className="block w-113 max-w-full relative">
