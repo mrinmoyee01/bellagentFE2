@@ -8,9 +8,10 @@ export interface Coupon {
 	id: string;
 	couponName: string;
 	couponDuration: "once" | "repeating" | "forever";
-	discountType: number; // 0 = fixed, 1 = percentage
+	discountType: number; //  1 = percentage, 2 = fixed
 	couponAmount: number;
 	isEligibleForFirstTime: boolean;
+	isEligibleFirstTime?: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -27,6 +28,9 @@ export interface CouponListResponse {
 	success: boolean;
 	message: string;
 	data: Coupon[];
+	limit: number;
+	page: number;
+	total: number;
 }
 
 export interface CouponResponse {
@@ -42,8 +46,8 @@ export interface CouponResponse {
 export const couponApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// 🔹 Get All Coupons
-		getCoupons: builder.query<CouponListResponse, void>({
-			query: () => `/subscription/prom-code`,
+		getCoupons: builder.query<CouponListResponse, { page: number; limit: number }>({
+			query: ({ page, limit }) => `/subscription/prom-code?page=${page}&limit=${limit}`,
 			providesTags: ["Coupon"],
 		}),
 

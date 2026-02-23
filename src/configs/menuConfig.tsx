@@ -142,6 +142,7 @@ const unifiedMenuList: MenuConfig[] = [
 		icon: <Ticket size={20} />,
 		to: "/dashboard/coupon",
 		// permissions: [PERMISSION_SLUGS.ADMIN_COUPON.VIEW, PERMISSION_SLUGS.ADMIN_COUPON.MANAGE],
+		permissions: [PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE],
 	},
 	{
 		text: "Settings",
