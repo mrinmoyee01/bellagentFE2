@@ -78,6 +78,10 @@ const PROTECTED_PAGE_META = {
 		title: "Blog",
 		description: "Read our latest blog posts and updates.",
 	},
+	Coupon: {
+		title: "Coupon",
+		description: "Manage your coupon system.",
+	},
 	FAQ: {
 		title: "FAQ",
 		description: "Frequently asked questions and answers.",
