@@ -174,7 +174,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [showWebsiteUI, setShowWebsiteUI] = useState(false);
 	const [showMeetingUI, setShowMeetingUI] = useState(false);
 	const [showLeadMessageUI, setShowLeadMessageUI] = useState(false);
-	const [leadMeetingLink, setLeadMeetingLink] = useState("");
 	const {
 		register: registerWebsite,
 		handleSubmit: handleWebsiteSubmit,
@@ -184,6 +183,19 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		resolver: zodResolver(urlSchema),
 		defaultValues: { url: "" },
 	});
+
+	const {
+		register: registerLeadMeeting,
+		handleSubmit: handleLeadMeetingSubmit,
+		formState: { errors: leadMeetingErrors },
+		reset: resetLeadMeeting,
+		setValue: setLeadMeetingValue,
+		watch: watchLeadMeeting,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(urlSchema),
+		defaultValues: { url: "" },
+	});
+	const leadMeetingLink = watchLeadMeeting("url");
 
 	const {
 		register: registerMeeting,
@@ -242,9 +254,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setShowWebsiteUI(false);
 			setShowMeetingUI(false);
 			setShowLeadMessageUI(false);
-			setLeadMeetingLink("");
+			setLeadMeetingValue("url", "");
 			resetWebsite({ url: "" });
 			resetMeeting({ url: "" });
+			resetLeadMeeting({ url: "" });
 			setFallbackQuestions([]);
 			fallbackCacheRef.current = [];
 			setFallbackLocked(false);
@@ -1198,7 +1211,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<form
 												className="w-full mt-4 space-y-3"
 												onSubmit={handleMeetingSubmit((data) => {
-													setLeadMeetingLink(data.url);
+													setLeadMeetingValue("url", data.url);
 													sendConversation(data.url);
 												})}
 											>
@@ -1237,7 +1250,18 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 										{/* LEAD MESSAGE UI INJECTED HERE */}
 										{isLastItem && showLeadMessageUI && (
-											<div className="w-full mt-4 space-y-4 text-left">
+											<form
+												className="w-full mt-4 space-y-4 text-left"
+												onSubmit={handleLeadMeetingSubmit((data) => {
+													let finalMessage = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
+													if (data.url && data.url.trim()) {
+														finalMessage += `let's connect :\n${data.url}\n\n`;
+													}
+													finalMessage += `Unqualified lead:\n"${unqualifiedMsg}"`;
+
+													sendConversation(finalMessage);
+												})}
+											>
 												<div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg space-y-3">
 													<div>
 														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
@@ -1256,14 +1280,19 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</div>
 													<div className="pt-2">
 														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
-															Meeting Link
+															Meeting Link (Optional)
 														</label>
 														<TextField
 															fullWidth
 															size="small"
 															placeholder="https://calendly.com/your-link"
-															value={leadMeetingLink}
-															onChange={(e) => setLeadMeetingLink(e.target.value)}
+															{...registerLeadMeeting("url")}
+															error={!!leadMeetingErrors.url && leadMeetingLink !== ""}
+															helperText={
+																leadMeetingLink !== ""
+																	? leadMeetingErrors.url?.message
+																	: ""
+															}
 															disabled={isLoading || continueChat === 1}
 															className="field"
 														/>
@@ -1287,27 +1316,50 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												<div className="flex flex-col gap-2">
 													<button
 														type="button"
-														className="site-btn w-full"
+														className="site-btn border-btn gray v2 w-full"
 														onClick={() => {
-															let finalMessage = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
-															if (leadMeetingLink.trim()) {
-																finalMessage += `let's connect :\n${leadMeetingLink}\n\n`;
-															}
-															finalMessage += `Unqualified lead:\n"${unqualifiedMsg}"`;
+															const defaultQualified =
+																"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals.";
+															const defaultUnqualified =
+																"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment.";
 
-															sendConversation(finalMessage);
+															if (
+																qualifiedMsg === defaultQualified &&
+																unqualifiedMsg === defaultUnqualified &&
+																!leadMeetingLink.trim()
+															) {
+																sendConversation(
+																	"i want to use these messages as written"
+																);
+															} else {
+																// If they click 'Skip/Default', force standard text and bypass validation
+																let defaultSubmission = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
+																if (leadMeetingLink.trim()) {
+																	defaultSubmission += `let's connect :\n${leadMeetingLink}\n\n`;
+																}
+																defaultSubmission += `Unqualified lead:\n"${unqualifiedMsg}"`;
+																sendConversation(defaultSubmission);
+															}
 														}}
+														disabled={isLoading || continueChat === 1}
+													>
+														Use Default Text Formatting
+													</button>
+													<button
+														type="submit"
+														className="site-btn w-full"
 														disabled={
 															!qualifiedMsg.trim() ||
 															!unqualifiedMsg.trim() ||
 															isLoading ||
-															continueChat === 1
+															continueChat === 1 ||
+															(leadMeetingLink !== "" && !!leadMeetingErrors.url)
 														}
 													>
 														Save & Continue
 													</button>
 												</div>
-											</div>
+											</form>
 										)}
 									</>
 								);
