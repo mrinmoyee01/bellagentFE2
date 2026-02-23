@@ -1253,11 +1253,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<form
 												className="w-full mt-4 space-y-4 text-left"
 												onSubmit={handleLeadMeetingSubmit((data) => {
-													let finalMessage = `Qualified lead:\n${qualifiedMsg}\n\n`;
+													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
 														finalMessage += `Let's connect :\n${data.url}\n\n---\n\n`;
 													}
-													finalMessage += `Unqualified lead:\n${unqualifiedMsg}`;
+													finalMessage += `**Unqualified lead:**\n${unqualifiedMsg}`;
 
 													sendConversation(finalMessage);
 												})}
