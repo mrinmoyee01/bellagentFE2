@@ -86,7 +86,7 @@ const MyProfilePage = () => {
 			{/* Tabs */}
 			<div className="border border-[#E9EAEB] bg-gray-50 dark:border-gray-600 dark:bg-gray-700 rounded-[10px] mb-8">
 				<nav className="flex gap-1">
-					{["account", "plan", "billing", "Coupon"]
+					{["account", "plan", "billing"]
 						.filter((type) => {
 							if (type === "plan" || type === "billing") {
 								return isSubscriber;
@@ -117,7 +117,6 @@ const MyProfilePage = () => {
 			)}
 			{activeTab === "billing" && <BillingTab />}
 			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
-			{activeTab === "coupon" && <CouponTab />}
 		</>
 	);
 };

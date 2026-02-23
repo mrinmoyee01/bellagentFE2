@@ -10,6 +10,8 @@ import {
 	TableRow,
 	Menu,
 	MenuItem,
+	TextField,
+	Select,
 } from "@mui/material";
 import { CreditCard, Package, TrendingUp, DollarSign } from "lucide-react";
 import React, { useState } from "react";
@@ -102,170 +104,198 @@ const CouponPage = () => {
 		<>
 			<div className="flex flex-wrap gap-3 items-center pb-4">
 				<h2 className="text-gray-900 dark:text-white text-[20px] md:text-[24px] leading-[26px] md:leading-[28px] font-semibold pr-4 inline-flex flex-col items-start">
-					Plan Management
-					<small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
+					Coupon
+					{/* <small className="block w-full  font-normal text-[13px] leading-[17px] mt-1">
 						Manage subscription plans, pricing tiers, and monitor plan performance metrics.
-					</small>
+					</small> */}
 				</h2>
-				<div className="ml-auto">
-					{planPermissions.canManage && (
-						<button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-11 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none">
-							Create Plan
-						</button>
-					)}
-				</div>
-			</div>
-			{/* Stats */}
-			<div className="py-4 hidden sm:block">
-				<div className="flex flex-wrap -m-2">
-					{planStats.map((stat, index) => (
-						<div key={index} className="sm:w-1/3 md:w-1/2 lg:w-1/3 xl:w-1/4 p-2 flex flex-col">
-							<div className="card-box">
-								<span className="icon">{stat.icon}</span>
-								<Box>
-									<Typography variant="h6" className="!text-[20px] !mt-0">
-										{stat.value}
-									</Typography>
-									<Typography variant="body2" className="sub-nm !mt-1">
-										{stat.title}
-									</Typography>
-									<Typography variant="body2" className="sub-sub-nm">
-										{stat.trend}
-									</Typography>
-								</Box>
-							</div>
-						</div>
-					))}
-				</div>
 			</div>
 
-			<div className="mt-2">
-				<div className="flex flex-wrap">
-					<div className="w-full lg:w-2/3 xl:w-3/4 pb-6 lg:pb-0 lg:pr-6">
-						<div className="wh-box min-h-50 h-full">
-							<div className="py-15 flex flex-col flex-1 items-center justify-center text-center max-w-140 mx-auto">
-								<h2 className="text-brand-700 dark:text-brand-500 text-[20px] leading-[26px] font-bold">
-									Plan Analytics
-								</h2>
-								<p className="text-gray-800 dark:text-gray-300 text-[15px] leading-[20px] mt-2">
-									Plan performance metrics and subscription analytics will be displayed here.
-								</p>
-								{planPermissions.canManage && (
-									<div className="flex gap-2 mt-4">
-										<button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-medium rounded-[6px] transition cursor-pointer outline-none text-sm">
-											Export Data
-										</button>
-										<button className="inline-flex items-center gap-1.5 py-2 px-3 min-h-9 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium rounded-[6px] transition cursor-pointer outline-none text-sm">
-											Configure Analytics
-										</button>
-									</div>
-								)}
-							</div>
-						</div>
-					</div>
-					<div className="w-full lg:w-1/3 xl:w-1/4">
-						<div className="wh-box min-h-50 h-full">
-							<div className="flex flex-wrap gap-x-4 items-center justify-between mb-3">
-								<h3 className="text-gray-900 dark:text-white text-[18px] md:text-[20px] leading-[28px] md:leading-[30px] font-semibold">
-									Recent Changes
-									<small className="block w-full font-normal text-[13px] leading-[17px] mt-0.5">
-										Latest plan updates and subscription changes.
-									</small>
-								</h3>
-								{planPermissions.canManage && (
-									<button className="text-brand-600 hover:text-brand-700 text-sm font-medium transition">
-										View All
-									</button>
-								)}
-							</div>
-
-							<div
-								className="flex flex-col mt-6 relative
-				before:absolute before:top-1 before:left-1 before:w-0.5 before:h-full before:border-l before:border-gray-200 dark:before:border-gray-700
-			  "
-							>
-								{[1, 2, 3, 4].map((item) => (
-									<div
-										key={item}
-										className="group flex flex-col relative pl-6 mt-4 [&:first-child]:m-0
-					before:w-2 before:h-2 before:bg-white dark:before:bg-gray-900 before:rounded-full before:absolute before:top-1.25 before:left-0 before:ring-[1.5px] before:ring-[var(--brand-700)]
-				  "
-									>
-										<div className="flex items-center justify-between">
-											<div className="flex flex-col">
-												<h3 className="text-gray-700 dark:text-gray-200 text-[14px] leading-[18px] font-semibold">
-													Plan update #{item}
-												</h3>
-												<span className="text-gray-600 dark:text-gray-500 text-[11px] leading-[13px] mt-1">
-													2 hours ago
-												</span>
-											</div>
-											{planPermissions.canManage && (
-												<button className="text-brand-600 hover:text-brand-700 text-xs font-medium transition opacity-0 group-hover:opacity-100">
-													Edit
-												</button>
-											)}
-										</div>
-									</div>
-								))}
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			{/* Plans Table */}
 			<div className="wh-box mt-6">
 				<h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-4">
-					Subscription Plans
+					Create New Coupon
 				</h3>
-				<TableContainer>
-					<Table>
-						<TableHead>
-							<TableRow>
-								<TableCell>Plan Name</TableCell>
-								<TableCell>Price</TableCell>
-								<TableCell>Subscribers</TableCell>
-								<TableCell>Status</TableCell>
-								<TableCell align="right">Actions</TableCell>
-							</TableRow>
-						</TableHead>
-						<TableBody>
-							{plansList.map((plan) => (
-								<TableRow key={plan.id}>
-									<TableCell className="!align-middle">{plan.name}</TableCell>
-									<TableCell className="!align-middle">
-										{plan.price}/{plan.interval}
-									</TableCell>
-									<TableCell className="!align-middle">{plan.subscribers.toLocaleString()}</TableCell>
-									<TableCell className="!align-middle">
-										<span
-											className={`inline-flex items-center font-semibold ${
-												plan.status === "Active" ? "text-success-500" : "text-error-500"
-											}`}
-										>
-											{plan.status}
+				<div className="mt-6">
+					{/* -------- Coupon Name: -------- */}
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label md:mb-0">Coupon Name:</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<TextField value={""} fullWidth size="small" className="field" />
+						</div>
+					</div>
+
+					{/* -------- Coupon Duration: -------- */}
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label md:mb-0">Coupon Duration:</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<Select
+								// value={selectedValue}
+								displayEmpty
+								className="field"
+							>
+								<MenuItem value="Once">Once</MenuItem>
+								<MenuItem value="Multiple">Multiple</MenuItem>
+							</Select>
+						</div>
+					</div>
+
+					{/* -------- Discount Type: -------- */}
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label md:mb-0">Discount Type:</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<Select
+								// value={selectedValue}
+								displayEmpty
+								className="field"
+							>
+								<MenuItem value="Once">Amount</MenuItem>
+								<MenuItem value="Multiple">Percentage</MenuItem>
+							</Select>
+						</div>
+					</div>
+
+					{/* -------- Coupon Amount: -------- */}
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label md:mb-0">Coupon Amount:</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<TextField value={""} fullWidth size="small" className="field" />
+						</div>
+					</div>
+
+					{/* -------- Eligible: -------- */}
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
+							<label className="field-label md:mb-0">Eligible for First Time Only:</label>
+						</div>
+						<div className="flex gap-5 w-full sm:w-[512px]">
+							<Select
+								// value={selectedValue}
+								displayEmpty
+								className="field"
+							>
+								<MenuItem value="Once">Yes</MenuItem>
+								<MenuItem value="Multiple">No</MenuItem>
+							</Select>
+						</div>
+					</div>
+
+					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="hidden sm:flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">&nbsp;</div>
+						<div className="flex gap-4 w-full sm:w-[512px] justify-end">
+							<button className="site-btn border-btn gray">Cancel</button>
+							<button className="site-btn">Submit</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{/* Table */}
+			<div className="wh-box mt-6">
+				<h3 className="text-gray-900 dark:text-white text-[20px] leading-[30px] font-semibold mb-4">
+					All Coupons
+				</h3>
+				<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
+					<TableContainer>
+						<Table className="default v3 mobile-view no-vertical-border">
+							<TableHead>
+								<TableRow>
+									<TableCell>Coupon Name</TableCell>
+									<TableCell>Coupon Duration</TableCell>
+									<TableCell>Discount Type</TableCell>
+									<TableCell>Coupon Amount</TableCell>
+									<TableCell className="sm:w-46">Eligible for First Time Only</TableCell>
+								</TableRow>
+							</TableHead>
+							<TableBody>
+								<TableRow>
+									<TableCell>
+										<span className="font-medium text-gray-900 dark:text-white md:text-nowrap">
+											#24868864 - Coupon Name
 										</span>
 									</TableCell>
-									<TableCell className="!align-middle" align="right">
-										{planPermissions.canView && (
-											<button
-												className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
-												onClick={(e) => handleMenuClick(e, plan)}
-											>
-												<img
-													src="/images/icons/edit-dots-dark-icon.svg"
-													alt=""
-													className="w-5 dark:brightness-1 dark:invert"
-												/>
-											</button>
-										)}
-									</TableCell>
+									<TableCell data-th={`Coupon Duration: `}>Once</TableCell>
+
+									<TableCell data-th={`Discount Type: `}>Percentage</TableCell>
+
+									<TableCell data-th={`Coupon Amount: `}>$120.24</TableCell>
+
+									<TableCell data-th={`Eligible for First Time Only: `}>Yes</TableCell>
 								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</TableContainer>
+
+								<TableRow>
+									<TableCell>
+										<span className="font-medium text-gray-900 dark:text-white md:text-nowrap">
+											#24868864 - Coupon Name
+										</span>
+									</TableCell>
+									<TableCell data-th={`Coupon Duration: `}>Once</TableCell>
+
+									<TableCell data-th={`Discount Type: `}>Percentage</TableCell>
+
+									<TableCell data-th={`Coupon Amount: `}>$120.24</TableCell>
+
+									<TableCell data-th={`Eligible for First Time Only: `}>Yes</TableCell>
+								</TableRow>
+
+								<TableRow>
+									<TableCell>
+										<span className="font-medium text-gray-900 dark:text-white md:text-nowrap">
+											#24868864 - Coupon Name
+										</span>
+									</TableCell>
+									<TableCell data-th={`Coupon Duration: `}>Once</TableCell>
+
+									<TableCell data-th={`Discount Type: `}>Percentage</TableCell>
+
+									<TableCell data-th={`Coupon Amount: `}>$120.24</TableCell>
+
+									<TableCell data-th={`Eligible for First Time Only: `}>Yes</TableCell>
+								</TableRow>
+
+								<TableRow>
+									<TableCell>
+										<span className="font-medium text-gray-900 dark:text-white md:text-nowrap">
+											#24868864 - Coupon Name
+										</span>
+									</TableCell>
+									<TableCell data-th={`Coupon Duration: `}>Once</TableCell>
+
+									<TableCell data-th={`Discount Type: `}>Percentage</TableCell>
+
+									<TableCell data-th={`Coupon Amount: `}>$120.24</TableCell>
+
+									<TableCell data-th={`Eligible for First Time Only: `}>Yes</TableCell>
+								</TableRow>
+
+								{/* <TableRow>
+									<TableCell colSpan={5}>
+										<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
+											No data found
+										</span>
+									</TableCell>
+								</TableRow> */}
+							</TableBody>
+						</Table>
+					</TableContainer>
+					{/* PAGINATION */}
+					<div className="flex items-center justify-between px-4 py-3 ">
+						<p className="text-sm text-gray-500 dark:text-gray-400">Page 1 of 12</p>
+
+						<div className="flex gap-3">
+							<button className="site-btn sm border-btn gray">Previous</button>
+
+							<button className="site-btn sm border-btn gray">Next</button>
+						</div>
+					</div>
+				</div>
 			</div>
 
 			{/* Context Menu */}
