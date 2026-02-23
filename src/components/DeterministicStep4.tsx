@@ -1253,11 +1253,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<form
 												className="w-full mt-4 space-y-4 text-left"
 												onSubmit={handleLeadMeetingSubmit((data) => {
-													let finalMessage = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
+													let finalMessage = `Qualified lead:\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
-														finalMessage += `let's connect :\n${data.url}\n\n---\n\n`;
+														finalMessage += `Let's connect :\n${data.url}\n\n---\n\n`;
 													}
-													finalMessage += `Unqualified lead:\n"${unqualifiedMsg}"`;
+													finalMessage += `Unqualified lead:\n${unqualifiedMsg}`;
 
 													sendConversation(finalMessage);
 												})}
@@ -1333,11 +1333,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																);
 															} else {
 																// If they click 'Skip/Default', force standard text and bypass validation
-																let defaultSubmission = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
+																let defaultSubmission = `Qualified lead:\n${qualifiedMsg}\n\n`;
 																if (leadMeetingLink.trim()) {
-																	defaultSubmission += `let's connect :\n${leadMeetingLink}\n\n---\n\n`;
+																	defaultSubmission += `Let's connect :\n${leadMeetingLink}\n\n---\n\n`;
 																}
-																defaultSubmission += `Unqualified lead:\n"${unqualifiedMsg}"`;
+																defaultSubmission += `Unqualified lead:\n${unqualifiedMsg}`;
 																sendConversation(defaultSubmission);
 															}
 														}}
