@@ -162,6 +162,7 @@ const AddAiAgentWorkFlow4Page = () => {
 		setCustomApiSuccessOpen,
 		handleChatMethodSelection,
 		handleCustomApiSubmit,
+		loading,
 	} = useSelectChatMethod({
 		templateId,
 		agentId: id!,
@@ -954,6 +955,7 @@ const AddAiAgentWorkFlow4Page = () => {
 						setDialogStates((d) => ({ ...d, selectChatMethod: false, requestCustomApi: true }));
 					}
 				}}
+				isLoading={loading}
 			/>
 
 			<RequestCustomApiDialog

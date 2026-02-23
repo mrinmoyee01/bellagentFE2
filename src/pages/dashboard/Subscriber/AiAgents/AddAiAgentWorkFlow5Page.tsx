@@ -185,6 +185,7 @@ const AddAiAgentWorkFlow5Page = () => {
 		handleChatMethodSelection,
 		handleCustomApiSubmit,
 		setSelectedMethod,
+		loading,
 	} = useSelectChatMethod({
 		templateId,
 		agentId: id!,
@@ -937,6 +938,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					handleChatMethodSelection(method);
 					setModal({}); // Close the main modal after selection, hook handles the rest
 				}}
+				isLoading={loading}
 			/>
 
 			<RequestCustomApiDialog

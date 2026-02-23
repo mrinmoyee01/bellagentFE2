@@ -7,7 +7,6 @@ import {
 	MenuItem,
 	FormControl,
 	type SelectChangeEvent,
-	useTheme,
 	CircularProgress,
 } from "@mui/material";
 
@@ -16,6 +15,7 @@ interface SelectChatMethodDialogProps {
 	onClose: () => void;
 	onSubmit: (method: string) => void | Promise<void>;
 	initialValue?: string;
+	isLoading?: boolean;
 }
 
 export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
@@ -23,11 +23,13 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 	onClose,
 	onSubmit,
 	initialValue = "",
+	isLoading = false,
 }) => {
-	const theme = useTheme();
 	const [selectedMethod, setSelectedMethod] = useState(initialValue);
-	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [isSubmittingLocal, setIsSubmittingLocal] = useState(false);
 	const isMounted = useRef(true);
+
+	const isSubmitting = isLoading || isSubmittingLocal;
 
 	useEffect(() => {
 		isMounted.current = true;
@@ -50,11 +52,11 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 	const handleSubmit = async () => {
 		if (selectedMethod) {
 			try {
-				setIsSubmitting(true);
+				setIsSubmittingLocal(true);
 				await onSubmit(selectedMethod);
 			} finally {
 				if (isMounted.current) {
-					setIsSubmitting(false);
+					setIsSubmittingLocal(false);
 				}
 			}
 		}
@@ -78,7 +80,10 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={() => {
+				if (isSubmitting) return;
+				onClose();
+			}}
 			fullWidth
 			PaperProps={{
 				sx: {

@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, Typography, Button, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogContent } from "@mui/material";
 
 interface CustomApiSuccessDialogProps {
 	open: boolean;
