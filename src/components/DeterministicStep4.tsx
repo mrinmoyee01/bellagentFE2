@@ -1315,37 +1315,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</div>
 												<div className="flex flex-col gap-2">
 													<button
-														type="button"
-														className="site-btn border-btn gray v2 w-full"
-														onClick={() => {
-															const defaultQualified =
-																"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals.";
-															const defaultUnqualified =
-																"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment.";
-
-															if (
-																qualifiedMsg === defaultQualified &&
-																unqualifiedMsg === defaultUnqualified &&
-																!leadMeetingLink.trim()
-															) {
-																sendConversation(
-																	"i want to use these messages as written"
-																);
-															} else {
-																// If they click 'Skip/Default', force standard text and bypass validation
-																let defaultSubmission = `Qualified lead:\n${qualifiedMsg}\n\n`;
-																if (leadMeetingLink.trim()) {
-																	defaultSubmission += `Let's connect :\n${leadMeetingLink}\n\n---\n\n`;
-																}
-																defaultSubmission += `Unqualified lead:\n${unqualifiedMsg}`;
-																sendConversation(defaultSubmission);
-															}
-														}}
-														disabled={isLoading || continueChat === 1}
-													>
-														Use Default Text Formatting
-													</button>
-													<button
 														type="submit"
 														className="site-btn w-full"
 														disabled={
