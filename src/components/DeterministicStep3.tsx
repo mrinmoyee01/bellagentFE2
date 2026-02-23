@@ -658,7 +658,7 @@ export default function DeterministicStep3({
 						<table className="w-full text-sm sm-view">
 							<thead>
 								<tr className="text-left text-gray-700 dark:text-gray-200">
-									<th className="py-2 pr-3 font-medium">Qualification factor</th>
+									<th className="py-2 pr-3 font-medium">Qualification factors</th>
 									{/* <th className="py-2 pr-3 font-medium">Description</th> */}
 									<th className="py-2 font-medium">Influence</th>
 								</tr>
