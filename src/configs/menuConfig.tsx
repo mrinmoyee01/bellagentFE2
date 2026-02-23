@@ -16,6 +16,7 @@ import {
 	TrendingUp,
 	User,
 	LifeBuoy,
+	Ticket,
 } from "lucide-react";
 
 import { envConfig } from "./env";
@@ -138,7 +139,7 @@ const unifiedMenuList: MenuConfig[] = [
 	},
 	{
 		text: "Coupon",
-		icon: <BookAIcon size={20} />,
+		icon: <Ticket size={20} />,
 		to: "/dashboard/coupon",
 		// permissions: [PERMISSION_SLUGS.ADMIN_COUPON.VIEW, PERMISSION_SLUGS.ADMIN_COUPON.MANAGE],
 	},
