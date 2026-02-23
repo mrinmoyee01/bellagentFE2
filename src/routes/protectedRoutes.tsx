@@ -712,7 +712,7 @@ export const protectedRoutes: RouteObject[] = [
 										{lazyLoader(
 											() => import("@/pages/dashboard/CouponPage"),
 											(Comp: React.ComponentType<any>) =>
-												withPageMeta(Comp, PROTECTED_PAGE_META.Coupon) as unknown as (
+												withPageMeta(Comp, PROTECTED_PAGE_META.COUPON) as unknown as (
 													props: unknown
 												) => JSX.Element
 										)}

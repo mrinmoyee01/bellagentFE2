@@ -34,6 +34,7 @@ export const apiSlice = createApi({
 		"AuditLog",
 		"Blog",
 		"FAQ",
+		"Coupon",
 		"Notifications",
 		"Subscription",
 		"PlansCatalog",
