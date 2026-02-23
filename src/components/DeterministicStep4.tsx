@@ -174,6 +174,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [showWebsiteUI, setShowWebsiteUI] = useState(false);
 	const [showMeetingUI, setShowMeetingUI] = useState(false);
 	const [showLeadMessageUI, setShowLeadMessageUI] = useState(false);
+	const [leadMeetingLink, setLeadMeetingLink] = useState("");
 	const {
 		register: registerWebsite,
 		handleSubmit: handleWebsiteSubmit,
@@ -241,6 +242,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setShowWebsiteUI(false);
 			setShowMeetingUI(false);
 			setShowLeadMessageUI(false);
+			setLeadMeetingLink("");
 			resetWebsite({ url: "" });
 			resetMeeting({ url: "" });
 			setFallbackQuestions([]);
@@ -1195,7 +1197,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										{isLastItem && showMeetingUI && (
 											<form
 												className="w-full mt-4 space-y-3"
-												onSubmit={handleMeetingSubmit((data) => sendConversation(data.url))}
+												onSubmit={handleMeetingSubmit((data) => {
+													setLeadMeetingLink(data.url);
+													sendConversation(data.url);
+												})}
 											>
 												<TextField
 													fullWidth
@@ -1251,6 +1256,20 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</div>
 													<div className="pt-2">
 														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+															Meeting Link
+														</label>
+														<TextField
+															fullWidth
+															size="small"
+															placeholder="https://calendly.com/your-link"
+															value={leadMeetingLink}
+															onChange={(e) => setLeadMeetingLink(e.target.value)}
+															disabled={isLoading || continueChat === 1}
+															className="field"
+														/>
+													</div>
+													<div className="pt-2">
+														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
 															Message for Unqualified Lead
 														</label>
 														<TextField
@@ -1270,23 +1289,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														type="button"
 														className="site-btn w-full"
 														onClick={() => {
-															const defaultQualified =
-																"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals.";
-															const defaultUnqualified =
-																"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment.";
-
-															if (
-																qualifiedMsg === defaultQualified &&
-																unqualifiedMsg === defaultUnqualified
-															) {
-																sendConversation(
-																	"i want to use these messages as written"
-																);
-															} else {
-																sendConversation(
-																	`Qualified: ${qualifiedMsg}\nUnqualified: ${unqualifiedMsg}`
-																);
+															let finalMessage = `Qualified lead:\n"${qualifiedMsg}"\n\n`;
+															if (leadMeetingLink.trim()) {
+																finalMessage += `let's connect :\n${leadMeetingLink}\n\n`;
 															}
+															finalMessage += `Unqualified lead:\n"${unqualifiedMsg}"`;
+
+															sendConversation(finalMessage);
 														}}
 														disabled={
 															!qualifiedMsg.trim() ||
