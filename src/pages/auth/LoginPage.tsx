@@ -310,18 +310,23 @@ const LoginPage = () => {
 			}
 
 			if (result?.user) {
-				const { user, accessToken, refreshToken } = result;
-				dispatch(setUser({ user, token: accessToken }));
+				const { user, accessToken: syncAccessToken, refreshToken: syncRefreshToken } = result;
 
-				localStorage.setItem("bellagent_token", accessToken);
+				// For OAuth sync, the backend might return empty strings relying on our locally cached supabase tokens
+				const finalAccessToken = syncAccessToken || localStorage.getItem("bellagent_token") || "";
+				const finalRefreshToken = syncRefreshToken || localStorage.getItem("bellagent_refresh_token") || "";
+
+				dispatch(setUser({ user, token: finalAccessToken }));
+
+				localStorage.setItem("bellagent_token", finalAccessToken);
 				localStorage.setItem("bellagent_user", JSON.stringify(user));
 
 				if (user.sessionVersion) {
 					localStorage.setItem("bellagent_session_version", String(user.sessionVersion));
 				}
 
-				if (refreshToken) {
-					localStorage.setItem("bellagent_refresh_token", refreshToken);
+				if (finalRefreshToken) {
+					localStorage.setItem("bellagent_refresh_token", finalRefreshToken);
 				}
 
 				setShowOverrideModal(false);
