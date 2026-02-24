@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
@@ -23,6 +23,7 @@ import {
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { Search as SearchIcon } from "lucide-react";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 import { ShareAgentModal } from "./components/ShareAgentModal";
@@ -82,6 +83,7 @@ const AiAgentListPage = () => {
 
 	const limit = 10;
 	const { data: templates } = useGetTemplatesQuery();
+	const frontendSortableFields = ["name", "template", "createdAt"];
 	const {
 		data: paged,
 		isLoading,
@@ -92,12 +94,70 @@ const AiAgentListPage = () => {
 		page,
 		limit,
 		search,
-		sortBy,
-		sortOrder,
+		sortBy: frontendSortableFields.includes(sortBy) ? undefined : sortBy,
+		sortOrder: frontendSortableFields.includes(sortBy) ? undefined : sortOrder,
 		templateId: templateId || undefined,
 	});
-	const agents = paged?.data || [];
+	const agents = useMemo(() => {
+		return paged?.data ?? [];
+	}, [paged]);
 	const totalPages = paged?.pagination?.totalPages || 0;
+
+	const sortedAgents = useMemo(() => {
+		const frontendSortableFields = [
+			"name",
+			"template",
+			"createdAt",
+			"updatedAt", // Last Run
+			"isPublished",
+		];
+
+		if (!frontendSortableFields.includes(sortBy)) {
+			return agents; // backend sorted
+		}
+
+		const sorted = [...agents];
+
+		sorted.sort((a, b) => {
+			let aValue: any;
+			let bValue: any;
+
+			switch (sortBy) {
+				case "name":
+					aValue = a.name?.toLowerCase() ?? "";
+					bValue = b.name?.toLowerCase() ?? "";
+					break;
+
+				case "template":
+					aValue = a.template?.name?.toLowerCase() ?? "";
+					bValue = b.template?.name?.toLowerCase() ?? "";
+					break;
+
+				case "createdAt":
+					aValue = new Date(a.createdAt ?? 0).getTime();
+					bValue = new Date(b.createdAt ?? 0).getTime();
+					break;
+				case "updatedAt": // Last Run
+					aValue = new Date(a.updatedAt ?? 0).getTime();
+					bValue = new Date(b.updatedAt ?? 0).getTime();
+					break;
+
+				case "isPublished": // Current Status
+					aValue = a.isPublished ? 1 : 0;
+					bValue = b.isPublished ? 1 : 0;
+					break;
+
+				default:
+					return 0;
+			}
+
+			if (aValue < bValue) return sortOrder === "ASC" ? -1 : 1;
+			if (aValue > bValue) return sortOrder === "ASC" ? 1 : -1;
+			return 0;
+		});
+
+		return sorted;
+	}, [agents, sortBy, sortOrder]);
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();
@@ -305,7 +365,7 @@ const AiAgentListPage = () => {
 		<>
 			<div className="flex flex-wrap items-center justify-between gap-4">
 				<div className="agent-create-header-v2 !m-0">
-					<h2>My Agents</h2>
+					<h2>My AI Agents</h2>
 				</div>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={handleAddAgent}>
@@ -415,31 +475,125 @@ const AiAgentListPage = () => {
 								<TableRow>
 									<TableCell
 										sortDirection={
-											sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : undefined
+											sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
 										}
 									>
 										<TableSortLabel
 											active={sortBy === "name"}
-											hideSortIcon={false}
 											direction={
 												sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : "asc"
 											}
 											onClick={() => handleSort("name")}
+											IconComponent={UnfoldMoreIcon}
+											sx={{
+												"& .MuiTableSortLabel-icon": {
+													opacity: 1,
+												},
+												"&.Mui-active .MuiTableSortLabel-icon": {
+													color: "#111827",
+												},
+											}}
 										>
 											Name
 										</TableSortLabel>
 									</TableCell>
-									<TableCell>Framework</TableCell>
-									<TableCell>Created</TableCell>
-									<TableCell>Last Run</TableCell>
-									<TableCell>Current Status</TableCell>
+									<TableCell
+										sortDirection={
+											sortBy === "template" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
+										}
+									>
+										<TableSortLabel
+											active={sortBy === "template"}
+											direction={
+												sortBy === "template"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: "asc"
+											}
+											onClick={() => handleSort("template")}
+											IconComponent={UnfoldMoreIcon}
+											sx={{
+												"& .MuiTableSortLabel-icon": { opacity: 1 },
+												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+											}}
+										>
+											Framework
+										</TableSortLabel>
+									</TableCell>
+									<TableCell
+										sortDirection={
+											sortBy === "createdAt" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
+										}
+									>
+										<TableSortLabel
+											active={sortBy === "createdAt"}
+											direction={
+												sortBy === "createdAt"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: "asc"
+											}
+											onClick={() => handleSort("createdAt")}
+											IconComponent={UnfoldMoreIcon}
+											sx={{
+												"& .MuiTableSortLabel-icon": { opacity: 1 },
+												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+											}}
+										>
+											Created
+										</TableSortLabel>
+									</TableCell>
+									<TableCell
+										sortDirection={
+											sortBy === "updatedAt" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
+										}
+									>
+										<TableSortLabel
+											active={sortBy === "updatedAt"}
+											direction={
+												sortBy === "updatedAt"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: "asc"
+											}
+											onClick={() => handleSort("updatedAt")}
+											IconComponent={UnfoldMoreIcon}
+											sx={{
+												"& .MuiTableSortLabel-icon": { opacity: 1 },
+												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+											}}
+										>
+											Last Run
+										</TableSortLabel>
+									</TableCell>
+									<TableCell
+										sortDirection={
+											sortBy === "isPublished"
+												? (sortOrder.toLowerCase() as "asc" | "desc")
+												: false
+										}
+									>
+										<TableSortLabel
+											active={sortBy === "isPublished"}
+											direction={
+												sortBy === "isPublished"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: "asc"
+											}
+											onClick={() => handleSort("isPublished")}
+											IconComponent={UnfoldMoreIcon}
+											sx={{
+												"& .MuiTableSortLabel-icon": { opacity: 1 },
+												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+											}}
+										>
+											Current Status
+										</TableSortLabel>
+									</TableCell>
 									<TableCell align="center" className="w-40">
 										Actions
 									</TableCell>
 								</TableRow>
 							</TableHead>
 							<TableBody>
-								{agents.map((aa) => (
+								{sortedAgents.map((aa) => (
 									<TableRow key={aa.id}>
 										<TableCell className="!align-middle">
 											<div className="flex items-center">

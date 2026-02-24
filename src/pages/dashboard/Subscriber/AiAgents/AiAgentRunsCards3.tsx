@@ -1,6 +1,21 @@
 ﻿import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { MenuItem, Select, FormControl, InputLabel, Pagination, Box } from "@mui/material";
+import {
+	MenuItem,
+	Select,
+	FormControl,
+	InputLabel,
+	Pagination,
+	Box,
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Chip,
+	PaginationItem,
+} from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -10,6 +25,8 @@ import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { toast } from "react-toastify";
 import { Search as SearchIcon } from "lucide-react";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import BackButton from "@/components/ui/BackButton";
 import { useGetAgentRunsQuery } from "@/store/api/aiAgentApi";
@@ -101,6 +118,10 @@ const AiAgentRunsCards3: React.FC = () => {
 		onApply();
 	};
 
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+	};
+
 	if (isLoading)
 		return (
 			<div className="min-h-[400px] flex items-center justify-center">
@@ -177,6 +198,73 @@ const AiAgentRunsCards3: React.FC = () => {
 					<p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Try a different date range.</p>
 				</div>
 			)}
+
+			<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+				<TableContainer>
+					<Table className="default v3 round-head">
+						<TableHead>
+							<TableRow>
+								<TableCell>Start Date</TableCell>
+								<TableCell>Start Time</TableCell>
+								<TableCell>End Date</TableCell>
+								<TableCell>End Time</TableCell>
+								<TableCell>Progress</TableCell>
+								<TableCell>Current Status</TableCell>
+							</TableRow>
+						</TableHead>
+						<TableBody>
+							{(runs ?? []).map((run) => {
+								const start = dayjs(run.started_at).tz(userTz);
+								const end = run.updated_at ? dayjs(run.updated_at).tz(userTz) : null;
+
+								return (
+									<TableRow key={run.id}>
+										<TableCell>{start.format("MM/DD/YYYY")}</TableCell>
+
+										<TableCell>{start.format("hh:mm:ss A")}</TableCell>
+
+										<TableCell>{end ? end.format("MM/DD/YYYY") : "-"}</TableCell>
+
+										<TableCell>{end ? end.format("hh:mm:ss A") : "-"}</TableCell>
+
+										<TableCell>
+											{/* {run.progress ?? "100%"} */}
+											100%
+										</TableCell>
+
+										<TableCell>
+											<Chip
+												label={run.status}
+												size="small"
+												className={`${
+													run.status === "success"
+														? "light-green"
+														: run.status === "failed"
+															? "light-red"
+															: "light-yellow"
+												} px-2 py-1 rounded-full text-xs font-semibold`}
+											/>
+										</TableCell>
+									</TableRow>
+								);
+							})}
+						</TableBody>
+					</Table>
+				</TableContainer>
+				{/* Pagination here */}
+				<Pagination
+					count={totalPages}
+					page={page}
+					onChange={handlePageChange}
+					variant="outlined"
+					shape="rounded"
+					className="pagination-v2"
+					renderItem={(item) => (
+						<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+					)}
+				/>
+			</div>
+
 			<div className="flex flex-wrap -m-2 lg:-m-4">
 				{(runs ?? []).map((node) => (
 					<div key={node.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
