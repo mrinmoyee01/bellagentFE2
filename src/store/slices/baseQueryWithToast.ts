@@ -13,6 +13,7 @@ import { envConfig } from "@/configs/env";
 
 import { cookieStorage } from "@/store/cookieStorage.ts";
 import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
+import { getSessionCorrelationId, getSessionCaseTag } from "@/utils/correlation";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
 	skipSuccessToast?: boolean;
@@ -128,17 +129,25 @@ async function forceLogout(api: BaseQueryApi) {
 	(window as any)._loggingOut = true;
 
 	try {
-		// Silent backend logout via RTK query to ensure all headers attach
+		// Silent backend logout via raw fetch
 		const token = localStorage.getItem("bellagent_token");
+		const sessionVersion = localStorage.getItem("bellagent_session_version");
 		if (token) {
 			try {
-				const { authApi } = await import("@/store/api/authApi");
-				// Fire and forget; do not await the completion
-				api.dispatch(authApi.endpoints.logout.initiate())
-					.unwrap()
-					.catch(() => {
-						// fail silently
-					});
+				fetch(`${envConfig.API_BASE_URL}auth/logout`, {
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${token}`,
+						"Content-Type": "application/json",
+						"x-correlation-id": getSessionCorrelationId(),
+						"x-case-tag": getSessionCaseTag(),
+						"idempotency-key": generateIdempotencyKey(),
+						...(sessionVersion ? { "x-session-version": sessionVersion } : {}),
+					},
+					keepalive: true,
+				}).catch(() => {
+					// fail silently
+				});
 			} catch {
 				// fail silently
 			}
