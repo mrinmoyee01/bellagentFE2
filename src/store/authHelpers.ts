@@ -19,9 +19,11 @@ export const performLogout = async (
 		if (token) {
 			try {
 				const { authApi } = await import("@/store/api/authApi");
-				dispatch(authApi.endpoints.logout.initiate()).catch(() => {
-					// fail silently
-				});
+				await dispatch(authApi.endpoints.logout.initiate())
+					.unwrap()
+					.catch(() => {
+						// fail silently
+					});
 			} catch {
 				// fail silently
 			}

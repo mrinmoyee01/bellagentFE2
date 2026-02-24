@@ -134,9 +134,12 @@ async function forceLogout(api: BaseQueryApi) {
 		if (token) {
 			try {
 				const { authApi } = await import("@/store/api/authApi");
-				api.dispatch(authApi.endpoints.logout.initiate()).catch(() => {
-					// fail silently
-				});
+				await api
+					.dispatch(authApi.endpoints.logout.initiate())
+					.unwrap()
+					.catch(() => {
+						// fail silently
+					});
 			} catch {
 				// fail silently
 			}
