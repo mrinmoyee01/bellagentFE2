@@ -33,6 +33,7 @@ import {
 	useCheckDocumentStatusQuery,
 	useKnowledgeFlowMutation,
 	useProcessAgentDocumentsMutation,
+	useUpsertWebsiteMutation,
 	type KnowledgeFlowMessage,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
@@ -42,6 +43,7 @@ type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep?: (finalResult?: any) => void;
+	onWebsiteScrapeStarted?: (jobId: string) => void;
 	onBack?: () => void;
 	onSaveForLater?: () => void;
 	industry?: string;
@@ -148,6 +150,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	open,
 	onClose,
 	onNextStep,
+	onWebsiteScrapeStarted,
 	onBack,
 	industry,
 	subIndustry,
@@ -232,6 +235,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
+	const [upsertWebsite] = useUpsertWebsiteMutation();
 	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
@@ -1171,7 +1175,22 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										{isLastItem && showWebsiteUI && (
 											<form
 												className="w-full mt-4 space-y-3"
-												onSubmit={handleWebsiteSubmit((data) => sendConversation(data.url))}
+												onSubmit={handleWebsiteSubmit(async (data) => {
+													try {
+														const res = await upsertWebsite({
+															agent_id: agentId,
+															url: data.url,
+														}).unwrap();
+														if (res?.data?.jobId) {
+															onWebsiteScrapeStarted?.(res.data.jobId);
+														}
+													} catch (err) {
+														console.error("Failed to start website scrape:", err);
+														// Optionally show a toast, but usually we just proceed quietly
+														// toast.error("Failed to initialize website scraping.");
+													}
+													sendConversation(data.url);
+												})}
 											>
 												<TextField
 													fullWidth
