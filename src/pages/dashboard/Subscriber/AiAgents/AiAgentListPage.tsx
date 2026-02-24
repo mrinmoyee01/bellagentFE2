@@ -10,6 +10,13 @@ import {
 	Select,
 	MenuItem,
 	Tooltip,
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Chip,
 } from "@mui/material";
 import { Search as SearchIcon } from "lucide-react";
 import { Eye } from "lucide-react";
@@ -287,25 +294,61 @@ const AiAgentListPage = () => {
 		</div>
 	);
 
+	const agentData = [
+		{
+			id: 1,
+			name: "Inbound Brain",
+			profilePic: "",
+			colorCode: "#602CFB",
+			bgColorCode: "#E9E7FF",
+			title: "Inbound Qualification Flow",
+			startDate: "5/6/2025",
+			updatedDate: "1/2/2026, 10:07:03 PM",
+			status: "Active",
+		},
+		{
+			id: 2,
+			name: "Sales Ops",
+			profilePic: "",
+			colorCode: "#DC6803",
+			bgColorCode: "#FFFAEB",
+			title: "Sales Intelligence Flow",
+			startDate: "6/10/2025",
+			updatedDate: "1/10/2026, 08:15:45 AM",
+			status: "Not Active",
+		},
+		{
+			id: 3,
+			name: "Support Maestro",
+			profilePic: "",
+			colorCode: "#ff0000",
+			bgColorCode: "#FFFAEB",
+			title: "Advance Support Flow",
+			startDate: "6/10/2025",
+			updatedDate: "1/10/2026, 08:15:45 AM",
+			status: "Not Active",
+		},
+	];
+
 	return (
 		<>
-			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<div className="relative">
-					{/* <BackButton /> */}
-					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">My Agents</h2>
+			<div className="flex flex-wrap items-center justify-between gap-4">
+				<div className="agent-create-header-v2 !m-0">
+					<h2>My Agents</h2>
 				</div>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={handleAddAgent}>
-						<button type="button" className="site-btn md">
-							+ New Agent
+						<button type="button" className="site-btn md2">
+							<img src="/images/icons/plus-icon.svg" alt="Plus" className="filter brightness-0 invert" />{" "}
+							New Agent
 						</button>
 					</div>
 				)}
 			</div>
 
-			<div className="pt-8">
-				<Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
-					<div className="w-full md:w-full lg:w-2/5 p-2">
+			<div className="mt-7">
+				<div className="flex flex-wrap -mx-2 -mt-2 mb-4">
+					<div className="w-full md:w-full lg:w-[30%] p-2">
 						<TextField
 							variant="outlined"
 							placeholder="Search agents"
@@ -325,7 +368,7 @@ const AiAgentListPage = () => {
 							}}
 						/>
 					</div>
-					<div className="w-full sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-full sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
 							<InputLabel>Frameworks</InputLabel>
 							<Select
@@ -345,7 +388,7 @@ const AiAgentListPage = () => {
 							</Select>
 						</FormControl>
 					</div>
-					<div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
 							<InputLabel>Sort By</InputLabel>
 							<Select
@@ -362,7 +405,7 @@ const AiAgentListPage = () => {
 							</Select>
 						</FormControl>
 					</div>
-					<div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
 							<InputLabel>Order</InputLabel>
 							<Select
@@ -378,7 +421,7 @@ const AiAgentListPage = () => {
 							</Select>
 						</FormControl>
 					</div>
-				</Box>
+				</div>
 				{/* Empty state when no agents after search/filter */}
 				{!isLoading && !isFetching && agents.length === 0 && (
 					<div className="w-full py-12 flex flex-col items-center justify-center text-center">
@@ -393,7 +436,110 @@ const AiAgentListPage = () => {
 						)}
 					</div>
 				)}
-				<div className="flex flex-wrap -m-2 lg:-m-4">
+
+				<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+					<TableContainer>
+						<Table className="default v3 round-head">
+							<TableHead>
+								<TableRow>
+									<TableCell>Name</TableCell>
+									<TableCell>Framework</TableCell>
+									<TableCell>Created</TableCell>
+									<TableCell>Last Run</TableCell>
+									<TableCell>Current Status</TableCell>
+									<TableCell align="center" className="w-40">
+										Actions
+									</TableCell>
+								</TableRow>
+							</TableHead>
+							<TableBody>
+								{agentData.map((row) => (
+									<TableRow key={row.id}>
+										<TableCell className="!align-middle">
+											<div className="flex items-center">
+												<AgentAvatar
+													name={row.name}
+													profilePic={row.profilePic}
+													colorCode={row.bgColorCode}
+													size={40}
+													className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${row.colorCode}]`}
+													aria-label={row.name}
+												/>
+												<span className="text-gray-900 dark:text-white text-xm font-medium break-all pl-3">
+													{row.name}
+												</span>
+											</div>
+										</TableCell>
+
+										{/* Flow Title */}
+										<TableCell className="!align-middle">{row.title}</TableCell>
+
+										{/* Start Date */}
+										<TableCell className="!align-middle">{row.startDate}</TableCell>
+
+										{/* Updated Date */}
+										<TableCell className="!align-middle text-nowrap">{row.updatedDate}</TableCell>
+
+										{/* Status Chip */}
+										<TableCell className="!align-middle">
+											<Chip
+												label={row.status}
+												size="small"
+												className={`${
+													row.status === "Active"
+														? "light-green"
+														: row.status === "Not Active"
+															? "light-red"
+															: ""
+												} px-2 py-1 rounded-full text-xs font-semibold`}
+											/>
+										</TableCell>
+
+										{/* Actions */}
+										<TableCell className="!align-middle">
+											<div className="flex items-center gap-1">
+												<Tooltip title="Configure">
+													<button className="icon-btn-2">
+														<img src="/images/icons/edit-icon-4.svg" alt="Configure" />
+													</button>
+												</Tooltip>
+												<Tooltip title="Configure">
+													<button className="icon-btn-2">
+														<img src="/images/icons/eye.svg" alt="Activity" />
+													</button>
+												</Tooltip>
+												<Tooltip title="Share">
+													<button className="icon-btn-2">
+														<img src="/images/icons/share.svg" alt="Share" />
+													</button>
+												</Tooltip>
+												<Tooltip title="Delete">
+													<button className="icon-btn-2">
+														<img src="/images/icons/delete-icon-4.svg" alt="Delete" />
+													</button>
+												</Tooltip>
+											</div>
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</TableContainer>
+					Pagination here
+					{/* <Pagination
+						count={Math.ceil(total / rowsPerPage)}
+						page={page}
+						onChange={handlePageChange}
+						variant="outlined"
+						shape="rounded"
+						className="pagination-v2"
+						renderItem={(item) => (
+							<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+						)}
+					/> */}
+				</div>
+
+				<div className="flex flex-wrap -m-2 lg:-m-4 !mt-6">
 					{isLoading || isFetching
 						? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
 						: agents.map((aa) => (
