@@ -121,7 +121,36 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 			<div className="message-top">
 				<span className="nm ai-nm">Bellagent</span>
 			</div>
-			<div className="message-box ai">{children}</div>
+			<div className="message-box ai">
+				{children}
+				<div className="flex flex-col mt-4">
+					<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+						Please paste your link below to continue.
+					</span>
+					<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+						<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+							Insert link
+						</span>
+						<div className="w-full flex-1">
+							<TextField
+								placeholder="Add website URL link here"
+								value={
+									"https://www.figma.com/design/98pKq1W3axli9NHpJTPsgE/Untitled?node-id=4023-16&t=qpfLjzKu6oEyNs5s-0"
+								}
+								fullWidth
+								size="small"
+								className="field md no-border"
+							/>
+						</div>
+					</div>
+					<button className="site-btn white-fill w-full mb-1.5 last:mb-0" disabled>
+						Save &amp; Continue
+					</button>
+					<div className="flex flex-wrap justify-center">
+						<button className="text-btn">Skip step</button>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 );
