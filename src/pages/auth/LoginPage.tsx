@@ -150,12 +150,16 @@ const LoginPage = () => {
 			console.error("Login failed:", err);
 
 			const fbqError = err as FetchBaseQueryError & {
-				data?: { message?: string; meta?: { error?: { status?: string } } };
+				data?: { message?: string; status?: string; error?: string };
 			};
 
 			const errorStatus = fbqError.status;
 
-			if (errorStatus === 409 && fbqError.data?.meta?.error?.status === "SESSION_ALREADY_ACTIVE") {
+			if (
+				errorStatus === 409 &&
+				(fbqError.data?.status === "SESSION_ALREADY_ACTIVE" ||
+					fbqError.data?.error === "SESSION_ALREADY_ACTIVE")
+			) {
 				setPendingOverrideFlow("email");
 				setPendingEmailData(data);
 				setShowOverrideModal(true);
@@ -266,10 +270,14 @@ const LoginPage = () => {
 			} catch (err) {
 				console.error("OAuth Sync failed:", err);
 				const fbqError = err as FetchBaseQueryError & {
-					data?: { message?: string; meta?: { error?: { status?: string } } };
+					data?: { message?: string; status?: string; error?: string };
 				};
 
-				if (fbqError.status === 409 && fbqError.data?.meta?.error?.status === "SESSION_ALREADY_ACTIVE") {
+				if (
+					fbqError.status === 409 &&
+					(fbqError.data?.status === "SESSION_ALREADY_ACTIVE" ||
+						fbqError.data?.error === "SESSION_ALREADY_ACTIVE")
+				) {
 					setPendingOverrideFlow("google");
 					setShowOverrideModal(true);
 					setIsGoogleLoggingIn(false);
