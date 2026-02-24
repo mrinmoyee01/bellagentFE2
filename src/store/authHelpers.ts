@@ -3,6 +3,7 @@ import { logout } from "@/store/slices/authSlice";
 /* import { signOut } from "@/libs/supabase/auth"; */
 import type { AppDispatch } from "@/store/store";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice";
+import { envConfig } from "@/configs/env";
 
 export const performLogout = async (
 	dispatch: AppDispatch,
@@ -13,6 +14,19 @@ export const performLogout = async (
 		// Sign out from Supabase (handles Google auth sessions)
 		// mark: prevent any in-flight refresh during logout
 		(window as any)._loggingOut = true;
+
+		// Silent backend logout
+		const token = localStorage.getItem("bellagent_token");
+		if (token) {
+			fetch(`${envConfig.API_BASE_URL}auth/logout`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			}).catch(() => {
+				// fail silently
+			});
+		}
 
 		/* Supabase sign-out (best-effort)
 		signOut(); */

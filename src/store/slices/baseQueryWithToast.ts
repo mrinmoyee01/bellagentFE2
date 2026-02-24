@@ -124,11 +124,24 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
  * Helper to force logout the user.
  * Clears all storage and dispatches logout action.
  */
-async function forceLogout(api: BaseQueryApi) {
+async function forceLogout(baseUrl: string, api: BaseQueryApi) {
 	if ((window as any)._loggingOut) return;
 	(window as any)._loggingOut = true;
 
 	try {
+		// Silent backend logout
+		const token = localStorage.getItem("bellagent_token");
+		if (token) {
+			fetch(`${baseUrl}auth/logout`, {
+				method: "POST",
+				headers: {
+					Authorization: `Bearer ${token}`,
+				},
+			}).catch(() => {
+				// fail silently
+			});
+		}
+
 		// Clear all possible auth storage
 		await cookieStorage.removeItem("auth");
 		localStorage.removeItem("bellagent_token");
@@ -283,7 +296,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					}
 				} catch {
 					// If refresh fails, the session is dead.
-					await forceLogout(api);
+					await forceLogout(baseUrl, api);
 					return res; // Stop further processing after logout
 				}
 			}
@@ -312,11 +325,11 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						if (message && !skipErrToast) toast.error(message);
 						return res;
 					}
-					await forceLogout(api);
+					await forceLogout(baseUrl, api);
 				}
 				// For other APIs - ALL 401 errors now trigger global logout if configured
 				else if (logUserOutOn401 && finalStatus === 401) {
-					await forceLogout(api);
+					await forceLogout(baseUrl, api);
 				}
 
 				// Check if error is an AbortError/Cancellation
