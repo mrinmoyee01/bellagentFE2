@@ -124,22 +124,22 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
  * Helper to force logout the user.
  * Clears all storage and dispatches logout action.
  */
-async function forceLogout(baseUrl: string, api: BaseQueryApi) {
+async function forceLogout(api: BaseQueryApi) {
 	if ((window as any)._loggingOut) return;
 	(window as any)._loggingOut = true;
 
 	try {
-		// Silent backend logout
+		// Silent backend logout via RTK query to ensure all headers attach
 		const token = localStorage.getItem("bellagent_token");
 		if (token) {
-			fetch(`${baseUrl}auth/logout`, {
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${token}`,
-				},
-			}).catch(() => {
+			try {
+				const { authApi } = await import("@/store/api/authApi");
+				api.dispatch(authApi.endpoints.logout.initiate()).catch(() => {
+					// fail silently
+				});
+			} catch {
 				// fail silently
-			});
+			}
 		}
 
 		// Clear all possible auth storage
@@ -296,7 +296,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					}
 				} catch {
 					// If refresh fails, the session is dead.
-					await forceLogout(baseUrl, api);
+					await forceLogout(api);
 					return res; // Stop further processing after logout
 				}
 			}
@@ -325,11 +325,11 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 						if (message && !skipErrToast) toast.error(message);
 						return res;
 					}
-					await forceLogout(baseUrl, api);
+					await forceLogout(api);
 				}
 				// For other APIs - ALL 401 errors now trigger global logout if configured
 				else if (logUserOutOn401 && finalStatus === 401) {
-					await forceLogout(baseUrl, api);
+					await forceLogout(api);
 				}
 
 				// Check if error is an AbortError/Cancellation

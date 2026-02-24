@@ -368,6 +368,14 @@ export const authApi = apiSlice.injectEndpoints({
 				};
 			},
 		}),
+
+		logout: builder.mutation<{ success: boolean; message: string }, void>({
+			query: () => ({
+				url: "/auth/logout",
+				method: "POST",
+				skipErrToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -386,4 +394,5 @@ export const {
 	useDeleteAccountMutation,
 	useResendConfirmationMutation,
 	useOauthSyncMutation,
+	useLogoutMutation,
 } = authApi;
