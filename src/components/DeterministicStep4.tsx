@@ -235,7 +235,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
-	const [upsertWebsite] = useUpsertWebsiteMutation();
+	const [upsertWebsite, { isLoading: isUpsertingWebsite }] = useUpsertWebsiteMutation();
 	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
@@ -1205,9 +1205,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												<div className="flex flex-col gap-2">
 													<button
 														type="submit"
-														className="site-btn w-full"
-														disabled={isLoading || continueChat === 1}
+														className="site-btn w-full flex items-center justify-center gap-2"
+														disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
 													>
+														{isUpsertingWebsite ? (
+															<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+														) : null}
 														Save & Continue
 													</button>
 													<button
@@ -1217,7 +1220,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															resetWebsite();
 															sendConversation("skip");
 														}}
-														disabled={isLoading || continueChat === 1}
+														disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
 													>
 														Skip
 													</button>
