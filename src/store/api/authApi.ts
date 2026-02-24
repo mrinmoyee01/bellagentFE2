@@ -374,6 +374,7 @@ export const authApi = apiSlice.injectEndpoints({
 				url: "/auth/logout",
 				method: "POST",
 				skipErrToast: true,
+				skipSuccessToast: true,
 			}),
 		}),
 	}),
