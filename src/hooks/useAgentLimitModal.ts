@@ -61,7 +61,7 @@ export const useAgentLimitModal = () => {
 		navigate(`${pagePaths.dashboard.root}/profile`, {
 			state: {
 				activeTab: "plan",
-				openCreditModal: true,
+				// openAgentModal: true,
 			},
 		});
 	}, [navigate]);

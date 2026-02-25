@@ -1,6 +1,7 @@
 import { useEffect, type FC } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Sparkles, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export type AgentLimitModalProps = {
 	open: boolean;
@@ -11,6 +12,7 @@ export type AgentLimitModalProps = {
 };
 
 export const AgentLimitModal: FC<AgentLimitModalProps> = ({ open, used, limit, onClose, onUpgrade }) => {
+	const navigate = useNavigate();
 	useEffect(() => {
 		if (!open) return;
 
@@ -117,7 +119,24 @@ export const AgentLimitModal: FC<AgentLimitModalProps> = ({ open, used, limit, o
 								</div>
 
 								<p className="text-xs text-slate-400 dark:text-slate-500">
-									Need a custom plan? Our team can help craft the right automation package for you.
+									<span
+										role="button"
+										tabIndex={0}
+										onClick={() => {
+											onClose();
+											navigate("/dashboard/contact-sales");
+										}}
+										onKeyDown={(e) => {
+											if (e.key === "Enter") {
+												onClose();
+												navigate("/dashboard/contact-sales");
+											}
+										}}
+										className="cursor-pointer hover:underline"
+									>
+										Need a custom plan? Our team can help craft the right automation package for
+										you.
+									</span>
 								</p>
 							</div>
 						</motion.div>
