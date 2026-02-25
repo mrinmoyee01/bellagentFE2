@@ -15,6 +15,7 @@ import {
 	Chip,
 	PaginationItem,
 	CircularProgress,
+	TableSortLabel,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -27,6 +28,7 @@ import { toast } from "react-toastify";
 import { Search as SearchIcon } from "lucide-react";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 
 import BackButton from "@/components/ui/BackButton";
 import { useGetAgentRunsQuery } from "@/store/api/aiAgentApi";
@@ -54,6 +56,11 @@ const AiAgentRunsCards3: React.FC = () => {
 	const [start, setStart] = useState<Dayjs | null>(defaultStart);
 	const [end, setEnd] = useState<Dayjs | null>(defaultEnd);
 	const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
+
+	// Sirt by frontend
+
+	const [headerSortBy, setHeaderSortBy] = useState<string | null>(null);
+	const [headerSortOrder, setHeaderSortOrder] = useState<"ASC" | "DESC">("ASC");
 
 	// derive local YYYY-MM-DD strings (or undefined)
 	const startLocalDate = useMemo(() => (start ? start.format("YYYY-MM-DD") : undefined), [start]);
@@ -90,6 +97,15 @@ const AiAgentRunsCards3: React.FC = () => {
 		setAppliedPayload(p);
 	};
 
+	const handleHeaderSort = (field: string) => {
+		if (headerSortBy === field) {
+			setHeaderSortOrder((prev) => (prev === "ASC" ? "DESC" : "ASC"));
+		} else {
+			setHeaderSortBy(field);
+			setHeaderSortOrder("ASC");
+		}
+	};
+
 	// console.log(sortBy)
 
 	// Use defaults on mount; override after user clicks Apply
@@ -111,8 +127,54 @@ const AiAgentRunsCards3: React.FC = () => {
 	} = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
 	const totalPages = useMemo(() => runsData?.pagination?.totalPages ?? 1, [runsData]);
 
-	const runs = runsData?.data.runs ?? [];
+	// const runs = runsData?.data.runs ?? [];
 	// const agent = runsData?.data.agent ?? null;
+
+	const runs = useMemo(() => {
+		const base = runsData?.data.runs ?? [];
+
+		if (!headerSortBy) return base;
+
+		const sorted = [...base];
+
+		sorted.sort((a: any, b: any) => {
+			let aValue: any;
+			let bValue: any;
+
+			switch (headerSortBy) {
+				case "started_at":
+				case "start_time":
+					aValue = new Date(a.started_at).getTime();
+					bValue = new Date(b.started_at).getTime();
+					break;
+
+				case "finished_at":
+				case "end_time":
+					aValue = a.finished_at ? new Date(a.finished_at).getTime() : 0;
+					bValue = b.finished_at ? new Date(b.finished_at).getTime() : 0;
+					break;
+
+				case "progress":
+					aValue = Number(a.progress ?? 0);
+					bValue = Number(b.progress ?? 0);
+					break;
+
+				case "status":
+					aValue = a.status ?? "";
+					bValue = b.status ?? "";
+					break;
+
+				default:
+					return 0;
+			}
+
+			if (aValue < bValue) return headerSortOrder === "ASC" ? -1 : 1;
+			if (aValue > bValue) return headerSortOrder === "ASC" ? 1 : -1;
+			return 0;
+		});
+
+		return sorted;
+	}, [runsData, headerSortBy, headerSortOrder]);
 
 	const applyAndResetPage = () => {
 		setPage(1);
@@ -205,12 +267,144 @@ const AiAgentRunsCards3: React.FC = () => {
 					<Table className="default v3 round-head">
 						<TableHead>
 							<TableRow>
-								<TableCell>Start Date</TableCell>
-								<TableCell>Start Time</TableCell>
-								<TableCell>End Date</TableCell>
-								<TableCell>End Time</TableCell>
-								<TableCell>Progress</TableCell>
-								<TableCell>Current Status</TableCell>
+								<TableCell
+									sortDirection={
+										headerSortBy === "started_at"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "started_at"}
+										direction={
+											headerSortBy === "started_at"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("started_at")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{
+											"& .MuiTableSortLabel-icon": {
+												opacity: 1,
+											},
+										}}
+									>
+										Start Date
+									</TableSortLabel>
+								</TableCell>
+								{/* Start Time */}
+								<TableCell
+									sortDirection={
+										headerSortBy === "start_time"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "start_time"}
+										direction={
+											headerSortBy === "start_time"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("start_time")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{ "& .MuiTableSortLabel-icon": { opacity: 1 } }}
+									>
+										Start Time
+									</TableSortLabel>
+								</TableCell>
+								{/* End Date */}
+								<TableCell
+									sortDirection={
+										headerSortBy === "finished_at"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "finished_at"}
+										direction={
+											headerSortBy === "finished_at"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("finished_at")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{ "& .MuiTableSortLabel-icon": { opacity: 1 } }}
+									>
+										End Date
+									</TableSortLabel>
+								</TableCell>
+
+								{/* End Time */}
+								<TableCell
+									sortDirection={
+										headerSortBy === "end_time"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "end_time"}
+										direction={
+											headerSortBy === "end_time"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("end_time")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{ "& .MuiTableSortLabel-icon": { opacity: 1 } }}
+									>
+										End Time
+									</TableSortLabel>
+								</TableCell>
+
+								{/* Progress */}
+								<TableCell
+									sortDirection={
+										headerSortBy === "progress"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "progress"}
+										direction={
+											headerSortBy === "progress"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("progress")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{ "& .MuiTableSortLabel-icon": { opacity: 1 } }}
+									>
+										Progress
+									</TableSortLabel>
+								</TableCell>
+
+								{/* Current Status */}
+								<TableCell
+									sortDirection={
+										headerSortBy === "status"
+											? (headerSortOrder.toLowerCase() as "asc" | "desc")
+											: false
+									}
+								>
+									<TableSortLabel
+										active={headerSortBy === "status"}
+										direction={
+											headerSortBy === "status"
+												? (headerSortOrder.toLowerCase() as "asc" | "desc")
+												: "asc"
+										}
+										onClick={() => handleHeaderSort("status")}
+										IconComponent={UnfoldMoreIcon}
+										sx={{ "& .MuiTableSortLabel-icon": { opacity: 1 } }}
+									>
+										Current Status
+									</TableSortLabel>
+								</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
