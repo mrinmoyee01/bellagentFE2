@@ -378,7 +378,7 @@ const AiAgentListPage = () => {
 			</div>
 
 			<div className="mt-7">
-				<div className="flex flex-wrap -mx-2 -mt-2 mb-4">
+				<div className="flex flex-wrap -mx-2 -mt-2 mb-3">
 					<div className="w-full md:w-full lg:w-[30%] p-2">
 						<TextField
 							variant="outlined"

@@ -25,34 +25,45 @@ export const ConfirmationModal = ({
 	const isSimpleString = typeof description === "string" || typeof description === "number";
 
 	return (
-		<Dialog open={open} onClose={onCancel} PaperProps={{ sx: { width: "100%", maxWidth: 328, borderRadius: 2 } }}>
-			<DialogTitle>{title}</DialogTitle>
-			<DialogContent dividers>
+		<Dialog
+			open={open}
+			onClose={onCancel}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "440px",
+					borderRadius: "10px",
+				},
+			}}
+		>
+			<DialogContent>
 				{/* If description is simple text, use Typography (renders <p> by default).
             If description is JSX (may contain <div> etc.), render it inside Box (a div). */}
-				{isSimpleString ? (
-					<Typography className="text-gray-600 dark:text-gray-200 text-center">{description}</Typography>
-				) : (
-					<Box className="text-gray-600 dark:text-gray-200 text-center">{description}</Box>
-				)}
-			</DialogContent>
+				<div className="flex flex-col items-center text-center py-6">
+					<span className="inline-flex justify-center items-center bg-[#fff2e6] dark:bg-[#dc6803]/25 w-25 h-25 rounded-full mb-5">
+						<img src="/images/icons/warning-icon.svg" alt="" className="w-13 h-auto" />
+					</span>
+					<h2 className="text-[22px] leading-[28px] font-semibold">{title}</h2>
+					{isSimpleString ? (
+						<span className="mt-2">{description}</span>
+					) : (
+						<span className="mt-2">{description}</span>
+					)}
 
-			<DialogActions className="flex !justify-center !p-4 !pb-5">
-				<button
-					onClick={onCancel}
-					disabled={loading}
-					className="py-1 px-3 min-h-9 bg-error-700 hover:bg-[var(--error-600)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					{cancelText}
-				</button>
-				<button
-					onClick={onConfirm}
-					disabled={loading}
-					className="py-1 px-3 min-h-9 bg-brand-600 hover:bg-[var(--brand-500)] text-white font-semibold rounded-[8px] transition cursor-pointer outline-none"
-				>
-					{loading ? "Deleting…" : confirmText}
-				</button>
-			</DialogActions>
+					<div className="flex items-center gap-3 w-full mt-6">
+						<button
+							onClick={onCancel}
+							disabled={loading}
+							className="site-btn border-btn gray w-full flex-1"
+						>
+							{cancelText}
+						</button>
+						<button onClick={onConfirm} disabled={loading} className="site-btn w-full flex-1">
+							{loading ? "Deleting…" : confirmText}
+						</button>
+					</div>
+				</div>
+			</DialogContent>
 		</Dialog>
 	);
 };

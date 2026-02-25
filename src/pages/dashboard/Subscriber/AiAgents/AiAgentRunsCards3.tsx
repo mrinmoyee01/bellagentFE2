@@ -29,6 +29,7 @@ import { Search as SearchIcon } from "lucide-react";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
+import { ListFilter } from "lucide-react";
 
 import BackButton from "@/components/ui/BackButton";
 import { useGetAgentRunsQuery } from "@/store/api/aiAgentApi";
@@ -195,22 +196,33 @@ const AiAgentRunsCards3: React.FC = () => {
 	return (
 		<>
 			<LocalizationProvider dateAdapter={AdapterDayjs}>
-				<div className="flex flex-wrap items-start gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+				<div className="flex flex-wrap items-start gap-4 ">
 					<div className="relative pl-9.5">
-						<BackButton />
 						<div className="inline-flex flex-col">
-							<h2 className="text-gray-900 dark:text-white text-lg font-semibold">Activity</h2>
+							<h2 className="text-gray-900 dark:text-white text-lg font-semibold"></h2>
 							{/* <span className="text-sm text-gray-600 dark:text-gray-400 mt-1">
 								{runsData?.pagination?.total ?? runs?.length ?? 0} total
 							</span> */}
 						</div>
 					</div>
 				</div>
+				<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
+					<div className="agent-create-header-v2 !m-0">
+						<h2 className="relative pl-8">
+							<BackButton className="!top-0" /> Activity
+						</h2>
+					</div>
+					<div className="ml-auto">
+						<button type="button" className="site-btn md2 border-btn gray v2 group">
+							<ListFilter size={20} className="text-[#A4A7AE] group-hover:text-white" />
+						</button>
+					</div>
+				</div>
 
-				<div className="flex flex-wrapflex flex-wrap -mx-2 py-4">
+				<div className="flex flex-wrapflex flex-wrap -mx-2 py-3">
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label="Start"
+							label="Start Date"
 							value={start}
 							onChange={setStart}
 							slotProps={{ textField: { size: "small" } }}
@@ -219,7 +231,7 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label="End"
+							label="End Date"
 							value={end}
 							onChange={setEnd}
 							slotProps={{ textField: { size: "small" } }}
@@ -228,10 +240,10 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel id="sort-by-label">Sort</InputLabel>
+							<InputLabel id="sort-by-label">Sort By</InputLabel>
 							<Select
 								labelId="sort-by-label"
-								label="Sort"
+								label="Sort By"
 								value={sortBy}
 								onChange={(e) => setSortBy(e.target.value as any)}
 							>
