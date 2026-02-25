@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { matchPath, useLocation, useNavigate, useParams } from "react-router-dom";
 import { applyNodeChanges, ReactFlowProvider } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
@@ -421,6 +421,10 @@ const AddAiAgentWorkFlow5Page = () => {
 		}
 	}, [loaderOpen]);
 
+	const isInstructCompleted = useMemo(() => {
+		return allAgentNodes?.some((n) => n.config?.nodeData?.completedNodeId === 2);
+	}, [allAgentNodes]);
+
 	const getInitials = (name?: string): string => {
 		if (!name || typeof name !== "string") return "M";
 		const parts = name.trim().split(" ").filter(Boolean);
@@ -753,7 +757,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.INSTRUCT_AGENT}
 					onClose={() => setModal({})}
 					initialData={formDataNode3}
-					readOnly={isEditWorkflow}
+					// readOnly={isEditWorkflow}
+					readOnly={!!isInstructCompleted}
 					onSubmit={async (formData: any, prompt: string) => {
 						const nodePayload = {
 							templateId,
