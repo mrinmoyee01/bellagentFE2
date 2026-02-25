@@ -1,12 +1,11 @@
 ﻿import React, { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import {
 	MenuItem,
 	Select,
 	FormControl,
 	InputLabel,
 	Pagination,
-	Box,
 	TableContainer,
 	Table,
 	TableHead,
@@ -15,6 +14,7 @@ import {
 	TableBody,
 	Chip,
 	PaginationItem,
+	CircularProgress,
 } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -30,15 +30,12 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 import BackButton from "@/components/ui/BackButton";
 import { useGetAgentRunsQuery } from "@/store/api/aiAgentApi";
-import { pagePaths } from "@/configs/pagePaths";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
-import AgentAvatar from "@/components/ai/AgentAvatar";
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
 const AiAgentRunsCards3: React.FC = () => {
 	const { agentId } = useParams();
-	const navigate = useNavigate();
 
 	// Resolve user's timezone once
 	const userTz = useMemo(() => {
@@ -106,12 +103,16 @@ const AiAgentRunsCards3: React.FC = () => {
 
 	// server-side pagination
 	const [page, setPage] = useState(1);
-	const limit = 12;
-	const { data: runsData, isLoading } = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
+	const limit = 10;
+	const {
+		data: runsData,
+		isLoading,
+		isFetching,
+	} = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
 	const totalPages = useMemo(() => runsData?.pagination?.totalPages ?? 1, [runsData]);
 
 	const runs = runsData?.data.runs ?? [];
-	const agent = runsData?.data.agent ?? null;
+	// const agent = runsData?.data.agent ?? null;
 
 	const applyAndResetPage = () => {
 		setPage(1);
@@ -136,10 +137,10 @@ const AiAgentRunsCards3: React.FC = () => {
 					<div className="relative pl-9.5">
 						<BackButton />
 						<div className="inline-flex flex-col">
-							<h2 className="text-gray-900 dark:text-white text-lg font-semibold">All Runs</h2>
-							<span className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+							<h2 className="text-gray-900 dark:text-white text-lg font-semibold">Activity</h2>
+							{/* <span className="text-sm text-gray-600 dark:text-gray-400 mt-1">
 								{runsData?.pagination?.total ?? runs?.length ?? 0} total
-							</span>
+							</span> */}
 						</div>
 					</div>
 				</div>
@@ -215,7 +216,7 @@ const AiAgentRunsCards3: React.FC = () => {
 						<TableBody>
 							{(runs ?? []).map((run) => {
 								const start = dayjs(run.started_at).tz(userTz);
-								const end = run.updated_at ? dayjs(run.updated_at).tz(userTz) : null;
+								const end = run.finished_at ? dayjs(run.finished_at).tz(userTz) : null;
 
 								return (
 									<TableRow key={run.id}>
@@ -223,14 +224,11 @@ const AiAgentRunsCards3: React.FC = () => {
 
 										<TableCell>{start.format("hh:mm:ss A")}</TableCell>
 
-										<TableCell>{end ? end.format("MM/DD/YYYY") : "-"}</TableCell>
+										<TableCell>{end ? end.format("MM/DD/YYYY") : "NA"}</TableCell>
 
-										<TableCell>{end ? end.format("hh:mm:ss A") : "-"}</TableCell>
+										<TableCell>{end ? end.format("hh:mm:ss A") : "NA"}</TableCell>
 
-										<TableCell>
-											{/* {run.progress ?? "100%"} */}
-											100%
-										</TableCell>
+										<TableCell>{run.progress ?? "0%"}</TableCell>
 
 										<TableCell>
 											<Chip
@@ -251,6 +249,12 @@ const AiAgentRunsCards3: React.FC = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
+
+				{isFetching && (
+					<div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center z-10">
+						<CircularProgress size={32} />
+					</div>
+				)}
 				{/* Pagination here */}
 				<Pagination
 					count={totalPages}
@@ -265,7 +269,7 @@ const AiAgentRunsCards3: React.FC = () => {
 				/>
 			</div>
 
-			<div className="flex flex-wrap -m-2 lg:-m-4">
+			{/* <div className="flex flex-wrap -m-2 lg:-m-4">
 				{(runs ?? []).map((node) => (
 					<div key={node.id} className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4">
 						<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5">
@@ -349,12 +353,12 @@ const AiAgentRunsCards3: React.FC = () => {
 						</div>
 					</div>
 				))}
-			</div>
-			{(runs?.length ?? 0) > 0 && (
+			</div> */}
+			{/* {(runs?.length ?? 0) > 0 && (
 				<Box display="flex" justifyContent="center" mt={4}>
 					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
 				</Box>
-			)}
+			)} */}
 		</>
 	);
 };
