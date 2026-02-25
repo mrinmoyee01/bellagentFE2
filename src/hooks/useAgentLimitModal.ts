@@ -58,7 +58,12 @@ export const useAgentLimitModal = () => {
 
 	const goToUpgrade = useCallback(() => {
 		setOpen(false);
-		navigate(`${pagePaths.dashboard.root}/subscription-plans`);
+		navigate(`${pagePaths.dashboard.root}/profile`, {
+			state: {
+				activeTab: "plan",
+				openCreditModal: true,
+			},
+		});
 	}, [navigate]);
 
 	const ensureAgentAccess = useCallback(
