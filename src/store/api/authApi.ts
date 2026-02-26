@@ -21,6 +21,7 @@ export const authApi = apiSlice.injectEndpoints({
 				url: API_AUTH_PATHS.LOGIN.path,
 				method: API_AUTH_PATHS.LOGIN.method,
 				body: credentials,
+				skipErrToast: true,
 			}),
 			transformResponse: (
 				response: ApiResponse<{
@@ -68,10 +69,12 @@ export const authApi = apiSlice.injectEndpoints({
 			invalidatesTags: ["Auth", "User"],
 		}),
 
-		oauthSync: builder.mutation<iLoginResponse, void>({
-			query: () => ({
+		oauthSync: builder.mutation<iLoginResponse, { overrideSession?: boolean } | void>({
+			query: (body) => ({
 				url: "/auth/oauth-sync",
 				method: "POST",
+				body: body ? body : undefined,
+				skipErrToast: true,
 			}),
 			transformResponse: (
 				response: ApiResponse<{
@@ -365,6 +368,15 @@ export const authApi = apiSlice.injectEndpoints({
 				};
 			},
 		}),
+
+		logout: builder.mutation<{ success: boolean; message: string }, void>({
+			query: () => ({
+				url: "/auth/logout",
+				method: "POST",
+				skipErrToast: true,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -383,4 +395,5 @@ export const {
 	useDeleteAccountMutation,
 	useResendConfirmationMutation,
 	useOauthSyncMutation,
+	useLogoutMutation,
 } = authApi;

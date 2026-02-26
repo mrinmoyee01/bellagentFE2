@@ -6,6 +6,7 @@ export const LogoutListener = () => {
 
 	useEffect(() => {
 		const handleLogout = () => {
+			(window as any)._loggingOut = false;
 			navigate("/auth/login", { replace: true });
 		};
 
