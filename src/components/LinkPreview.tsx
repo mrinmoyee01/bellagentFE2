@@ -150,11 +150,9 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 	const hostname = data?.publisher || new URL(url).hostname;
 
 	return (
-		<Box component="span" sx={{ mt: 1, display: "block" }}>
+		<span className="flex flex-col items-start">
 			{fallbackNode ? (
-				<Box component="span" sx={{ mb: 1, display: "block" }}>
-					{fallbackNode}
-				</Box>
+				<span className="inline-block">{fallbackNode}</span>
 			) : (
 				<a
 					href={url}
@@ -169,110 +167,23 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
-				style={{ textDecoration: "none", display: "inline-block" }}
+				className="inline-flex items-start max-w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-sm rounded-md p-3 mt-3 first:mt-0 !no-underline transition-all duration-300 hover:shadow-md"
 			>
-				<Card
-					component="span"
-					sx={{
-						display: "flex",
-						flexDirection: "row",
-						maxWidth: 450,
-						height: 100,
-						cursor: "pointer",
-						transition: "transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out",
-						"&:hover": {
-							transform: "translateY(-2px)",
-							boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-						},
-						boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-						borderRadius: 2,
-						border: "1px solid var(--gray-200)",
-						overflow: "hidden",
-						backgroundColor: "var(--background)",
-					}}
-					className="dark:border-gray-700 dark:bg-gray-800 dark:hover:shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
-				>
-					{image && (
-						<CardMedia
-							component="img"
-							sx={{
-								width: 100,
-								objectFit: "cover",
-								flexShrink: 0,
-								borderRight: "1px solid var(--gray-100)",
-							}}
-							className="dark:border-gray-700"
-							image={image}
-							alt={title}
-						/>
+				{image && (
+					<img
+						src={image}
+						alt={title}
+						className="block w-25 h-auto rounded-md border border-gray-200 dark:border-gray-700"
+					/>
+				)}
+				<span className="flex flex-col justify-center w-full max-w-[calc(100%-100px)] pl-4">
+					<span className="text-gray-900 dark:text-white text-md font-semibold">{title}</span>
+					{description && (
+						<span className="text-sm leading-[16px] text-gray-600 dark:text-gray-300">{description}</span>
 					)}
-					<CardContent
-						component="span"
-						sx={{
-							flex: 1,
-							p: 1.5,
-							"&:last-child": { pb: 1.5 },
-							display: "flex",
-							flexDirection: "column",
-							justifyContent: "space-between",
-							overflow: "hidden",
-						}}
-					>
-						<Box component="span">
-							<Typography
-								variant="body2"
-								component="span"
-								sx={{
-									fontWeight: 600,
-									color: "var(--gray-900)",
-									display: "-webkit-box",
-									overflow: "hidden",
-									WebkitBoxOrient: "vertical",
-									WebkitLineClamp: 1,
-									lineHeight: 1.2,
-									mb: 0.5,
-								}}
-								className="dark:text-gray-100"
-							>
-								{title}
-							</Typography>
-							{description && (
-								<Typography
-									variant="caption"
-									component="span"
-									sx={{
-										display: "-webkit-box",
-										overflow: "hidden",
-										WebkitBoxOrient: "vertical",
-										WebkitLineClamp: 2,
-										lineHeight: 1.2,
-										color: "text.secondary",
-									}}
-									className="dark:text-gray-400"
-								>
-									{description}
-								</Typography>
-							)}
-						</Box>
-						<Typography
-							variant="caption"
-							component="span"
-							sx={{
-								color: "var(--gray-500)",
-								mt: 0.5,
-								display: "-webkit-box",
-								overflow: "hidden",
-								WebkitBoxOrient: "vertical",
-								WebkitLineClamp: 1,
-								textTransform: "lowercase",
-							}}
-							className="dark:text-gray-500"
-						>
-							{hostname}
-						</Typography>
-					</CardContent>
-				</Card>
+					<span className="mt-1.5 text-sm leading-[16px]">{hostname}</span>
+				</span>
 			</a>
-		</Box>
+		</span>
 	);
 };
