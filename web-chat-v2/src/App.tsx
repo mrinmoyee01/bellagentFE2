@@ -20,8 +20,22 @@ import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
+import { LinkPreview } from "../../src/components/LinkPreview";
+import type { ReactNode } from "react";
 
-// --- Theme Definition (Aligned with support-flow-chat) ---
+interface LocalLinkPreviewRendererProps {
+	href?: string;
+	children?: ReactNode;
+}
+
+const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
+	const { href, children } = props;
+	return href ? (
+		<LinkPreview url={href} fallbackNode={<LinkRenderer href={href}>{children}</LinkRenderer>} />
+	) : (
+		<LinkRenderer>{children}</LinkRenderer>
+	);
+}; // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
 	palette: {
 		mode: "light",
@@ -79,7 +93,7 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 					<ReactMarkdown
 						remarkPlugins={[remarkGfm]}
 						components={{
-							a: LinkRenderer,
+							a: LocalLinkPreviewRenderer,
 						}}
 					>
 						{message.text}
