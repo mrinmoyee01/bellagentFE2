@@ -78,7 +78,7 @@ export interface iFlowRun {
 	created_at: string;
 	updated_at: string;
 	nodeRuns: iNodeRun[];
-	progress: string;
+	percentage: string;
 }
 
 export interface iFlowRunsResponse {

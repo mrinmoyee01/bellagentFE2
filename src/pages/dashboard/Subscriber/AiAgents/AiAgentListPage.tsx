@@ -468,246 +468,268 @@ const AiAgentListPage = () => {
 					</div>
 				)}
 
-				<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
-					<TableContainer>
-						<Table className="default v3 round-head">
-							<TableHead>
-								<TableRow>
-									<TableCell
-										sortDirection={
-											sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
-										}
-									>
-										<TableSortLabel
-											active={sortBy === "name"}
-											direction={
-												sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : "asc"
+				{sortedAgents.length > 0 && (
+					<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+						<TableContainer>
+							<Table className="default v3 round-head">
+								<TableHead>
+									<TableRow>
+										<TableCell
+											sortDirection={
+												sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
 											}
-											onClick={() => handleSort("name")}
-											IconComponent={UnfoldMoreIcon}
-											sx={{
-												"& .MuiTableSortLabel-icon": {
-													opacity: 1,
-												},
-												"&.Mui-active .MuiTableSortLabel-icon": {
-													color: "#111827",
-												},
-											}}
 										>
-											Name
-										</TableSortLabel>
-									</TableCell>
-									<TableCell
-										sortDirection={
-											sortBy === "template" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
-										}
-									>
-										<TableSortLabel
-											active={sortBy === "template"}
-											direction={
+											<TableSortLabel
+												active={sortBy === "name"}
+												direction={
+													sortBy === "name"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("name")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": {
+														opacity: 1,
+													},
+													"&.Mui-active .MuiTableSortLabel-icon": {
+														color: "#111827",
+													},
+												}}
+											>
+												Name
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
 												sortBy === "template"
 													? (sortOrder.toLowerCase() as "asc" | "desc")
-													: "asc"
+													: false
 											}
-											onClick={() => handleSort("template")}
-											IconComponent={UnfoldMoreIcon}
-											sx={{
-												"& .MuiTableSortLabel-icon": { opacity: 1 },
-												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
-											}}
 										>
-											Framework
-										</TableSortLabel>
-									</TableCell>
-									<TableCell
-										sortDirection={
-											sortBy === "createdAt" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
-										}
-									>
-										<TableSortLabel
-											active={sortBy === "createdAt"}
-											direction={
+											<TableSortLabel
+												active={sortBy === "template"}
+												direction={
+													sortBy === "template"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("template")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Framework
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
 												sortBy === "createdAt"
 													? (sortOrder.toLowerCase() as "asc" | "desc")
-													: "asc"
+													: false
 											}
-											onClick={() => handleSort("createdAt")}
-											IconComponent={UnfoldMoreIcon}
-											sx={{
-												"& .MuiTableSortLabel-icon": { opacity: 1 },
-												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
-											}}
 										>
-											Created
-										</TableSortLabel>
-									</TableCell>
-									<TableCell
-										sortDirection={
-											sortBy === "updatedAt" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
-										}
-									>
-										<TableSortLabel
-											active={sortBy === "updatedAt"}
-											direction={
+											<TableSortLabel
+												active={sortBy === "createdAt"}
+												direction={
+													sortBy === "createdAt"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("createdAt")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Created
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
 												sortBy === "updatedAt"
 													? (sortOrder.toLowerCase() as "asc" | "desc")
-													: "asc"
+													: false
 											}
-											onClick={() => handleSort("updatedAt")}
-											IconComponent={UnfoldMoreIcon}
-											sx={{
-												"& .MuiTableSortLabel-icon": { opacity: 1 },
-												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
-											}}
 										>
-											Last Run
-										</TableSortLabel>
-									</TableCell>
-									<TableCell
-										sortDirection={
-											sortBy === "isPublished"
-												? (sortOrder.toLowerCase() as "asc" | "desc")
-												: false
-										}
-									>
-										<TableSortLabel
-											active={sortBy === "isPublished"}
-											direction={
+											<TableSortLabel
+												active={sortBy === "updatedAt"}
+												direction={
+													sortBy === "updatedAt"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("updatedAt")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Last Run
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
 												sortBy === "isPublished"
 													? (sortOrder.toLowerCase() as "asc" | "desc")
-													: "asc"
+													: false
 											}
-											onClick={() => handleSort("isPublished")}
-											IconComponent={UnfoldMoreIcon}
-											sx={{
-												"& .MuiTableSortLabel-icon": { opacity: 1 },
-												"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
-											}}
 										>
-											Current Status
-										</TableSortLabel>
-									</TableCell>
-									<TableCell align="center" className="w-40">
-										Actions
-									</TableCell>
-								</TableRow>
-							</TableHead>
-							<TableBody>
-								{sortedAgents.map((aa) => (
-									<TableRow key={aa.id}>
-										<TableCell className="!align-middle">
-											<div className="flex items-center">
-												<AgentAvatar
-													name={aa.name}
-													profilePic={aa.profilePic}
-													colorCode={aa.colorCode}
-													size={40}
-													className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${aa.colorCode}]`}
-													aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
-												/>
-
-												<span className="text-gray-900 dark:text-white text-xm font-medium break-all pl-3">
-													{aa.name}
-												</span>
-											</div>
+											<TableSortLabel
+												active={sortBy === "isPublished"}
+												direction={
+													sortBy === "isPublished"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("isPublished")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Current Status
+											</TableSortLabel>
 										</TableCell>
-
-										{/* Flow Title */}
-										<TableCell className="!align-middle">{aa?.template?.name} </TableCell>
-
-										{/* Start Date */}
-										<TableCell className="!align-middle">{formatDate(aa.createdAt)}</TableCell>
-
-										{/* Updated Date */}
-										<TableCell className="!align-middle text-nowrap">
-											{formatDate(aa.updatedAt, true)}
-										</TableCell>
-
-										{/* Status Chip */}
-										<TableCell className="!align-middle">
-											<Chip
-												label={aa.isPublished ? "Active" : "Not Active"}
-												size="small"
-												className={`${
-													aa.isPublished ? "light-green" : "light-red"
-												} px-2 py-1 rounded-full text-xs font-semibold`}
-											/>
-										</TableCell>
-
-										{/* Actions */}
-										<TableCell className="!align-middle">
-											<div className="flex items-center gap-1">
-												{aiAgentsPermissions.canManage && (
-													<Tooltip title="Configure">
-														<button
-															className="icon-btn-2"
-															onClick={() => handleEdit(aa.id)}
-														>
-															<img src="/images/icons/edit-icon-4.svg" alt="Configure" />
-														</button>
-													</Tooltip>
-												)}
-												<Tooltip title="Activity">
-													<button className="icon-btn-2" onClick={() => handlePreview(aa.id)}>
-														<img src="/images/icons/eye.svg" alt="Activity" />
-													</button>
-												</Tooltip>
-												{aa?.template?.slug === "template-3" && (
-													<Tooltip title="Download">
-														<button
-															className="icon-btn-2"
-															onClick={() => handleDownload(aa.id)}
-														>
-															<img src="/images/icons/download-icon.svg" alt="Download" />
-														</button>
-													</Tooltip>
-												)}
-												{aa.isPublished && (
-													<Tooltip title="Share">
-														<button
-															className="icon-btn-2"
-															onClick={() => handleOpenShare(aa.id)}
-														>
-															<img src="/images/icons/share.svg" alt="Share" />
-														</button>
-													</Tooltip>
-												)}
-												{aiAgentsPermissions.canManage && (
-													<Tooltip title="Delete">
-														<button
-															className="icon-btn-2"
-															onClick={() => openConfirm(aa.id, aa.name)}
-															disabled={deletingIds.includes(aa.id)}
-														>
-															<img src="/images/icons/delete-icon-4.svg" alt="Delete" />
-														</button>
-													</Tooltip>
-												)}
-											</div>
+										<TableCell align="center" className="w-40">
+											Actions
 										</TableCell>
 									</TableRow>
-								))}
-							</TableBody>
-						</Table>
-					</TableContainer>
-					{isFetching && (
-						<div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center z-10">
-							<CircularProgress size={32} />
-						</div>
-					)}
-					{/* Pagination here */}
-					<Pagination
-						count={totalPages}
-						page={page}
-						onChange={handlePageChange}
-						variant="outlined"
-						shape="rounded"
-						className="pagination-v2"
-						renderItem={(item) => (
-							<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+								</TableHead>
+								<TableBody>
+									{sortedAgents.map((aa) => (
+										<TableRow key={aa.id}>
+											<TableCell className="!align-middle">
+												<div className="flex items-center">
+													<AgentAvatar
+														name={aa.name}
+														profilePic={aa.profilePic}
+														colorCode={aa.colorCode}
+														size={40}
+														className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${aa.colorCode}]`}
+														aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
+													/>
+
+													<span className="text-gray-900 dark:text-white text-xm font-medium break-all pl-3">
+														{aa.name}
+													</span>
+												</div>
+											</TableCell>
+
+											{/* Flow Title */}
+											<TableCell className="!align-middle">{aa?.template?.name} </TableCell>
+
+											{/* Start Date */}
+											<TableCell className="!align-middle">{formatDate(aa.createdAt)}</TableCell>
+
+											{/* Updated Date */}
+											<TableCell className="!align-middle text-nowrap">
+												{formatDate(aa.updatedAt, true)}
+											</TableCell>
+
+											{/* Status Chip */}
+											<TableCell className="!align-middle">
+												<Chip
+													label={aa.isPublished ? "Active" : "Not Active"}
+													size="small"
+													className={`${
+														aa.isPublished ? "light-green" : "light-red"
+													} px-2 py-1 rounded-full text-xs font-semibold`}
+												/>
+											</TableCell>
+
+											{/* Actions */}
+											<TableCell className="!align-middle">
+												<div className="flex items-center gap-1">
+													{aiAgentsPermissions.canManage && (
+														<Tooltip title="Configure">
+															<button
+																className="icon-btn-2"
+																onClick={() => handleEdit(aa.id)}
+															>
+																<img
+																	src="/images/icons/edit-icon-4.svg"
+																	alt="Configure"
+																/>
+															</button>
+														</Tooltip>
+													)}
+													<Tooltip title="Activity">
+														<button
+															className="icon-btn-2"
+															onClick={() => handlePreview(aa.id)}
+														>
+															<img src="/images/icons/eye.svg" alt="Activity" />
+														</button>
+													</Tooltip>
+													{aa?.template?.slug === "template-3" && (
+														<Tooltip title="Download">
+															<button
+																className="icon-btn-2"
+																onClick={() => handleDownload(aa.id)}
+															>
+																<img
+																	src="/images/icons/download-icon.svg"
+																	alt="Download"
+																/>
+															</button>
+														</Tooltip>
+													)}
+													{aa.isPublished && (
+														<Tooltip title="Share">
+															<button
+																className="icon-btn-2"
+																onClick={() => handleOpenShare(aa.id)}
+															>
+																<img src="/images/icons/share.svg" alt="Share" />
+															</button>
+														</Tooltip>
+													)}
+													{aiAgentsPermissions.canManage && (
+														<Tooltip title="Delete">
+															<button
+																className="icon-btn-2"
+																onClick={() => openConfirm(aa.id, aa.name)}
+																disabled={deletingIds.includes(aa.id)}
+															>
+																<img
+																	src="/images/icons/delete-icon-4.svg"
+																	alt="Delete"
+																/>
+															</button>
+														</Tooltip>
+													)}
+												</div>
+											</TableCell>
+										</TableRow>
+									))}
+								</TableBody>
+							</Table>
+						</TableContainer>
+						{isFetching && (
+							<div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center z-10">
+								<CircularProgress size={32} />
+							</div>
 						)}
-					/>
-				</div>
+						{/* Pagination here */}
+						<Pagination
+							count={totalPages}
+							page={page}
+							onChange={handlePageChange}
+							variant="outlined"
+							shape="rounded"
+							className="pagination-v2"
+							renderItem={(item) => (
+								<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+							)}
+						/>
+					</div>
+				)}
 
 				{/* <div className="flex flex-wrap -m-2 lg:-m-4 !mt-6">
 					{isLoading || isFetching
