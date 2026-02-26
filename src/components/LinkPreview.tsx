@@ -14,10 +14,15 @@ interface MicrolinkData {
 	publisher?: string;
 }
 
+interface MicrolinkResponse {
+	status: string;
+	data?: MicrolinkData;
+}
+
 export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) => {
 	const [data, setData] = useState<MicrolinkData | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState(false);
+	const [loading, setLoading] = useState<boolean>(true);
+	const [error, setError] = useState<boolean>(false);
 
 	useEffect(() => {
 		const fetchMetadata = async () => {
@@ -31,7 +36,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 				if (!response.ok) {
 					throw new Error("Failed to fetch metadata");
 				}
-				const result = await response.json();
+				const result: MicrolinkResponse = await response.json();
 				if (result.status === "success" && result.data) {
 					setData(result.data);
 				} else {
@@ -53,7 +58,12 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 		return fallbackNode ? (
 			<>{fallbackNode}</>
 		) : (
-			<a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--brand-600)] hover:underline">
+			<a
+				href={url}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline"
+			>
 				{url}
 			</a>
 		);
@@ -61,26 +71,65 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 
 	if (loading) {
 		return (
-			<Card
-				sx={{
-					display: "flex",
-					flexDirection: "row",
-					maxWidth: 450,
-					height: 100,
-					my: 1,
-					textDecoration: "none",
-					boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-					borderRadius: 2,
-					border: "1px solid var(--gray-200)",
-				}}
-			>
-				<Skeleton variant="rectangular" width={100} height="100%" />
-				<CardContent sx={{ flex: 1, p: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
-					<Skeleton variant="text" width="80%" height={24} />
-					<Skeleton variant="text" width="100%" height={20} />
-					<Skeleton variant="text" width="40%" height={16} sx={{ mt: "auto" }} />
-				</CardContent>
-			</Card>
+			<Box sx={{ mt: 1 }}>
+				{fallbackNode ? (
+					<Box sx={{ mb: 1 }}>{fallbackNode}</Box>
+				) : (
+					<a
+						href={url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline block mb-2"
+					>
+						{url}
+					</a>
+				)}
+				<Card
+					sx={{
+						display: "flex",
+						flexDirection: "row",
+						maxWidth: 450,
+						height: 100,
+						textDecoration: "none",
+						boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+						borderRadius: 2,
+						border: "1px solid var(--gray-200)",
+						borderColor: "var(--gray-200)",
+					}}
+					className="dark:border-gray-700 dark:bg-gray-800"
+				>
+					<Skeleton
+						variant="rectangular"
+						width={100}
+						height="100%"
+						sx={{ bgcolor: "var(--gray-200)" }}
+						className="dark:bg-gray-700"
+					/>
+					<CardContent sx={{ flex: 1, p: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
+						<Skeleton
+							variant="text"
+							width="80%"
+							height={24}
+							sx={{ bgcolor: "var(--gray-200)" }}
+							className="dark:bg-gray-700"
+						/>
+						<Skeleton
+							variant="text"
+							width="100%"
+							height={20}
+							sx={{ bgcolor: "var(--gray-200)" }}
+							className="dark:bg-gray-700"
+						/>
+						<Skeleton
+							variant="text"
+							width="40%"
+							height={16}
+							sx={{ mt: "auto", bgcolor: "var(--gray-200)" }}
+							className="dark:bg-gray-700"
+						/>
+					</CardContent>
+				</Card>
+			</Box>
 		);
 	}
 
@@ -91,95 +140,118 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 	const hostname = data?.publisher || new URL(url).hostname;
 
 	return (
-		<a href={url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
-			<Card
-				sx={{
-					display: "flex",
-					flexDirection: "row",
-					maxWidth: 450,
-					height: 100,
-					my: 1,
-					cursor: "pointer",
-					transition: "transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out",
-					"&:hover": {
-						transform: "translateY(-2px)",
-						boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
-					},
-					boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-					borderRadius: 2,
-					border: "1px solid var(--gray-200)",
-					overflow: "hidden",
-					backgroundColor: "var(--background)",
-				}}
-			>
-				{image && (
-					<CardMedia
-						component="img"
-						sx={{ width: 100, objectFit: "cover", flexShrink: 0, borderRight: "1px solid var(--gray-100)" }}
-						image={image}
-						alt={title}
-					/>
-				)}
-				<CardContent
-					sx={{
-						flex: 1,
-						p: 1.5,
-						"&:last-child": { pb: 1.5 },
-						display: "flex",
-						flexDirection: "column",
-						justifyContent: "space-between",
-						overflow: "hidden",
-					}}
+		<Box sx={{ mt: 1 }}>
+			{fallbackNode ? (
+				<Box sx={{ mb: 1 }}>{fallbackNode}</Box>
+			) : (
+				<a
+					href={url}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline block mb-2"
 				>
-					<Box>
-						<Typography
-							variant="body2"
-							component="div"
+					{url}
+				</a>
+			)}
+			<a href={url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+				<Card
+					sx={{
+						display: "flex",
+						flexDirection: "row",
+						maxWidth: 450,
+						height: 100,
+						cursor: "pointer",
+						transition: "transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out",
+						"&:hover": {
+							transform: "translateY(-2px)",
+							boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+						},
+						boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+						borderRadius: 2,
+						border: "1px solid var(--gray-200)",
+						overflow: "hidden",
+						backgroundColor: "var(--background)",
+					}}
+					className="dark:border-gray-700 dark:bg-gray-800 dark:hover:shadow-[0_4px_12px_rgba(0,0,0,0.4)]"
+				>
+					{image && (
+						<CardMedia
+							component="img"
 							sx={{
-								fontWeight: 600,
-								color: "var(--gray-900)",
+								width: 100,
+								objectFit: "cover",
+								flexShrink: 0,
+								borderRight: "1px solid var(--gray-100)",
+							}}
+							className="dark:border-gray-700"
+							image={image}
+							alt={title}
+						/>
+					)}
+					<CardContent
+						sx={{
+							flex: 1,
+							p: 1.5,
+							"&:last-child": { pb: 1.5 },
+							display: "flex",
+							flexDirection: "column",
+							justifyContent: "space-between",
+							overflow: "hidden",
+						}}
+					>
+						<Box>
+							<Typography
+								variant="body2"
+								component="div"
+								sx={{
+									fontWeight: 600,
+									color: "var(--gray-900)",
+									display: "-webkit-box",
+									overflow: "hidden",
+									WebkitBoxOrient: "vertical",
+									WebkitLineClamp: 1,
+									lineHeight: 1.2,
+									mb: 0.5,
+								}}
+								className="dark:text-gray-100"
+							>
+								{title}
+							</Typography>
+							{description && (
+								<Typography
+									variant="caption"
+									color="text.secondary"
+									sx={{
+										display: "-webkit-box",
+										overflow: "hidden",
+										WebkitBoxOrient: "vertical",
+										WebkitLineClamp: 2,
+										lineHeight: 1.2,
+									}}
+									className="dark:text-gray-400"
+								>
+									{description}
+								</Typography>
+							)}
+						</Box>
+						<Typography
+							variant="caption"
+							sx={{
+								color: "var(--gray-500)",
+								mt: 0.5,
 								display: "-webkit-box",
 								overflow: "hidden",
 								WebkitBoxOrient: "vertical",
 								WebkitLineClamp: 1,
-								lineHeight: 1.2,
-								mb: 0.5,
+								textTransform: "lowercase",
 							}}
+							className="dark:text-gray-500"
 						>
-							{title}
+							{hostname}
 						</Typography>
-						{description && (
-							<Typography
-								variant="caption"
-								color="text.secondary"
-								sx={{
-									display: "-webkit-box",
-									overflow: "hidden",
-									WebkitBoxOrient: "vertical",
-									WebkitLineClamp: 2,
-									lineHeight: 1.2,
-								}}
-							>
-								{description}
-							</Typography>
-						)}
-					</Box>
-					<Typography
-						variant="caption"
-						sx={{
-							color: "var(--gray-500)",
-							mt: 0.5,
-							display: "-webkit-box",
-							overflow: "hidden",
-							WebkitBoxOrient: "vertical",
-							WebkitLineClamp: 1,
-							textTransform: "lowercase",
-						}}
-					>
-						{hostname}
-					</Typography>
-				</CardContent>
-			</Card>
-		</a>
+					</CardContent>
+				</Card>
+			</a>
+		</Box>
 	);
 };
