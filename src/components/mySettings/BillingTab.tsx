@@ -17,7 +17,6 @@ import { envConfig } from "@/configs/env";
 const BillingTab = () => {
 	const [searchParams] = useSearchParams();
 	const status = searchParams.get("pm_update");
-	const [sessionId, setSessionId] = useState<string | null>(null);
 
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: activeAddons, isLoading: isLoadingAddons } = useGetSubscriberActiveAddonsQuery();
@@ -38,17 +37,6 @@ const BillingTab = () => {
 	const [updateCardSession, { isLoading: isUpdatingCard }] = useUpdateCardSessionMutation();
 
 	const [confirmCardUpdate] = useConfirmCardUpdateMutation();
-
-	useEffect(() => {
-		const rawSearch = window.location.search;
-
-		if (rawSearch.includes("session_id=")) {
-			const match = rawSearch.match(/session_id=([^&]+)/);
-			if (match) {
-				setSessionId(match[1]);
-			}
-		}
-	}, []);
 
 	const baseUrl = `${envConfig.CURRENT_URL}/dashboard/profile?tab=billing`;
 
@@ -148,16 +136,19 @@ const BillingTab = () => {
 	);
 
 	useEffect(() => {
+		const fullUrl = window.location.href;
+
+		const sessionMatch = fullUrl.match(/session_id=([^&]+)/);
+		const extractedSessionId = sessionMatch ? sessionMatch[1] : null;
+
+		if (!status) return;
+
 		const handleStripeReturn = async () => {
-			if (!status) return;
-
-			// ✅ SUCCESS CASE
-			if (status === "success" && sessionId) {
+			// SUCCESS
+			if (status.includes("success") && extractedSessionId) {
 				try {
-					await confirmCardUpdate({ sessionId }).unwrap();
-
+					await confirmCardUpdate({ sessionId: extractedSessionId }).unwrap();
 					await refetchDefaultCard();
-
 					// toast.success("Payment method updated successfully.");
 				} catch (err) {
 					console.error(err);
@@ -165,19 +156,17 @@ const BillingTab = () => {
 				}
 			}
 
-			// ❌ CANCEL CASE
-			if (status === "cancel") {
+			// CANCEL
+			if (status.includes("cancel")) {
 				toast.info("Payment method update was cancelled.");
 			}
 
-			const url = new URL(window.location.href);
-			url.searchParams.delete("pm_update");
-			url.searchParams.delete("session_id");
-			window.history.replaceState({}, "", url.toString());
+			// Clean URL
+			window.history.replaceState({}, "", "/dashboard/profile?tab=billing");
 		};
 
 		handleStripeReturn();
-	}, [status, sessionId]);
+	}, [status]);
 
 	const getCardLogo = (brand?: string) => {
 		if (!brand) return "/images/icons/card-default.svg";
