@@ -121,7 +121,36 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 			<div className="message-top">
 				<span className="nm ai-nm">Bellagent</span>
 			</div>
-			<div className="message-box ai">{children}</div>
+			<div className="message-box ai">
+				{children}
+				{/* <div className="flex flex-col mt-4">
+					<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+						Please paste your link below to continue.
+					</span>
+					<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+						<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+							Insert link
+						</span>
+						<div className="w-full flex-1">
+							<TextField
+								placeholder="Add website URL link here"
+								value={
+									"https://www.figma.com/design/98pKq1W3axli9NHpJTPsgE/Untitled?node-id=4023-16&t=qpfLjzKu6oEyNs5s-0"
+								}
+								fullWidth
+								size="small"
+								className="field md no-border"
+							/>
+						</div>
+					</div>
+					<button className="site-btn white-fill w-full mb-1.5 last:mb-0" disabled>
+						Save &amp; Continue
+					</button>
+					<div className="flex flex-wrap justify-center">
+						<button className="text-btn">Skip step</button>
+					</div>
+				</div> */}
+			</div>
 		</div>
 	</div>
 );
@@ -1174,7 +1203,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										{/* WEBSITE UI INJECTED HERE */}
 										{isLastItem && showWebsiteUI && (
 											<form
-												className="w-full mt-4 space-y-3"
+												className="flex flex-col mt-4"
 												onSubmit={handleWebsiteSubmit(async (data) => {
 													try {
 														const res = await upsertWebsite({
@@ -1192,45 +1221,159 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													sendConversation(data.url);
 												})}
 											>
-												<TextField
-													fullWidth
-													size="small"
-													placeholder="https://example.com"
-													{...registerWebsite("url")}
-													error={!!websiteErrors.url}
-													helperText={websiteErrors.url?.message}
-													disabled={isLoading || continueChat === 1}
-													className="field"
-												/>
-												<div className="flex flex-col gap-2">
-													<button
-														type="submit"
-														className="site-btn w-full flex items-center justify-center gap-2"
-														disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
-													>
-														{isUpsertingWebsite ? (
-															<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-														) : null}
-														Save & Continue
-													</button>
+												<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+													Please paste your website link below to continue.
+												</span>
+												<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+													<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+														Insert link
+													</span>
+													<div className="w-full flex-1">
+														<TextField
+															fullWidth
+															size="small"
+															placeholder="https://example.com"
+															{...registerWebsite("url")}
+															error={!!websiteErrors.url}
+															helperText={websiteErrors.url?.message}
+															disabled={isLoading || continueChat === 1}
+															className="field"
+														/>
+													</div>
+												</div>
+												<button
+													type="submit"
+													className="site-btn white-fill w-full mb-1.5 last:mb-0"
+													disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
+												>
+													{isUpsertingWebsite ? (
+														<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+													) : null}
+													Save & Continue
+												</button>
+
+												<div className="flex flex-wrap justify-center">
 													<button
 														type="button"
-														className="site-btn border-btn gray v2 w-full"
+														className="text-btn"
 														onClick={() => {
 															resetWebsite();
 															sendConversation("skip");
 														}}
 														disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
 													>
-														Skip
+														Skip step
 													</button>
 												</div>
 											</form>
+											// <form
+											// 	className="w-full mt-4 space-y-3"
+											// 	onSubmit={handleWebsiteSubmit(async (data) => {
+											// 		try {
+											// 			const res = await upsertWebsite({
+											// 				agent_id: agentId,
+											// 				url: data.url,
+											// 			}).unwrap();
+											// 			if (res?.data?.jobId) {
+											// 				onWebsiteScrapeStarted?.(res.data.jobId);
+											// 			}
+											// 		} catch (err) {
+											// 			console.error("Failed to start website scrape:", err);
+											// 			// Optionally show a toast, but usually we just proceed quietly
+											// 			// toast.error("Failed to initialize website scraping.");
+											// 		}
+											// 		sendConversation(data.url);
+											// 	})}
+											// >
+											// 	<TextField
+											// 		fullWidth
+											// 		size="small"
+											// 		placeholder="https://example.com"
+											// 		{...registerWebsite("url")}
+											// 		error={!!websiteErrors.url}
+											// 		helperText={websiteErrors.url?.message}
+											// 		disabled={isLoading || continueChat === 1}
+											// 		className="field"
+											// 	/>
+											// 	<div className="flex flex-col gap-2">
+											// 		<button
+											// 			type="submit"
+											// 			className="site-btn w-full flex items-center justify-center gap-2"
+											// 			disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
+											// 		>
+											// 			{isUpsertingWebsite ? (
+											// 				<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+											// 			) : null}
+											// 			Save & Continue
+											// 		</button>
+											// 		<button
+											// 			type="button"
+											// 			className="site-btn border-btn gray v2 w-full"
+											// 			onClick={() => {
+											// 				resetWebsite();
+											// 				sendConversation("skip");
+											// 			}}
+											// 			disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
+											// 		>
+											// 			Skip
+											// 		</button>
+											// 	</div>
+											// </form>
 										)}
 
 										{/* MEETING UI INJECTED HERE */}
 										{isLastItem && showMeetingUI && (
-											<form
+											<>
+												<form
+													className="flex flex-col mt-4"
+													onSubmit={handleMeetingSubmit((data) => {
+														setLeadMeetingValue("url", data.url);
+														sendConversation(data.url);
+													})}
+												>
+													<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+														Please paste your link below to continue.
+													</span>
+													<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+														<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+															Insert link
+														</span>
+														<div className="w-full flex-1">
+															<TextField
+																fullWidth
+																size="small"
+																placeholder="Add website URL link here"
+																{...registerMeeting("url")}
+																error={!!meetingErrors.url}
+																helperText={meetingErrors.url?.message}
+																disabled={isLoading || continueChat === 1}
+																className="field md no-border"
+															/>
+														</div>
+													</div>
+													<button
+														type="submit"
+														className="site-btn white-fill w-full mb-1.5 last:mb-0"
+														disabled={isLoading || continueChat === 1}
+													>
+														Save & Continue
+													</button>
+
+													<div className="flex flex-wrap justify-center">
+														<button
+															type="button"
+															className="text-btn"
+															onClick={() => {
+																resetMeeting();
+																sendConversation("skip");
+															}}
+															disabled={isLoading || continueChat === 1}
+														>
+															Skip step
+														</button>
+													</div>
+												</form>
+												{/* <form
 												className="w-full mt-4 space-y-3"
 												onSubmit={handleMeetingSubmit((data) => {
 													setLeadMeetingValue("url", data.url);
@@ -1267,7 +1410,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														Skip
 													</button>
 												</div>
-											</form>
+											</form> */}
+											</>
 										)}
 
 										{/* LEAD MESSAGE UI INJECTED HERE */}
