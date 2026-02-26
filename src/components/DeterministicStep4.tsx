@@ -11,7 +11,13 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { LinkRenderer } from "./LinkRenderer";
+import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
+import { LinkPreview } from "./LinkPreview";
+
+const LocalLinkPreviewRenderer = (props: any) => {
+	const { href, children } = props;
+	return <LinkPreview url={href} fallbackNode={<DefaultLinkRenderer href={href}>{children}</DefaultLinkRenderer>} />;
+};
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -166,7 +172,7 @@ const UserMessage = ({ text }: { text: string }) => (
 				<ReactMarkdown
 					remarkPlugins={[remarkGfm]}
 					components={{
-						a: LinkRenderer,
+						a: LocalLinkPreviewRenderer,
 					}}
 				>
 					{text}
@@ -1509,7 +1515,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<ReactMarkdown
 												remarkPlugins={[remarkGfm]}
 												components={{
-													a: LinkRenderer,
+													a: LocalLinkPreviewRenderer,
 												}}
 											>
 												{turn.raw_system_msg || turn.system_msg}
@@ -1524,7 +1530,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<ReactMarkdown
 												remarkPlugins={[remarkGfm]}
 												components={{
-													a: LinkRenderer,
+													a: LocalLinkPreviewRenderer,
 												}}
 											>
 												{turn.msg_2!}
@@ -1539,7 +1545,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<ReactMarkdown
 												remarkPlugins={[remarkGfm]}
 												components={{
-													a: LinkRenderer,
+													a: LocalLinkPreviewRenderer,
 												}}
 											>
 												{turn.msg_3!}
@@ -1572,7 +1578,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													<ReactMarkdown
 														remarkPlugins={[remarkGfm]}
 														components={{
-															a: LinkRenderer,
+															a: LocalLinkPreviewRenderer,
 														}}
 													>
 														{lastMsg2}
