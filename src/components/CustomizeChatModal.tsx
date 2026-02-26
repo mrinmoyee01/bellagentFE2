@@ -270,7 +270,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 			}}
 		>
 			<DialogTitle id="customize-chat-title" className="relative">
-				Customize Chat Appearance
+				Customize Chat Widget
 				<div className="block h-0.25 border-t border-t-[#E9EAEB] dark:border-t-gray-600 relative -bottom-5.5">
 					&nbsp;
 				</div>
