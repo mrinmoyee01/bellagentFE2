@@ -1588,6 +1588,9 @@ button {
 			}
 		}
 	}
+	&.error {
+		@apply !border-[var(--error-500)] dark:!border-[var(--error-400)];
+	}
 	&.ico {
 		.MuiInputBase-input {
 			@apply !pl-10;
@@ -1659,6 +1662,9 @@ textarea.field {
 }
 .field-error {
 	@apply text-red-500 text-xs mt-1;
+}
+.field-sub-msg {
+	@apply block text-sm leading-[16px] text-gray-600 dark:text-gray-300 mt-2;
 }
 
 .agentCreate-steps {
