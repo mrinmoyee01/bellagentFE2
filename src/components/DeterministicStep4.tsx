@@ -14,9 +14,20 @@ import remarkGfm from "remark-gfm";
 import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
 import { LinkPreview } from "./LinkPreview";
 
-const LocalLinkPreviewRenderer = (props: any) => {
+import type { ReactNode } from "react";
+
+interface LocalLinkPreviewRendererProps {
+	href?: string;
+	children?: ReactNode;
+}
+
+const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
 	const { href, children } = props;
-	return <LinkPreview url={href} fallbackNode={<DefaultLinkRenderer href={href}>{children}</DefaultLinkRenderer>} />;
+	return href ? (
+		<LinkPreview url={href} fallbackNode={<DefaultLinkRenderer href={href}>{children}</DefaultLinkRenderer>} />
+	) : (
+		<DefaultLinkRenderer>{children}</DefaultLinkRenderer>
+	);
 };
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
