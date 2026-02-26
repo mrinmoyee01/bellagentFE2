@@ -22,8 +22,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 const urlSchema = z.object({
 	url: z
 		.string()
+		.trim()
 		.regex(
-			/^(https?:\/\/)?([\da-zA-Z\.\-]+)\.([a-zA-Z\.]{2,6})([/\w \.\-]*)*\/?$/,
+			/^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i,
 			"Please enter a valid URL. e.g. example.com or https://example.com"
 		),
 });
