@@ -405,6 +405,35 @@ interface AccessibleTemplatesResponse {
 	accessibleTemplateIds: string[];
 }
 
+// ---------- Payment Method Types ----------
+export interface DefaultCardResponse {
+	brand: string; // e.g. visa, mastercard
+	last4: string;
+	exp_month: number;
+	exp_year: number;
+	// holderName: string | null;
+}
+
+// ---------- Update Card Session ----------
+interface UpdateCardSessionRequest {
+	successUrl: string;
+	cancelUrl: string;
+}
+
+interface UpdateCardSessionResponse {
+	url: string; // Stripe session URL
+	sessionId: string;
+}
+
+interface ConfirmCardUpdateRequest {
+	sessionId: string;
+}
+
+interface ConfirmCardUpdateResponse {
+	success: boolean;
+	message: string;
+}
+
 export const subscriptionApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// ✅ Get current subscription details for subscriber
@@ -803,6 +832,48 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			providesTags: ["Template", "Subscription"],
 		}),
+
+		// ✅ Get default payment card
+		getDefaultPaymentCard: builder.query<DefaultCardResponse | null, void>({
+			query: () => ({
+				url: "/payment-method/default-card",
+				method: "GET",
+				skipErrToast: true, // optional: avoid global error toast if no card exists
+			}),
+			transformResponse: (response: ApiResponse<DefaultCardResponse | null>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data ?? null;
+			},
+			providesTags: ["Subscription"],
+		}),
+
+		// ✅ Create Stripe session for updating default card
+		updateCardSession: builder.mutation<UpdateCardSessionResponse, UpdateCardSessionRequest>({
+			query: (body) => ({
+				url: "/payment-method/update-card-session",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<UpdateCardSessionResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		confirmCardUpdate: builder.mutation<ConfirmCardUpdateResponse, ConfirmCardUpdateRequest>({
+			query: (body) => ({
+				url: "/payment-method/confirm-card-update",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<ConfirmCardUpdateResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -833,4 +904,7 @@ export const {
 	useCancelUpcomingEventMutation,
 	useSelectPlanTemplatesMutation,
 	useGetAccessibleTemplatesQuery,
+	useGetDefaultPaymentCardQuery,
+	useUpdateCardSessionMutation,
+	useConfirmCardUpdateMutation,
 } = subscriptionApi;
