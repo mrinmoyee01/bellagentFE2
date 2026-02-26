@@ -71,9 +71,11 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 
 	if (loading) {
 		return (
-			<Box sx={{ mt: 1 }}>
+			<Box component="span" sx={{ mt: 1, display: "block" }}>
 				{fallbackNode ? (
-					<Box sx={{ mb: 1 }}>{fallbackNode}</Box>
+					<Box component="span" sx={{ mb: 1, display: "block" }}>
+						{fallbackNode}
+					</Box>
 				) : (
 					<a
 						href={url}
@@ -85,6 +87,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 					</a>
 				)}
 				<Card
+					component="span"
 					sx={{
 						display: "flex",
 						flexDirection: "row",
@@ -100,14 +103,19 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 				>
 					<Skeleton
 						variant="rectangular"
+						component="span"
 						width={100}
 						height="100%"
 						sx={{ bgcolor: "var(--gray-200)" }}
 						className="dark:bg-gray-700"
 					/>
-					<CardContent sx={{ flex: 1, p: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}>
+					<CardContent
+						component="span"
+						sx={{ flex: 1, p: 1.5, display: "flex", flexDirection: "column", gap: 0.5 }}
+					>
 						<Skeleton
 							variant="text"
+							component="span"
 							width="80%"
 							height={24}
 							sx={{ bgcolor: "var(--gray-200)" }}
@@ -115,6 +123,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 						/>
 						<Skeleton
 							variant="text"
+							component="span"
 							width="100%"
 							height={20}
 							sx={{ bgcolor: "var(--gray-200)" }}
@@ -122,6 +131,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 						/>
 						<Skeleton
 							variant="text"
+							component="span"
 							width="40%"
 							height={16}
 							sx={{ mt: "auto", bgcolor: "var(--gray-200)" }}
@@ -140,9 +150,11 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 	const hostname = data?.publisher || new URL(url).hostname;
 
 	return (
-		<Box sx={{ mt: 1 }}>
+		<Box component="span" sx={{ mt: 1, display: "block" }}>
 			{fallbackNode ? (
-				<Box sx={{ mb: 1 }}>{fallbackNode}</Box>
+				<Box component="span" sx={{ mb: 1, display: "block" }}>
+					{fallbackNode}
+				</Box>
 			) : (
 				<a
 					href={url}
@@ -153,8 +165,14 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 					{url}
 				</a>
 			)}
-			<a href={url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
+			<a
+				href={url}
+				target="_blank"
+				rel="noopener noreferrer"
+				style={{ textDecoration: "none", display: "inline-block" }}
+			>
 				<Card
+					component="span"
 					sx={{
 						display: "flex",
 						flexDirection: "row",
@@ -189,6 +207,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 						/>
 					)}
 					<CardContent
+						component="span"
 						sx={{
 							flex: 1,
 							p: 1.5,
@@ -199,10 +218,10 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 							overflow: "hidden",
 						}}
 					>
-						<Box>
+						<Box component="span">
 							<Typography
 								variant="body2"
-								component="div"
+								component="span"
 								sx={{
 									fontWeight: 600,
 									color: "var(--gray-900)",
@@ -220,13 +239,14 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 							{description && (
 								<Typography
 									variant="caption"
-									color="text.secondary"
+									component="span"
 									sx={{
 										display: "-webkit-box",
 										overflow: "hidden",
 										WebkitBoxOrient: "vertical",
 										WebkitLineClamp: 2,
 										lineHeight: 1.2,
+										color: "text.secondary",
 									}}
 									className="dark:text-gray-400"
 								>
@@ -236,6 +256,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 						</Box>
 						<Typography
 							variant="caption"
+							component="span"
 							sx={{
 								color: "var(--gray-500)",
 								mt: 0.5,
