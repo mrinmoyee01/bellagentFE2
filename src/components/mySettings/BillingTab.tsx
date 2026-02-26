@@ -17,7 +17,7 @@ import { envConfig } from "@/configs/env";
 const BillingTab = () => {
 	const [searchParams] = useSearchParams();
 	const status = searchParams.get("pm_update");
-	const sessionId = searchParams.get("session_id");
+	const [sessionId, setSessionId] = useState<string | null>(null);
 
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: activeAddons, isLoading: isLoadingAddons } = useGetSubscriberActiveAddonsQuery();
@@ -38,6 +38,17 @@ const BillingTab = () => {
 	const [updateCardSession, { isLoading: isUpdatingCard }] = useUpdateCardSessionMutation();
 
 	const [confirmCardUpdate] = useConfirmCardUpdateMutation();
+
+	useEffect(() => {
+		const rawSearch = window.location.search;
+
+		if (rawSearch.includes("session_id=")) {
+			const match = rawSearch.match(/session_id=([^&]+)/);
+			if (match) {
+				setSessionId(match[1]);
+			}
+		}
+	}, []);
 
 	const baseUrl = `${envConfig.CURRENT_URL}/dashboard/profile?tab=billing`;
 

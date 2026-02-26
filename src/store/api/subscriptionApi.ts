@@ -866,7 +866,7 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 				url: "/payment-method/confirm-card-update",
 				method: "POST",
 				body,
-				skipSuccessToast: true,
+				// skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ConfirmCardUpdateResponse>) => {
 				if (!res.success) throw new Error(res.message);
