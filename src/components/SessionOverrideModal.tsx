@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Typography } from "@mui/material";
+import { Dialog, DialogContent } from "@mui/material";
 
 interface SessionOverrideModalProps {
 	open: boolean;
