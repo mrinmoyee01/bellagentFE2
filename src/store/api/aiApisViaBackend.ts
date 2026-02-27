@@ -190,7 +190,14 @@ export type UpsertWebsiteResponse = {
 };
 
 export type ScrapeStatusResponse = {
-	status: string; // "completed", "pending", "in_progress", "failed"
+	agent_id: string;
+	processes: {
+		[url: string]: {
+			percentage: number;
+			phase: string;
+			message: string;
+		};
+	};
 };
 
 export const aiApisViaBackend = apiSlice.injectEndpoints({
