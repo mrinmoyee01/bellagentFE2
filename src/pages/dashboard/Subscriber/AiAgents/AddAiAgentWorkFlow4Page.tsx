@@ -133,6 +133,7 @@ const AddAiAgentWorkFlow4Page = () => {
 	const nodeStatusRef = useRef(nodeStatus);
 	const [getScrapeStatus] = useLazyGetScrapeStatusQuery();
 	const selectedChannelRef = useRef(selectedChannel);
+	const [isCheckingScrapeStatus, setIsCheckingScrapeStatus] = useState(false);
 
 	const fetchToken = useCallback(async (): Promise<string> => {
 		const { token } = await generateToken({ customerId: id! }).unwrap();
@@ -349,10 +350,10 @@ const AddAiAgentWorkFlow4Page = () => {
 				break;
 
 			case "4":
-				if (!status.customizeChatModal) {
-					toast.warning("Please complete the previous step before proceeding.");
+				if (isCheckingScrapeStatus) {
 					return;
 				}
+				setIsCheckingScrapeStatus(true);
 
 				try {
 					const res = await getScrapeStatus({ agent_id: id! }).unwrap();
@@ -367,11 +368,13 @@ const AddAiAgentWorkFlow4Page = () => {
 						toast.warning(
 							"Website scraping is still in progress. Please wait until the process is completed before proceeding."
 						);
-						return;
+						return; // Return here so we don't proceed to navigate
 					}
 				} catch (err) {
 					console.error("Failed to fetch scrape status:", err);
 					// Proceed on error to avoid blocking users who never added a website to scrape
+				} finally {
+					setIsCheckingScrapeStatus(false);
 				}
 
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
@@ -421,9 +424,14 @@ const AddAiAgentWorkFlow4Page = () => {
 				))}
 			</div>
 
-			{loadingToken || creatingAgentNode || evaluatingLead ? (
-				<div className="min-h-[400px] flex items-center justify-center">
+			{loadingToken || creatingAgentNode || evaluatingLead || isCheckingScrapeStatus ? (
+				<div className="min-h-[400px] flex flex-col items-center justify-center">
 					<SectionLazyLoader />
+					{isCheckingScrapeStatus && (
+						<p className="mt-4 text-gray-600 dark:text-gray-300 font-medium">
+							Checking website scraping status...
+						</p>
+					)}
 				</div>
 			) : (
 				<div className="canvas-area">
