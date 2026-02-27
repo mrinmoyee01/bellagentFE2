@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Typography, Box } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import { X } from "lucide-react";
 
 interface ConfirmationDialogProps {
 	open: boolean;
@@ -16,7 +17,7 @@ export const ConfirmationModal = ({
 	open,
 	title,
 	description,
-	confirmText = "Confirm",
+	confirmText = "Delete",
 	cancelText = "Cancel",
 	loading = false,
 	onConfirm,
@@ -31,39 +32,39 @@ export const ConfirmationModal = ({
 			PaperProps={{
 				sx: {
 					width: "100%",
-					maxWidth: "440px",
+					maxWidth: "570px",
 					borderRadius: "10px",
 				},
 			}}
 		>
-			<DialogContent>
+			<DialogTitle className="flex items-center justify-between !py-5">
+				<div className="flex items-center gap-3">{title}</div>
+				<button
+					onClick={onCancel}
+					className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
+				>
+					<X className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+				</button>
+			</DialogTitle>
+			<DialogContent dividers className="!py-7">
 				{/* If description is simple text, use Typography (renders <p> by default).
             If description is JSX (may contain <div> etc.), render it inside Box (a div). */}
-				<div className="flex flex-col items-center text-center py-6">
-					<span className="inline-flex justify-center items-center bg-[#fff2e6] dark:bg-[#dc6803]/25 w-25 h-25 rounded-full mb-5">
-						<img src="/images/icons/warning-icon.svg" alt="" className="w-13 h-auto" />
-					</span>
-					<h2 className="text-[22px] leading-[28px] font-semibold">{title}</h2>
-					{isSimpleString ? (
-						<span className="mt-2">{description}</span>
-					) : (
-						<span className="mt-2">{description}</span>
-					)}
-
-					<div className="flex items-center gap-3 w-full mt-6">
-						<button
-							onClick={onCancel}
-							disabled={loading}
-							className="site-btn border-btn gray w-full flex-1"
-						>
-							{cancelText}
-						</button>
-						<button onClick={onConfirm} disabled={loading} className="site-btn w-full flex-1">
-							{loading ? "Deleting…" : confirmText}
-						</button>
-					</div>
-				</div>
+				{isSimpleString ? (
+					<span className="mt-2 text-md text-gray-600 dark:text-gray-200">{description}</span>
+				) : (
+					<span className="mt-2 text-md text-gray-600 dark:text-gray-200">{description}</span>
+				)}
 			</DialogContent>
+			<DialogActions className="!py-5">
+				<div className="flex items-center justify-center gap-3 w-ful">
+					<button onClick={onCancel} disabled={loading} className="site-btn border-btn gray v2 md">
+						{cancelText}
+					</button>
+					<button onClick={onConfirm} disabled={loading} className="site-btn danger md">
+						{loading ? "Deleting…" : confirmText}
+					</button>
+				</div>
+			</DialogActions>
 		</Dialog>
 	);
 };

@@ -1193,15 +1193,15 @@ table.sm-view {
 	}
 }
 .MuiChip-root.MuiChip-filled.light-green {
-	@apply bg-[var(--success-50)] border-1 border-[var(--success-200)];
+	@apply bg-[var(--success-50)] dark:bg-[var(--success-500)]/5 border-1 border-[var(--success-200)] dark:border-[var(--success-500)]/50;
 	.MuiChip-label {
-		@apply text-[var(--success-700)];
+		@apply text-[var(--success-700)] dark:text-[var(--success-500)];
 	}
 }
 .MuiChip-root.MuiChip-filled.light-red {
-	@apply bg-[var(--error-50)] border-1 border-[var(--error-200)];
+	@apply bg-[var(--error-50)] dark:bg-[var(--error-500)]/5 border-1 border-[var(--error-200)] dark:border-[var(--error-500)]/50;
 	.MuiChip-label {
-		@apply text-[var(--error-700)];
+		@apply text-[var(--error-700)] dark:text-[var(--error-500)];
 	}
 }
 .MuiChip-root.MuiChip-outlinedSuccess {
@@ -1601,9 +1601,9 @@ button {
 	}
 }
 .icon-btn-2 {
-	@apply inline-flex justify-center items-center w-7 h-7 rounded-sm p-0 transition-all duration-300 cursor-pointer hover:bg-gray-50 hover:[&_img]:opacity-100;
+	@apply inline-flex justify-center items-center w-7 h-7 rounded-sm p-0 transition-all duration-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 hover:[&_img]:opacity-100;
 	img {
-		@apply h-4 w-auto opacity-75 transition-all duration-300;
+		@apply h-4 w-auto opacity-75 transition-all duration-300 dark:filter dark:brightness-0 dark:invert dark:opacity-50;
 	}
 }
 /* BUTTON STYLE END */
