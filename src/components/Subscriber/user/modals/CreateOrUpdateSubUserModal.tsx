@@ -145,7 +145,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 							</div>
 							<div>
 								<label htmlFor="email" className="field-label required">
-									Company Email
+									Email
 								</label>
 								<Controller
 									name="email"
@@ -168,7 +168,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 
 							<div>
 								<label htmlFor="role-label" className="field-label">
-									Role (Optional)
+									Role
 								</label>
 								<FormControl fullWidth error={!!errors.roleId}>
 									<Controller

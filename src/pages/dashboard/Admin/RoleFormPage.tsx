@@ -245,6 +245,7 @@ const RoleFormPage = () => {
 						<input
 							type="text"
 							value={roleName}
+							placeholder="Enter Name"
 							onChange={(e) => {
 								setRoleName(e.target.value);
 								setRoleNameError("");
@@ -267,6 +268,7 @@ const RoleFormPage = () => {
 						<textarea
 							rows={2}
 							value={description}
+							placeholder="Enter a description for this assignable role"
 							onChange={(e) => setDescription(e.target.value)}
 							disabled={viewOnly || roleData?.is_mutable === false}
 							className={`field ${viewOnly || roleData?.is_mutable === false ? "opacity-60 cursor-not-allowed" : ""}`}
