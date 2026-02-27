@@ -900,7 +900,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				: "";
 
 		return (
-			<div className="mt-3 space-y-3">
+			<div className="mt-3 space-y-1.5">
 				{uploads.map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
