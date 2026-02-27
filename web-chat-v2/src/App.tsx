@@ -85,7 +85,8 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 					py: 1.5,
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
-					// borderRadius: 2,
+					border: "1px solid",
+					borderColor: colors.userMessage.border,
 					borderRadius: isUser ? "8px 0 8px 8px" : "0px 8px 8px 8px",
 					fontSize: "16px",
 					lineHeight: "24px",
@@ -386,7 +387,10 @@ export default function App() {
 								width: 48,
 								height: 48,
 								borderRadius: "100px",
-								bgcolor: "rgba(0,0,0,0.2)",
+								bgcolor:
+									themeConfig.id === "dark" || theme.palette.mode === "dark"
+										? "rgba(255,255,255,0.2)"
+										: "rgba(0,0,0,0.2)",
 
 								"& .MuiAvatar-img": {
 									objectFit: "cover",
