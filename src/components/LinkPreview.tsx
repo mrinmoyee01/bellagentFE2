@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, CardContent, CardMedia, Typography, Skeleton, Box } from "@mui/material";
+import { Card, CardContent, Skeleton, Box } from "@mui/material";
 
 interface LinkPreviewProps {
 	url: string;
