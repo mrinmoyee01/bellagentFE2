@@ -29,7 +29,7 @@ const schema = z.object({
 		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
 		.min(1, "Please select at least 1 seat")
-		.max(100, "You can only add up to 100 seats at a time"),
+		.max(50, "You can only add up to 50 seats at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -74,6 +74,8 @@ export default function AddAdditionalSeatModal({
 		onCheckout(data.qty);
 	};
 
+	const isPacksValid = qty >= 1 && qty <= 50;
+
 	return (
 		<Dialog
 			open={open}
@@ -113,10 +115,25 @@ export default function AddAdditionalSeatModal({
 								<label className="field-label">Number of Additional Seats</label>
 								<input
 									type="number"
+									min={1}
+									max={50}
+									step={1}
+									{...register("qty", { valueAsNumber: true })}
+									onKeyDown={(e) => {
+										if (["e", "E", "+", "-", "."].includes(e.key)) {
+											e.preventDefault();
+										}
+									}}
+									onPaste={(e) => {
+										const paste = e.clipboardData.getData("text");
+										if (!/^\d+$/.test(paste)) {
+											e.preventDefault();
+										}
+									}}
 									{...register("qty", { valueAsNumber: true })}
 									onInput={(e) => {
-										if (e.currentTarget.value.length > 3) {
-											e.currentTarget.value = e.currentTarget.value.slice(0, 3);
+										if (e.currentTarget.value.length > 2) {
+											e.currentTarget.value = e.currentTarget.value.slice(0, 2);
 										}
 									}}
 									className={`field ${errors.qty ? "border-red-500 focus:ring-red-500" : ""}`}
@@ -134,10 +151,16 @@ export default function AddAdditionalSeatModal({
 						{/* Total Cost */}
 						<div className="pt-3">
 							<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
-							<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
-								{qty || 0} seat{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_SEAT} each ={" "}
-								<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
-							</p>
+							{isPacksValid ? (
+								<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
+									{qty || 0} seat{(qty || 0) !== 1 ? "s" : ""} × ${PRICE_PER_SEAT} each ={" "}
+									<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
+								</p>
+							) : (
+								<p className="text-sm text-gray-500 mt-1">
+									Enter a valid number of seat (1–50) to see total cost
+								</p>
+							)}
 						</div>
 
 						<div className="flex flex-wrap justify-end gap-3 mt-10">

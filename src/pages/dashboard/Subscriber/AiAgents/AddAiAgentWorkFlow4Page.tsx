@@ -40,6 +40,7 @@ import {
 	useIndustryFlowV2Mutation,
 	useKnowledgeFlowV2Mutation,
 	useQualificationsFlowV2Mutation,
+	useLazyGetScrapeStatusQuery,
 	type IcpData,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
@@ -130,6 +131,8 @@ const AddAiAgentWorkFlow4Page = () => {
 		customizeChatModal: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
+	const [scrapeJobId, setScrapeJobId] = useState<string | null>(null);
+	const [getScrapeStatus] = useLazyGetScrapeStatusQuery();
 	const selectedChannelRef = useRef(selectedChannel);
 
 	const fetchToken = useCallback(async (): Promise<string> => {
@@ -147,7 +150,7 @@ const AddAiAgentWorkFlow4Page = () => {
 			id: "1",
 			type: "text",
 			data: {
-				label: "Instruct AI agent",
+				label: "Instruct AI Agent",
 				subLabel: "Define how your agent responds.",
 				status: NODE_STATUS.PENDING,
 			},
@@ -322,7 +325,7 @@ const AddAiAgentWorkFlow4Page = () => {
 		loadChannels();
 	}, []);
 
-	const openModalForNode = (node: SimpleFlowNode) => {
+	const openModalForNode = async (node: SimpleFlowNode) => {
 		const status = nodeStatusRef.current; // latest status
 
 		switch (node.id) {
@@ -351,6 +354,25 @@ const AddAiAgentWorkFlow4Page = () => {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
+
+				if (scrapeJobId) {
+					try {
+						const res = await getScrapeStatus({ agent_id: id!, jobID: scrapeJobId }).unwrap();
+						if (res?.data?.status !== "completed") {
+							toast.warning(
+								"Website scraping is still in progress. Please wait until the process is completed before proceeding."
+							);
+							return;
+						}
+					} catch (err) {
+						console.error("Failed to fetch scrape status:", err);
+						toast.warning(
+							"Website scraping is still in progress. Please wait until the process is completed before proceeding."
+						);
+						return;
+					}
+				}
+
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
 				break;
 
@@ -858,6 +880,7 @@ const AddAiAgentWorkFlow4Page = () => {
 				// onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
+				onWebsiteScrapeStarted={(jobId) => setScrapeJobId(jobId)}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				stepLabels={WORKFLOW_STEPS}

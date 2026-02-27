@@ -20,7 +20,23 @@ import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
+import { LinkPreview } from "../../src/components/LinkPreview";
+import type { ReactNode } from "react";
 const defaultAvatarUrl = "/assets/icons/bot.png";
+
+interface LocalLinkPreviewRendererProps {
+	href?: string;
+	children?: ReactNode;
+}
+
+const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
+	const { href, children } = props;
+	return href ? (
+		<LinkPreview url={href} fallbackNode={<LinkRenderer href={href}>{children}</LinkRenderer>} />
+	) : (
+		<LinkRenderer>{children}</LinkRenderer>
+	);
+}; // --- Theme Definition (Aligned with support-flow-chat) ---
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
 	palette: {
@@ -79,7 +95,7 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 					<ReactMarkdown
 						remarkPlugins={[remarkGfm]}
 						components={{
-							a: LinkRenderer,
+							a: LocalLinkPreviewRenderer,
 						}}
 					>
 						{message.text}

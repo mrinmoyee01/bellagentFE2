@@ -76,7 +76,7 @@ export const AgentLimitModal: FC<AgentLimitModalProps> = ({ open, used, limit, o
 										<span className="font-semibold text-slate-900 dark:text-white">
 											{limitSummary}
 										</span>
-										AI agents on your current plan. Upgrade to keep scaling your automation without
+										AI Agents on your current plan. Upgrade to keep scaling your automation without
 										dropping momentum.
 									</p>
 								</div>

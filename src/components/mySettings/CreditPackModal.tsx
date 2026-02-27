@@ -12,6 +12,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useEffect } from "react";
+
 import { IS_DEVELOPMENT } from "@/configs/env";
 
 interface CreditPackModalProps {
@@ -31,7 +32,7 @@ const schema = z.object({
 		.number({ invalid_type_error: "Please enter a valid number" })
 		.int("Must be an integer")
 		.min(1, "Please select at least 1 pack")
-		.max(100, "You can only purchase up to 100 packs at a time"),
+		.max(25, "You can only purchase up to 25 packs at a time"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -76,6 +77,8 @@ export default function CreditPackModal({
 		onCheckout(data.packs);
 	};
 
+	const isPacksValid = packs >= 1 && packs <= 25;
+
 	return (
 		<Dialog
 			open={open}
@@ -119,10 +122,24 @@ export default function CreditPackModal({
 								<label className="field-label">Number of additional packs</label>
 								<input
 									type="number"
+									min={1}
+									max={25}
+									step={1}
 									{...register("packs", { valueAsNumber: true })}
+									onKeyDown={(e) => {
+										if (["e", "E", "+", "-", "."].includes(e.key)) {
+											e.preventDefault();
+										}
+									}}
+									onPaste={(e) => {
+										const paste = e.clipboardData.getData("text");
+										if (!/^\d+$/.test(paste)) {
+											e.preventDefault();
+										}
+									}}
 									onInput={(e) => {
-										if (e.currentTarget.value.length > 3) {
-											e.currentTarget.value = e.currentTarget.value.slice(0, 3);
+										if (e.currentTarget.value.length > 2) {
+											e.currentTarget.value = e.currentTarget.value.slice(0, 2);
 										}
 									}}
 									className={`field ${errors.packs ? "border-red-500 focus:ring-red-500" : ""}`}
@@ -140,10 +157,18 @@ export default function CreditPackModal({
 						{/* Total Cost */}
 						<div className="pt-3">
 							<p className="font-semibold text-gray-900 dark:text-white">Total Cost</p>
-							<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
-								{packs || 0} pack{(packs || 0) !== 1 ? "s" : ""} × ${PRICE_PER_PACK} each ={" "}
-								<span className="font-bold text-gray-800 dark:text-white">${totalCost}/month</span>
-							</p>
+							{isPacksValid ? (
+								<p className="text-sm text-gray-700 dark:text-gray-200 mt-1">
+									{packs || 0} pack{(packs || 0) !== 1 ? "s" : ""} × ${PRICE_PER_PACK} each ={" "}
+									<span className="font-bold text-gray-800 dark:text-white">
+										${totalCost.toLocaleString()}/month
+									</span>
+								</p>
+							) : (
+								<p className="text-sm text-gray-500 mt-1">
+									Enter a valid number of packs (1–25) to see total cost
+								</p>
+							)}
 						</div>
 
 						<div className="flex flex-wrap justify-end gap-3 mt-10">

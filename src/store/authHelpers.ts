@@ -3,6 +3,9 @@ import { logout } from "@/store/slices/authSlice";
 /* import { signOut } from "@/libs/supabase/auth"; */
 import type { AppDispatch } from "@/store/store";
 import { apiSlice, aiApiSlice } from "@/store/slices/apiSlice";
+import { envConfig } from "@/configs/env";
+import { getSessionCorrelationId, getSessionCaseTag } from "@/utils/correlation";
+import { generateIdempotencyKey } from "@/utils/idempotency";
 
 export const performLogout = async (
 	dispatch: AppDispatch,
@@ -13,6 +16,30 @@ export const performLogout = async (
 		// Sign out from Supabase (handles Google auth sessions)
 		// mark: prevent any in-flight refresh during logout
 		(window as any)._loggingOut = true;
+
+		// Silent backend logout using raw fetch
+		const token = localStorage.getItem("bellagent_token");
+		const sessionVersion = localStorage.getItem("bellagent_session_version");
+		if (token) {
+			try {
+				fetch(`${envConfig.API_BASE_URL}auth/logout`, {
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${token}`,
+						"Content-Type": "application/json",
+						"x-correlation-id": getSessionCorrelationId(),
+						"x-case-tag": getSessionCaseTag(),
+						"idempotency-key": generateIdempotencyKey(),
+						...(sessionVersion ? { "x-session-version": sessionVersion } : {}),
+					},
+					keepalive: true,
+				}).catch(() => {
+					// fail silently
+				});
+			} catch {
+				// fail silently
+			}
+		}
 
 		/* Supabase sign-out (best-effort)
 		signOut(); */

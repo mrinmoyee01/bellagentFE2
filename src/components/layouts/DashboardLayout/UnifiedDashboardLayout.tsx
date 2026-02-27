@@ -2,12 +2,11 @@ import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { type ReactNode } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { LinearProgress, Tooltip, Dialog, DialogTitle, DialogContent, CircularProgress, Avatar } from "@mui/material";
+import { LinearProgress, Tooltip, Avatar } from "@mui/material";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import { IconButton } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
-import CloseIcon from "@mui/icons-material/Close";
 import { PanelLeft, Check, Search } from "lucide-react";
 
 import unifiedMenuList from "@/configs/menuConfig";
@@ -16,12 +15,13 @@ import { performLogout } from "@/store/authHelpers";
 import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import AddonsModal from "@/components/billing/AddonsModal";
 import UpgradeModal from "@/components/modals/UpgradeModal";
-import { useGetPlansCatalogQuery, useGetCreditLogsQuery, useChangePlanMutation } from "@/store/api/subscriptionApi";
+import { useGetPlansCatalogQuery, useChangePlanMutation } from "@/store/api/subscriptionApi";
 // import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2";
 import { setLastRoute } from "@/utils/lastRouteStorage";
 import { isPathAllowedByMenu } from "@/utils/menuAccess";
 import BusinessPlanGateModal from "@/components/modals/BusinessPlanGateModal";
-import { getBillingCancelUrl, getDashboardBillingSuccessUrl, IS_PRODUCTION } from "@/configs/env";
+import { getBillingCancelUrl, getDashboardBillingSuccessUrl } from "@/configs/env";
+import CreditLogsModal from "@/components/CreditLogsModal";
 
 interface UnifiedDashboardLayoutProps {
 	children: ReactNode;
@@ -224,13 +224,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [showBusinessGate, setShowBusinessGate] = useState(false);
 
-	// Get credit logs when modal is open
-	const {
-		data: creditLogs,
-		isLoading: creditLogsLoading,
-		error: creditLogsError,
-	} = useGetCreditLogsQuery({ limit: 50 }, { skip: !showCreditLogs });
-
 	// Get credit usage from subscription data
 	const used = currentSubscription?.usage?.creditsUsed ?? 0;
 	const limit = currentSubscription?.limits?.creditsLimit ?? 0;
@@ -295,32 +288,6 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		if (nextUpgradePlan) {
 			setShowUpgradeModal(false);
 			navigate(`/dashboard/subscription-plans?upgrade=${nextUpgradePlan.key}`);
-		}
-	};
-
-	// Helper function to format dates
-	const formatDate = (dateString: string) => {
-		const date = new Date(dateString);
-		return date.toLocaleDateString("en-US", {
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-		});
-	};
-
-	// Helper function to format credit log reasons
-	const formatReason = (reason: string) => {
-		switch (reason) {
-			case "agent_infer_v2":
-				return "AI Agent Inference";
-			case "agent_run":
-				return "Agent Run";
-			case "template_usage":
-				return "Template Usage";
-			default:
-				return reason.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 		}
 	};
 
@@ -675,11 +642,11 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 												<Tooltip title="View Credit Usage Logs" arrow>
 													<IconButton
 														size="small"
-														disabled={IS_PRODUCTION}
+														// disabled={IS_PRODUCTION}
 														onClick={() => {
-															if (!IS_PRODUCTION) {
-																setShowCreditLogs(true);
-															}
+															// if (!IS_PRODUCTION) {
+															setShowCreditLogs(true);
+															// }
 														}}
 														className="!bh-white"
 													>
@@ -913,88 +880,7 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 					/>
 
 					{/* Credit Logs Modal */}
-					<Dialog
-						open={showCreditLogs}
-						onClose={() => setShowCreditLogs(false)}
-						maxWidth="md"
-						fullWidth
-						PaperProps={{
-							className: "!bg-white dark:!bg-neutral-800 !rounded-2xl !shadow-2xl",
-						}}
-					>
-						<DialogTitle className="!p-0 !bg-white dark:!bg-neutral-800">
-							<div className="flex items-center justify-between p-6 pb-4 bg-white dark:bg-neutral-800">
-								<div>
-									<h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
-										Credit Usage Logs
-									</h2>
-									<p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-										Recent credit consumption activity
-									</p>
-								</div>
-								<IconButton
-									onClick={() => setShowCreditLogs(false)}
-									className="!absolute !top-4 !right-4 !bg-gray-100 hover:!bg-gray-200 dark:!bg-neutral-700 dark:hover:!bg-neutral-600 !text-gray-600 dark:!text-gray-300 !w-8 !h-8"
-								>
-									<CloseIcon fontSize="small" />
-								</IconButton>
-							</div>
-						</DialogTitle>
-
-						<DialogContent className="!p-6 !pt-0 !bg-white dark:!bg-neutral-800">
-							{creditLogsLoading ? (
-								<div className="flex justify-center items-center py-8">
-									<CircularProgress />
-								</div>
-							) : creditLogsError ? (
-								<div className="text-center py-8">
-									<p className="text-red-600 dark:text-red-400">Failed to load credit logs</p>
-								</div>
-							) : creditLogs && creditLogs.length > 0 ? (
-								<div className="overflow-x-auto">
-									<table className="w-full border-collapse">
-										<thead>
-											<tr className="border-b border-gray-200 dark:border-gray-600">
-												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold min-w-46">
-													Date & Time
-												</th>
-												<th className="text-left p-3 text-gray-900 dark:text-white font-semibold">
-													Reason
-												</th>
-												<th className="text-right p-3 text-gray-900 dark:text-white font-semibold text-nowrap">
-													Credits Used
-												</th>
-											</tr>
-										</thead>
-										<tbody>
-											{creditLogs.map((log, index) => (
-												<tr
-													key={index}
-													className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-neutral-700"
-												>
-													<td className="p-3 text-gray-800 dark:text-gray-200 text-sm">
-														{formatDate(log.at)}
-													</td>
-													<td className="p-3">
-														<span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400">
-															{formatReason(log.reason)}
-														</span>
-													</td>
-													<td className="p-3 text-gray-800 dark:text-gray-200 font-semibold text-right">
-														{log.amount.toLocaleString()}
-													</td>
-												</tr>
-											))}
-										</tbody>
-									</table>
-								</div>
-							) : (
-								<div className="text-center py-8">
-									<p className="text-gray-500 dark:text-gray-400">No credit usage logs found</p>
-								</div>
-							)}
-						</DialogContent>
-					</Dialog>
+					<CreditLogsModal open={showCreditLogs} onClose={() => setShowCreditLogs(false)} />
 				</div>
 			</div>
 		</>
