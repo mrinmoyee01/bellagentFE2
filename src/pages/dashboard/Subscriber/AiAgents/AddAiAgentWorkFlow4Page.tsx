@@ -357,7 +357,7 @@ const AddAiAgentWorkFlow4Page = () => {
 
 				if (scrapeJobId) {
 					try {
-						const res = await getScrapeStatus({ agent_id: id!, jobID: scrapeJobId }).unwrap();
+						const res = await getScrapeStatus({ agent_id: id! }).unwrap();
 						if (res?.data?.status !== "completed") {
 							toast.warning(
 								"Website scraping is still in progress. Please wait until the process is completed before proceeding."

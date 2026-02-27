@@ -186,7 +186,7 @@ export type UpsertWebsiteRequest = {
 };
 
 export type UpsertWebsiteResponse = {
-	jobId: string;
+	// jobId: string;
 };
 
 export type ScrapeStatusResponse = {
@@ -434,7 +434,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
-		getScrapeStatus: builder.query<ApiResponse<ScrapeStatusResponse>, { agent_id: string; jobID: string }>({
+		getScrapeStatus: builder.query<ApiResponse<ScrapeStatusResponse>, { agent_id: string }>({
 			query: (params) => ({
 				url: `/ai-api/website/scrape-status`,
 				method: "GET",
