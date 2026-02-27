@@ -52,6 +52,7 @@ const ExampleChatBubble: React.FC<{
 	// Use theme colors
 	const bubbleBg = isAgent ? theme.colors.botMessage.bg : theme.colors.userMessage.bg;
 	const bubbleText = isAgent ? theme.colors.botMessage.text : theme.colors.userMessage.text;
+	const bubbleBorder = theme.colors.userMessage.border;
 	// const avatarBg = theme.colors.botMessage.avatarBg;
 
 	// const defaultAvatarColor = "#C7B8FF";
@@ -86,11 +87,13 @@ const ExampleChatBubble: React.FC<{
 					{!!time && <span className="time">{time}</span>}
 				</div>
 				<div
-					className="message-box !border-1 !border-gray-200 dark:!border-gray-600 !rounded-[8px] !rounded-tl-[0px]"
+					className="message-box !border-1  !rounded-[8px] !rounded-tl-[0px]"
 					style={{
 						backgroundColor: bubbleBg,
 						color: bubbleText,
-						border: isAgent ? undefined : "none", // Keep existing style logic where user bubbles might have no border if they are solid color
+						borderColor: bubbleBorder,
+						// border: isAgent ? undefined : "none",
+						// Keep existing style logic where user bubbles might have no border if they are solid color
 					}}
 				>
 					{text}
@@ -456,7 +459,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						{/* Right column: preview */}
 						<div className=" flex flex-col">
 							<div
-								className="border border-gray-200 rounded-[12px] text-gray-900 dark:text-white"
+								className="rounded-[12px] text-gray-900 dark:text-white"
 								// style={{ backgroundColor: current.colors.chatBody.bg }}
 							>
 								<div
@@ -484,10 +487,17 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 								</div>
 
 								{/* Customer message */}
-								<div className="w-full !mt-0 text-gray-900 dark:text-white">
+								<div
+									className="w-full border border-t-0 rounded-bl-[12px] rounded-br-[12px] !mt-0 text-gray-900 dark:text-white"
+									style={{
+										borderColor: current.colors.userMessage.border,
+									}}
+								>
 									<div
 										className="!p-4.5 min-h-80"
-										style={{ backgroundColor: current.colors.chatBody.bg }} // Apply body background to preview container
+										style={{
+											backgroundColor: current.colors.chatBody.bg,
+										}} // Apply body background to preview container
 									>
 										{/* <span
 											className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6"
@@ -500,10 +510,11 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 												<div className="message-area">
 													<div className="message-top"></div>
 													<div
-														className="message-box !border-1 !border-gray-200 dark:!border-gray-600 !rounded-[8px] !rounded-tr-[0px]"
+														className="message-box !border-1 !rounded-[8px] !rounded-tr-[0px]"
 														style={{
 															backgroundColor: current.colors.userMessage.bg,
 															color: current.colors.userMessage.text,
+															borderColor: current.colors.userMessage.border,
 														}}
 													>
 														Hi there! I found your company on LinkedIn and wanted to learn
@@ -538,26 +549,59 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 											</div> */}
 										</div>
 									</div>
-									<div className="flex flex-col bg-white rounded-bl-[12px] rounded-br-[12px]">
+
+									<div
+										className={`flex flex-col rounded-bl-[12px] rounded-br-[12px]`}
+										style={{ backgroundColor: current.colors.footer.bg }}
+									>
 										<div className="flex items-center gap-2.5 py-5 px-4.5">
 											<input
 												type="text"
-												className="field w-full flex-1 !bg-white !text-gray-900"
+												className="field w-full flex-1 border"
+												style={{
+													backgroundColor: current.colors.input.bg,
+													color: current.colors.input.text,
+													borderColor: "#0000003b",
+												}}
 												placeholder="Type a message..."
 											/>
-											<button
+											<span
 												className="site-btn md"
+												// style={{
+												// 	backgroundColor: current.colors.botMessage.bg,
+												// 	color: current.colors.botMessage.text,
+												// }}
 												style={{
-													backgroundColor: current.colors.botMessage.bg,
-													color: current.colors.botMessage.text,
+													backgroundColor: current.isDark
+														? "#ced0d2"
+														: current.colors.botMessage.bg,
+													color: current.isDark ? "#222" : current.colors.botMessage.text,
 												}}
 											>
 												Send
-											</button>
+											</span>
 										</div>
-										<div className="flex flex-wrap items-center justify-center gap-2 border-t border-t-[#F5F5F5] py-2.5 px-4.5 text-gray-700 text-xs leading-[14px]">
+										<div
+											className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px]`}
+											style={{
+												borderTopColor: current.colors.footer.border,
+												color: current.colors.footer.text,
+											}}
+										>
 											Powered by{" "}
-											<img src="/images/bellagent-logo.svg" alt="Logo" className="h-3.5 w-auto" />
+											{current.isDark ? (
+												<img
+													src="/images/bellagent-white-logo.svg"
+													alt="Logo"
+													className="h-3.5 w-auto"
+												/>
+											) : (
+												<img
+													src="/images/bellagent-logo.svg"
+													alt="Logo"
+													className="h-3.5 w-auto"
+												/>
+											)}
 										</div>
 									</div>
 								</div>

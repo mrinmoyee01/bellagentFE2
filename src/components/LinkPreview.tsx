@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, CardContent, Skeleton, Box } from "@mui/material";
+import { Card, CardContent, Skeleton, Box, Link, Typography } from "@mui/material";
 
 interface LinkPreviewProps {
 	url: string;
@@ -150,40 +150,144 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 	const hostname = data?.publisher || new URL(url).hostname;
 
 	return (
-		<span className="flex flex-col items-start">
+		<Box
+			component="span"
+			sx={{
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "flex-start",
+			}}
+		>
 			{fallbackNode ? (
-				<span className="inline-block">{fallbackNode}</span>
+				<Box
+					component="span"
+					sx={{
+						display: "inline-block",
+					}}
+				>
+					{fallbackNode}
+				</Box>
 			) : (
-				<a
+				// <a
+				// 	href={url}
+				// 	target="_blank"
+				// 	rel="noopener noreferrer"
+				// 	className="text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline block mb-2"
+				// >
+				// 	{url}
+				// </a>
+				<Link
 					href={url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="text-[var(--brand-600)] dark:text-[var(--brand-400)] hover:underline block mb-2"
+					sx={{
+						display: "block",
+						mb: 2,
+						textDecoration: "none",
+					}}
 				>
 					{url}
-				</a>
+				</Link>
 			)}
-			<a
+			<Link
 				href={url}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="inline-flex items-start max-w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-sm rounded-md p-3 mt-3 first:mt-0 !no-underline transition-all duration-300 hover:shadow-md"
+				sx={{
+					display: "inline-flex",
+					flexWrap: "wrap",
+					alignItems: "flex-start",
+					maxWidth: "100%",
+					boxShadow: 1,
+					borderRadius: "8px",
+					backgroundColor: "#fff",
+					p: 2.5,
+					mt: 2.5,
+					textDecoration: "none",
+					transition: "all 300ms",
+					border: "1px solid",
+					borderColor: "#efeaeb",
+					"&:hover": {
+						boxShadow: 3,
+						textDecoration: "none !important",
+					},
+				}}
+				className=" dark:!bg-gray-900 dark:!border-gray-700"
 			>
 				{image && (
-					<img
+					// <img
+					// 	src={image}
+					// 	alt={title}
+					// 	className="block w-25 h-auto rounded-md border border-gray-200 dark:border-gray-700"
+					// />
+					<Box
+						component="img"
 						src={image}
 						alt={title}
-						className="block w-25 h-auto rounded-md border border-gray-200 dark:border-gray-700"
+						sx={{
+							display: "block",
+							width: "100%",
+							maxWidth: "100%",
+							height: "auto",
+							borderRadius: 1,
+							border: "1px solid",
+							borderColor: "#efeaeb",
+						}}
+						className="!w-full sm:!w-25 dark:!border-gray-700"
 					/>
 				)}
-				<span className="flex flex-col justify-center w-full max-w-[calc(100%-100px)] pl-4">
+				<Box
+					component="span"
+					sx={{
+						display: "flex",
+						flexDirection: "column",
+						justifyContent: "center",
+						width: "100%",
+						pt: 1.5,
+					}}
+					className="sm:!w-[calc(100%-100px)] sm:!pl-4 sm:!pt-0"
+				>
+					<Typography
+						sx={{
+							color: "#101828",
+							fontSize: "1rem",
+							fontWeight: 600,
+						}}
+						className="!text-gray-900 dark:!text-white !text-md !font-semibold"
+					>
+						{title}
+					</Typography>
+					{description && (
+						<Typography
+							sx={{
+								fontSize: "0.875rem",
+								lineHeight: "16px",
+								color: "#4a5565",
+							}}
+							className="!text-sm !leading-[16px] !text-gray-600 dark:!text-gray-300"
+						>
+							{description}
+						</Typography>
+					)}
+					<Typography
+						sx={{
+							mt: "12px !important",
+							fontSize: "0.875rem",
+							lineHeight: "16px",
+							color: "#602cfb",
+						}}
+					>
+						{hostname}
+					</Typography>
+				</Box>
+				{/* <span className="flex flex-col justify-center w-full max-w-[calc(100%-100px)] pl-4">
 					<span className="text-gray-900 dark:text-white text-md font-semibold">{title}</span>
 					{description && (
 						<span className="text-sm leading-[16px] text-gray-600 dark:text-gray-300">{description}</span>
 					)}
 					<span className="mt-1.5 text-sm leading-[16px]">{hostname}</span>
-				</span>
-			</a>
-		</span>
+				</span> */}
+			</Link>
+		</Box>
 	);
 };
