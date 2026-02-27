@@ -198,7 +198,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	open,
 	onClose,
 	onNextStep,
-	onWebsiteScrapeStarted,
 	onBack,
 	industry,
 	subIndustry,
@@ -1236,13 +1235,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												className="flex flex-col mt-4"
 												onSubmit={handleWebsiteSubmit(async (data) => {
 													try {
-														const res = await upsertWebsite({
+														await upsertWebsite({
 															agent_id: agentId,
 															url: data.url,
 														}).unwrap();
-														if (res?.data?.jobId) {
-															onWebsiteScrapeStarted?.(res.data.jobId);
-														}
 													} catch (err) {
 														console.error("Failed to start website scrape:", err);
 														// Optionally show a toast, but usually we just proceed quietly

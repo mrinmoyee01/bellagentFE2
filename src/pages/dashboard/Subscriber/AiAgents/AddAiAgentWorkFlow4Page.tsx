@@ -131,7 +131,6 @@ const AddAiAgentWorkFlow4Page = () => {
 		customizeChatModal: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
-	const [scrapeJobId, setScrapeJobId] = useState<string | null>(null);
 	const [getScrapeStatus] = useLazyGetScrapeStatusQuery();
 	const selectedChannelRef = useRef(selectedChannel);
 
@@ -355,22 +354,17 @@ const AddAiAgentWorkFlow4Page = () => {
 					return;
 				}
 
-				if (scrapeJobId) {
-					try {
-						const res = await getScrapeStatus({ agent_id: id! }).unwrap();
-						if (res?.data?.status !== "completed") {
-							toast.warning(
-								"Website scraping is still in progress. Please wait until the process is completed before proceeding."
-							);
-							return;
-						}
-					} catch (err) {
-						console.error("Failed to fetch scrape status:", err);
+				try {
+					const res = await getScrapeStatus({ agent_id: id! }).unwrap();
+					if (res?.data?.status && res.data.status !== "completed") {
 						toast.warning(
 							"Website scraping is still in progress. Please wait until the process is completed before proceeding."
 						);
 						return;
 					}
+				} catch (err) {
+					console.error("Failed to fetch scrape status:", err);
+					// Proceed on error to avoid blocking users who never added a website to scrape
 				}
 
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
@@ -880,7 +874,6 @@ const AddAiAgentWorkFlow4Page = () => {
 				// onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
 				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
-				onWebsiteScrapeStarted={(jobId) => setScrapeJobId(jobId)}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
 				stepLabels={WORKFLOW_STEPS}
