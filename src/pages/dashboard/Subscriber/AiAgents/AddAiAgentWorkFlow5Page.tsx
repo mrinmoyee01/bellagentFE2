@@ -127,11 +127,8 @@ const AddAiAgentWorkFlow5Page = () => {
 		},
 	};
 
-	const addWorkflow5Path = pagePaths.aiAgent.workflow("add", 5, ":id");
 	const editWorkflow5Path = pagePaths.aiAgent.workflow("edit", 5, ":id");
-	const isAddWorkflow = Boolean(matchPath({ path: addWorkflow5Path, end: true }, location.pathname));
 	const isEditWorkflow = Boolean(matchPath({ path: editWorkflow5Path, end: true }, location.pathname));
-	const canModifyKnowledgeBaseFiles = isAddWorkflow;
 	const [wasUploading, setWasUploading] = useState(false);
 
 	// for sync to crm start
@@ -694,8 +691,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.CREATE_KNOWLWDGE_BASE}
 					onClose={() => setModal({})}
 					initialData={formDataNode1}
-					canModifyFiles={canModifyKnowledgeBaseFiles}
-					readOnly={isEditWorkflow}
+					canModifyFiles={true} //canModifyKnowledgeBaseFiles
+					readOnly={false} //isEditWorkflow
 					onSubmit={async (data) => {
 						const nodePayload = {
 							templateId,
@@ -1015,6 +1012,7 @@ const AddAiAgentWorkFlow5Page = () => {
 
 			{modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT && (
 				<CustomizeChatModal
+					iAiAgent={aiAgentDetail}
 					open={modal.type === ALL_MODAL_TYPES.CUSTOMIZE_CHAT}
 					onClose={() => setModal({})}
 					previousData={
