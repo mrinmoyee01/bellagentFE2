@@ -1548,6 +1548,9 @@ button {
 }
 .text-btn {
 	@apply inline-flex items-center justify-center px-4 py-2 gap-1.5 !bg-transparent text-gray-600 dark:text-gray-100 text-sm leading-1.5 font-semibold rounded-lg min-h-10 cursor-pointer transition-all duration-400 hover:text-[var(--brand-600)] dark:hover:text-[var(--brand-500)];
+	&.md {
+		@apply min-h-11;
+	}
 }
 /* BUTTON STYLE END */
 
@@ -1951,6 +1954,24 @@ label.upload-box {
 	}
 	&.v2 {
 		@apply bg-white dark:bg-gray-800 border-solid border-[var(--brand-500)] min-h-[206px];
+	}
+	&.v3 {
+		@apply bg-white dark:bg-gray-800 border-solid border-[#E9EAEB] dark:border-gray-600 min-h-[126px] p-4;
+		.inner-box {
+			.ico {
+				@apply w-10 h-10 rounded-md bg-transparent border border-gray-300 dark:border-gray-500 shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05),inset_0px_-2px_0px_0px_rgba(10,13,18,0.05),inset_0px_0px_0px_1px_rgba(10,13,18,0.18)];
+			}
+			.tl,
+			.txt-msg {
+				@apply text-gray-600 dark:text-gray-200 text-sm leading-[16px] font-normal mt-4;
+				span {
+					@apply font-semibold text-[var(--brand-700)] dark:text-[var(--brand-500)];
+				}
+			}
+			.txt-msg {
+				@apply mt-2.5;
+			}
+		}
 	}
 }
 .selected-file-list {

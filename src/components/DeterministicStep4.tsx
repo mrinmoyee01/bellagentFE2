@@ -13,6 +13,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
 import { LinkPreview } from "./LinkPreview";
+import { CloudUpload } from "lucide-react";
 
 import type { ReactNode } from "react";
 
@@ -899,7 +900,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				: "";
 
 		return (
-			<div className="mt-3 space-y-3">
+			<div className="mt-3 space-y-1.5">
 				{uploads.map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
@@ -908,7 +909,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							: file.uploadStatus === "uploading"
 								? "Uploading…"
 								: file.uploadStatus === "pending"
-									? "Pending upload"
+									? "Ready to upload"
 									: "Upload failed";
 
 					const progressColor =
@@ -921,81 +922,92 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					return (
 						<div
 							key={file.id}
-							className="message-box border !border-gray-400 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+							className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
 						>
-							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
-								<div className="flex flex-col gap-1 w-full">
-									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-semibold !truncate">
-										{file.url ? (
-											<a
-												href={file.url}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="hover:underline text-[var(--brand-600)]"
+							<div className="flex items-start gap-3">
+								<img src="/images/icons/pdf-file.svg" alt="File icon" className="w-10 h-auto" />
+								<div className="flex flex-col w-full flex-1 max-w-[calc(100%-52px)]">
+									<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+										<div className="flex flex-col gap-1 w-full">
+											<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
+												{file.url ? (
+													<a
+														href={file.url}
+														target="_blank"
+														rel="noopener noreferrer"
+														className="hover:underline text-[var(--brand-600)]"
+													>
+														{file.name}
+													</a>
+												) : (
+													file.name
+												)}
+											</span>
+											<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
+												<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+													File size : {formatFileSize(file.size)}
+												</span>
+												<span
+													className={`inline-flex items-center font-medium gap-1 ${
+														file.uploadStatus === "pending"
+															? ""
+															: file.uploadStatus === "error"
+																? "text-[var(--error-600)]"
+																: "text-[var(--success-600)]"
+													}`}
+												>
+													{file.uploadStatus === "uploaded" && (
+														<img
+															src="/images/icons/check-circle.svg"
+															alt="loading"
+															className="inline-block w-4 h-4"
+														/>
+													)}
+													{file.uploadStatus === "pending" && (
+														<CloudUpload
+															size={16}
+															className="text-gray-400 dark:text-gray-500"
+														/>
+													)}
+													{statusText}
+												</span>
+											</span>
+										</div>
+										{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
+											<button
+												type="button"
+												onClick={() => removeUpload(file.id)}
+												className="icon-btn absolute -top-1 -right-1"
+												aria-label="Remove file"
 											>
-												{file.name}
-											</a>
-										) : (
-											file.name
+												<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
+											</button>
 										)}
-									</span>
-									<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-[14px] text-gray-600 dark:text-gray-300">
-										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
-											File size : {formatFileSize(file.size)}
+									</div>
+									<div className="w-full mt-0.75 relative pr-11 pt-1.5">
+										<div className="w-full h-2 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden">
+											<div
+												className={`${progressColor} h-full rounded-full transition-all duration-300`}
+												style={{ width: `${progress}%` }}
+											/>
+										</div>
+										<span className="absolute top-0 right-0 w-11 text-gray-700 dark:text-gray-200 text-sm leading-[16px] font-medium text-right">
+											{`${progress}%`}
 										</span>
-										<span
-											className={`inline-flex items-center font-medium ${
-												file.uploadStatus === "pending"
-													? "text-[var(--brand-600)] dark:text-[var(--brand-500)]"
-													: file.uploadStatus === "error"
-														? "text-[var(--error-600)]"
-														: "text-[var(--success-600)]"
-											}`}
-										>
-											{file.uploadStatus === "uploaded" && (
-												<img
-													src="/images/icons/check-circle.svg"
-													alt="loading"
-													className="inline-block w-4 h-4 mr-1"
-												/>
-											)}
-											{statusText}
-										</span>
-									</span>
+									</div>
+									{processingLabel && file.processingStatus === "processing" && (
+										<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
+									)}
+									{file.processingStatus === "processed" && (
+										<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
+									)}
+									{(file.error || file.processingError) && (
+										<p className="text-xs text-[var(--error-600)] mt-2">
+											{file.error || file.processingError}
+										</p>
+									)}
 								</div>
-								{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
-									<button
-										type="button"
-										onClick={() => removeUpload(file.id)}
-										className="icon-btn absolute -top-1 -right-1"
-										aria-label="Remove file"
-									>
-										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
-									</button>
-								)}
 							</div>
-							<div className="w-full mt-0.75 relative pr-10 pt-1.5">
-								<div className="w-full h-1.25 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-									<div
-										className={`${progressColor} h-full rounded-full transition-all duration-300`}
-										style={{ width: `${progress}%` }}
-									/>
-								</div>
-								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 text-[12px] leading-[14px] font-semibold text-right">
-									{`${progress}%`}
-								</span>
-							</div>
-							{processingLabel && file.processingStatus === "processing" && (
-								<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
-							)}
-							{file.processingStatus === "processed" && (
-								<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
-							)}
-							{(file.error || file.processingError) && (
-								<p className="text-xs text-[var(--error-600)] mt-2">
-									{file.error || file.processingError}
-								</p>
-							)}
 						</div>
 					);
 				})}
@@ -1605,10 +1617,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													deployment.{" "}
 												</p>
 											)}
+
+											{renderUploads()}
 											{/* UPLOAD */}
 
 											<label
-												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
+												className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
 												onDragOver={handleDragOver}
 												onDrop={handleDrop}
 											>
@@ -1624,27 +1638,21 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 												<div className="inner-box">
 													<span className="ico">
-														<img
-															src="/images/icons/upload-file-icon.svg"
-															alt=""
-															className="w-6"
-														/>
+														<CloudUpload size={20} />
 													</span>
-													<span className="tl">Upload Documents</span>
-													<span className="txt-msg">
-														Drag & drop up to 5 files (max 5MB per file)
+													<span className="tl">
+														<span>Click to upload</span> or drag and drop
 													</span>
+													<span className="txt-msg">PDF, CSV, DOC or XL (max. 2MB)</span>
 												</div>
 											</label>
 
 											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
 
-											{renderUploads()}
-
-											<div className="flex flex-col gap-2 mt-4">
+											<div className="flex flex-col gap-2 mt-1.5">
 												<button
 													type="button"
-													className="site-btn w-full"
+													className="site-btn md w-full"
 													onClick={handleUploadAndSend}
 													disabled={
 														isLoading || uploading || !uploads.length || continueChat === 1
@@ -1654,7 +1662,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</button>
 												<button
 													type="button"
-													className="site-btn border-btn gray v2 w-full"
+													className="text-btn w-full"
 													onClick={() => sendConversation("skip")}
 													disabled={isLoading || continueChat === 1}
 												>
