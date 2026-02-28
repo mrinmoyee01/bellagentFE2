@@ -609,17 +609,25 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<div className="flex justify-end items-center gap-3 text-sm leading-[14px] text-gray-600 dark:text-gray-300 mt-4">
 								Preview of the widget icon
 								<span
-									className="inline-flex justify-center items-center w-12 h-12 rounded-full"
+									className="inline-flex justify-center items-center w-12 h-12 rounded-full overflow-hidden"
 									style={{
 										backgroundColor: current.colors.botMessage.bg,
 										color: current.colors.botMessage.text,
 									}}
 								>
-									<img
-										src="/images/icons/message-dots-circle.svg"
-										alt="Message icon"
-										className="w-6 h-auto"
-									/>
+									{previewUrl && previewUrl !== defaultAvatarUrl ? (
+										<img
+											src={previewUrl}
+											alt="Widget icon"
+											className="w-full h-full object-cover"
+										/>
+									) : (
+										<img
+											src="/images/icons/message-dots-circle.svg"
+											alt="Message icon"
+											className="w-6 h-auto"
+										/>
+									)}
 								</span>
 							</div>
 						</div>

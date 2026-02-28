@@ -178,8 +178,41 @@ export {};
 			if (event.data && event.data.type === "bellagent-chat-ready") {
 				loaderContainer.style.display = "none";
 				button.style.display = "block";
+
+				// Apply widget customization if passed
+				if (event.data.config) {
+					const { theme } = event.data.config;
+
+					// Customize the button using theme colors
+					if (theme && theme.botMessageBg && theme.botMessageText) {
+						button.style.backgroundColor = theme.botMessageBg;
+						button.style.color = theme.botMessageText;
+						// Match shadow to button color with opacity
+						const rgb = hexToRgb(theme.botMessageBg);
+						if (rgb) {
+							button.style.boxShadow = `0 8px 24px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
+						}
+					}
+
+					// Ensure the icon is the default bubble instead of an image
+					button.innerHTML = "💬";
+				}
 			}
 		});
+
+		// Helper function for shadow
+		function hexToRgb(hex: string) {
+			const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+			hex = hex.replace(shorthandRegex, (_, r, g, b) => r + r + g + g + b + b);
+			const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+			return result
+				? {
+						r: parseInt(result[1], 16),
+						g: parseInt(result[2], 16),
+						b: parseInt(result[3], 16),
+					}
+				: null;
+		}
 
 		let closingTimer: number | null = null;
 		function openPanel() {

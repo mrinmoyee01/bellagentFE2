@@ -212,12 +212,27 @@ export default function App() {
 
 				setAvatarUrl(iconVal || defaultAvatarUrl);
 				if (nameVal) setDynamicAgentName(nameVal);
+
+				const effectiveTheme = getThemeById(themeVal);
+				window.parent.postMessage(
+					{
+						type: "bellagent-chat-ready",
+						config: {
+							iconUrl: iconVal || defaultAvatarUrl,
+							theme: {
+								botMessageBg: effectiveTheme.colors.botMessage.bg,
+								botMessageText: effectiveTheme.colors.botMessage.text,
+							},
+						},
+					},
+					"*"
+				);
 			} catch (e) {
 				console.warn("customize-chat/name load error", e);
+				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
-					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				}
 			}
 		})();
