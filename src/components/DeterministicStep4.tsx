@@ -1376,7 +1376,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															<TextField
 																fullWidth
 																size="small"
-																placeholder="Add website URL link here"
+																placeholder="Put your link here"
 																{...registerMeeting("url")}
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
