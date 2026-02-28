@@ -91,4 +91,6 @@ export const performLogout = async (
 			window.location.replace("/auth/login");
 		}
 	}
+	localStorage.clear();
+	sessionStorage.clear();
 };
