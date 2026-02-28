@@ -641,7 +641,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							onClick={resetToDefault}
 							disabled={isSubmitting} // Enable reset even if theme is purple, but disable on submit
 						>
-							Use default
+							Reset to default
 						</button>
 						<button type="submit" className="site-btn" disabled={isSubmitting || !!errors.displayName}>
 							{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
