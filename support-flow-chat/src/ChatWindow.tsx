@@ -169,7 +169,6 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
-					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				}
 			}
 		};
@@ -186,9 +185,25 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
 		}
 		if (!isLoading) {
-			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+			if (customize?.config?.chatBotConfig) {
+				const effectiveTheme = getThemeById(customize.config.chatBotConfig as string);
+				window.parent.postMessage(
+					{
+						type: "bellagent-chat-ready",
+						config: {
+							theme: {
+								botMessageBg: effectiveTheme.colors.botMessage.bg,
+								botMessageText: effectiveTheme.colors.botMessage.text,
+							},
+						},
+					},
+					"*"
+				);
+			} else {
+				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+			}
 		}
-	}, [messages, isSending, isLoading]);
+	}, [messages, isSending, isLoading, customize]);
 
 	const lastMessage = messages[messages.length - 1];
 	const isChatEnded = lastMessage?.meta?.end_chat === true;
