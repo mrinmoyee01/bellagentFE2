@@ -4,16 +4,15 @@ import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/tool
 import { toast } from "react-toastify";
 import { jwtDecode } from "jwt-decode";
 
-import { logout, setUser } from "./authSlice";
+import { setUser } from "./authSlice";
 
 import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
 import { envConfig } from "@/configs/env";
+import { performLogout } from "@/store/authHelpers";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 
-import { cookieStorage } from "@/store/cookieStorage.ts";
 import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
-import { getSessionCorrelationId, getSessionCaseTag } from "@/utils/correlation";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
 	skipSuccessToast?: boolean;
@@ -118,57 +117,6 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 		});
 
 	return refreshPromise;
-}
-
-/**
- * Helper to force logout the user.
- * Clears all storage and dispatches logout action.
- */
-async function forceLogout(api: BaseQueryApi) {
-	if ((window as any)._loggingOut) return;
-	(window as any)._loggingOut = true;
-
-	try {
-		// Silent backend logout via raw fetch
-		const token = localStorage.getItem("bellagent_token");
-		const sessionVersion = localStorage.getItem("bellagent_session_version");
-		if (token) {
-			try {
-				fetch(`${envConfig.API_BASE_URL}auth/logout`, {
-					method: "POST",
-					headers: {
-						Authorization: `Bearer ${token}`,
-						"Content-Type": "application/json",
-						"x-correlation-id": getSessionCorrelationId(),
-						"x-case-tag": getSessionCaseTag(),
-						"idempotency-key": generateIdempotencyKey(),
-						...(sessionVersion ? { "x-session-version": sessionVersion } : {}),
-					},
-					keepalive: true,
-				}).catch(() => {
-					// fail silently
-				});
-			} catch {
-				// fail silently
-			}
-		}
-
-		// Clear all possible auth storage
-		await cookieStorage.removeItem("auth");
-		localStorage.removeItem("bellagent_token");
-		localStorage.removeItem("bellagent_user");
-		localStorage.removeItem("bellagent_refresh_token");
-		localStorage.removeItem("bellagent_session_version");
-		localStorage.removeItem("persist:auth");
-		localStorage.removeItem("persist:root");
-		sessionStorage.clear();
-		api.dispatch(logout());
-
-		// Dispatch custom event for seamless redirect (handled by LogoutListener)
-		window.dispatchEvent(new Event("bellagent:force-logout"));
-	} catch {
-		window.location.replace("/auth/login");
-	}
 }
 
 /**
@@ -312,7 +260,7 @@ export function createBaseQueryWithToast({ baseUrl }: FactoryOptions) {
 					}
 				} catch {
 					// If refresh fails, the session is dead.
-					await forceLogout(api);
+					await performLogout(api.dispatch as any);
 					return res; // Stop further processing after logout
 				}
 			}
@@ -345,7 +293,7 @@ export function createBaseQueryWithToast({ baseUrl }: FactoryOptions) {
 						if (message && !skipErrToast) toast.error(message);
 						return res;
 					}
-					await forceLogout(api);
+					await performLogout(api.dispatch as any);
 				}
 
 				// Check if error is an AbortError/Cancellation

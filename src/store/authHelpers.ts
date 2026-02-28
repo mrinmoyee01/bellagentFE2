@@ -49,6 +49,7 @@ export const performLogout = async (
 		localStorage.removeItem("bellagent_token");
 		localStorage.removeItem("bellagent_user");
 		localStorage.removeItem("bellagent_refresh_token"); // <-- critical
+		localStorage.removeItem("bellagent_session_version"); // <-- fixes ghost session bug
 
 		// Reset RTK Query caches so no query retries after logout
 		try {
@@ -59,6 +60,10 @@ export const performLogout = async (
 		// Clear redux auth slice
 		dispatch(logout());
 
+		localStorage.removeItem("persist:auth");
+		localStorage.removeItem("persist:root");
+		sessionStorage.clear();
+
 		// ✅ Hard-reset all RTK Query caches so the next user sees fresh data
 		dispatch(apiSlice.util.resetApiState());
 		dispatch(aiApiSlice.util.resetApiState());
@@ -67,6 +72,9 @@ export const performLogout = async (
 		if (navigate) {
 			navigate("/auth/login", { replace: true, state: logoutState || {} });
 		}
+
+		// Dispatch custom event for seamless redirect (handled by LogoutListener)
+		window.dispatchEvent(new Event("bellagent:force-logout"));
 	} catch (error) {
 		console.error("Error during logout:", error);
 		// Still dispatch logout even if cookie clearing fails
@@ -75,12 +83,12 @@ export const performLogout = async (
 			dispatch(aiApiSlice.util.resetApiState());
 		} catch {}
 		dispatch(logout());
-		// dispatch(apiSlice.util.resetApiState());
-		// dispatch(aiApiSlice.util.resetApiState());
 
 		// Still redirect even if there's an error
 		if (navigate) {
 			navigate("/auth/login", { replace: true });
+		} else {
+			window.location.replace("/auth/login");
 		}
 	}
 };

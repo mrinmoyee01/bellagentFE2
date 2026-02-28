@@ -185,10 +185,6 @@ export type UpsertWebsiteRequest = {
 	url: string;
 };
 
-export type UpsertWebsiteResponse = {
-	// jobId: string;
-};
-
 export type ScrapeStatusResponse = {
 	agent_id: string;
 	processes: {
@@ -433,7 +429,7 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 		}),
 
 		/* ---------- Website Scraping ---------- */
-		upsertWebsite: builder.mutation<ApiResponse<UpsertWebsiteResponse>, UpsertWebsiteRequest>({
+		upsertWebsite: builder.mutation<ApiResponse<any>, UpsertWebsiteRequest>({
 			query: (body) => ({
 				url: "/ai-api/website/upsert",
 				method: "POST",
