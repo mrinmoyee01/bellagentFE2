@@ -46,6 +46,14 @@ const urlSchema = z.object({
 			"Please enter a valid URL. e.g. example.com or https://example.com"
 		),
 });
+const optionalUrlSchema = z.object({
+	url: z
+		.string()
+		.trim()
+		.refine((val) => val === "" || /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i.test(val), {
+			message: "Please enter a valid URL. e.g. example.com or https://example.com",
+		}),
+});
 type UrlFormValues = z.infer<typeof urlSchema>;
 
 import {
@@ -242,7 +250,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setValue: setLeadMeetingValue,
 		watch: watchLeadMeeting,
 	} = useForm<UrlFormValues>({
-		resolver: zodResolver(urlSchema),
+		resolver: zodResolver(optionalUrlSchema),
 		defaultValues: { url: "" },
 	});
 	const leadMeetingLink = watchLeadMeeting("url");
