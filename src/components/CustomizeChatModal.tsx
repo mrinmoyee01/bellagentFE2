@@ -23,8 +23,12 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 
 const customizeChatSchema = z.object({
-	displayName: z.string().max(50, "Display name cannot exceed 50 characters.").optional(),
-	selectedTheme: z.string(),
+	displayName: z
+		.string()
+		.trim()
+		.min(1, "Display name is required.")
+		.max(50, "Display name cannot exceed 50 characters."),
+	selectedTheme: z.string().min(1, "Please select a theme."),
 });
 
 type CustomizeChatFormValues = z.infer<typeof customizeChatSchema>;
@@ -111,6 +115,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [previewUrl, setPreviewUrl] = useState<string | null>(defaultAvatarUrl);
 	const [iconOption, setIconOption] = useState<string>(iconOptions[0]);
 	const [fileError, setFileError] = useState<string>("");
+	const [submitError, setSubmitError] = useState<string>("");
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -123,6 +128,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		formState: { errors },
 	} = useForm<CustomizeChatFormValues>({
 		resolver: zodResolver(customizeChatSchema),
+		mode: "onChange",
 		defaultValues: {
 			displayName: iAiAgent?.name || "Prospect Link Qualifier",
 			selectedTheme: "purple",
@@ -198,7 +204,9 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		if (value === iconOptions[0]) {
 			fileInputRef.current.value = ""; // Reset file input
 			setPreviewUrl(defaultAvatarUrl);
+			setFileError("");
 		} else {
+			setFileError("");
 			fileInputRef.current.click();
 		}
 	};
@@ -210,12 +218,26 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		});
 		setPreviewUrl(defaultAvatarUrl);
 		setIconOption(iconOptions[0]);
+		setFileError("");
+		setSubmitError("");
 		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
 	const onFormSubmit = async (data: CustomizeChatFormValues) => {
 		setIsSubmitting(true);
+		setSubmitError("");
 		let finalIconUrl = previewUrl || defaultAvatarUrl;
+
+		// Validation: If "Upload a JPG or PNG file" is chosen, ensure a file exists or a remote custom icon is already available
+		if (
+			iconOption === iconOptions[1] &&
+			(!fileInputRef.current?.files || fileInputRef.current.files.length === 0) &&
+			previewUrl === defaultAvatarUrl
+		) {
+			setFileError("Please upload an image file.");
+			setIsSubmitting(false);
+			return;
+		}
 
 		try {
 			if (
@@ -235,11 +257,15 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						extension: ext,
 					}).unwrap();
 
-					await fetch(presignedUrl, {
+					const response = await fetch(presignedUrl, {
 						method: "PUT",
 						headers: { "Content-Type": file.type },
 						body: file,
 					});
+
+					if (!response.ok) {
+						throw new Error("Failed to upload the custom icon.");
+					}
 					finalIconUrl = publicUrl;
 				}
 			}
@@ -253,7 +279,8 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 			await onSubmit(JSON.stringify(configToSave));
 			onClose();
 		} catch (e: any) {
-			console.error(e?.message);
+			console.error("Submission error:", e);
+			setSubmitError(e?.message || "An unexpected error occurred while saving.");
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -387,24 +414,32 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<div className="mt-4">
 								<input
 									type="file"
-									accept="image/png"
+									accept="image/png, image/jpeg, image/jpg"
 									ref={fileInputRef}
 									className="hidden"
 									onChange={(e) => {
 										const file = e.target.files?.[0];
-										if (!file) return;
+										if (!file) {
+											// Revert if dialog is cancelled and no custom image exists
+											if (previewUrl === defaultAvatarUrl) {
+												setIconOption(iconOptions[0]);
+											}
+											return;
+										}
 
-										const ALLOWED_TYPES = ["image/png"];
+										const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/jpg"];
 										const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB as per UI text
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
-											setFileError("Only PNG files are allowed.");
+											setFileError("Only JPG and PNG files are allowed.");
 											setIconOption(iconOptions[0]);
+											if (fileInputRef.current) fileInputRef.current.value = "";
 											return;
 										}
 										if (file.size > MAX_FILE_SIZE) {
-											setFileError("File size cannot exceed 5mb.");
+											setFileError("File size cannot exceed 5MB.");
 											setIconOption(iconOptions[0]);
+											if (fileInputRef.current) fileInputRef.current.value = "";
 											return;
 										}
 										setFileError("");
@@ -634,6 +669,11 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 					</div>
 
 					{/* Action buttons */}
+					{submitError && (
+						<div className="text-red-500 text-[14px] leading-tight text-right w-full mt-2 font-medium">
+							{submitError}
+						</div>
+					)}
 					<div className="flex flex-wrap justify-center sm:justify-end gap-4 mt-4 border-t border-t-[#E9EAEB] dark:border-t-gray-600 pt-4">
 						<button
 							type="button"
@@ -643,7 +683,11 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						>
 							Reset to default
 						</button>
-						<button type="submit" className="site-btn" disabled={isSubmitting || !!errors.displayName}>
+						<button
+							type="submit"
+							className="site-btn"
+							disabled={isSubmitting || !!errors.displayName || !!fileError}
+						>
 							{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
 						</button>
 					</div>
