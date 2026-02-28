@@ -23,7 +23,7 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 
 const customizeChatSchema = z.object({
-	displayName: z.string().max(20, "Display name cannot exceed 20 characters.").optional(),
+	displayName: z.string().max(50, "Display name cannot exceed 50 characters.").optional(),
 	selectedTheme: z.string(),
 });
 
