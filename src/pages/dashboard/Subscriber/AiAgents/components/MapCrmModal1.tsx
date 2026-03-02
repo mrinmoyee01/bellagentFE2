@@ -573,7 +573,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 											</button>
 										</div>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
-											{(isHubspot || isPipedrive) && (
+											{isPipedrive && (
 												<>
 													<input
 														type="hidden"
@@ -686,6 +686,74 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 															<span className="field-error">{errors.name.message}</span>
 														)}
 													</div>
+													{isHubspot && (
+														<>
+															<div>
+																<label className="field-label required">Type</label>
+																<Controller
+																	control={control}
+																	name="type"
+																	render={({ field }) => (
+																		<Select
+																			{...field}
+																			size="small"
+																			className="field"
+																			displayEmpty
+																			disabled
+																		>
+																			{isHubspot && isNumberFieldSelected && (
+																				<MenuItem value="number">
+																					Number
+																				</MenuItem>
+																			)}
+																			{isHubspot && !isNumberFieldSelected && (
+																				<MenuItem value="string">
+																					String
+																				</MenuItem>
+																			)}
+																		</Select>
+																	)}
+																/>
+																{errors.type && (
+																	<span className="field-error">
+																		{errors.type.message}
+																	</span>
+																)}
+															</div>
+															<div>
+																<label className="field-label required">
+																	Field Type
+																</label>
+																<Controller
+																	control={control}
+																	name="fieldType"
+																	render={({ field }) => (
+																		<Select
+																			{...field}
+																			size="small"
+																			className="field"
+																			displayEmpty
+																			disabled
+																		>
+																			{isHubspot && isNumberFieldSelected && (
+																				<MenuItem value="number">
+																					Number
+																				</MenuItem>
+																			)}
+																			{isHubspot && !isNumberFieldSelected && (
+																				<MenuItem value="text">Text</MenuItem>
+																			)}
+																		</Select>
+																	)}
+																/>
+																{errors.fieldType && (
+																	<span className="field-error">
+																		{errors.fieldType.message}
+																	</span>
+																)}
+															</div>
+														</>
+													)}
 													<div>
 														<label className="field-label">
 															Description{" "}
