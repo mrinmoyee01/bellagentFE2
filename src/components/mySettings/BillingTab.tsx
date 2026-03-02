@@ -86,7 +86,7 @@ const BillingTab = () => {
 
 	const { hasPermission } = usePermissions();
 	const canViewBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.VIEW);
-	// const canManageBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.MANAGE);
+	const canManageBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.MANAGE);
 
 	useEffect(() => {
 		const fullUrl = window.location.href;
@@ -262,13 +262,15 @@ const BillingTab = () => {
 										</span>
 									</div>
 
-									<button
-										className="site-btn border-btn gray"
-										onClick={handleEditCard}
-										disabled={isUpdatingCard}
-									>
-										{isUpdatingCard ? "Redirecting..." : "Edit"}
-									</button>
+									{canManageBillingTab && (
+										<button
+											className="site-btn border-btn gray"
+											onClick={handleEditCard}
+											disabled={isUpdatingCard}
+										>
+											{isUpdatingCard ? "Redirecting..." : "Edit"}
+										</button>
+									)}
 								</div>
 							)}
 						</div>

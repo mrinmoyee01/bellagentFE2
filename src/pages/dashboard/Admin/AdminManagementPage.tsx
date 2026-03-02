@@ -16,6 +16,7 @@ const AdminManagementPage = () => {
 	const navigate = useNavigate();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const { hasViewPermission } = usePermissions();
+	const user = useSelector((state: RootState) => state.auth.user);
 
 	// Admin permissions
 	const canViewRolesAdmin = hasViewPermission("roles");
@@ -56,11 +57,10 @@ const AdminManagementPage = () => {
 	}, [tab, searchParams, setSearchParams]);
 
 	useEffect(() => {
-		// Block ONLY subscribers without Business plan
-		if (!isAdmin && !isBusinessPlan) {
+		if (!isAdmin && !isBusinessPlan && user?.roleWithPermission?.slug === "subscriber") {
 			navigate("/dashboard", { replace: true });
 		}
-	}, [isAdmin, isBusinessPlan, navigate]);
+	}, [isAdmin, isBusinessPlan, user, navigate]);
 
 	// handle no access at all
 	if (!canViewRoles && !canViewUsers) {

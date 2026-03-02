@@ -245,23 +245,32 @@ const SubscriberRolesPage = () => {
 											<TableCell className="!align-middle" align="center">
 												<div className="flex items-center justify-center gap-1">
 													<PermissionGate permission={PERMISSION_SLUGS.SUBSCRIBER_ROLES.VIEW}>
-														<Tooltip placement="top" title="Edit">
-															<button
-																className="icon-btn"
-																onClick={() => handleEdit(role)}
-															>
-																<img src="/images/icons/edit-icon-2.svg" alt="" />
-															</button>
-														</Tooltip>
 														{rolePermissions.canManage && (
-															<Tooltip placement="top" title="Delete">
-																<button
-																	className="icon-btn del"
-																	onClick={() => handleDeleteClick(role)}
-																>
-																	<img src="/images/icons/delete-icon-3.svg" alt="" />
-																</button>
-															</Tooltip>
+															<>
+																<Tooltip placement="top" title="Edit">
+																	<button
+																		className="icon-btn"
+																		onClick={() => handleEdit(role)}
+																	>
+																		<img
+																			src="/images/icons/edit-icon-2.svg"
+																			alt=""
+																		/>
+																	</button>
+																</Tooltip>
+
+																<Tooltip placement="top" title="Delete">
+																	<button
+																		className="icon-btn del"
+																		onClick={() => handleDeleteClick(role)}
+																	>
+																		<img
+																			src="/images/icons/delete-icon-3.svg"
+																			alt=""
+																		/>
+																	</button>
+																</Tooltip>
+															</>
 														)}
 													</PermissionGate>
 												</div>

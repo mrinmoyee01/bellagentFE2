@@ -83,6 +83,12 @@ const RoleFormPage = () => {
 		return filteredPermissions.filter(canGrant);
 	}, [filteredPermissions, hasManagePermission, hasViewPermission]);
 
+	const CATEGORY_LABELS: Record<string, string> = {
+		"contact-sales": "Contact Sales",
+		profile: "Account",
+		"subscriber-users": "Subscriber Team Members",
+	};
+
 	const groupedPermissions = useMemo(() => {
 		return grantablePermissions
 			.reduce<PermissionGroup[]>((acc, permission) => {
@@ -97,12 +103,11 @@ const RoleFormPage = () => {
 					group = {
 						category: baseCategory,
 						name:
-							baseCategory === "contact-sales"
-								? "Contact Sales"
-								: baseCategory
-										.split("-")
-										.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-										.join(" "),
+							CATEGORY_LABELS[baseCategory] ??
+							baseCategory
+								.split("-")
+								.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+								.join(" "),
 					};
 					acc.push(group);
 				}
@@ -116,7 +121,9 @@ const RoleFormPage = () => {
 				return acc;
 			}, [])
 			.sort((a, b) => a.category.localeCompare(b.category));
-	}, [grantablePermissions]);
+	}, [grantablePermissions, CATEGORY_LABELS]);
+
+	console.log(groupedPermissions, "==groupedPermissions");
 
 	const togglePermission = (permissionId: string) => {
 		const permission = grantablePermissions.find((p) => p.id === permissionId);
@@ -307,7 +314,10 @@ const RoleFormPage = () => {
 													<div className="flex flex-col gap-0.75">
 														<div className="text-gray-700 dark:text-gray-50 text-sm font-medium">
 															{group.viewPermission.name}
-															{group.viewPermission.slug.startsWith("view-") && (
+															{/* {group.viewPermission.slug.startsWith("view-") && (
+																<>(required)</>
+															)} */}
+															{group.viewPermission && group.managePermission && (
 																<>(required)</>
 															)}
 														</div>
