@@ -222,7 +222,7 @@ const AiAgentRunsCards3: React.FC = () => {
 				<div className="flex flex-wrapflex flex-wrap -mx-2 py-3">
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label="Start Date"
+							label=""
 							value={start}
 							onChange={setStart}
 							slotProps={{ textField: { size: "small" } }}
@@ -231,7 +231,7 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label="End Date"
+							label=""
 							value={end}
 							onChange={setEnd}
 							slotProps={{ textField: { size: "small" } }}
@@ -240,10 +240,10 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel id="sort-by-label">Sort By</InputLabel>
+							{/* <InputLabel id="sort-by-label">Sort By</InputLabel> */}
 							<Select
 								labelId="sort-by-label"
-								label="Sort By"
+								label=""
 								value={sortBy}
 								onChange={(e) => setSortBy(e.target.value as any)}
 							>

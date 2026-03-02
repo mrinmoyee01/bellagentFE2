@@ -291,7 +291,11 @@ const AddAiAgentInitializationPage = () => {
 					<div className="flex flex-col w-full flex-1 sm:max-w-[calc(100%-240px)]">
 						{/* Agent Name */}
 						<div className="mb-0">
-							<label className="field-label required">Set a display name for your agent.</label>
+							{id ? (
+								<label className="field-label">Add a name for your agent that fits your use case</label>
+							) : (
+								<label className="field-label required">Set a display name for your agent.</label>
+							)}
 							<div className="relative [&_input]:!pr-9 [&_input]:!min-h-[62px]">
 								<CustomInput
 									label={""}

@@ -382,7 +382,7 @@ const AiAgentListPage = () => {
 					<div className="w-full md:w-full lg:w-[30%] p-2">
 						<TextField
 							variant="outlined"
-							placeholder="Search agents"
+							placeholder="Search"
 							value={search}
 							onChange={(e) => {
 								setSearch(e.target.value);
@@ -401,16 +401,16 @@ const AiAgentListPage = () => {
 					</div>
 					<div className="w-full sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Frameworks</InputLabel>
+							{/* <InputLabel>Framework</InputLabel> */}
 							<Select
 								value={templateId}
-								label="Frameworks"
+								label=""
 								onChange={(e) => {
 									setTemplateId(e.target.value as string);
 									setPage(1);
 								}}
 							>
-								<MenuItem value="">All Frameworks</MenuItem>
+								<MenuItem value="">Frameworks</MenuItem>
 								{(templates || []).map((t: any) => (
 									<MenuItem key={t.id} value={t.id}>
 										{t.name}
@@ -421,15 +421,16 @@ const AiAgentListPage = () => {
 					</div>
 					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Sort By</InputLabel>
+							{/* <InputLabel>Sort By</InputLabel> */}
 							<Select
 								value={sortBy}
-								label="Sort By"
+								label=""
 								onChange={(e) => {
 									setSortBy(e.target.value as string);
 									setPage(1);
 								}}
 							>
+								<MenuItem value="">Sort By</MenuItem>
 								<MenuItem value="createdAt">Created Date</MenuItem>
 								<MenuItem value="name">Name</MenuItem>
 								<MenuItem value="updatedAt">Updated Date</MenuItem>
@@ -438,15 +439,16 @@ const AiAgentListPage = () => {
 					</div>
 					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Order</InputLabel>
+							{/* <InputLabel>Order</InputLabel> */}
 							<Select
 								value={sortOrder}
-								label="Order"
+								label=""
 								onChange={(e) => {
 									setSortOrder(e.target.value as "ASC" | "DESC");
 									setPage(1);
 								}}
 							>
+								<MenuItem value="">Order</MenuItem>
 								<MenuItem value="ASC">Ascending</MenuItem>
 								<MenuItem value="DESC">Descending</MenuItem>
 							</Select>
