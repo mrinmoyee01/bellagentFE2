@@ -78,6 +78,7 @@ type QualificationsPayload = {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	retry_count?: number;
 	icp_data?: IcpData;
 };
 
@@ -132,6 +133,7 @@ const createBasePayload = ({
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
+	retry_count,
 	icp_data,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
@@ -147,6 +149,7 @@ const createBasePayload = ({
 	poor_fit_lead,
 	index,
 	user_response,
+	retry_count,
 	icp_data,
 });
 
@@ -186,6 +189,8 @@ export default function DeterministicStep3({
 	const [_latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
+	const [messageTwo, setMessageTwo] = useState("");
+	const [retryCount, setRetryCount] = useState(0);
 
 	useEffect(() => {
 		if (latestFactors.length && onFactorsResolved) {
@@ -341,6 +346,9 @@ export default function DeterministicStep3({
 		const finalResult = res?.final_result || res?.data?.final_result;
 		const aiResponse = res?.aiResponse || res?.data?.aiResponse;
 		if (!aiResponse) throw new Error("No data returned from server.");
+
+		// 👇 retry_count set
+		setRetryCount(res?.retry_count ?? 0);
 		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
 		return { aiResponse: aiResponse as AiQualificationResponse, factors: finalFactors };
 	};
@@ -370,6 +378,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
+				retry_count: 0,
 				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
@@ -379,6 +388,7 @@ export default function DeterministicStep3({
 			const { aiResponse, factors } = await callQualificationsFlow(payload);
 			setLatestFactors(factors);
 			setCanProceed(Boolean(aiResponse.continue_chat));
+			setMessageTwo(aiResponse.msg_2 ?? "");
 			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
 
 			resetFactorsForm({
@@ -709,6 +719,31 @@ export default function DeterministicStep3({
 						</table>
 					</div>
 					<div className="flex justify-end gap-2 mt-4">
+						{!factorsLocked && messageTwo && (
+							<div className="mt-4 text-sm text-gray-600 dark:text-gray-300">
+								<p>{messageTwo}</p>
+							</div>
+						)}
+
+						{retryCount >= 3 && (
+							<p className="text-xs text-red-500 mt-2">
+								You have reached the maximum regeneration attempts.
+							</p>
+						)}
+
+						{/*  Regenerate button only if retryCount < 3 */}
+						{!factorsLocked && retryCount < 2 && (
+							<button
+								type="button"
+								className="site-btn border-btn gray w-full"
+								onClick={handleRegenerateFactors}
+								disabled={isInitialLoading}
+							>
+								Regenerate
+							</button>
+						)}
+
+						{/*  Always show Save */}
 						{!factorsLocked && (
 							<button
 								type="button"
@@ -934,6 +969,45 @@ export default function DeterministicStep3({
 			)}
 		</div>
 	);
+
+	const handleRegenerateFactors = async () => {
+		if (retryCount >= 3) return; // Guardrail
+
+		if (!ensureContextReady()) return;
+
+		setIsInitialLoading(true);
+
+		try {
+			const payload = createBasePayload({
+				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 0,
+				user_response: 0,
+				retry_count: retryCount + 1, // 👈 increment
+				icp_data: icpData,
+				factors: [],
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const { aiResponse, factors } = await callQualificationsFlow(payload);
+
+			setLatestFactors(factors);
+			setMessageTwo(aiResponse.msg_2 ?? "");
+
+			resetFactorsForm({
+				factors: factors.map((factor) => ({
+					...factor,
+					influence: factor.influence || "",
+				})),
+			});
+		} catch (err: any) {
+			toast.error(err?.message || "Unable to regenerate factors.");
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
 
 	return (
 		<Dialog
