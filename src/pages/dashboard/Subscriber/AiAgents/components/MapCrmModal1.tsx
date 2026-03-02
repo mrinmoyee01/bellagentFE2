@@ -472,7 +472,14 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 			if (!res.ok) {
 				const errorText = await res.text();
-				throw new Error(errorText || "Failed to add option");
+				let parsedError;
+				try {
+					parsedError = JSON.parse(errorText);
+				} catch {
+					// Ignore JSON parse error
+				}
+				const specificMessage = parsedError?.logs?.[0]?.data?.response?.data?.message;
+				throw new Error(specificMessage || errorText || "Failed to add option");
 			}
 			toast.success("Option added successfully");
 			reset();
@@ -482,7 +489,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			await callSetupApi();
 		} catch (err: any) {
 			console.error(err);
-			toast.error("Error adding option");
+			toast.error(err?.message || "Error adding option");
 		} finally {
 			setAddLoading(false);
 		}
