@@ -81,7 +81,7 @@ export default function ColumnMappingModal({ open, onClose, tableData, headers, 
 									</tr>
 								</thead>
 								<tbody>
-									{tableData.map((row, rowIndex) => (
+									{tableData.slice(0, 10).map((row, rowIndex) => (
 										<tr key={rowIndex}>
 											{headers.map((header) => {
 												const cell = row.find(
