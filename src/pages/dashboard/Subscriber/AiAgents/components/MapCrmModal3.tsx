@@ -695,6 +695,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 																	{isPipedrive && fieldSelection === "decimal" && (
 																		<MenuItem value="Numerical">Numerical</MenuItem>
 																	)}
+
+																	{isHubspot && isNumberFieldSelected && (
+																		<MenuItem value="number">Number</MenuItem>
+																	)}
+																	{isHubspot && !isNumberFieldSelected && (
+																		<MenuItem value="string">String</MenuItem>
+																	)}
 																</Select>
 															)}
 														/>
@@ -720,6 +727,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 
 																	{isPipedrive && fieldSelection === "decimal" && (
 																		<MenuItem value="double">Double</MenuItem>
+																	)}
+
+																	{isHubspot && isNumberFieldSelected && (
+																		<MenuItem value="number">Number</MenuItem>
+																	)}
+																	{isHubspot && !isNumberFieldSelected && (
+																		<MenuItem value="text">Text</MenuItem>
 																	)}
 																</Select>
 															)}
