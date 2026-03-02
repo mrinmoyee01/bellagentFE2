@@ -63,7 +63,8 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 			display: "flex",
 			justifyContent: "center",
 			alignItems: "center",
-			p: { xs: 1.5, sm: 3 },
+			// p: { xs: 1.5, sm: 3 },
+			padding: 0,
 			boxSizing: "border-box",
 		}}
 	>
@@ -343,7 +344,7 @@ export default function App() {
 						sx={{
 							width: "100%",
 							maxWidth: 420,
-							height: { xs: "90vh", sm: 600 },
+							height: "100vh",
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
@@ -367,13 +368,13 @@ export default function App() {
 					sx={{
 						width: "100%",
 						maxWidth: 446,
-						height: { xs: "90vh", sm: 600 },
+						height: "100vh",
 						display: "flex",
 						flexDirection: "column",
 						borderRadius: 3,
 						overflow: "hidden",
-						border: 1,
-						borderColor: "#E9EAEB",
+						border: 0,
+						// borderColor: "#E9EAEB",
 					}}
 				>
 					{/* Header */}
@@ -435,10 +436,10 @@ export default function App() {
 							flexDirection: "column",
 							flexGrow: 1,
 							overflow: "hidden",
-							borderLeft: "1px solid",
-							borderRight: "1px solid",
-							borderColor: "#E9EAEB",
-							borderRadius: "0 0 12px 12px",
+							// borderLeft: "1px solid",
+							// borderRight: "1px solid",
+							// borderColor: "#E9EAEB",
+							// borderRadius: "0 0 12px 12px",
 						}}
 					>
 						{/* Message List */}

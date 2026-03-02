@@ -239,7 +239,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					sx={{
 						width: "100%",
 						maxWidth: 420,
-						height: { xs: "90vh", sm: 600 },
+						height: "100vh",
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
@@ -260,7 +260,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 				sx={{
 					width: "100%",
 					maxWidth: 420,
-					height: { xs: "90vh", sm: 600 },
+					height: "100vh",
 					display: "flex",
 					flexDirection: "column",
 					borderRadius: 4,
