@@ -1,11 +1,11 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, Grid, Box, Typography, Paper, Stack } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Box } from "@mui/material";
 // import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 // import LinkIcon from "@mui/icons-material/Link";
 import { toast } from "react-toastify";
 
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { MessageCircle, Link2, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 
 type ShareAgentModalProps = {
 	open: boolean;
@@ -78,7 +78,7 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 		}
 	};
 
-	const CodeBlock: React.FC<{ code: string; ariaLabel: string }> = ({ code, ariaLabel }) => (
+	const CodeBlock: React.FC<{ code: string; ariaLabel: string }> = ({ code }) => (
 		<Box
 			component="pre"
 			sx={{
