@@ -5,7 +5,7 @@ import {
 	TextField,
 	InputAdornment,
 	FormControl,
-	InputLabel,
+	// InputLabel,
 	Select,
 	MenuItem,
 	Tooltip,
@@ -49,8 +49,8 @@ const AiAgentListPage = () => {
 	// All hooks must be called before any early returns
 	const [page, setPage] = useState(1);
 	const [search, setSearch] = useState(""); // Added: search term state
-	const [sortBy, setSortBy] = useState("createdAt");
-	const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+	const [sortBy, setSortBy] = useState<string>("");
+	const [sortOrder, setSortOrder] = useState<"" | "ASC" | "DESC">("");
 	const [templateId, setTemplateId] = useState<string>("");
 	const [deletingIds, setDeletingIds] = useState<string[]>([]);
 
@@ -83,7 +83,7 @@ const AiAgentListPage = () => {
 
 	const limit = 10;
 	const { data: templates } = useGetTemplatesQuery();
-	const frontendSortableFields = ["name", "template", "createdAt"];
+	const frontendSortableFields = ["name", "createdAt"];
 	const {
 		data: paged,
 		isLoading,
@@ -94,9 +94,11 @@ const AiAgentListPage = () => {
 		page,
 		limit,
 		search,
-		sortBy: frontendSortableFields.includes(sortBy) ? undefined : sortBy,
-		sortOrder: frontendSortableFields.includes(sortBy) ? undefined : sortOrder,
+		sortBy: frontendSortableFields.includes(sortBy) ? sortBy : undefined,
+		sortOrder: frontendSortableFields.includes(sortBy) && sortOrder ? sortOrder : undefined,
 		templateId: templateId || undefined,
+		// sortBy: frontendSortableFields.includes(sortBy) ? undefined : sortBy,
+		// sortOrder: frontendSortableFields.includes(sortBy) ? undefined : sortOrder,
 	});
 	const agents = useMemo(() => {
 		return paged?.data ?? [];
@@ -404,13 +406,14 @@ const AiAgentListPage = () => {
 							{/* <InputLabel>Framework</InputLabel> */}
 							<Select
 								value={templateId}
+								displayEmpty
 								label=""
 								onChange={(e) => {
 									setTemplateId(e.target.value as string);
 									setPage(1);
 								}}
 							>
-								<MenuItem value="">Frameworks</MenuItem>
+								<MenuItem value="">Framework</MenuItem>
 								{(templates || []).map((t: any) => (
 									<MenuItem key={t.id} value={t.id}>
 										{t.name}
@@ -424,6 +427,7 @@ const AiAgentListPage = () => {
 							{/* <InputLabel>Sort By</InputLabel> */}
 							<Select
 								value={sortBy}
+								displayEmpty
 								label=""
 								onChange={(e) => {
 									setSortBy(e.target.value as string);
@@ -442,6 +446,7 @@ const AiAgentListPage = () => {
 							{/* <InputLabel>Order</InputLabel> */}
 							<Select
 								value={sortOrder}
+								displayEmpty
 								label=""
 								onChange={(e) => {
 									setSortOrder(e.target.value as "ASC" | "DESC");

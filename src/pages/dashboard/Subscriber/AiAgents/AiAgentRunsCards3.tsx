@@ -1,10 +1,10 @@
-﻿import React, { useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
 	MenuItem,
 	Select,
 	FormControl,
-	InputLabel,
+	// InputLabel,
 	Pagination,
 	TableContainer,
 	Table,
@@ -24,7 +24,7 @@ import { type Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
 import { Search as SearchIcon } from "lucide-react";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -50,13 +50,13 @@ const AiAgentRunsCards3: React.FC = () => {
 	}, []);
 
 	// Defaults: start = last month's 1st day, end = today
-	const defaultStart = useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
-	const defaultEnd = useMemo(() => dayjs(), []);
+	// const defaultStart = useMemo(() => dayjs().subtract(1, "month").startOf("month"), []);
+	// const defaultEnd = useMemo(() => dayjs(), []);
 
 	// UI state (Dayjs)
-	const [start, setStart] = useState<Dayjs | null>(defaultStart);
-	const [end, setEnd] = useState<Dayjs | null>(defaultEnd);
-	const [sortBy, setSortBy] = useState<"DESC" | "ASC">("DESC");
+	const [start, setStart] = useState<Dayjs | null>(null);
+	const [end, setEnd] = useState<Dayjs | null>(null);
+	const [sortBy, setSortBy] = useState<"" | "DESC" | "ASC">("");
 
 	// Sirt by frontend
 
@@ -66,7 +66,7 @@ const AiAgentRunsCards3: React.FC = () => {
 	// derive local YYYY-MM-DD strings (or undefined)
 	const startLocalDate = useMemo(() => (start ? start.format("YYYY-MM-DD") : undefined), [start]);
 	const endLocalDate = useMemo(() => (end ? end.format("YYYY-MM-DD") : undefined), [end]);
-	const [appliedPayload, setAppliedPayload] = useState<Record<string, any> | null>(null);
+	// const [appliedPayload, setAppliedPayload] = useState<Record<string, any> | null>(null);
 
 	// simple front-end validation
 	const rangeInvalid = useMemo(() => {
@@ -74,29 +74,33 @@ const AiAgentRunsCards3: React.FC = () => {
 		return dayjs(startLocalDate).isAfter(dayjs(endLocalDate));
 	}, [startLocalDate, endLocalDate]);
 
-	// Build default payload so initial query uses defaults
-	const defaultPayload = useMemo(
-		() => ({
-			startDate: defaultStart.format("YYYY-MM-DD"),
-			endDate: defaultEnd.format("YYYY-MM-DD"),
-			tz: userTz,
-			sortOrder: "DESC" as const,
-		}),
-		[defaultStart, defaultEnd, userTz]
-	);
+	useEffect(() => {
+		setPage(1);
+	}, [start, end, sortBy]);
 
-	const onApply = () => {
-		if (rangeInvalid) {
-			toast.warning("Start date cannot be after End date");
-			return;
-		}
-		const p: Record<string, any> = {};
-		if (startLocalDate) p.startDate = startLocalDate;
-		if (endLocalDate) p.endDate = endLocalDate;
-		p.tz = userTz;
-		p.sortOrder = sortBy;
-		setAppliedPayload(p);
-	};
+	// Build default payload so initial query uses defaults
+	// const defaultPayload = useMemo(
+	// 	() => ({
+	// 		startDate: defaultStart.format("YYYY-MM-DD"),
+	// 		endDate: defaultEnd.format("YYYY-MM-DD"),
+	// 		tz: userTz,
+	// 		sortOrder: "DESC" as const,
+	// 	}),
+	// 	[defaultStart, defaultEnd, userTz]
+	// );
+
+	// const onApply = () => {
+	// 	if (rangeInvalid) {
+	// 		toast.warning("Start date cannot be after End date");
+	// 		return;
+	// 	}
+	// 	const p: Record<string, any> = {};
+	// 	if (startLocalDate) p.startDate = startLocalDate;
+	// 	if (endLocalDate) p.endDate = endLocalDate;
+	// 	p.tz = userTz;
+	// 	p.sortOrder = sortBy;
+	// 	// setAppliedPayload(p);
+	// };
 
 	const handleHeaderSort = (field: string) => {
 		if (headerSortBy === field) {
@@ -110,22 +114,39 @@ const AiAgentRunsCards3: React.FC = () => {
 	// console.log(sortBy)
 
 	// Use defaults on mount; override after user clicks Apply
-	const queryArgs = useMemo(
-		() => ({
-			id: agentId!,
-			...(appliedPayload ?? defaultPayload),
-		}),
-		[agentId, appliedPayload, defaultPayload]
-	);
+	// const queryArgs = useMemo(
+	// 	() => ({
+	// 		id: agentId!,
+	// 		...(appliedPayload ?? defaultPayload),
+	// 	}),
+	// 	[agentId, appliedPayload, defaultPayload]
+	// );
 
 	// server-side pagination
 	const [page, setPage] = useState(1);
 	const limit = 10;
+
+	const queryArgs = useMemo(() => {
+		if (!agentId) return null;
+
+		return {
+			id: agentId,
+			startDate: start ? start.format("YYYY-MM-DD") : undefined,
+			endDate: end ? end.format("YYYY-MM-DD") : undefined,
+			tz: userTz,
+			sortOrder: sortBy || undefined, // ✅ important
+			page,
+			limit,
+		};
+	}, [agentId, start, end, sortBy, page, userTz]);
+
 	const {
 		data: runsData,
 		isLoading,
 		isFetching,
-	} = useGetAgentRunsQuery({ ...queryArgs, page, limit }, { skip: !agentId });
+	} = useGetAgentRunsQuery(queryArgs!, {
+		skip: !queryArgs || rangeInvalid,
+	});
 	const totalPages = useMemo(() => runsData?.pagination?.totalPages ?? 1, [runsData]);
 
 	// const runs = runsData?.data.runs ?? [];
@@ -177,10 +198,10 @@ const AiAgentRunsCards3: React.FC = () => {
 		return sorted;
 	}, [runsData, headerSortBy, headerSortOrder]);
 
-	const applyAndResetPage = () => {
-		setPage(1);
-		onApply();
-	};
+	// const applyAndResetPage = () => {
+	// 	setPage(1);
+	// 	onApply();
+	// };
 
 	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
 		setPage(value);
@@ -222,7 +243,7 @@ const AiAgentRunsCards3: React.FC = () => {
 				<div className="flex flex-wrapflex flex-wrap -mx-2 py-3">
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label=""
+							label="Start Date"
 							value={start}
 							onChange={setStart}
 							slotProps={{ textField: { size: "small" } }}
@@ -231,7 +252,7 @@ const AiAgentRunsCards3: React.FC = () => {
 					</div>
 					<div className="w-1/2 lg:w-full lg:flex-1 p-2">
 						<DatePicker
-							label=""
+							label="End Date"
 							value={end}
 							onChange={setEnd}
 							slotProps={{ textField: { size: "small" } }}
@@ -245,14 +266,16 @@ const AiAgentRunsCards3: React.FC = () => {
 								labelId="sort-by-label"
 								label=""
 								value={sortBy}
+								displayEmpty
 								onChange={(e) => setSortBy(e.target.value as any)}
 							>
+								<MenuItem value="">Sort By</MenuItem>
 								<MenuItem value="DESC">Newest</MenuItem>
 								<MenuItem value="ASC">Oldest</MenuItem>
 							</Select>
 						</FormControl>
 					</div>
-					<div className="p-2">
+					{/* <div className="p-2">
 						<button
 							onClick={applyAndResetPage}
 							disabled={rangeInvalid || !agentId}
@@ -260,7 +283,7 @@ const AiAgentRunsCards3: React.FC = () => {
 						>
 							Apply
 						</button>
-					</div>
+					</div> */}
 				</div>
 			</LocalizationProvider>
 			{/* Empty state */}
