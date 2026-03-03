@@ -289,6 +289,21 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
+	// 🔥 1️⃣ Route change  polling stop
+	useEffect(() => {
+		extractPollingRef.current = false;
+		stopExtractPollingRef.current = true;
+		setIsExtractPolling(false);
+	}, [location.pathname]);
+
+	// 🔥 2️⃣ Component unmount  polling stop
+	useEffect(() => {
+		return () => {
+			extractPollingRef.current = false;
+			stopExtractPollingRef.current = true;
+		};
+	}, []);
+
 	useEffect(() => {
 		if (allAgentNodes) {
 			allAgentNodesRef.current = allAgentNodes;
@@ -433,22 +448,27 @@ const AddAiAgentWorkFlow3Page = () => {
 
 					const node1 = allAgentNodesRef.current?.find((n) => n.nodeOrder === 1);
 
-					// 1️⃣ No data at all
+					// 1️⃣ Node1 never created
 					if (!node1) {
 						toast.warning("Please complete previous steps before proceeding.");
 						return;
 					}
 
-					// 2️⃣ Data coming but not completed
-					const isNode1Completed = node1?.config?.nodeData?.completedNodeId === 1;
+					const isNode1Completed = Number(node1?.config?.nodeData?.completedNodeId) === 1;
 
-					// ⏳ Still extracting
-					if (!isNode1Completed && isExtractPolling) {
+					// 🔥 2️⃣ If polling still running
+					if (extractPollingRef.current) {
 						toast.info("Lead extraction is still in progress. Please wait until processing completes.");
 						return;
 					}
 
-					// 3️⃣ ✅ after all completed
+					// 🔥 3️⃣ If not completed yet
+					if (!isNode1Completed) {
+						toast.warning("Please complete Load Prospects step first.");
+						return;
+					}
+
+					// ✅ 4️⃣ Safe to open step 2
 					setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 
 					// if (columnMappingDataRef.current.length > 0) {
@@ -502,12 +522,12 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING, VIEW_RESULTS } = modalStatusRef.current;
+					const { VIEW_RESULTS } = modalStatusRef.current;
 					const nodes = allAgentNodesRef.current;
 					const isNode3Completed = nodes?.some(
 						(n) => n.nodeOrder === 3 && Number(n.config?.nodeData?.completedNodeId) === 3
 					);
-					if (COLUMN_MAPPING || VIEW_RESULTS || isNode3Completed) {
+					if (VIEW_RESULTS || isNode3Completed) {
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -586,6 +606,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const convertProfilePilotData = (response: any) => {
+		console.log(response, "==response");
 		if (!response || !response.headers || !response.results) {
 			return [];
 		}
@@ -1062,7 +1083,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								offset = result.newOffset ?? offset;
 
 								// completion check
-								if (result.status === "completed" && result.progress === 100) {
+								if (result.status === "completed") {
 									isCompleted = true;
 									break;
 								}
@@ -1269,7 +1290,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								offset = result.newOffset ?? offset;
 
 								// completion check
-								if (result.status === "completed" && result.progress === 100) {
+								if (result.status === "completed") {
 									isCompleted = true;
 									break;
 								}
@@ -1473,7 +1494,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								offset = result.newOffset ?? offset;
 
 								// completion check
-								if (result.status === "completed" && result.progress === 100) {
+								if (result.status === "completed") {
 									isCompleted = true;
 									break;
 								}
@@ -1607,7 +1628,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					stepLabels={WORKFLOW_STEPS}
 					currentStepIndex={0}
 					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					initialMessages={(() => {
 						// Fallback: Look for any node containing the profile data if the specific key isn't found
 						const node = allAgentNodes?.find(
@@ -1648,7 +1669,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					currentStepIndex={1}
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					initialIcpData={
 						allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config
 							?.generate_customer_icp_profile?.final_icp_data
@@ -1680,7 +1701,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}));
 					}}
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
