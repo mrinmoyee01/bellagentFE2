@@ -205,23 +205,23 @@ export default function ApiTesterModal({
 
 		return (
 			<div className="flex flex-col">
-				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
-					<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
-					<div className="flex flex-row">
+				<div className="flex items-center justify-between w-full mb-6">
+					<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
+						<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
 						<span className="text-[16px] leading-[24px] mt-4">
 							Add your agent to your website and/or experience the same chat.
 						</span>
-						<div className="flex items-center">
-							<button
-								className="site-btn md flex items-center gap-2 relative min-h-[44px]"
-								onClick={() => {
-									resetSession();
-									setChatInput(DEFAULT_CHAT_INPUT);
-								}}
-							>
-								reset
-							</button>
-						</div>
+					</div>
+					<div className="flex flex-col justify-end mt-20">
+						<button
+							className="site-btn md border-btn gray v2 h-8"
+							onClick={() => {
+								resetSession();
+								setChatInput(DEFAULT_CHAT_INPUT);
+							}}
+						>
+							Reset Chat
+						</button>
 					</div>
 				</div>
 				<div className="flex flex-wrap -mx-4">
