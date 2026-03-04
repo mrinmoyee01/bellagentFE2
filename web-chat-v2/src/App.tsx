@@ -59,7 +59,6 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 		sx={{
 			width: "100%",
 			height: "100vh",
-			maxHeight: "540px",
 			bgcolor: "background.default",
 			display: "flex",
 			justifyContent: "center",
@@ -396,7 +395,7 @@ export default function App() {
 						width: "100%",
 						maxWidth: 446,
 						height: "100vh",
-						maxHeight: "100%",
+						maxHeight: "540px",
 						display: "flex",
 						flexDirection: "column",
 						borderRadius: 3,
@@ -456,18 +455,20 @@ export default function App() {
 						</Box>
 						<Box sx={{ flexGrow: 1 }} />
 						<Button
-							variant="text"
+							variant="contained"
 							size="small"
 							onClick={() => void resetSession()}
-							sx={{
-								color: themeConfig.colors.header.text,
-								textTransform: "none",
-								fontWeight: 600,
-								minWidth: "auto",
-								"&:hover": {
-									bgcolor: "rgba(0, 0, 0, 0.04)",
-								},
-							}}
+							sx={() => ({
+								height: "24px !important",
+								minWidth: "40px !important",
+								padding: "8px 10px !important",
+								margin: "0 !important",
+								borderRadius: "6px",
+								zIndex: 2,
+								cursor: "pointer",
+								bgcolor: "#fff",
+								color: themeConfig.colors.header.bg,
+							})}
 						>
 							Reset
 						</Button>

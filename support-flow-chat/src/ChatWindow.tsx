@@ -246,6 +246,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						justifyContent: "center",
 						borderRadius: 4,
 						overflow: "hidden",
+						maxHeight: 540,
 					}}
 				>
 					<CircularProgress />
@@ -266,6 +267,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					flexDirection: "column",
 					borderRadius: 4,
 					overflow: "hidden",
+					maxHeight: 540,
 				}}
 			>
 				{/* Header */}
@@ -287,18 +289,20 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						</Typography>
 					</Box>
 					<Button
-						variant="text"
+						variant="contained"
 						size="small"
 						onClick={() => resetSession(true)}
-						sx={{
-							color: themeConfig.colors.header.text,
-							textTransform: "none",
-							fontWeight: 600,
-							minWidth: "auto",
-							"&:hover": {
-								bgcolor: "rgba(0, 0, 0, 0.04)",
-							},
-						}}
+						sx={() => ({
+							height: "24px !important",
+							minWidth: "40px !important",
+							padding: "8px 10px !important",
+							margin: "0 !important",
+							borderRadius: "6px",
+							zIndex: 2,
+							cursor: "pointer",
+							bgcolor: "#fff",
+							color: themeConfig.colors.header.bg,
+						})}
 					>
 						Reset
 					</Button>
