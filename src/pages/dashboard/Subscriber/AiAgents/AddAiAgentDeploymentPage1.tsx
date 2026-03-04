@@ -25,7 +25,7 @@ const ExampleChatBubble: React.FC<{
 			<div className="message-area !w-auto !max-w-[85%]">
 				<div className="message-top">{!!time && <span className="time">{time}</span>}</div>
 				<div
-					className={`message-box !border-1 !rounded-[8px] ${isAgent ? "!rounded-tl-[0px]" : "!rounded-tr-[0px]"}`}
+					className={`message-box !border-0 !rounded-[8px] ${isAgent ? "!rounded-tl-[0px]" : "!rounded-tr-[0px]"}`}
 					style={{
 						backgroundColor: bubbleBg,
 						color: bubbleText,
@@ -346,9 +346,9 @@ export default function AddAiAgentDeploymentPage1() {
 							{/* Chat Body */}
 							<div
 								className="flex-1 overflow-y-auto p-4.5 min-h-[300px] max-h-75"
-								style={{
-									backgroundColor: currentTheme.colors.chatBody.bg,
-								}}
+								// style={{
+								// 	backgroundColor: currentTheme.colors.chatBody.bg,
+								// }}
 							>
 								<div className="ai-chat-container !gap-3">
 									{messages.map((msg) => (
@@ -363,7 +363,7 @@ export default function AddAiAgentDeploymentPage1() {
 										<div className="chat-list justify-start flex w-full mb-2">
 											<div className="message-area !w-auto">
 												<div
-													className="message-box !border-1 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
+													className="message-box !border-0 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
 													style={{
 														backgroundColor: currentTheme.colors.botMessage.bg,
 														borderColor: currentTheme.colors.userMessage.border,
@@ -402,8 +402,8 @@ export default function AddAiAgentDeploymentPage1() {
 
 							{/* Input Footer */}
 							<div
-								className={`flex flex-col border-t border-gray-200 dark:border-gray-700`}
-								style={{ backgroundColor: currentTheme.colors.footer.bg }}
+								className={`flex flex-col border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800`}
+								// style={{ backgroundColor: currentTheme.colors.footer.bg }}
 							>
 								<div className="flex items-center gap-2.5 py-4 px-4.5">
 									<input
@@ -417,12 +417,12 @@ export default function AddAiAgentDeploymentPage1() {
 											}
 										}}
 										disabled={disabledInput}
-										className="field w-full flex-1 border disabled:opacity-50"
-										style={{
-											backgroundColor: currentTheme.colors.input.bg,
-											color: currentTheme.colors.input.text,
-											borderColor: "#0000003b",
-										}}
+										className="field w-full flex-1 border disabled:opacity-50 !border-[#3c3c3c] dark:!border-gray-600"
+										// style={{
+										// 	backgroundColor: currentTheme.colors.input.bg,
+										// 	color: currentTheme.colors.input.text,
+										// 	borderColor: "#0000003b",
+										// }}
 										placeholder={
 											disabledInput && !isChatSending ? "Chat ended" : "Type a message..."
 										}
@@ -442,14 +442,24 @@ export default function AddAiAgentDeploymentPage1() {
 									</button>
 								</div>
 								<div
-									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px]`}
-									style={{
-										borderTopColor: currentTheme.colors.footer.border,
-										color: currentTheme.colors.footer.text,
-									}}
+									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px] border-t-[#f5f5f5] dark:border-t-gray-700`}
+									// style={{
+									// 	borderTopColor: currentTheme.colors.footer.border,
+									// 	color: currentTheme.colors.footer.text,
+									// }}
 								>
 									Powered by{" "}
-									{currentTheme.isDark ? (
+									<img
+										src="/images/bellagent-logo.svg"
+										alt="Logo"
+										className="h-3.5 w-auto dark:hidden"
+									/>
+									<img
+										src="/images/bellagent-white-logo.svg"
+										alt="Logo"
+										className="h-3.5 w-auto hidden dark:inline-flex"
+									/>
+									{/* {currentTheme.isDark ? (
 										<img
 											src="/images/bellagent-white-logo.svg"
 											alt="Logo"
@@ -457,7 +467,7 @@ export default function AddAiAgentDeploymentPage1() {
 										/>
 									) : (
 										<img src="/images/bellagent-logo.svg" alt="Logo" className="h-3.5 w-auto" />
-									)}
+									)} */}
 								</div>
 							</div>
 						</div>
