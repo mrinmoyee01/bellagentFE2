@@ -12,10 +12,7 @@ import {
 	ThemeProvider,
 	Typography,
 	createTheme,
-	IconButton,
-	Tooltip,
 } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
 
 import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
@@ -458,15 +455,22 @@ export default function App() {
 							{headerTitle}
 						</Box>
 						<Box sx={{ flexGrow: 1 }} />
-						<Tooltip title="Reset Chat Session">
-							<IconButton
-								size="small"
-								onClick={() => void resetSession()}
-								sx={{ color: themeConfig.colors.header.text }}
-							>
-								<RefreshIcon />
-							</IconButton>
-						</Tooltip>
+						<Button
+							variant="text"
+							size="small"
+							onClick={() => void resetSession()}
+							sx={{
+								color: themeConfig.colors.header.text,
+								textTransform: "none",
+								fontWeight: 600,
+								minWidth: "auto",
+								"&:hover": {
+									bgcolor: "rgba(0, 0, 0, 0.04)",
+								},
+							}}
+						>
+							Reset
+						</Button>
 					</Box>
 
 					{/* <Divider /> */}

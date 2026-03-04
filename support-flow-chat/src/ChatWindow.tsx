@@ -9,10 +9,7 @@ import {
 	ThemeProvider,
 	Typography,
 	createTheme,
-	IconButton,
-	Tooltip,
 } from "@mui/material";
-import RefreshIcon from "@mui/icons-material/Refresh";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -289,15 +286,22 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 							{heading}
 						</Typography>
 					</Box>
-					<Tooltip title="Reset Chat Session">
-						<IconButton
-							size="small"
-							onClick={() => resetSession(true)}
-							sx={{ color: themeConfig.colors.header.text }}
-						>
-							<RefreshIcon />
-						</IconButton>
-					</Tooltip>
+					<Button
+						variant="text"
+						size="small"
+						onClick={() => resetSession(true)}
+						sx={{
+							color: themeConfig.colors.header.text,
+							textTransform: "none",
+							fontWeight: 600,
+							minWidth: "auto",
+							"&:hover": {
+								bgcolor: "rgba(0, 0, 0, 0.04)",
+							},
+						}}
+					>
+						Reset
+					</Button>
 				</Box>
 
 				{/* <Divider /> */}
