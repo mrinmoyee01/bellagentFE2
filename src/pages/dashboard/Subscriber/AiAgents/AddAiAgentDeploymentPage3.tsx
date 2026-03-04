@@ -79,7 +79,8 @@ const AddAiAgentDeploymentPage3 = () => {
 			{!isLoading && (
 				<>
 					{agentInfo?.template?.slug === "template-3" ? (
-						<ProfilePilotSuccessPage agentInfo={agentInfo} />
+						// <ProfilePilotSuccessPage agentInfo={agentInfo} />
+						<ProfilePilotSuccessPage />
 					) : (
 						<>
 							{/* --- Stepper Navigation --- */}
