@@ -248,6 +248,11 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [columnMappingData, setColumnMappingData] = useState<ExtractedDataPayload>([]);
 	const [reviewListData, setReviewListData] = useState<any[][]>([]);
 
+	const [tableHeaders, setTableHeaders] = useState<string[]>([]);
+	const [isExtractPolling, setIsExtractPolling] = useState(false);
+	const stopExtractPollingRef = useRef(false);
+	const extractPollingRef = useRef(false);
+
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
 		deterministicStep2: false,
@@ -283,6 +288,21 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
+
+	// 🔥 1️⃣ Route change  polling stop
+	useEffect(() => {
+		extractPollingRef.current = false;
+		stopExtractPollingRef.current = true;
+		setIsExtractPolling(false);
+	}, [location.pathname]);
+
+	// 🔥 2️⃣ Component unmount  polling stop
+	useEffect(() => {
+		return () => {
+			extractPollingRef.current = false;
+			stopExtractPollingRef.current = true;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (allAgentNodes) {
@@ -366,6 +386,13 @@ const AddAiAgentWorkFlow3Page = () => {
 		}
 	}, [allAgentNodes, reviewListData]);
 
+	useEffect(() => {
+		if (columnMappingData.length > 0) {
+			const newHeaders = extractHeadersFromRows(columnMappingData);
+			setTableHeaders(newHeaders);
+		}
+	}, [columnMappingData]);
+
 	// Nodes definition (kept same as requested)
 	const [nodes, setNodes] = useState<Node[]>([
 		{
@@ -382,6 +409,23 @@ const AddAiAgentWorkFlow3Page = () => {
 						toast.warning("Editable only at creation time");
 						return;
 					}
+					const node1 = allAgentNodesRef.current?.find((n) => n.nodeOrder === 1);
+
+					const isNode1Completed = node1?.config?.nodeData?.completedNodeId === 1;
+
+					// 🔄 1️⃣ If polling is still running → open Column Mapping
+					if (extractPollingRef.current || isExtractPolling) {
+						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+						return;
+					}
+
+					// 🟢 2️⃣ If extraction is completed → behave like original flow
+					if (isNode1Completed) {
+						setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
+						return;
+					}
+
+					// 🆕 3️⃣ If not started yet
 					setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
 				},
 				status: NODE_STATUS.PENDING,
@@ -395,22 +439,45 @@ const AddAiAgentWorkFlow3Page = () => {
 				label: "Build Your Criteria",
 				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
+
 				onThreeDots: () => {
 					if (isEdit) {
 						toast.warning("Editable only at creation time");
 						return;
 					}
-					// kept original guard check but those modals were removed, so user must complete
-					// column mapping or upload step manually via UI to proceed
-					// const { COLUMN_MAPPING, UPLOAD_GOOGLE_SHEET, MANNUAL_ENTRY, PASTE_LINK } = modalStatusRef.current;
-					// if (COLUMN_MAPPING || UPLOAD_GOOGLE_SHEET || MANNUAL_ENTRY || PASTE_LINK) {
-					if (columnMappingDataRef.current.length > 0) {
-						// instead of toast → open DeterministicStep1
-						setDialogStates((d) => ({ ...d, deterministicStep1: true }));
-					} else {
+
+					const node1 = allAgentNodesRef.current?.find((n) => n.nodeOrder === 1);
+
+					// 1️⃣ Node1 never created
+					if (!node1) {
 						toast.warning("Please complete previous steps before proceeding.");
-						// toast.warning("Please complete Column Mapping or Upload first.");
+						return;
 					}
+
+					const isNode1Completed = Number(node1?.config?.nodeData?.completedNodeId) === 1;
+
+					// 🔥 2️⃣ If polling still running
+					if (extractPollingRef.current) {
+						toast.info("Lead extraction is still in progress. Please wait until processing completes.");
+						return;
+					}
+
+					// 🔥 3️⃣ If not completed yet
+					if (!isNode1Completed) {
+						toast.warning("Please complete Load Prospects step first.");
+						return;
+					}
+
+					// ✅ 4️⃣ Safe to open step 2
+					setDialogStates((d) => ({ ...d, deterministicStep1: true }));
+
+					// if (columnMappingDataRef.current.length > 0) {
+					// 	// instead of toast → open DeterministicStep1
+					// 	setDialogStates((d) => ({ ...d, deterministicStep1: true }));
+					// } else {
+					// 	toast.warning("Please complete previous steps before proceeding.");
+					// 	// toast.warning("Please complete Column Mapping or Upload first.");
+					// }
 				},
 				status: NODE_STATUS.PENDING,
 			},
@@ -455,12 +522,12 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
-					const { COLUMN_MAPPING, VIEW_RESULTS } = modalStatusRef.current;
+					const { VIEW_RESULTS } = modalStatusRef.current;
 					const nodes = allAgentNodesRef.current;
 					const isNode3Completed = nodes?.some(
 						(n) => n.nodeOrder === 3 && Number(n.config?.nodeData?.completedNodeId) === 3
 					);
-					if (COLUMN_MAPPING || VIEW_RESULTS || isNode3Completed) {
+					if (VIEW_RESULTS || isNode3Completed) {
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
 					} else {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -478,6 +545,24 @@ const AddAiAgentWorkFlow3Page = () => {
 		const parts = name.trim().split(" ").filter(Boolean);
 		return parts.map((p) => p[0].toUpperCase()).join("");
 	};
+
+	// const dummyProfileList = [
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Google" },
+	// 		{ key: "website", label: "Website", value: "https://google.com" },
+	// 		{ key: "location", label: "Location", value: "California" },
+	// 	],
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Microsoft" },
+	// 		{ key: "website", label: "Website", value: "https://microsoft.com" },
+	// 		{ key: "location", label: "Location", value: "Washington" },
+	// 	],
+	// 	[
+	// 		{ key: "company_name", label: "Company Name", value: "Amazon" },
+	// 		{ key: "website", label: "Website", value: "https://amazon.com" },
+	// 		{ key: "location", label: "Location", value: "Seattle" },
+	// 	],
+	// ];
 
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
@@ -521,6 +606,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	};
 
 	const convertProfilePilotData = (response: any) => {
+		console.log(response, "==response");
 		if (!response || !response.headers || !response.results) {
 			return [];
 		}
@@ -652,8 +738,48 @@ const AddAiAgentWorkFlow3Page = () => {
 		); */
 	};
 
-	console.log(reviewListData, "==reviewListData");
+	function extractHeadersFromRows(rows: ExtractedDataPayload): string[] {
+		const headerSet = new Set<string>();
 
+		rows.forEach((row) => {
+			row.forEach((field) => {
+				if (field.label) {
+					headerSet.add(field.label);
+				}
+			});
+		});
+
+		return Array.from(headerSet);
+	}
+
+	function groupFlatChunk(chunk: any[]): ExtractedDataPayload {
+		if (!Array.isArray(chunk) || chunk.length === 0) return [];
+
+		const rows: ExtractedDataPayload = [];
+		let currentRow: ExtractedField[] = [];
+
+		const seenLabels = new Set<string>();
+
+		chunk.forEach((item) => {
+			const label = item.label || item.key;
+
+			// If label already seen → new row
+			if (seenLabels.has(label) && currentRow.length > 0) {
+				rows.push(currentRow);
+				currentRow = [];
+				seenLabels.clear();
+			}
+
+			currentRow.push(item);
+			seenLabels.add(label);
+		});
+
+		if (currentRow.length > 0) {
+			rows.push(currentRow);
+		}
+
+		return rows;
+	}
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
@@ -849,9 +975,15 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
-						// response should contain { s3Url, prompt } per your UploadGoogleSheet change requirement
 						setTaskProgress(0);
-						// setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
+						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
+						extractPollingRef.current = true;
 						setCompletedModals((prev) => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }));
 
 						const nodePayload = {
@@ -902,49 +1034,80 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// If no task id → close modal
 						if (!finalTaskId) {
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
 							setModal({});
 							return;
 						}
 
-						// Start loader modal
+						// Start loader modal (already started above)
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (extractPollingRef.current && !isCompleted) {
 							try {
 								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || []; // Adjust based on actual API response structure
-								} else if (result.status === "failed") {
-									console.error("Extraction failed");
-									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
+
+								offset = result.newOffset ?? offset;
+
+								// completion check
+								if (result.status === "completed") {
+									isCompleted = true;
+									break;
+								}
+								if (result.status === "failed") {
+									extractPollingRef.current = false;
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								extractPollingRef.current = false;
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						extractPollingRef.current = false;
+						setIsExtractPolling(false);
 
 						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
 
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
@@ -955,10 +1118,6 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (isCompleted) {
 							// 3️⃣ Fetch latest nodes to get the one we need to update
 							const { data: nodesResponse } = await getAllNodes();
-							// nodesResponse is AgentNode[] based on usage, let's find node 1
-							// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
-							// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
-							// Assuming unwrap returns the payload. If it's Array:
 							const nodesList = Array.isArray(nodesResponse)
 								? nodesResponse
 								: (nodesResponse as any).data;
@@ -966,46 +1125,52 @@ const AddAiAgentWorkFlow3Page = () => {
 							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
 
 							if (node1) {
-								const nodePayload = {
-									templateId,
-									agentId: id!,
-									nodeOrder: 1,
-									isActive: true,
-									nodeCatalogKey: NODE_CATELOG1,
-									config: {
-										...node1.config,
-										nodeData: {
-											completedModal: ["instructAgentForAgenticConversation"],
-											completedNodeId: 1,
-										},
+								const restConfig = { ...(node1.config || {}) };
+
+								// ✅ Remove unwanted heavy runtime fields
+								delete restConfig.extractProfilesStatus;
+								delete restConfig.mergedFlat;
+
+								const updatedConfig = {
+									...restConfig,
+									// data: columnMappingDataRef.current, // final extracted data
+									nodeData: {
+										...restConfig.nodeData,
+										completedNodeId: 1,
+										completedModal: [
+											ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
+											ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
+										],
 									},
 								};
 
-								await updateAgentNode({ id: node1.id, changes: nodePayload }).unwrap();
+								await updateAgentNode({
+									id: node1.id,
+									changes: {
+										config: updatedConfig,
+									},
+								}).unwrap();
+
 								// 5️⃣ Fetch nodes again to refresh UI/state
 								await getAllNodes();
 							}
+
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true, // ⭐ disable the node
+													// onThreeDots: () => {}, // ⭐ clicking does nothing
+												},
+											}
+										: n
+								)
+							);
 						}
-
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true, // ⭐ disable the node
-												// onThreeDots: () => {}, // ⭐ clicking does nothing
-											},
-										}
-									: n
-							)
-						);
 					}}
 				/>
 			)}
@@ -1016,7 +1181,14 @@ const AddAiAgentWorkFlow3Page = () => {
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
 						setTaskProgress(0);
+						stopExtractPollingRef.current = false;
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
+						extractPollingRef.current = true;
 						setCompletedModals((prev) => ({ ...prev, PASTE_LINK: true }));
 
 						const nodePayload = {
@@ -1069,49 +1241,80 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// If no task id → close modal
 						if (!finalTaskId) {
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
 							setModal({});
 							return;
 						}
 
-						// Start loader modal
+						// Start loader modal (already started above)
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (extractPollingRef.current && !isCompleted) {
 							try {
 								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || [];
-								} else if (result.status === "failed") {
-									console.error("Extraction failed");
-									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
+
+								offset = result.newOffset ?? offset;
+
+								// completion check
+								if (result.status === "completed") {
+									isCompleted = true;
+									break;
+								}
+								if (result.status === "failed") {
+									extractPollingRef.current = false;
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								extractPollingRef.current = false;
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						extractPollingRef.current = false;
+						setIsExtractPolling(false);
 
 						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
 
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
@@ -1125,13 +1328,27 @@ const AddAiAgentWorkFlow3Page = () => {
 							const nodesList = Array.isArray(nodesResponse)
 								? nodesResponse
 								: (nodesResponse as any).data;
+
 							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
 
 							if (node1) {
-								// 4️⃣ Update node 1 config with extracted data
+								const restConfig = { ...(node1.config || {}) };
+
+								// ✅ Remove unwanted heavy runtime fields
+								delete restConfig.extractProfilesStatus;
+								delete restConfig.mergedFlat;
+
 								const updatedConfig = {
-									...node1.config,
-									data: profileList,
+									...restConfig,
+									// data: columnMappingDataRef.current, // final extracted data
+									nodeData: {
+										...restConfig.nodeData,
+										completedNodeId: 1,
+										completedModal: [
+											ALL_MODAL_TYPES.PASTE_LINK,
+											ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
+										],
+									},
 								};
 
 								await updateAgentNode({
@@ -1144,32 +1361,23 @@ const AddAiAgentWorkFlow3Page = () => {
 								// 5️⃣ Fetch nodes again to refresh UI/state
 								await getAllNodes();
 							}
-						}
 
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true, // ⭐ disable the node
-												// onThreeDots: () => {}, // ⭐ clicking does nothing
-											},
-										}
-									: n
-							)
-						);
-						await getAllNodes().unwrap();
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true, // ⭐ disable the node
+													// onThreeDots: () => {}, // ⭐ clicking does nothing
+												},
+											}
+										: n
+								)
+							);
+						}
 					}}
 				/>
 			)}
@@ -1180,7 +1388,14 @@ const AddAiAgentWorkFlow3Page = () => {
 					onClose={() => setModal({})}
 					onSubmit={async (previewLeadDataList: any) => {
 						setTaskProgress(0);
+						stopExtractPollingRef.current = false;
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
+						extractPollingRef.current = true;
 						setCompletedModals((prev) => ({ ...prev, MANNUAL_ENTRY: true }));
 
 						const nodePayload = {
@@ -1230,100 +1445,143 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// If no task id → close modal
 						if (!finalTaskId) {
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
 							setModal({});
 							return;
 						}
 
-						// Start loader modal
+						// Start loader modal (already started above)
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList;
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (extractPollingRef.current && !isCompleted) {
 							try {
-								const result: any = await checkProfileExtractStatus({
+								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
+								offset = result.newOffset ?? offset;
+
+								// completion check
+								if (result.status === "completed") {
 									isCompleted = true;
-									profileList = result.profiles || [];
-									// console.error("Extraction failed");
 									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
 								}
+								if (result.status === "failed") {
+									extractPollingRef.current = false;
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								extractPollingRef.current = false;
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						extractPollingRef.current = false;
+						setIsExtractPolling(false);
 
-						if (!profileList || profileList.length === 0) {
+						/* ============================
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
+
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
 							return;
 						}
 
 						if (isCompleted) {
+							// 3️⃣ Fetch latest nodes to get the one we need to update
 							const { data: nodesResponse } = await getAllNodes();
 							const nodesList = Array.isArray(nodesResponse)
 								? nodesResponse
 								: (nodesResponse as any).data;
+
 							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
 
 							if (node1) {
+								const restConfig = { ...(node1.config || {}) };
+
+								// ✅ Remove unwanted heavy runtime fields
+								delete restConfig.extractProfilesStatus;
+								delete restConfig.mergedFlat;
+
+								const updatedConfig = {
+									...restConfig,
+									// data: columnMappingDataRef.current, // final extracted data
+									nodeData: {
+										...restConfig.nodeData,
+										completedNodeId: 1,
+										completedModal: [
+											ALL_MODAL_TYPES.MANNUAL_ENTRY,
+											ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
+										],
+									},
+								};
+
 								await updateAgentNode({
 									id: node1.id,
 									changes: {
-										config: {
-											...node1.config,
-											nodeData: {
-												completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
-												completedNodeId: 1,
-											},
-											data: profileList,
-										},
+										config: updatedConfig,
 									},
 								}).unwrap();
+
+								// 5️⃣ Fetch nodes again to refresh UI/state
 								await getAllNodes();
 							}
+
+							setNodes((prev) =>
+								prev.map((n) =>
+									n.id === "1"
+										? {
+												...n,
+												data: {
+													...n.data,
+													status: NODE_STATUS.COMPLETED,
+													// disabled: true, // ⭐ disable the node
+													// onThreeDots: () => {}, // ⭐ clicking does nothing
+												},
+											}
+										: n
+								)
+							);
 						}
-
-						setColumnMappingData(profileList);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-
-						setNodes((prev) =>
-							prev.map((n) =>
-								n.id === "1"
-									? {
-											...n,
-											data: {
-												...n.data,
-												status: NODE_STATUS.COMPLETED,
-												// disabled: true,
-												// onThreeDots: () => {},
-											},
-										}
-									: n
-							)
-						);
-						await getAllNodes().unwrap();
 					}}
 				/>
 			)}
@@ -1332,6 +1590,8 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ColumnMappingModal
 					open={modal.type === ALL_MODAL_TYPES.COLUMN_MAPPING}
 					tableData={columnMappingData}
+					headers={tableHeaders}
+					loading={isExtractPolling}
 					onClose={async () => {
 						setModal({}); // close modal
 
@@ -1340,11 +1600,11 @@ const AddAiAgentWorkFlow3Page = () => {
 								resolve(true);
 								return { ...prev, COLUMN_MAPPING: true };
 							});
-							setNodes((prev) =>
-								prev.map((n) =>
-									n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-								)
-							);
+							// setNodes((prev) =>
+							// 	prev.map((n) =>
+							// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
+							// 	)
+							// );
 						});
 
 						// auto-open next node modal
@@ -1368,7 +1628,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					stepLabels={WORKFLOW_STEPS}
 					currentStepIndex={0}
 					onIndustryResolved={(industry, subIndustry) => setQualificationContext({ industry, subIndustry })}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					initialMessages={(() => {
 						// Fallback: Look for any node containing the profile data if the specific key isn't found
 						const node = allAgentNodes?.find(
@@ -1409,7 +1669,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					currentStepIndex={1}
 					industry={qualificationContext.industry}
 					subIndustry={qualificationContext.subIndustry}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					initialIcpData={
 						allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config
 							?.generate_customer_icp_profile?.final_icp_data
@@ -1441,7 +1701,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}));
 					}}
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
-					flowRunId={flowRunId}
+					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
@@ -1712,14 +1972,15 @@ const AddAiAgentWorkFlow3Page = () => {
 				// 				/>
 				<MapCrmModal3
 					open={true}
-					data={(reviewListData as any)?.headers || []}
+					data={(reviewListData as any)?.results || []}
+					// data={(reviewListData as any)?.headers || []}
 					selectedCRM={selectedCRM}
 					// selectionType="Business Profile"
 					selectionType="Person Profile"
 					customerToken={customerToken}
-					// headers={
-					// 	allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
-					// }
+					headers={
+						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
+					}
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
 						setMapping(mapping);
