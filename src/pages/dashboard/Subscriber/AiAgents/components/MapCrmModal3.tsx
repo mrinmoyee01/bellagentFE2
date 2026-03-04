@@ -169,7 +169,8 @@ interface MapCrmModalProps {
 	selectedCRM: string;
 	data: AiFieldItem[]; // Changed to accept raw API results
 	onClose: () => void;
-	onSubmit: (syncDataSet: Record<string, string>) => void;
+	// onSubmit: (syncDataSet: Record<string, string>) => void;
+	onSubmit: (payload: { mapping: Record<string, string>; module: string }) => void;
 	selectionType: string;
 	customerToken?: string;
 	headers?: string[] | HeaderItem[];
@@ -185,13 +186,13 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	customerToken,
 	// headers,
 }) => {
-	console.log(data, "===> MapCrmModal3");
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string>("");
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
 	const [saveLoading, setSaveLoading] = useState(false);
+	const [crmModule, setCrmModule] = useState<string>("");
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -555,7 +556,11 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		try {
 			setSaveLoading(true); // start loader
 			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
-			await onSubmit(filtered);
+			// await onSubmit(filtered);
+			await onSubmit({
+				mapping: filtered,
+				module: crmModule,
+			});
 		} finally {
 			setSaveLoading(false); // stop loader
 		}
@@ -1003,6 +1008,8 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 										{/* RIGHT SIDE */}
 										<div className="inline-flex w-full sm:w-1/2">
 											<Select
+												value={crmModule}
+												onChange={(e) => setCrmModule(e.target.value)}
 												size="small"
 												displayEmpty
 												className="field c-select"
@@ -1017,9 +1024,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												<MenuItem value="" className="c-select-option">
 													Select a CRM Module
 												</MenuItem>
-												<MenuItem className="c-select-option">
-													Option
-													<svg
+												<MenuItem value="contact" className="c-select-option">
+													Contact
+													{/* <svg
 														xmlns="http://www.w3.org/2000/svg"
 														fill="none"
 														viewBox="0 0 24 24"
@@ -1032,9 +1039,12 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															strokeLinejoin="round"
 															d="M5 13l4 4L19 7"
 														/>
-													</svg>
+													</svg> */}
 												</MenuItem>
-												<MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
+												<MenuItem value="company" className="c-select-option">
+													Company
+												</MenuItem>
+												{/* <MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
 													<span
 														className="flex items-center gap-2 text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[16px] leading-[24px] font-normal px-3 py-2.5 w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
 														// onClick={() => setShowAddFieldForm((prev) => !prev)}
@@ -1045,7 +1055,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														/>{" "}
 														Create New Field
 													</span>
-												</MenuItem>
+												</MenuItem> */}
 											</Select>
 										</div>
 									</div>
