@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Avatar, TextField } from "@mui/material";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
@@ -20,6 +19,29 @@ export default function AddAiAgentDeploymentPage1() {
 	const [tempName, setTempName] = useState("");
 	const [loading, setLoading] = useState(false);
 	const [updateAgentName] = useUpdateAiAgentMutation();
+
+	const iframeUrl = useMemo(() => {
+		if (!agentInfo) return "";
+
+		const EMBED_BASE = typeof window !== "undefined" ? window.location.origin : "";
+
+		const useV2 = agentInfo?.template?.slug === "template-1-chatbot-v2";
+		const isTemplate5 = agentInfo?.template?.slug === "template-5";
+
+		let widgetPath = "/chat-bot/index.html";
+
+		if (useV2) {
+			widgetPath = "/web-chat-v2/index.html";
+		} else if (isTemplate5) {
+			widgetPath = "/support-flow-chat/index.html";
+		}
+
+		return `${EMBED_BASE}${widgetPath}?bot=${encodeURIComponent(
+			agentInfo.id
+		)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(
+			agentInfo.id
+		)}&agentName=${encodeURIComponent(agentInfo.name || "")}`;
+	}, [agentInfo]);
 
 	if (isLoading || isPublishing) {
 		return (
@@ -184,81 +206,23 @@ export default function AddAiAgentDeploymentPage1() {
 
 				{/* Right preview */}
 				<div className="flex flex-col w-full lg:w-1/2">
-					<div className="n-border-box !mt-0">
+					<div className="n-border-box !mt-0 h-full min-h-[500px] flex flex-col">
 						<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
 							Preview your qualifier
 						</span>
-						<div className="ai-chat-container">
-							<div className="chat-list justify-end">
-								<div className="message-area">
-									<div className="message-top">
-										<span className="nm ai-nm">Customer</span>
-										<span className="time">Friday 2:20pm</span>
-									</div>
-									<div className="message-box">
-										Hi there! I found your company on LinkedIn and wanted to learn more about your
-										services.
-									</div>
-								</div>
-							</div>
 
-							<div className="chat-list justify-start pl-14">
-								<Avatar sx={{ width: 40, height: 40 }} className="chat-avatar bg left-0">
-									LQ
-								</Avatar>
-								<span className="nm sm-view">Customer</span>
-								<span className="time self-center ml-auto sm:!hidden">Friday 2:20pm</span>
-								<div className="message-area mt-2 sm:mt-0">
-									<div className="message-top !hidden sm:!flex">
-										<span className="nm ai-nm">Customer</span>
-										<span className="time">Friday 2:20pm</span>
-									</div>
-									<div className="message-box ai">
-										Hi! 👋 Great to meet you — I can help with that. Can I ask a few quick questions
-										to better understand your needs?
-									</div>
+						<div className="flex-1 w-full bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+							{iframeUrl ? (
+								<iframe
+									src={iframeUrl}
+									className="w-full h-full min-h-[600px] border-none"
+									title="Chatbot Preview"
+								/>
+							) : (
+								<div className="flex items-center justify-center h-full min-h-[600px] text-gray-500">
+									Loading preview...
 								</div>
-							</div>
-						</div>
-
-						<div className="w-full relative mt-6">
-							<TextField
-								placeholder="Send a message"
-								// variant="filled"
-								// size="small"
-								// fullWidth
-								// InputProps={{
-								// 	disableUnderline: true,
-								// 	sx: {
-								// 		bgcolor: "rgba(255,255,255,0.02)",
-								// 		borderRadius: 1.5,
-								// 		"& .MuiFilledInput-input": { py: "10px" },
-								// 	},
-								// }}
-								inputProps={{ "aria-label": "Send a message" }}
-								fullWidth
-								multiline
-								minRows={2}
-								size="small"
-								variant="outlined"
-								className="[&>.MuiInputBase-root]:!pb-13.5"
-								disabled
-							/>
-							<button
-								// color="primary"
-								// sx={{
-								// 	bgcolor: "primary.main",
-								// 	"&:hover": { bgcolor: "primary.dark" },
-								// 	color: "white",
-								// 	width: 44,
-								// 	height: 44,
-								// }}
-								// aria-label="send"
-								disabled
-								className="site-btn sm absolute bottom-2 right-2"
-							>
-								Send
-							</button>
+							)}
 						</div>
 					</div>
 				</div>
