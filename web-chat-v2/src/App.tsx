@@ -135,20 +135,13 @@ export default function App() {
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
-	const [sessionId, setSessionId] = useState<string>("");
-
-	useEffect(() => {
-		// Try to get existing session ID from localStorage
+	const [sessionId] = useState<string>(() => {
 		const existingId = localStorage.getItem("chatbot_session_id");
-
-		if (existingId) {
-			setSessionId(existingId);
-			return;
-		}
+		if (existingId) return existingId;
 		const id = createRandomIdWithTimestamp();
-		setSessionId(id);
 		localStorage.setItem("chatbot_session_id", id);
-	}, []);
+		return id;
+	});
 
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
@@ -164,7 +157,7 @@ export default function App() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [avatarUrl, setAvatarUrl] = useState(defaultAvatarUrl);
 
-	// Fetch Customization & Name Effect
+	// Fetch Customization, Name Effect & Initial Message
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
@@ -203,16 +196,27 @@ export default function App() {
 					}
 				}
 
-				// We can update the customize object to match what getThemeById expects?
-				// getThemeById expects just the ID string usually, or we can update getThemeById?
-				// Actually `getThemeById(customize?.chatBotConfig)` was the old usage.
-				// If I change customize structure locally, I should update usage below.
-
-				// Let's attach our parsed values to a local state or normalized object
-				setCustomize({ ...cfg?.config, chatBotConfig: themeVal }); // Passing just ID here for backward compatibility with getThemeById
-
+				setCustomize({ ...cfg?.config, chatBotConfig: themeVal });
 				setAvatarUrl(iconVal || defaultAvatarUrl);
 				if (nameVal) setDynamicAgentName(nameVal);
+
+				// Fetch dynamic initial message
+				const initPayload = {
+					customer: { id: agentId || botSlug, name: nameVal || initialAgentName || "agent_id" },
+					sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+					sender_data: {
+						session_id: sessionId,
+						phone: null,
+						message: "",
+					},
+				};
+				const resInit = await postDataFeed(initPayload);
+				if (!cancelled) {
+					const responseMsg = resInit?.data?.message;
+					if (responseMsg) {
+						setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+					}
+				}
 
 				const effectiveTheme = getThemeById(themeVal);
 				window.parent.postMessage(
@@ -229,8 +233,10 @@ export default function App() {
 					"*"
 				);
 			} catch (e) {
-				console.warn("customize-chat/name load error", e);
-				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				console.warn("customize-chat/name or initial message load error", e);
+				if (!cancelled) {
+					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				}
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
@@ -240,18 +246,9 @@ export default function App() {
 		return () => {
 			cancelled = true;
 		};
-	}, [agentId]);
+	}, [agentId, botSlug, initialAgentName, sessionId]);
 
 	// Safe Accessor
-
-	// Initial Message
-	useEffect(() => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your name?", ts: Date.now() }]);
-		const t = setTimeout(() => {
-			// Rely on the main loading effect if agentId exists
-		}, 800);
-		return () => clearTimeout(t);
-	}, []);
 
 	// Auto-scroll
 	useEffect(() => {
