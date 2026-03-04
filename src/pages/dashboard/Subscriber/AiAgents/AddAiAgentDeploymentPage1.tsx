@@ -1,10 +1,43 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import AgentAvatar from "@/components/ai/AgentAvatar";
+import { useAgentChatSession } from "@/features/chat/useAgentChatSession";
+import { THEME_OPTIONS, type ChatbotTheme } from "@/constants/chatbotThemes";
+
+const ExampleChatBubble: React.FC<{
+	from: "agent" | "customer";
+	text: string;
+	time?: string;
+	theme: ChatbotTheme;
+}> = ({ from, text, time, theme }) => {
+	const isAgent = from === "agent";
+	const bubbleBg = isAgent ? theme.colors.botMessage.bg : theme.colors.userMessage.bg;
+	const bubbleText = isAgent ? theme.colors.botMessage.text : theme.colors.userMessage.text;
+	const bubbleBorder = theme.colors.userMessage.border;
+
+	return (
+		<div className={`chat-list ${isAgent ? "justify-start" : "justify-end"} flex w-full mb-2`}>
+			<div className="message-area !w-auto !max-w-[85%]">
+				<div className="message-top">{!!time && <span className="time">{time}</span>}</div>
+				<div
+					className={`message-box !border-1 !rounded-[8px] ${isAgent ? "!rounded-tl-[0px]" : "!rounded-tr-[0px]"}`}
+					style={{
+						backgroundColor: bubbleBg,
+						color: bubbleText,
+						borderColor: bubbleBorder,
+					}}
+				>
+					{text}
+				</div>
+			</div>
+		</div>
+	);
+};
 
 export default function AddAiAgentDeploymentPage1() {
 	const { id } = useParams<{ id: string }>();
@@ -19,29 +52,87 @@ export default function AddAiAgentDeploymentPage1() {
 	const [tempName, setTempName] = useState("");
 	const [loading, setLoading] = useState(false);
 	const [updateAgentName] = useUpdateAiAgentMutation();
+	const [chatInput, setChatInput] = useState("");
+	const messagesEndRef = useRef<HTMLDivElement>(null);
 
-	const iframeUrl = useMemo(() => {
-		if (!agentInfo) return "";
+	const isV2Template = agentInfo?.template?.slug === "template-1-chatbot-v2";
 
-		const EMBED_BASE = typeof window !== "undefined" ? window.location.origin : "";
+	const {
+		messages,
+		isSending: isChatSending,
+		sendMessage: sendChatMessage,
+	} = useAgentChatSession({
+		agentId: id || "",
+		agentName: agentInfo?.name || "AI Agent",
+		initialAssistantText: "Hi! Send a quick message to preview your AI Agent's real response.",
+		useV2: isV2Template,
+	});
 
-		const useV2 = agentInfo?.template?.slug === "template-1-chatbot-v2";
-		const isTemplate5 = agentInfo?.template?.slug === "template-5";
+	useEffect(() => {
+		messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [messages, isChatSending]);
 
-		let widgetPath = "/chat-bot/index.html";
-
-		if (useV2) {
-			widgetPath = "/web-chat-v2/index.html";
-		} else if (isTemplate5) {
-			widgetPath = "/support-flow-chat/index.html";
+	// Extract theme config
+	const currentTheme = useMemo(() => {
+		let themeId = "purple";
+		const agentData = agentInfo as any;
+		if (agentData?.chatBotConfig) {
+			try {
+				let config: any = agentData.chatBotConfig;
+				if (typeof config === "string") {
+					if (config.startsWith("{")) {
+						config = JSON.parse(config);
+					} else {
+						config = { theme: config };
+					}
+				}
+				if (config.theme) themeId = config.theme;
+			} catch (e) {
+				console.error("Failed to parse chatBotConfig", e);
+				if (typeof agentData.chatBotConfig === "string") {
+					themeId = agentData.chatBotConfig;
+				}
+			}
 		}
-
-		return `${EMBED_BASE}${widgetPath}?bot=${encodeURIComponent(
-			agentInfo.id
-		)}&page=${encodeURIComponent(EMBED_BASE)}&agentId=${encodeURIComponent(
-			agentInfo.id
-		)}&agentName=${encodeURIComponent(agentInfo.name || "")}`;
+		return THEME_OPTIONS.find((t) => t.id === themeId) ?? THEME_OPTIONS[0];
 	}, [agentInfo]);
+
+	// Extract custom icon if any
+	const previewUrl = useMemo(() => {
+		const defaultIcon = "/images/icons/message-dots-circle-2.svg";
+		let iconUrl = defaultIcon;
+		const agentData = agentInfo as any;
+		if (agentData?.chatBotConfig) {
+			try {
+				const config =
+					typeof agentData.chatBotConfig === "string" && agentData.chatBotConfig.startsWith("{")
+						? JSON.parse(agentData.chatBotConfig)
+						: null;
+				if (config?.icon) {
+					iconUrl = config.icon;
+				}
+			} catch {
+				// ignore parse errors
+			}
+		}
+		if (iconUrl === defaultIcon && agentInfo?.profilePic) {
+			iconUrl = agentInfo.profilePic;
+		}
+		return iconUrl;
+	}, [agentInfo]);
+
+	const disabledInput = messages[messages.length - 1]?.meta?.end_chat === true || isChatSending;
+
+	const handleChatSend = async () => {
+		const trimmed = chatInput.trim();
+		if (!trimmed) return;
+		setChatInput("");
+		try {
+			await sendChatMessage(trimmed);
+		} catch {
+			// errors handled internally by useAgentChatSession
+		}
+	};
 
 	if (isLoading || isPublishing) {
 		return (
@@ -207,22 +298,155 @@ export default function AddAiAgentDeploymentPage1() {
 				{/* Right preview */}
 				<div className="flex flex-col w-full lg:w-1/2">
 					<div className="n-border-box !mt-0 h-full min-h-[500px] flex flex-col">
-						<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold w-full text-left mb-6">
-							Preview your qualifier
-						</span>
+						<div className="flex items-center justify-between w-full mb-6">
+							<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold text-left">
+								Preview your qualifier
+							</span>
+						</div>
 
-						<div className="flex-1 w-full bg-gray-50 dark:bg-gray-900 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-							{iframeUrl ? (
-								<iframe
-									src={iframeUrl}
-									className="w-full h-full min-h-[600px] border-none"
-									title="Chatbot Preview"
-								/>
-							) : (
-								<div className="flex items-center justify-center h-full min-h-[600px] text-gray-500">
-									Loading preview...
+						<div className="flex-1 w-full bg-gray-50 dark:bg-gray-900 rounded-[12px] overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
+							{/* Header */}
+							<div
+								className="flex items-center gap-3 p-4.5"
+								style={{
+									backgroundColor: currentTheme.colors.botMessage.bg,
+									color: currentTheme.colors.botMessage.text,
+								}}
+							>
+								<span
+									className={`inline-flex justify-center items-center w-12 h-12 rounded-full ${currentTheme.isDark ? "bg-white/20" : "bg-black/20"}`}
+								>
+									<img
+										src={previewUrl}
+										alt="Chat avatar"
+										className="block w-full h-full object-cover object-center rounded-full"
+									/>
+								</span>
+								<span
+									className="block text-[20px] leading-[24px] font-semibold"
+									style={{ color: currentTheme.colors.botMessage.text }}
+								>
+									{agentInfo?.name || "Prospect Link Qualifier"}
+								</span>
+							</div>
+
+							{/* Chat Body */}
+							<div
+								className="flex-1 overflow-y-auto p-4.5 min-h-[300px]"
+								style={{
+									backgroundColor: currentTheme.colors.chatBody.bg,
+								}}
+							>
+								<div className="ai-chat-container !gap-3">
+									{messages.map((msg) => (
+										<ExampleChatBubble
+											key={msg.id}
+											from={msg.role === "agent" ? "agent" : "customer"}
+											text={msg.content}
+											theme={currentTheme}
+										/>
+									))}
+									{isChatSending && (
+										<div className="chat-list justify-start flex w-full mb-2">
+											<div className="message-area !w-auto">
+												<div
+													className="message-box !border-1 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
+													style={{
+														backgroundColor: currentTheme.colors.botMessage.bg,
+														borderColor: currentTheme.colors.userMessage.border,
+													}}
+												>
+													<div className="typing-indicator flex items-center justify-center gap-1">
+														<span
+															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+															style={{
+																animationDelay: "0ms",
+																backgroundColor: currentTheme.colors.botMessage.text,
+															}}
+														></span>
+														<span
+															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+															style={{
+																animationDelay: "150ms",
+																backgroundColor: currentTheme.colors.botMessage.text,
+															}}
+														></span>
+														<span
+															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+															style={{
+																animationDelay: "300ms",
+																backgroundColor: currentTheme.colors.botMessage.text,
+															}}
+														></span>
+													</div>
+												</div>
+											</div>
+										</div>
+									)}
+									<div ref={messagesEndRef} />
 								</div>
-							)}
+							</div>
+
+							{/* Input Footer */}
+							<div
+								className={`flex flex-col border-t border-gray-200 dark:border-gray-700`}
+								style={{ backgroundColor: currentTheme.colors.footer.bg }}
+							>
+								<div className="flex items-center gap-2.5 py-4 px-4.5">
+									<input
+										type="text"
+										value={chatInput}
+										onChange={(e) => setChatInput(e.target.value)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												void handleChatSend();
+											}
+										}}
+										disabled={disabledInput}
+										className="field w-full flex-1 border disabled:opacity-50"
+										style={{
+											backgroundColor: currentTheme.colors.input.bg,
+											color: currentTheme.colors.input.text,
+											borderColor: "#0000003b",
+										}}
+										placeholder={
+											disabledInput && !isChatSending ? "Chat ended" : "Type a message..."
+										}
+									/>
+									<button
+										onClick={() => void handleChatSend()}
+										disabled={disabledInput || !chatInput.trim()}
+										className="site-btn md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[80px]"
+										style={{
+											backgroundColor: currentTheme.isDark
+												? "#ced0d2"
+												: currentTheme.colors.botMessage.bg,
+											color: currentTheme.isDark ? "#22" : currentTheme.colors.botMessage.text,
+										}}
+									>
+										{isChatSending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send"}
+									</button>
+								</div>
+								<div
+									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px]`}
+									style={{
+										borderTopColor: currentTheme.colors.footer.border,
+										color: currentTheme.colors.footer.text,
+									}}
+								>
+									Powered by{" "}
+									{currentTheme.isDark ? (
+										<img
+											src="/images/bellagent-white-logo.svg"
+											alt="Logo"
+											className="h-3.5 w-auto"
+										/>
+									) : (
+										<img src="/images/bellagent-logo.svg" alt="Logo" className="h-3.5 w-auto" />
+									)}
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>
