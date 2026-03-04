@@ -12,7 +12,10 @@ import {
 	ThemeProvider,
 	Typography,
 	createTheme,
+	IconButton,
+	Tooltip,
 } from "@mui/material";
+import RefreshIcon from "@mui/icons-material/Refresh";
 
 import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
@@ -136,13 +139,42 @@ export default function App() {
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
-	const [sessionId] = useState<string>(() => {
+	const [sessionId, setSessionId] = useState<string>(() => {
 		const existingId = localStorage.getItem("chatbot_session_id");
 		if (existingId) return existingId;
 		const id = createRandomIdWithTimestamp();
 		localStorage.setItem("chatbot_session_id", id);
 		return id;
 	});
+
+	const resetSession = async () => {
+		const newId = createRandomIdWithTimestamp();
+		localStorage.setItem("chatbot_session_id", newId);
+		setSessionId(newId);
+		setMessages([]);
+		setIsBotTyping(true);
+
+		try {
+			const initPayload = {
+				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+				sender_data: {
+					session_id: newId,
+					phone: null,
+					message: "",
+				},
+			};
+			const resInit = await postDataFeed(initPayload);
+			const responseMsg = resInit?.data?.message;
+			if (responseMsg) {
+				setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+			}
+		} catch (e) {
+			console.warn("Error fetching initial message after reset", e);
+		} finally {
+			setIsBotTyping(false);
+		}
+	};
 
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
@@ -425,6 +457,16 @@ export default function App() {
 						>
 							{headerTitle}
 						</Box>
+						<Box sx={{ flexGrow: 1 }} />
+						<Tooltip title="Reset Chat Session">
+							<IconButton
+								size="small"
+								onClick={() => void resetSession()}
+								sx={{ color: themeConfig.colors.header.text }}
+							>
+								<RefreshIcon />
+							</IconButton>
+						</Tooltip>
 					</Box>
 
 					{/* <Divider /> */}
