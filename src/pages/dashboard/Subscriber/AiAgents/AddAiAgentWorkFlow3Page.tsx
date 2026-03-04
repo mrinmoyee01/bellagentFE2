@@ -1943,37 +1943,10 @@ const AddAiAgentWorkFlow3Page = () => {
 			)}
 
 			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
-				// <MapCrmModal1
-				// 	customerToken={customerToken}
-				// 	selectedCRM={selectedCRM}
-				// 	open={true}
-				// 	onClose={() => setModal({})}
-				// 	onSubmit={async (mapping) => {
-				// 	setMapping(mapping);
-				// 	await saveSyncCrmNode(mapping);
-
-				// 	// ⭐ FIX: Mark Node #4 as Completed locally
-				// 	setNodes((prev) =>
-				// 		prev.map((n) =>
-				// 			n.id === "4"
-				// 				? {
-				// 						...n,
-				// 						data: { ...n.data, status: NODE_STATUS.COMPLETED },
-				// 					}
-				// 				: n
-				// 		)
-				// 	);
-
-				// 	setModal({});
-				// 	navigate(pagePaths.aiAgent.deploy("add", 3, id!));
-				// }}
-				// 	selectionType="Business Profile"
-				// 	data={(reviewListData as any)?.results || []}
-				// 				/>
 				<MapCrmModal3
 					open={true}
-					data={(reviewListData as any)?.results || []}
-					// data={(reviewListData as any)?.headers || []}
+					// data={(reviewListData as any)?.results || []}
+					data={(reviewListData as any)?.headers || []}
 					selectedCRM={selectedCRM}
 					// selectionType="Business Profile"
 					selectionType="Person Profile"
