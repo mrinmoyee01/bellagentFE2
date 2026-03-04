@@ -151,11 +151,11 @@ interface CrmFieldDef {
 }
 type CrmPropsMap = Record<string, CrmFieldDef>;
 
-// interface HeaderItem {
-// 	key: string;
-// 	type: string;
-// 	value: string | number;
-// }
+interface HeaderItem {
+	key: string;
+	type: string;
+	value: string | number;
+}
 
 interface AiFieldItem {
 	key: string;
@@ -171,7 +171,7 @@ interface MapCrmModalProps {
 	onSubmit: (syncDataSet: Record<string, string>) => void;
 	selectionType: string;
 	customerToken?: string;
-	// headers?: string[] | HeaderItem[];
+	headers?: string[] | HeaderItem[];
 }
 
 const MapCrmModal3: React.FC<MapCrmModalProps> = ({
