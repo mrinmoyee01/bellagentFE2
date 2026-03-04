@@ -729,16 +729,16 @@ export default function ProfilepilotStep3({
 	// Render helpers
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
 		<Fragment key={entry.id}>
-			<div className="message-box ai">
-				<ReactMarkdown
-					remarkPlugins={[remarkGfm]}
-					components={{
-						a: LinkRenderer,
-					}}
-				>
-					{entry.text}
-				</ReactMarkdown>
-			</div>
+			{/* <div className="message-box ai"> */}
+			<ReactMarkdown
+				remarkPlugins={[remarkGfm]}
+				components={{
+					a: LinkRenderer,
+				}}
+			>
+				{entry.text}
+			</ReactMarkdown>
+			{/* </div> */}
 		</Fragment>
 	);
 
