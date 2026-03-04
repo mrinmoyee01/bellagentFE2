@@ -18,6 +18,24 @@ type PermissionGroup = {
 	name?: string;
 };
 
+const CATEGORY_LABELS: Record<string, string> = {
+	"contact-sales": "Contact Sales",
+	profile: "Account",
+	"subscriber-users": "Subscriber Team Members",
+	"ai-agents": "AI Agents",
+};
+
+const HIDDEN_PERMISSION_SLUGS = new Set<string>([
+	"manage-subscription-plans",
+	"view-subscription-plans",
+	"view-credits",
+	"manage-credits",
+	"view-subscriber-settings",
+	"manage-subscriber-settings",
+	"view-agent-performance",
+	"manage-agent-performance",
+]);
+
 const RoleFormPage = () => {
 	const navigate = useNavigate();
 	const { id } = useParams();
@@ -50,17 +68,6 @@ const RoleFormPage = () => {
 		}
 	}, [roleData]);
 
-	const HIDDEN_PERMISSION_SLUGS = new Set<string>([
-		"manage-subscription-plans",
-		"view-subscription-plans",
-		"view-credits",
-		"manage-credits",
-		"view-subscriber-settings",
-		"manage-subscriber-settings",
-		"view-agent-performance",
-		"manage-agent-performance",
-	]);
-
 	const filteredPermissions = permissions.filter((p) => !HIDDEN_PERMISSION_SLUGS.has(p.slug));
 
 	const grantablePermissions = useMemo(() => {
@@ -82,12 +89,6 @@ const RoleFormPage = () => {
 
 		return filteredPermissions.filter(canGrant);
 	}, [filteredPermissions, hasManagePermission, hasViewPermission]);
-
-	const CATEGORY_LABELS: Record<string, string> = {
-		"contact-sales": "Contact Sales",
-		profile: "Account",
-		"subscriber-users": "Subscriber Team Members",
-	};
 
 	const groupedPermissions = useMemo(() => {
 		return grantablePermissions
@@ -121,9 +122,9 @@ const RoleFormPage = () => {
 				return acc;
 			}, [])
 			.sort((a, b) => a.category.localeCompare(b.category));
-	}, [grantablePermissions, CATEGORY_LABELS]);
+	}, [grantablePermissions]);
 
-	console.log(groupedPermissions, "==groupedPermissions");
+	// console.log(groupedPermissions, "==groupedPermissions");
 
 	const togglePermission = (permissionId: string) => {
 		const permission = grantablePermissions.find((p) => p.id === permissionId);
