@@ -289,10 +289,8 @@ const AddAiAgentWorkFlow4Page = () => {
 	}, []);
 
 	useEffect(() => {
-		if (!allAgentNodes?.length) return;
-
 		// marking completed modals as completed
-		const completedModalFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+		const completedModalFromApi = allAgentNodes?.flatMap((n) => n.config?.nodeData?.completedModal || []) || [];
 		completedModalFromApi.forEach((modalType) => {
 			if (modalType in nodeStatus) {
 				handleDialogSubmit(modalType as keyof typeof nodeStatus);
@@ -306,7 +304,7 @@ const AddAiAgentWorkFlow4Page = () => {
 			}
 		});
 
-		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
+		const completedSteps = new Set<number>((allAgentNodes || []).map((n) => n.config?.nodeData?.completedNodeId));
 
 		// Define all possible nodes
 		const allNodes: SimpleFlowNode[] = [
@@ -381,6 +379,8 @@ const AddAiAgentWorkFlow4Page = () => {
 				};
 			})
 		);
+
+		if (!allAgentNodes?.length) return;
 
 		allAgentNodes.forEach((apiNode) => {
 			const nd = apiNode.config?.nodeData;
