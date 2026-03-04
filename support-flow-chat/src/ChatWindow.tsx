@@ -9,7 +9,10 @@ import {
 	ThemeProvider,
 	Typography,
 	createTheme,
+	IconButton,
+	Tooltip,
 } from "@mui/material";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -95,10 +98,11 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	// However, TS sees it as `string | unknown`. We cast it here because we know our normalization logic ensures it's a string (theme ID) or undefined.
 	const themeConfig = getThemeById((customize?.config.chatBotConfig as string) || undefined);
 
-	const { messages, isSending, sendMessage } = useAgentChatSession({
+	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
 		agentId,
 		agentName: heading,
 		initialAssistantText: `You're chatting with ${heading}. Ask anything to get started.`,
+		persistSessionKey: `support_flow_chat_session_${agentId}`,
 	});
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -280,11 +284,20 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					}}
 				>
 					<Avatar src={avatarUrl} alt={heading} />
-					<div>
+					<Box sx={{ flexGrow: 1 }}>
 						<Typography variant="h6" fontWeight={600}>
 							{heading}
 						</Typography>
-					</div>
+					</Box>
+					<Tooltip title="Reset Chat Session">
+						<IconButton
+							size="small"
+							onClick={() => resetSession(true)}
+							sx={{ color: themeConfig.colors.header.text }}
+						>
+							<RefreshIcon />
+						</IconButton>
+					</Tooltip>
 				</Box>
 
 				{/* <Divider /> */}
