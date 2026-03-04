@@ -180,6 +180,22 @@ export interface ProfilePilotIndustryFlowRequest {
 	};
 }
 
+export type UpsertWebsiteRequest = {
+	agent_id: string;
+	url: string;
+};
+
+export type ScrapeStatusResponse = {
+	agent_id: string;
+	processes: {
+		[url: string]: {
+			percentage: number;
+			phase: string;
+			message: string;
+		};
+	};
+};
+
 export const aiApisViaBackend = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// Evaluate lead via AI backend
@@ -411,6 +427,24 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 				skipSuccessToast: true,
 			}),
 		}),
+
+		/* ---------- Website Scraping ---------- */
+		upsertWebsite: builder.mutation<ApiResponse<any>, UpsertWebsiteRequest>({
+			query: (body) => ({
+				url: "/ai-api/website/upsert",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+		getScrapeStatus: builder.query<ApiResponse<ScrapeStatusResponse>, { agent_id: string }>({
+			query: (params) => ({
+				url: `/ai-api/website/scrape-status`,
+				method: "GET",
+				params,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -437,4 +471,6 @@ export const {
 	useKnowledgeFlowMutation,
 	useKnowledgeFlowV2Mutation, // V2
 	useProfilePilotQualificationsFlowMutation,
+	useUpsertWebsiteMutation,
+	useLazyGetScrapeStatusQuery,
 } = aiApisViaBackend;

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Dialog, DialogTitle, DialogContent, MenuItem, Select } from "@mui/material";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, type SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
@@ -20,6 +20,7 @@ const hubspotSchema = z.object({
 		errorMap: () => ({ message: "Field type is required" }),
 	}),
 	description: z.string().optional(), // Made optional
+	groupName: z.enum(["contactinformation", "socialinformation", "emailinformation", "websiteinformation"]).optional(),
 });
 
 // Zod schema for Zoho CRM field creation
@@ -214,8 +215,9 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		if (isZoho) return ["text", "integer", "decimal"];
 		if (isPipedrive) return ["text", "decimal"];
 		if (isSalesforce) return ["text", "integer"];
+		if (isHubspot && selectionType !== "Business Profile") return ["text", "integer"];
 		return ["text"];
-	}, [isZoho, isPipedrive, isSalesforce]);
+	}, [isZoho, isPipedrive, isSalesforce, isHubspot, selectionType]);
 	const canSelectFieldType = availableFieldTypes.length > 1;
 	const isNumberFieldSelected = fieldSelection !== "text";
 	const isIntegerFieldSelected = fieldSelection === "integer";
@@ -240,6 +242,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 		reset,
 		setValue,
 		watch,
+		control,
 	} = useForm<HubspotFormValues & ZohoFormValues & SalesForceFormValues & PipedriveFormValues>({
 		resolver: zodResolver(schema as any),
 		defaultValues: {
@@ -248,6 +251,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			fieldType: (isHubspot || isPipedrive ? "text" : "string") as any,
 			data_type: "text" as any,
 			length: 50,
+			groupName: "contactinformation" as any,
 		},
 	});
 
@@ -393,7 +397,10 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			let body: any;
 			if (isHubspot) {
 				// HubSpot expects flat object
-				const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
+				const groupName =
+					selectionType === "Business Profile"
+						? "companyinformation"
+						: formData.groupName || "contactinformation";
 				body = {
 					name: formData.name,
 					label: formData.label,
@@ -465,7 +472,14 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 
 			if (!res.ok) {
 				const errorText = await res.text();
-				throw new Error(errorText || "Failed to add option");
+				let parsedError;
+				try {
+					parsedError = JSON.parse(errorText);
+				} catch {
+					// Ignore JSON parse error
+				}
+				const specificMessage = parsedError?.logs?.[0]?.data?.response?.data?.message;
+				throw new Error(specificMessage || errorText || "Failed to add option");
 			}
 			toast.success("Option added successfully");
 			reset();
@@ -475,7 +489,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 			await callSetupApi();
 		} catch (err: any) {
 			console.error(err);
-			toast.error("Error adding option");
+			toast.error(err?.message || "Error adding option");
 		} finally {
 			setAddLoading(false);
 		}
@@ -566,7 +580,7 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 											</button>
 										</div>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
-											{(isHubspot || isPipedrive) && (
+											{isPipedrive && (
 												<>
 													<input
 														type="hidden"
@@ -679,6 +693,74 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 															<span className="field-error">{errors.name.message}</span>
 														)}
 													</div>
+													{isHubspot && (
+														<>
+															<div>
+																<label className="field-label required">Type</label>
+																<Controller
+																	control={control}
+																	name="type"
+																	render={({ field }) => (
+																		<Select
+																			{...field}
+																			size="small"
+																			className="field"
+																			displayEmpty
+																			disabled
+																		>
+																			{isHubspot && isNumberFieldSelected && (
+																				<MenuItem value="number">
+																					Number
+																				</MenuItem>
+																			)}
+																			{isHubspot && !isNumberFieldSelected && (
+																				<MenuItem value="string">
+																					String
+																				</MenuItem>
+																			)}
+																		</Select>
+																	)}
+																/>
+																{errors.type && (
+																	<span className="field-error">
+																		{errors.type.message}
+																	</span>
+																)}
+															</div>
+															<div>
+																<label className="field-label required">
+																	Field Type
+																</label>
+																<Controller
+																	control={control}
+																	name="fieldType"
+																	render={({ field }) => (
+																		<Select
+																			{...field}
+																			size="small"
+																			className="field"
+																			displayEmpty
+																			disabled
+																		>
+																			{isHubspot && isNumberFieldSelected && (
+																				<MenuItem value="number">
+																					Number
+																				</MenuItem>
+																			)}
+																			{isHubspot && !isNumberFieldSelected && (
+																				<MenuItem value="text">Text</MenuItem>
+																			)}
+																		</Select>
+																	)}
+																/>
+																{errors.fieldType && (
+																	<span className="field-error">
+																		{errors.fieldType.message}
+																	</span>
+																)}
+															</div>
+														</>
+													)}
 													<div>
 														<label className="field-label">
 															Description{" "}
@@ -698,6 +780,36 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 															</span>
 														)}
 													</div>
+													{isHubspot && selectionType !== "Business Profile" && (
+														<div>
+															<label className="field-label">Group Name</label>
+															<Controller
+																name="groupName"
+																control={control}
+																render={({ field }) => (
+																	<Select
+																		{...field}
+																		size="small"
+																		className="field"
+																		displayEmpty
+																	>
+																		<MenuItem value="contactinformation">
+																			Contact Information
+																		</MenuItem>
+																		<MenuItem value="socialinformation">
+																			Social Information
+																		</MenuItem>
+																		<MenuItem value="emailinformation">
+																			Email Information
+																		</MenuItem>
+																		<MenuItem value="websiteinformation">
+																			Website Information
+																		</MenuItem>
+																	</Select>
+																)}
+															/>
+														</div>
+													)}
 												</>
 											)}
 

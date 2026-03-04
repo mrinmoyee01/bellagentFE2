@@ -208,8 +208,32 @@
 				if (event.data && event.data.type === "bellagent-chat-ready") {
 					loaderContainer.style.display = "none";
 					button.style.display = "block";
+					if (event.data.config && event.data.config.theme) {
+						const { theme } = event.data.config;
+						if (theme.botMessageBg && theme.botMessageText) {
+							button.style.backgroundColor = theme.botMessageBg;
+							button.style.color = theme.botMessageText;
+							const rgb = hexToRgb(theme.botMessageBg);
+							if (rgb) {
+								button.style.boxShadow = `0 12px 30px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
+							}
+						}
+						button.innerHTML = "\u{1F4AC}";
+					}
 				}
 			});
+			function hexToRgb(hex) {
+				const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+				hex = hex.replace(shorthandRegex, (_, r, g, b) => r + r + g + g + b + b);
+				const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+				return result
+					? {
+							r: parseInt(result[1], 16),
+							g: parseInt(result[2], 16),
+							b: parseInt(result[3], 16),
+						}
+					: null;
+			}
 			let closingTimer = null;
 			function openPanel() {
 				if (closingTimer) {

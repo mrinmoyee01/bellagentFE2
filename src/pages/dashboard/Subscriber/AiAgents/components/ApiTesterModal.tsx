@@ -200,15 +200,29 @@ export default function ApiTesterModal({
 
 	const renderBasicTab = () => {
 		const lastMessage = messages[messages.length - 1];
-		const disabledInput = lastMessage?.meta?.transfer_to_human === true;
+		// ... existing code ...
+		const disabledInput = lastMessage?.meta?.end_chat === true;
 
 		return (
 			<div className="flex flex-col">
-				<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
-					<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
-					<span className="text-[16px] leading-[24px] mt-4">
-						Add your agent to your website and/or experience the same chat.
-					</span>
+				<div className="flex items-center justify-between w-full mb-6">
+					<div className="flex flex-col items-center w-[390px] max-w-full mx-auto text-center">
+						<span className="text-[18px] ledaing-[26px] font-semibold mt-10">Share Your Agent</span>
+						<span className="text-[16px] leading-[24px] mt-4">
+							Add your agent to your website and/or experience the same chat.
+						</span>
+					</div>
+					<div className="flex flex-col justify-end mt-20">
+						<button
+							className="site-btn md border-btn gray v2 h-8"
+							onClick={() => {
+								resetSession();
+								setChatInput(DEFAULT_CHAT_INPUT);
+							}}
+						>
+							Reset Chat
+						</button>
+					</div>
 				</div>
 				<div className="flex flex-wrap -mx-4">
 					<div className="flex flex-col w-full sm:w-1/2 px-4">
@@ -298,9 +312,8 @@ export default function ApiTesterModal({
 							<div className="mt-auto w-full">
 								<div className="mt-3 w-full relative">
 									<TextField
-										placeholder={
-											disabledInput ? "Transferred to human support" : "Type a message..."
-										}
+										// ... existing code ...
+										placeholder={disabledInput ? "Chat ended" : "Type a message..."}
 										value={chatInput}
 										onChange={(e) => setChatInput(e.target.value)}
 										onKeyDown={(e) => {
