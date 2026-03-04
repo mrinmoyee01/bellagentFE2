@@ -98,28 +98,28 @@ export default function AddAiAgentDeploymentPage1() {
 	}, [agentInfo]);
 
 	// Extract custom icon if any
-	const previewUrl = useMemo(() => {
-		const defaultIcon = "/images/icons/message-dots-circle-2.svg";
-		let iconUrl = defaultIcon;
-		const agentData = agentInfo as any;
-		if (agentData?.chatBotConfig) {
-			try {
-				const config =
-					typeof agentData.chatBotConfig === "string" && agentData.chatBotConfig.startsWith("{")
-						? JSON.parse(agentData.chatBotConfig)
-						: null;
-				if (config?.icon) {
-					iconUrl = config.icon;
-				}
-			} catch {
-				// ignore parse errors
-			}
-		}
-		if (iconUrl === defaultIcon && agentInfo?.profilePic) {
-			iconUrl = agentInfo.profilePic;
-		}
-		return iconUrl;
-	}, [agentInfo]);
+	// const previewUrl = useMemo(() => {
+	// 	const defaultIcon = "/images/icons/message-dots-circle-2.svg";
+	// 	let iconUrl = defaultIcon;
+	// 	const agentData = agentInfo as any;
+	// 	if (agentData?.chatBotConfig) {
+	// 		try {
+	// 			const config =
+	// 				typeof agentData.chatBotConfig === "string" && agentData.chatBotConfig.startsWith("{")
+	// 					? JSON.parse(agentData.chatBotConfig)
+	// 					: null;
+	// 			if (config?.icon) {
+	// 				iconUrl = config.icon;
+	// 			}
+	// 		} catch {
+	// 			// ignore parse errors
+	// 		}
+	// 	}
+	// 	if (iconUrl === defaultIcon && agentInfo?.profilePic) {
+	// 		iconUrl = agentInfo.profilePic;
+	// 	}
+	// 	return iconUrl;
+	// }, [agentInfo]);
 
 	const disabledInput = messages[messages.length - 1]?.meta?.end_chat === true || isChatSending;
 
@@ -203,7 +203,7 @@ export default function AddAiAgentDeploymentPage1() {
 				Your automation is ready to review
 			</h2>
 
-			<div className="flex flex-wrap">
+			<div className="flex flex-wrap max-w-280 mx-auto">
 				{/* Left card */}
 				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0 text-center">
 					{/* <Avatar
@@ -298,15 +298,28 @@ export default function AddAiAgentDeploymentPage1() {
 				{/* Right preview */}
 				<div className="flex flex-col w-full lg:w-1/2">
 					<div className="n-border-box !mt-0 h-full min-h-[500px] flex flex-col">
-						<div className="flex items-center justify-between w-full mb-6">
+						{/* <div className="flex items-center justify-between w-full mb-6">
 							<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold text-left">
 								Preview your qualifier
+							</span>
+						</div> */}
+						<div className="flex flex-col w-full text-left mb-4">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/conversation-icon-blue.svg"
+									alt=""
+									className="h-5 w-auto absolute top-1 left-0"
+								/>
+								Live Conversation
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Preview what the experience looks like for visitors chatting with your agent.
 							</span>
 						</div>
 
 						<div className="flex-1 w-full bg-gray-50 dark:bg-gray-900 rounded-[12px] overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
 							{/* Header */}
-							<div
+							{/* <div
 								className="flex items-center gap-3 p-4.5"
 								style={{
 									backgroundColor: currentTheme.colors.botMessage.bg,
@@ -328,11 +341,11 @@ export default function AddAiAgentDeploymentPage1() {
 								>
 									{agentInfo?.name || "Prospect Link Qualifier"}
 								</span>
-							</div>
+							</div> */}
 
 							{/* Chat Body */}
 							<div
-								className="flex-1 overflow-y-auto p-4.5 min-h-[300px]"
+								className="flex-1 overflow-y-auto p-4.5 min-h-[300px] max-h-75"
 								style={{
 									backgroundColor: currentTheme.colors.chatBody.bg,
 								}}

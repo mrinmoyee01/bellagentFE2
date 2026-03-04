@@ -211,17 +211,17 @@ export default function ApiTesterModal({
 						<span className="text-[16px] leading-[24px] mt-4">
 							Add your agent to your website and/or experience the same chat.
 						</span>
-					</div>
-					<div className="flex flex-col justify-end mt-20">
-						<button
-							className="site-btn md border-btn gray v2 h-8"
-							onClick={() => {
-								resetSession();
-								setChatInput(DEFAULT_CHAT_INPUT);
-							}}
-						>
-							Reset Chat
-						</button>
+						<div className="flex flex-wrap gap-3 mt-4 align-center justify-center">
+							<button
+								className="site-btn"
+								onClick={() => {
+									resetSession();
+									setChatInput(DEFAULT_CHAT_INPUT);
+								}}
+							>
+								Reset Chat
+							</button>
+						</div>
 					</div>
 				</div>
 				<div className="flex flex-wrap -mx-4">
