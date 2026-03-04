@@ -58,7 +58,8 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 	<Box
 		sx={{
 			width: "100%",
-			minHeight: "100vh",
+			height: "100vh",
+			maxHeight: "540px",
 			bgcolor: "background.default",
 			display: "flex",
 			justifyContent: "center",
@@ -366,6 +367,7 @@ export default function App() {
 						width: "100%",
 						maxWidth: 446,
 						height: "100vh",
+						maxHeight: "100%",
 						display: "flex",
 						flexDirection: "column",
 						borderRadius: 3,
@@ -433,10 +435,13 @@ export default function App() {
 							flexDirection: "column",
 							flexGrow: 1,
 							overflow: "hidden",
+							border: "1px solid",
+							borderTop: "none",
+							borderColor: themeConfig.colors.userMessage.border,
 							// borderLeft: "1px solid",
 							// borderRight: "1px solid",
 							// borderColor: "#E9EAEB",
-							// borderRadius: "0 0 12px 12px",
+							borderRadius: "0 0 12px 12px",
 						}}
 					>
 						{/* Message List */}
