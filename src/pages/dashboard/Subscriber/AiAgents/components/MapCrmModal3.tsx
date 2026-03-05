@@ -169,8 +169,8 @@ interface MapCrmModalProps {
 	selectedCRM: string;
 	data: AiFieldItem[]; // Changed to accept raw API results
 	onClose: () => void;
-	// onSubmit: (syncDataSet: Record<string, string>) => void;
-	onSubmit: (payload: { mapping: Record<string, string>; module: string }) => void;
+	onSubmit: (syncDataSet: Record<string, string>) => void;
+	// onSubmit: (payload: { mapping: Record<string, string>; module: string }) => void;
 	selectionType: string;
 	customerToken?: string;
 	headers?: string[] | HeaderItem[];
@@ -192,7 +192,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
 	const [saveLoading, setSaveLoading] = useState(false);
-	const [crmModule, setCrmModule] = useState<string>("");
+	// const [crmModule, setCrmModule] = useState<string>("");
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -556,11 +556,11 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		try {
 			setSaveLoading(true); // start loader
 			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
-			// await onSubmit(filtered);
-			await onSubmit({
-				mapping: filtered,
-				module: crmModule,
-			});
+			await onSubmit(filtered);
+			// await onSubmit({
+			// 	mapping: filtered,
+			// 	module: crmModule,
+			// });
 		} finally {
 			setSaveLoading(false); // stop loader
 		}
@@ -997,15 +997,15 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 						{!showAddFieldForm && (
 							<div className="n-border-box !items-start !text-left">
 								<div className="block w-full">
-									<div className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2 mb-3.5">
-										{/* LEFT SIDE */}
+									{/* <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2 mb-3.5">
+										
 										<div className="inline-flex flex-wrap w-full sm:w-1/2">
 											<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium sm:pt-3">
 												Select CRM Module
 											</span>
 										</div>
 
-										{/* RIGHT SIDE */}
+										
 										<div className="inline-flex w-full sm:w-1/2">
 											<Select
 												value={crmModule}
@@ -1026,39 +1026,15 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 												</MenuItem>
 												<MenuItem value="contact" className="c-select-option">
 													Contact
-													{/* <svg
-														xmlns="http://www.w3.org/2000/svg"
-														fill="none"
-														viewBox="0 0 24 24"
-														strokeWidth={2.5}
-														stroke="currentColor"
-														className="tick"
-													>
-														<path
-															strokeLinecap="round"
-															strokeLinejoin="round"
-															d="M5 13l4 4L19 7"
-														/>
-													</svg> */}
+					
 												</MenuItem>
 												<MenuItem value="company" className="c-select-option">
 													Company
 												</MenuItem>
-												{/* <MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
-													<span
-														className="flex items-center gap-2 text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[16px] leading-[24px] font-normal px-3 py-2.5 w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
-														// onClick={() => setShowAddFieldForm((prev) => !prev)}
-													>
-														<CirclePlus
-															size={20}
-															className="text-gray-400 dark:text-gray-500"
-														/>{" "}
-														Create New Field
-													</span>
-												</MenuItem> */}
+												
 											</Select>
 										</div>
-									</div>
+									</div> */}
 
 									<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
 										<div className="inline-flex flex-wrap w-full sm:w-1/2">

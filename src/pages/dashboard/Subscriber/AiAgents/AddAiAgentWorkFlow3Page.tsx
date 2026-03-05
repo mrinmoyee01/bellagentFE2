@@ -656,7 +656,8 @@ const AddAiAgentWorkFlow3Page = () => {
 		);
 	};
 
-	async function saveSyncCrmNode({ mapping, module }: { mapping: Record<string, string>; module: string }) {
+	// async function saveSyncCrmNode({ mapping, module }: { mapping: Record<string, string>; module: string }) {
+	async function saveSyncCrmNode(mapping: Record<string, string>) {
 		const nodePayload = {
 			templateId,
 			agentId: id!,
@@ -673,7 +674,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 				nodeData: {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
-					module,
+					// module,
 					mapping,
 					completedNodeId: 4,
 					syncFilter: syncFilterData, // Include sync filter data
@@ -1956,13 +1957,14 @@ const AddAiAgentWorkFlow3Page = () => {
 						allAgentNodes?.find((n) => n.nodeOrder === 2)?.config?.aiScoreDatasetResponse?.headers || []
 					}
 					onClose={() => setModal({})}
-					onSubmit={async ({ mapping, module }) => {
+					onSubmit={async (mapping) => {
+						// onSubmit={async ({ mapping, module }) => {
 						setMapping(mapping);
-						// await saveSyncCrmNode(mapping);
-						await saveSyncCrmNode({
-							mapping,
-							module,
-						});
+						await saveSyncCrmNode(mapping);
+						// await saveSyncCrmNode({
+						// 	mapping,
+						// 	module,
+						// });
 
 						// ⭐ FIX: Mark Node #4 as Completed locally
 						setNodes((prev) =>
