@@ -484,7 +484,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 										className="block text-[20px] leading-[24px] font-semibold"
 										style={{ color: current.colors.botMessage.text }}
 									>
-										{displayName || "Prospect Link Qualifier"}
+										{displayName}
 									</span>
 								</div>
 
