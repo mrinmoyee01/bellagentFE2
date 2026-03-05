@@ -59,7 +59,6 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 		sx={{
 			width: "100%",
 			height: "100vh",
-			maxHeight: "540px",
 			bgcolor: "background.default",
 			display: "flex",
 			justifyContent: "center",
@@ -136,13 +135,42 @@ export default function App() {
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
-	const [sessionId] = useState<string>(() => {
+	const [sessionId, setSessionId] = useState<string>(() => {
 		const existingId = localStorage.getItem("chatbot_session_id");
 		if (existingId) return existingId;
 		const id = createRandomIdWithTimestamp();
 		localStorage.setItem("chatbot_session_id", id);
 		return id;
 	});
+
+	const resetSession = async () => {
+		const newId = createRandomIdWithTimestamp();
+		localStorage.setItem("chatbot_session_id", newId);
+		setSessionId(newId);
+		setMessages([]);
+		setIsBotTyping(true);
+
+		try {
+			const initPayload = {
+				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+				sender_data: {
+					session_id: newId,
+					phone: null,
+					message: "",
+				},
+			};
+			const resInit = await postDataFeed(initPayload);
+			const responseMsg = resInit?.data?.message;
+			if (responseMsg) {
+				setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+			}
+		} catch (e) {
+			console.warn("Error fetching initial message after reset", e);
+		} finally {
+			setIsBotTyping(false);
+		}
+	};
 
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
@@ -367,7 +395,7 @@ export default function App() {
 						width: "100%",
 						maxWidth: 446,
 						height: "100vh",
-						maxHeight: "100%",
+						maxHeight: "540px",
 						display: "flex",
 						flexDirection: "column",
 						borderRadius: 3,
@@ -425,6 +453,25 @@ export default function App() {
 						>
 							{headerTitle}
 						</Box>
+						<Box sx={{ flexGrow: 1 }} />
+						<Button
+							variant="contained"
+							size="small"
+							onClick={() => void resetSession()}
+							sx={() => ({
+								height: "24px !important",
+								minWidth: "40px !important",
+								padding: "8px 10px !important",
+								margin: "0 !important",
+								borderRadius: "6px",
+								zIndex: 2,
+								cursor: "pointer",
+								bgcolor: "#fff",
+								color: themeConfig.colors.header.bg,
+							})}
+						>
+							Reset
+						</Button>
 					</Box>
 
 					{/* <Divider /> */}

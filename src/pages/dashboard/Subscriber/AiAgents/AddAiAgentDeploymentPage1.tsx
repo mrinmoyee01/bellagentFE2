@@ -25,7 +25,7 @@ const ExampleChatBubble: React.FC<{
 			<div className="message-area !w-auto !max-w-[85%]">
 				<div className="message-top">{!!time && <span className="time">{time}</span>}</div>
 				<div
-					className={`message-box !border-1 !rounded-[8px] ${isAgent ? "!rounded-tl-[0px]" : "!rounded-tr-[0px]"}`}
+					className={`message-box !border-0 !rounded-[8px] ${isAgent ? "!rounded-tl-[0px]" : "!rounded-tr-[0px]"}`}
 					style={{
 						backgroundColor: bubbleBg,
 						color: bubbleText,
@@ -98,28 +98,28 @@ export default function AddAiAgentDeploymentPage1() {
 	}, [agentInfo]);
 
 	// Extract custom icon if any
-	const previewUrl = useMemo(() => {
-		const defaultIcon = "/images/icons/message-dots-circle-2.svg";
-		let iconUrl = defaultIcon;
-		const agentData = agentInfo as any;
-		if (agentData?.chatBotConfig) {
-			try {
-				const config =
-					typeof agentData.chatBotConfig === "string" && agentData.chatBotConfig.startsWith("{")
-						? JSON.parse(agentData.chatBotConfig)
-						: null;
-				if (config?.icon) {
-					iconUrl = config.icon;
-				}
-			} catch {
-				// ignore parse errors
-			}
-		}
-		if (iconUrl === defaultIcon && agentInfo?.profilePic) {
-			iconUrl = agentInfo.profilePic;
-		}
-		return iconUrl;
-	}, [agentInfo]);
+	// const previewUrl = useMemo(() => {
+	// 	const defaultIcon = "/images/icons/message-dots-circle-2.svg";
+	// 	let iconUrl = defaultIcon;
+	// 	const agentData = agentInfo as any;
+	// 	if (agentData?.chatBotConfig) {
+	// 		try {
+	// 			const config =
+	// 				typeof agentData.chatBotConfig === "string" && agentData.chatBotConfig.startsWith("{")
+	// 					? JSON.parse(agentData.chatBotConfig)
+	// 					: null;
+	// 			if (config?.icon) {
+	// 				iconUrl = config.icon;
+	// 			}
+	// 		} catch {
+	// 			// ignore parse errors
+	// 		}
+	// 	}
+	// 	if (iconUrl === defaultIcon && agentInfo?.profilePic) {
+	// 		iconUrl = agentInfo.profilePic;
+	// 	}
+	// 	return iconUrl;
+	// }, [agentInfo]);
 
 	const disabledInput = messages[messages.length - 1]?.meta?.end_chat === true || isChatSending;
 
@@ -203,7 +203,7 @@ export default function AddAiAgentDeploymentPage1() {
 				Your automation is ready to review
 			</h2>
 
-			<div className="flex flex-wrap">
+			<div className="flex flex-wrap max-w-280 mx-auto">
 				{/* Left card */}
 				<div className="flex flex-col items-center w-full lg:w-1/2 lg:px-6 pb-10 lg:pb-0 text-center">
 					{/* <Avatar
@@ -298,15 +298,28 @@ export default function AddAiAgentDeploymentPage1() {
 				{/* Right preview */}
 				<div className="flex flex-col w-full lg:w-1/2">
 					<div className="n-border-box !mt-0 h-full min-h-[500px] flex flex-col">
-						<div className="flex items-center justify-between w-full mb-6">
+						{/* <div className="flex items-center justify-between w-full mb-6">
 							<span className="text-[18px] lg:text-[20px] leading-[22px] lg:leading-[24px] font-semibold text-left">
 								Preview your qualifier
+							</span>
+						</div> */}
+						<div className="flex flex-col w-full text-left mb-4">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-7 min-h-5">
+								<img
+									src="/images/icons/conversation-icon-blue.svg"
+									alt=""
+									className="h-5 w-auto absolute top-1 left-0"
+								/>
+								Live Conversation
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Preview what the experience looks like for visitors chatting with your agent.
 							</span>
 						</div>
 
 						<div className="flex-1 w-full bg-gray-50 dark:bg-gray-900 rounded-[12px] overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col">
 							{/* Header */}
-							<div
+							{/* <div
 								className="flex items-center gap-3 p-4.5"
 								style={{
 									backgroundColor: currentTheme.colors.botMessage.bg,
@@ -328,14 +341,14 @@ export default function AddAiAgentDeploymentPage1() {
 								>
 									{agentInfo?.name || "Prospect Link Qualifier"}
 								</span>
-							</div>
+							</div> */}
 
 							{/* Chat Body */}
 							<div
-								className="flex-1 overflow-y-auto p-4.5 min-h-[300px]"
-								style={{
-									backgroundColor: currentTheme.colors.chatBody.bg,
-								}}
+								className="flex-1 overflow-y-auto p-4.5 min-h-[300px] max-h-75"
+								// style={{
+								// 	backgroundColor: currentTheme.colors.chatBody.bg,
+								// }}
 							>
 								<div className="ai-chat-container !gap-3">
 									{messages.map((msg) => (
@@ -350,7 +363,7 @@ export default function AddAiAgentDeploymentPage1() {
 										<div className="chat-list justify-start flex w-full mb-2">
 											<div className="message-area !w-auto">
 												<div
-													className="message-box !border-1 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
+													className="message-box !border-0 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
 													style={{
 														backgroundColor: currentTheme.colors.botMessage.bg,
 														borderColor: currentTheme.colors.userMessage.border,
@@ -389,8 +402,8 @@ export default function AddAiAgentDeploymentPage1() {
 
 							{/* Input Footer */}
 							<div
-								className={`flex flex-col border-t border-gray-200 dark:border-gray-700`}
-								style={{ backgroundColor: currentTheme.colors.footer.bg }}
+								className={`flex flex-col border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800`}
+								// style={{ backgroundColor: currentTheme.colors.footer.bg }}
 							>
 								<div className="flex items-center gap-2.5 py-4 px-4.5">
 									<input
@@ -404,12 +417,12 @@ export default function AddAiAgentDeploymentPage1() {
 											}
 										}}
 										disabled={disabledInput}
-										className="field w-full flex-1 border disabled:opacity-50"
-										style={{
-											backgroundColor: currentTheme.colors.input.bg,
-											color: currentTheme.colors.input.text,
-											borderColor: "#0000003b",
-										}}
+										className="field w-full flex-1 border disabled:opacity-50 !border-[#3c3c3c] dark:!border-gray-600"
+										// style={{
+										// 	backgroundColor: currentTheme.colors.input.bg,
+										// 	color: currentTheme.colors.input.text,
+										// 	borderColor: "#0000003b",
+										// }}
 										placeholder={
 											disabledInput && !isChatSending ? "Chat ended" : "Type a message..."
 										}
@@ -429,14 +442,24 @@ export default function AddAiAgentDeploymentPage1() {
 									</button>
 								</div>
 								<div
-									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px]`}
-									style={{
-										borderTopColor: currentTheme.colors.footer.border,
-										color: currentTheme.colors.footer.text,
-									}}
+									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px] border-t-[#f5f5f5] dark:border-t-gray-700`}
+									// style={{
+									// 	borderTopColor: currentTheme.colors.footer.border,
+									// 	color: currentTheme.colors.footer.text,
+									// }}
 								>
 									Powered by{" "}
-									{currentTheme.isDark ? (
+									<img
+										src="/images/bellagent-logo.svg"
+										alt="Logo"
+										className="h-3.5 w-auto dark:hidden"
+									/>
+									<img
+										src="/images/bellagent-white-logo.svg"
+										alt="Logo"
+										className="h-3.5 w-auto hidden dark:inline-flex"
+									/>
+									{/* {currentTheme.isDark ? (
 										<img
 											src="/images/bellagent-white-logo.svg"
 											alt="Logo"
@@ -444,7 +467,7 @@ export default function AddAiAgentDeploymentPage1() {
 										/>
 									) : (
 										<img src="/images/bellagent-logo.svg" alt="Logo" className="h-3.5 w-auto" />
-									)}
+									)} */}
 								</div>
 							</div>
 						</div>

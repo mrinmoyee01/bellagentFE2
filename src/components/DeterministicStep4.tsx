@@ -1255,9 +1255,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													sendConversation(data.url);
 												})}
 											>
-												<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+												{/* <span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
 													Please paste your website link below to continue.
-												</span>
+												</span> */}
 												<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
 													<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
 														Insert link
@@ -1271,7 +1271,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															error={!!websiteErrors.url}
 															helperText={websiteErrors.url?.message}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md no-border [&_fieldset]:!border-0"
 														/>
 													</div>
 												</div>
@@ -1381,7 +1381,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
 																disabled={isLoading || continueChat === 1}
-																className="field md no-border"
+																className="field md no-border [&_fieldset]:!border-0"
 															/>
 														</div>
 													</div>
@@ -1538,17 +1538,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								<div key={originalIndex} className="space-y-4">
 									{/* MAIN MESSAGE */}
 									{turn.system_msg && (
-										<MessageShell>
-											<ReactMarkdown
-												remarkPlugins={[remarkGfm]}
-												components={{
-													a: LocalLinkPreviewRenderer,
-												}}
-											>
-												{turn.raw_system_msg || turn.system_msg}
-											</ReactMarkdown>
-											{renderExtras(!hasMsg2 && !hasMsg3)}
-										</MessageShell>
+										<>
+											<MessageShell>
+												<ReactMarkdown
+													remarkPlugins={[remarkGfm]}
+													components={{
+														a: LocalLinkPreviewRenderer,
+													}}
+												>
+													{turn.raw_system_msg || turn.system_msg}
+												</ReactMarkdown>
+												{!(isLastItem && showLeadMessageUI) &&
+													renderExtras(!hasMsg2 && !hasMsg3)}
+											</MessageShell>
+											{isLastItem && showLeadMessageUI && (
+												<MessageShell>{renderExtras(!hasMsg2 && !hasMsg3)}</MessageShell>
+											)}
+										</>
 									)}
 
 									{/* MSG 2 */}

@@ -95,10 +95,11 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	// However, TS sees it as `string | unknown`. We cast it here because we know our normalization logic ensures it's a string (theme ID) or undefined.
 	const themeConfig = getThemeById((customize?.config.chatBotConfig as string) || undefined);
 
-	const { messages, isSending, sendMessage } = useAgentChatSession({
+	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
 		agentId,
 		agentName: heading,
 		initialAssistantText: `You're chatting with ${heading}. Ask anything to get started.`,
+		persistSessionKey: `support_flow_chat_session_${agentId}`,
 	});
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -245,6 +246,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						justifyContent: "center",
 						borderRadius: 4,
 						overflow: "hidden",
+						maxHeight: 540,
 					}}
 				>
 					<CircularProgress />
@@ -265,6 +267,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					flexDirection: "column",
 					borderRadius: 4,
 					overflow: "hidden",
+					maxHeight: 540,
 				}}
 			>
 				{/* Header */}
@@ -280,11 +283,29 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					}}
 				>
 					<Avatar src={avatarUrl} alt={heading} />
-					<div>
+					<Box sx={{ flexGrow: 1 }}>
 						<Typography variant="h6" fontWeight={600}>
 							{heading}
 						</Typography>
-					</div>
+					</Box>
+					<Button
+						variant="contained"
+						size="small"
+						onClick={() => resetSession(true)}
+						sx={() => ({
+							height: "24px !important",
+							minWidth: "40px !important",
+							padding: "8px 10px !important",
+							margin: "0 !important",
+							borderRadius: "6px",
+							zIndex: 2,
+							cursor: "pointer",
+							bgcolor: "#fff",
+							color: themeConfig.colors.header.bg,
+						})}
+					>
+						Reset
+					</Button>
 				</Box>
 
 				{/* <Divider /> */}

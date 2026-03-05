@@ -43,6 +43,7 @@ export interface UseAgentChatSessionOptions {
 	userName?: string;
 	useV2?: boolean;
 	pageUrl?: string;
+	persistSessionKey?: string;
 }
 
 export const DEFAULT_CHAT_INPUT = "hi";
@@ -70,8 +71,19 @@ export function useAgentChatSession({
 	userName = DEFAULT_USER_NAME,
 	useV2 = false,
 	pageUrl = typeof window !== "undefined" ? window.location.href : "",
+	persistSessionKey,
 }: UseAgentChatSessionOptions) {
-	const [sessionUserId, setSessionUserId] = useState(generateSessionUserId);
+	const [sessionUserId, setSessionUserId] = useState(() => {
+		if (persistSessionKey && typeof window !== "undefined") {
+			const saved = localStorage.getItem(persistSessionKey);
+			if (saved) return saved;
+		}
+		const newId = generateSessionUserId();
+		if (persistSessionKey && typeof window !== "undefined") {
+			localStorage.setItem(persistSessionKey, newId);
+		}
+		return newId;
+	});
 	const [inboundMessageId, setInboundMessageId] = useState<string | undefined>(undefined);
 	const [messages, setMessages] = useState<ChatMessage[]>(() =>
 		createInitialMessages(useV2 ? "" : initialAssistantText)
@@ -80,13 +92,27 @@ export function useAgentChatSession({
 
 	const normalizedBaseUrl = useMemo(() => (baseUrl || envConfig.API_BASE_URL).replace(/\/+$/, ""), [baseUrl]);
 
-	const resetSession = useCallback(() => {
-		const newSession = generateSessionUserId();
-		setSessionUserId(newSession);
-		setInboundMessageId(undefined);
-		setMessages(createInitialMessages(useV2 ? "" : initialAssistantText));
-		return newSession;
-	}, [initialAssistantText, useV2]);
+	const resetSession = useCallback(
+		(forceNew = false) => {
+			let newSession = generateSessionUserId();
+			if (!forceNew && persistSessionKey && typeof window !== "undefined") {
+				const saved = localStorage.getItem(persistSessionKey);
+				if (saved) {
+					newSession = saved;
+				} else {
+					localStorage.setItem(persistSessionKey, newSession);
+				}
+			} else if (forceNew && persistSessionKey && typeof window !== "undefined") {
+				localStorage.setItem(persistSessionKey, newSession);
+			}
+
+			setSessionUserId(newSession);
+			setInboundMessageId(undefined);
+			setMessages(createInitialMessages(useV2 ? "" : initialAssistantText));
+			return newSession;
+		},
+		[initialAssistantText, useV2, persistSessionKey]
+	);
 
 	useEffect(() => {
 		let cancelled = false;

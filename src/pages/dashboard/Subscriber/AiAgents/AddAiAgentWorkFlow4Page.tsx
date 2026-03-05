@@ -240,16 +240,11 @@ const AddAiAgentWorkFlow4Page = () => {
 		];
 
 		if (selectedChannel === "embedded_chatbot") {
-			return [
-				...baseEdges,
-				{ id: "e2-3", source: "2", target: "3" },
-				{ id: "e3-4", source: "3", target: "4" },
-				{ id: "e4-5", source: "4", target: "5" },
-			];
+			return [...baseEdges, { id: "e2-3", source: "2", target: "3" }, { id: "e3-4", source: "3", target: "4" }];
 		}
 
 		// If not embedded_chatbot, skip node 3 (Customize Chat)
-		return [...baseEdges, { id: "e2-4", source: "2", target: "4" }, { id: "e4-5", source: "4", target: "5" }];
+		return [...baseEdges, { id: "e2-4", source: "2", target: "4" }];
 	}, [selectedChannel]);
 
 	function openOnly<T extends Record<string, boolean>>(
@@ -294,10 +289,8 @@ const AddAiAgentWorkFlow4Page = () => {
 	}, []);
 
 	useEffect(() => {
-		if (!allAgentNodes?.length) return;
-
 		// marking completed modals as completed
-		const completedModalFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+		const completedModalFromApi = allAgentNodes?.flatMap((n) => n.config?.nodeData?.completedModal || []) || [];
 		completedModalFromApi.forEach((modalType) => {
 			if (modalType in nodeStatus) {
 				handleDialogSubmit(modalType as keyof typeof nodeStatus);
@@ -311,7 +304,7 @@ const AddAiAgentWorkFlow4Page = () => {
 			}
 		});
 
-		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
+		const completedSteps = new Set<number>((allAgentNodes || []).map((n) => n.config?.nodeData?.completedNodeId));
 
 		// Define all possible nodes
 		const allNodes: SimpleFlowNode[] = [
@@ -386,6 +379,8 @@ const AddAiAgentWorkFlow4Page = () => {
 				};
 			})
 		);
+
+		if (!allAgentNodes?.length) return;
 
 		allAgentNodes.forEach((apiNode) => {
 			const nd = apiNode.config?.nodeData;
@@ -799,7 +794,7 @@ const AddAiAgentWorkFlow4Page = () => {
 						return;
 					}
 
-					handleDialogSubmit("crm");
+					setDialogStates((d) => ({ ...d, crm: false }));
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
 							console.log("Integration UI closed");
@@ -942,7 +937,8 @@ const AddAiAgentWorkFlow4Page = () => {
 							await getAllNodes().unwrap();
 							showSuccessMessage();
 						}
-						handleDialogSubmit("mapCrmData");
+						setNodeStatus((prev) => ({ ...prev, crm: true, mapCrmData: true }));
+						setDialogStates((d) => ({ ...d, mapCrmData: false }));
 					}}
 					selectionType={selectionType}
 					data={leadEvaluation.lead_data}
