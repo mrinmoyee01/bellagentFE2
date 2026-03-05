@@ -1271,7 +1271,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															error={!!websiteErrors.url}
 															helperText={websiteErrors.url?.message}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md no-border [&_fieldset]:!border-0"
 														/>
 													</div>
 												</div>
@@ -1381,7 +1381,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
 																disabled={isLoading || continueChat === 1}
-																className="field md no-border"
+																className="field md no-border [&_fieldset]:!border-0"
 															/>
 														</div>
 													</div>
