@@ -424,8 +424,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<img
 						src={
 							themeConfig.id === "dark"
-								? "/images/bellagent-white-logo.svg"
-								: "/images/bellagent-logo.svg"
+								? "/images/bellagent-white-logo-bold.svg"
+								: "/images/bellagent-logo-bold.svg"
 						}
 						alt="Bellagent Logo"
 						style={{ height: "14px", width: "auto" }}
