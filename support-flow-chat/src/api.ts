@@ -16,7 +16,7 @@ export interface AgentDetails {
 }
 
 export interface NodeData {
-	chatBotConfig?: string;
+	chatBotConfig?: string | unknown;
 	completedModal?: string[];
 	completedNodeId?: number;
 	[key: string]: unknown;
@@ -24,7 +24,7 @@ export interface NodeData {
 
 export interface BotConfig {
 	nodeData?: NodeData;
-	chatBotConfig?: string;
+	chatBotConfig?: string | unknown;
 }
 
 export interface CustomizeChatData {
