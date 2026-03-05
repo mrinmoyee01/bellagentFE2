@@ -124,7 +124,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	} = useForm<CustomizeChatFormValues>({
 		resolver: zodResolver(customizeChatSchema),
 		defaultValues: {
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		},
 	});
@@ -137,7 +137,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	// Initialize state from previousData
 	useEffect(() => {
 		let newTheme = "purple";
-		let newName = iAiAgent?.name || "Prospect Link Qualifier";
+		let newName = iAiAgent?.name || "";
 		let newIcon = defaultAvatarUrl;
 		let newIconOption = iconOptions[0];
 
@@ -191,21 +191,21 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
-		setIconOption(value);
-
-		if (!fileInputRef?.current) return;
 
 		if (value === iconOptions[0]) {
-			fileInputRef.current.value = ""; // Reset file input
+			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
+			if (fileInputRef.current) {
+				fileInputRef.current.value = "";
+			}
 		} else {
-			fileInputRef.current.click();
+			setIconOption(iconOptions[1]);
 		}
 	};
 
 	const resetToDefault = () => {
 		reset({
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		});
 		setPreviewUrl(defaultAvatarUrl);
@@ -387,19 +387,20 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<div className="mt-4">
 								<input
 									type="file"
-									accept="image/png"
+									accept="image/png, image/jpeg"
 									ref={fileInputRef}
 									className="hidden"
 									onChange={(e) => {
 										const file = e.target.files?.[0];
 										if (!file) return;
 
-										const ALLOWED_TYPES = ["image/png"];
+										const ALLOWED_TYPES = ["image/png", "image/jpeg"];
 										const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB as per UI text
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
-											setFileError("Only PNG files are allowed.");
-											setIconOption(iconOptions[0]);
+											setFileError("Only JPG or PNG files are allowed.");
+											// setIconOption(iconOptions[0]);
+											fileInputRef.current!.value = "";
 											return;
 										}
 										if (file.size > MAX_FILE_SIZE) {
