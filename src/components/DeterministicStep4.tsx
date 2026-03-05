@@ -1538,17 +1538,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								<div key={originalIndex} className="space-y-4">
 									{/* MAIN MESSAGE */}
 									{turn.system_msg && (
-										<MessageShell>
-											<ReactMarkdown
-												remarkPlugins={[remarkGfm]}
-												components={{
-													a: LocalLinkPreviewRenderer,
-												}}
-											>
-												{turn.raw_system_msg || turn.system_msg}
-											</ReactMarkdown>
-											{renderExtras(!hasMsg2 && !hasMsg3)}
-										</MessageShell>
+										<>
+											<MessageShell>
+												<ReactMarkdown
+													remarkPlugins={[remarkGfm]}
+													components={{
+														a: LocalLinkPreviewRenderer,
+													}}
+												>
+													{turn.raw_system_msg || turn.system_msg}
+												</ReactMarkdown>
+												{!(isLastItem && showLeadMessageUI) &&
+													renderExtras(!hasMsg2 && !hasMsg3)}
+											</MessageShell>
+											{isLastItem && showLeadMessageUI && (
+												<MessageShell>{renderExtras(!hasMsg2 && !hasMsg3)}</MessageShell>
+											)}
+										</>
 									)}
 
 									{/* MSG 2 */}
