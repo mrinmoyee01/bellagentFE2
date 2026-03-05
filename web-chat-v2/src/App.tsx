@@ -163,7 +163,9 @@ export default function App() {
 			const resInit = await postDataFeed(initPayload);
 			const responseMsg = resInit?.data?.message;
 			if (responseMsg) {
-				setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+				setMessages([
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: resInit.data?.chat_ended },
+				]);
 			}
 		} catch (e) {
 			console.warn("Error fetching initial message after reset", e);
@@ -243,7 +245,14 @@ export default function App() {
 				if (!cancelled) {
 					const responseMsg = resInit?.data?.message;
 					if (responseMsg) {
-						setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+						setMessages([
+							{
+								role: "assistant",
+								text: responseMsg,
+								ts: Date.now(),
+								isChatEnded: resInit.data?.chat_ended,
+							},
+						]);
 					}
 				}
 
@@ -347,7 +356,10 @@ export default function App() {
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
 			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+				setMessages((prev) => [
+					...prev,
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: res.data?.chat_ended },
+				]);
 			}
 			setIsBotTyping(false);
 		} catch (e) {
@@ -357,6 +369,9 @@ export default function App() {
 	}
 
 	const headerTitle = dynamicAgentName || initialAgentName || "Assistant";
+
+	const lastMessage = messages[messages.length - 1];
+	const isChatEnded = lastMessage?.isChatEnded === true;
 
 	// --- Rendering ---
 
@@ -555,7 +570,8 @@ export default function App() {
 									size="small"
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
-									placeholder="Type a message…"
+									placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+									disabled={isChatEnded}
 									sx={{
 										borderRadius: "6px",
 										// boxShadow: "0 1px 4px 1px rgba(0,0,0,0.1)",
@@ -597,7 +613,7 @@ export default function App() {
 								<Button
 									variant="contained"
 									disableElevation
-									disabled={!input.trim() || isBotTyping}
+									disabled={!input.trim() || isBotTyping || isChatEnded}
 									onClick={() => void onSend()}
 									sx={(theme) => ({
 										height: "44px !important",

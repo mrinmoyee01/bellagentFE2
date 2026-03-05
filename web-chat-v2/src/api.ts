@@ -8,6 +8,7 @@ export interface Message {
 	role: Role;
 	text: string;
 	ts: number /* test */;
+	isChatEnded?: boolean;
 }
 
 export interface BootstrapResponse {
@@ -132,6 +133,7 @@ export type DataFeedResponse = ApiEnvelope<{
 	// fallback possible shape
 	flowRun?: { id: string };
 	message?: string;
+	chat_ended?: boolean;
 }>;
 
 export async function postDataFeed(payload: DataFeedPayload): Promise<DataFeedResponse> {
