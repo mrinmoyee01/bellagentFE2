@@ -36,9 +36,9 @@ export const CustomApiSuccessDialog: React.FC<CustomApiSuccessDialogProps> = ({ 
 					</p>
 					<div className="inline-flex flex-wrap justify-center items-center gap-x-8 gap-y-4 mt-6">
 						<button className="site-btn md w-full sm:w-auto" onClick={onContinue}>
-							Create New Agent
+							Continue
 						</button>
-						<button className="site-btn md border-btn gray v2 w-full sm:w-auto">View Message Sent</button>
+						{/* <button className="site-btn md border-btn gray v2 w-full sm:w-auto">View Message Sent</button> */}
 					</div>
 				</div>
 			</DialogContent>
