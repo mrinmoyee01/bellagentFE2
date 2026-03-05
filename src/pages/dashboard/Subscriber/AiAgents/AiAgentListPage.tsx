@@ -485,6 +485,7 @@ const AiAgentListPage = () => {
 											sortDirection={
 												sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
 											}
+											className="min-w-40"
 										>
 											<TableSortLabel
 												active={sortBy === "name"}
@@ -513,6 +514,7 @@ const AiAgentListPage = () => {
 													? (sortOrder.toLowerCase() as "asc" | "desc")
 													: false
 											}
+											className="min-w-50"
 										>
 											<TableSortLabel
 												active={sortBy === "template"}
@@ -622,7 +624,7 @@ const AiAgentListPage = () => {
 														aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
 													/>
 
-													<span className="text-gray-900 dark:text-white text-xm font-medium break-all pl-3">
+													<span className="text-gray-900 dark:text-white text-xm font-medium whitespace-nowrap pl-3">
 														{aa.name}
 													</span>
 												</div>
