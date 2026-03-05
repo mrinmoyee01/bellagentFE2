@@ -31,6 +31,7 @@ export const envConfig = {
 	ENVIRONMENT: import.meta.env.VITE_ENVIRONMENT || "development",
 	INTEGRATION_WORKSPACE_JWT_TOKEN: import.meta.env.VITE_INTEGRATION_WORKSPACE_JWT_TOKEN || null,
 	VITE_GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "G-XXXXXXXXX",
+	CALENDLY_URL: import.meta.env.VITE_CALENDLY_URL || "",
 };
 
 export const IS_PRODUCTION = envConfig.ENVIRONMENT === "production";
