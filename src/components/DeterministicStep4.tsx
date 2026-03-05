@@ -1255,9 +1255,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													sendConversation(data.url);
 												})}
 											>
-												<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+												{/* <span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
 													Please paste your website link below to continue.
-												</span>
+												</span> */}
 												<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
 													<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
 														Insert link
