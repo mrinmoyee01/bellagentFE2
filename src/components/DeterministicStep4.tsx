@@ -1451,7 +1451,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										{/* LEAD MESSAGE UI INJECTED HERE */}
 										{isLastItem && showLeadMessageUI && (
 											<form
-												className="w-full mt-4 space-y-4 text-left"
+												className="w-full mt-4 first:mt-0 space-y-4 text-left"
 												onSubmit={handleLeadMeetingSubmit((data) => {
 													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
@@ -1462,9 +1462,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													sendConversation(finalMessage);
 												})}
 											>
-												<div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg space-y-3">
+												<div className="space-y-3">
 													<div>
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
 															Message for Qualified Lead
 														</label>
 														<TextField
@@ -1478,8 +1478,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															className="field"
 														/>
 													</div>
-													<div className="pt-2">
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
 															Meeting Link (Optional)
 														</label>
 														<TextField
@@ -1497,8 +1497,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															className="field"
 														/>
 													</div>
-													<div className="pt-2">
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
 															Message for Unqualified Lead
 														</label>
 														<TextField

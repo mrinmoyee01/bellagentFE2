@@ -452,7 +452,9 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									))}
 								</Select>
 								{fileError && <span className="field-error">{fileError}</span>}
-								<span className="field-sub-msg">This is the color theme used for chat window.</span>
+								<span className="field-sub-msg">
+									Displayed in the lower-right of page using our embed code
+								</span>
 							</div>
 						</div>
 
@@ -591,13 +593,13 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 											Powered by{" "}
 											{current.isDark ? (
 												<img
-													src="/images/bellagent-white-logo.svg"
+													src="/images/bellagent-white-logo-bold.svg"
 													alt="Logo"
 													className="h-3.5 w-auto"
 												/>
 											) : (
 												<img
-													src="/images/bellagent-logo.svg"
+													src="/images/bellagent-logo-bold.svg"
 													alt="Logo"
 													className="h-3.5 w-auto"
 												/>

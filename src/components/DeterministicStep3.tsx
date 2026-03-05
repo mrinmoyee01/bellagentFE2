@@ -708,7 +708,7 @@ export default function DeterministicStep3({
 							</tbody>
 						</table>
 					</div>
-					<div className="flex justify-end gap-2 mt-4">
+					<div className="flex justify-end gap-2 mt-4 ffgfg">
 						{!factorsLocked && (
 							<button
 								type="button"
