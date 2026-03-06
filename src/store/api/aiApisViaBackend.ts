@@ -428,6 +428,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		knowledgeFlowV2Reset: builder.mutation<any, { agent_id: string; flow_nodes_catalog: string }>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow-v2/reset",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		/* ---------- Website Scraping ---------- */
 		upsertWebsite: builder.mutation<ApiResponse<any>, UpsertWebsiteRequest>({
 			query: (body) => ({
@@ -470,6 +479,7 @@ export const {
 	useQualificationsFlowV2Mutation, // V2
 	useKnowledgeFlowMutation,
 	useKnowledgeFlowV2Mutation, // V2
+	useKnowledgeFlowV2ResetMutation,
 	useProfilePilotQualificationsFlowMutation,
 	useUpsertWebsiteMutation,
 	useLazyGetScrapeStatusQuery,

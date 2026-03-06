@@ -59,6 +59,7 @@ type UrlFormValues = z.infer<typeof urlSchema>;
 import {
 	useCheckDocumentStatusQuery,
 	useKnowledgeFlowMutation,
+	useKnowledgeFlowV2ResetMutation,
 	useProcessAgentDocumentsMutation,
 	useUpsertWebsiteMutation,
 	type KnowledgeFlowMessage,
@@ -294,6 +295,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
 
+	const [resetKnowledgeFlow, { isLoading: isResettingKnowledgeFlow }] = useKnowledgeFlowV2ResetMutation();
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
+
 	const [defaultMutation] = useKnowledgeFlowMutation();
 	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
@@ -303,6 +307,52 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
 	});
+
+	const handleRestartChat = async () => {
+		try {
+			await resetKnowledgeFlow({
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+			}).unwrap();
+
+			setIsRestartModalOpen(false);
+
+			// reset state
+			setConversation([...INITIAL_MESSAGES]);
+			setUserInput("");
+			setIsLoading(false);
+			setIsInitialLoading(false);
+			setLastSystemContext("");
+			setShowUploadUI(false);
+			setShowControllerUI(false);
+			setShowWebsiteUI(false);
+			setShowMeetingUI(false);
+			setShowLeadMessageUI(false);
+			setLeadMeetingValue("url", "");
+			resetWebsite({ url: "" });
+			resetMeeting({ url: "" });
+			resetLeadMeeting({ url: "" });
+			setFallbackQuestions([]);
+			fallbackCacheRef.current = [];
+			setFallbackLocked(false);
+			setContinueChat(0);
+			setFinalResult(null);
+			setErrorText("");
+			setUploads([]);
+			setUploadError("");
+			setUploading(false);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			completionTriggeredRef.current = false;
+			shouldScrollRef.current = false;
+
+			// fetch initial message again
+			void fetchInitialMessage();
+		} catch (err) {
+			toast.error(getErrorMessage(err));
+		}
+	};
 
 	// Keep ref in sync with state
 	useEffect(() => {
@@ -1717,6 +1767,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
 								Complete Instruct Agent Setup
 							</button>
+							<button
+								type="button"
+								className="site-btn border-btn gray v2 w-full mt-2"
+								onClick={() => setIsRestartModalOpen(true)}
+							>
+								Restart Chat
+							</button>
 						</div>
 					) : isInteractiveUiActive ? null : (
 						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
@@ -1759,6 +1816,56 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					</button>
 				</div>
 			</DialogContent>
+
+			{/* Restart Chat Confirmation Modal */}
+			<Dialog
+				open={isRestartModalOpen}
+				onClose={() => {
+					if (!isResettingKnowledgeFlow) setIsRestartModalOpen(false);
+				}}
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "480px",
+						borderRadius: "14px",
+					},
+				}}
+			>
+				<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
+					Do you really want to restart the chat?
+				</DialogTitle>
+				<DialogContent className="space-y-4">
+					<p className="text-gray-600 dark:text-gray-300">
+						This process is irreversible. If you proceed, this step's entire conversation will restart from
+						the beginning.
+					</p>
+					<div className="flex justify-end gap-3 pt-4">
+						<button
+							type="button"
+							className="site-btn border-btn gray v2"
+							onClick={() => setIsRestartModalOpen(false)}
+							disabled={isResettingKnowledgeFlow}
+						>
+							Cancel
+						</button>
+						<button
+							type="button"
+							className="site-btn"
+							onClick={handleRestartChat}
+							disabled={isResettingKnowledgeFlow}
+						>
+							{isResettingKnowledgeFlow ? (
+								<span className="flex items-center gap-2">
+									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+									Restarting...
+								</span>
+							) : (
+								"Yes, Restart Chat"
+							)}
+						</button>
+					</div>
+				</DialogContent>
+			</Dialog>
 		</Dialog>
 	);
 };
