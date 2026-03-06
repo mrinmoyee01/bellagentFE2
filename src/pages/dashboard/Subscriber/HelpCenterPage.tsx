@@ -117,8 +117,8 @@ const HelpCenterPage = () => {
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a href="mailto:support@bellagent.com" className="text-[var(--brand-600)] dark:text-[var(--brand-400)]">
-					support@bellagent.com
+				<a href="mailto:support@bellagent.ai" className="text-[var(--brand-600)] dark:text-[var(--brand-400)]">
+					support@bellagent.ai
 				</a>
 			</div>
 
