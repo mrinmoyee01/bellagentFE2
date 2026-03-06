@@ -140,6 +140,14 @@ const formatFileSize = (bytes: number) => {
 const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: string | null) =>
 	[msg?.trim(), msg2?.trim(), msg3?.trim()].filter(Boolean).join("\n\n");
 
+const sanitizeMessage = (msg: string | null | undefined): string => {
+	if (!msg) return "";
+	if (msg.includes("https://proactifi.s3.us-east-1.amazonaws.com")) {
+		return "File has been saved successfully.";
+	}
+	return msg;
+};
+
 const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="chat-list justify-start pl-14">
 		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
@@ -195,7 +203,7 @@ const UserMessage = ({ text }: { text: string }) => (
 						a: LocalLinkPreviewRenderer,
 					}}
 				>
-					{text}
+					{sanitizeMessage(text)}
 				</ReactMarkdown>
 			</div>
 		</div>
@@ -1546,7 +1554,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														a: LocalLinkPreviewRenderer,
 													}}
 												>
-													{turn.raw_system_msg || turn.system_msg}
+													{sanitizeMessage(turn.raw_system_msg || turn.system_msg)}
 												</ReactMarkdown>
 												{!(isLastItem && showLeadMessageUI) &&
 													renderExtras(!hasMsg2 && !hasMsg3)}
@@ -1566,7 +1574,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_2!}
+												{sanitizeMessage(turn.msg_2)}
 											</ReactMarkdown>
 											{renderExtras(!hasMsg3)}
 										</MessageShell>
@@ -1581,7 +1589,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_3!}
+												{sanitizeMessage(turn.msg_3)}
 											</ReactMarkdown>
 											{renderExtras(true)}
 										</MessageShell>
