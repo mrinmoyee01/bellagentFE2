@@ -144,7 +144,7 @@ const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: strin
 
 const sanitizeMessage = (msg: string | null | undefined): string => {
 	if (!msg) return "";
-	if (msg.includes("https://proactifi.s3.us-east-1.amazonaws.com")) {
+	if (msg.includes("proactifi.s3") && msg.includes("amazonaws.com")) {
 		return "File has been saved successfully.";
 	}
 	return msg;
