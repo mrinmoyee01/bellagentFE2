@@ -20,7 +20,14 @@ import { useParams } from "react-router-dom";
 
 import WorkflowStepper from "./WorkflowStepper";
 
-import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	useIndustryFlowMutation,
+	useIndustryFlowResetMutation,
+	type ConversationFlowTurn,
+} from "@/store/api/aiApisViaBackend";
+import { useLazyGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
+import { toast } from "react-toastify";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
 const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 
@@ -142,6 +149,10 @@ export default function DeterministicStep1({
 
 	const [defaultMutation] = useIndustryFlowMutation();
 	const industryFlow = customMutationFn || defaultMutation;
+
+	const [resetIndustryFlow, { isLoading: isResettingIndustryFlow }] = useIndustryFlowResetMutation();
+	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
 	// Scroll Ref
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -292,6 +303,31 @@ export default function DeterministicStep1({
 
 		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
 			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		}
+	};
+
+	const handleRestartChat = async () => {
+		try {
+			await resetIndustryFlow({
+				agent_id: agentId,
+				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			}).unwrap();
+
+			// Reload nodes quietly like the other components do or just directly refetch
+			await getAllNodesForAgent(agentId, false).unwrap();
+
+			setIsRestartModalOpen(false);
+
+			// Reset local states
+			setConversation([...INITIAL_CONVERSATION]);
+			setUserInput("");
+			setChatComplete(false);
+			setErrorText("");
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
+			setShowInstructionPhase(true); // Return to instruction step
+		} catch (err) {
+			toast.error(getErrorMessage(err));
 		}
 	};
 
@@ -603,6 +639,17 @@ export default function DeterministicStep1({
 									>
 										Continue to next step
 									</button>
+
+									{!previousIndustry?.continue_chat && (
+										<button
+											type="button"
+											disabled={!!previousIndustry?.continue_chat}
+											className="site-btn border-btn gray v2 w-full mt-2"
+											onClick={() => setIsRestartModalOpen(true)}
+										>
+											Restart Chat
+										</button>
+									)}
 								</div>
 							) : (
 								<form className="w-full relative mt-6" onSubmit={handleSubmit}>
@@ -672,6 +719,13 @@ export default function DeterministicStep1({
 					)}
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingIndustryFlow}
+			/>
 		</Dialog>
 	);
 }

@@ -293,6 +293,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		industryFlowReset: builder.mutation<any, { agent_id: string; flow_nodes_catalog: string }>({
+			query: (body) => ({
+				url: "/ai-api/industry-flow-reset",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		questionsFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: API_AI_API_PATHS.QUESTIONS_FLOW.path,
@@ -467,6 +476,7 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryFlowResetMutation,
 	useIndustryFlowV2Mutation, // V2
 	useIndustryPilotFlowMutation,
 	useQuestionsFlowMutation,
