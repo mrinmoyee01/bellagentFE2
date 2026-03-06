@@ -14,6 +14,7 @@ import remarkGfm from "remark-gfm";
 import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
 import { LinkPreview } from "./LinkPreview";
 import { CloudUpload } from "lucide-react";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
 import type { ReactNode } from "react";
 
@@ -1817,55 +1818,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				</div>
 			</DialogContent>
 
-			{/* Restart Chat Confirmation Modal */}
-			<Dialog
+			<RestartChatConfirmationModal
 				open={isRestartModalOpen}
-				onClose={() => {
-					if (!isResettingKnowledgeFlow) setIsRestartModalOpen(false);
-				}}
-				PaperProps={{
-					sx: {
-						width: "100%",
-						maxWidth: "480px",
-						borderRadius: "14px",
-					},
-				}}
-			>
-				<DialogTitle className="!text-left flex flex-wrap items-center gap-2 relative pr-12">
-					Do you really want to restart the chat?
-				</DialogTitle>
-				<DialogContent className="space-y-4">
-					<p className="text-gray-600 dark:text-gray-300">
-						This process is irreversible. If you proceed, this step's entire conversation will restart from
-						the beginning.
-					</p>
-					<div className="flex justify-end gap-3 pt-4">
-						<button
-							type="button"
-							className="site-btn border-btn gray v2"
-							onClick={() => setIsRestartModalOpen(false)}
-							disabled={isResettingKnowledgeFlow}
-						>
-							Cancel
-						</button>
-						<button
-							type="button"
-							className="site-btn"
-							onClick={handleRestartChat}
-							disabled={isResettingKnowledgeFlow}
-						>
-							{isResettingKnowledgeFlow ? (
-								<span className="flex items-center gap-2">
-									<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-									Restarting...
-								</span>
-							) : (
-								"Yes, Restart Chat"
-							)}
-						</button>
-					</div>
-				</DialogContent>
-			</Dialog>
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingKnowledgeFlow}
+			/>
 		</Dialog>
 	);
 };
