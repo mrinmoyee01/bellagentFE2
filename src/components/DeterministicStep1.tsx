@@ -640,7 +640,7 @@ export default function DeterministicStep1({
 										Continue to next step
 									</button>
 
-									{!previousIndustry?.continue_chat && (
+									{/* {!previousIndustry?.continue_chat && (
 										<button
 											type="button"
 											disabled={!!previousIndustry?.continue_chat}
@@ -649,7 +649,7 @@ export default function DeterministicStep1({
 										>
 											Restart Chat
 										</button>
-									)}
+									)} */}
 								</div>
 							) : (
 								<form className="w-full relative mt-6" onSubmit={handleSubmit}>
