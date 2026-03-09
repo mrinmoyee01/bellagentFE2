@@ -1514,13 +1514,21 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												onSubmit={handleLeadMeetingSubmit((data) => {
 													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
-														finalMessage += `Let's connect :\n${data.url}\n\n---\n\n`;
+														finalMessage += `Book a meeting:${data.url}\n\n---\n\n`;
 													}
 													finalMessage += `**Unqualified lead:**\n${unqualifiedMsg}`;
 
 													sendConversation(finalMessage);
 												})}
 											>
+												<p>
+													{
+														"Below are responses for you may use as-is. Alternatively you may customize the message to match your brand voice, optimize for conversion, etc."
+													}
+												</p>
+												<b>{"Note: All messages can be edited before or after deployment."}</b>
+												<br />
+												<br />
 												<div className="space-y-3">
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
