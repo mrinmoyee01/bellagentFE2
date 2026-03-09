@@ -774,7 +774,7 @@ const BlogCreatePage = () => {
 												handleImageUploaderChange(url, null);
 											}
 										}}
-										helperText="Image for the blog card thumbnail (required - recommended: 400x300px)"
+										helperText="Image for the blog card thumbnail (required - recommended: 600x450px)"
 										maxSizeMB={20}
 										acceptedFormats={[
 											"image/jpeg",
@@ -784,9 +784,9 @@ const BlogCreatePage = () => {
 											"image/svg+xml",
 										]}
 										autoResize={true}
-										maxWidth={400}
-										maxHeight={300}
-										quality={0.8}
+										maxWidth={600}
+										maxHeight={450}
+										quality={1}
 										error={validationErrors.thumbnailImage}
 									/>
 
