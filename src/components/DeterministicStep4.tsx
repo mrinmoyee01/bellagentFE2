@@ -1514,7 +1514,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												onSubmit={handleLeadMeetingSubmit((data) => {
 													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
-														finalMessage += `Book a meeting:${data.url}\n\n---\n\n`;
+														// finalMessage += `Book a meeting:${data.url}\n\n---\n\n`;
+														finalMessage += `Book a meeting:${data.url}\n\n\n`;
 													}
 													finalMessage += `**Unqualified lead:**\n${unqualifiedMsg}`;
 
