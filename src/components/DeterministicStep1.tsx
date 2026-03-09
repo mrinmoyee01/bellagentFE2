@@ -147,6 +147,12 @@ export default function DeterministicStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
+	// -- New Confirmation & Restart State --
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [restartCount, setRestartCount] = useState(0);
+	const MAX_RESTARTS = 3;
+	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+
 	const [defaultMutation] = useIndustryFlowMutation();
 	const industryFlow = customMutationFn || defaultMutation;
 
@@ -204,6 +210,8 @@ export default function DeterministicStep1({
 				setUserInput("");
 				setErrorText("");
 				setChatComplete(false);
+				setShowConfirmation(false);
+				setConfirmedData(null);
 				setSubIndustryMeta(null);
 				setSelectedSubIndustry("");
 				// Do NOT fetch initial message yet
@@ -299,14 +307,27 @@ export default function DeterministicStep1({
 		}
 
 		setConversation(nextConversation);
-		setChatComplete(hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } }));
+		const isEnded = hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } });
 
-		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		if (isEnded) {
+			setShowConfirmation(true);
+			setConfirmedData({
+				industry: finalResult?.industry || "",
+				sub_industry: finalResult?.sub_industry || "",
+			});
+		} else {
+			setShowConfirmation(false);
 		}
+
+		setChatComplete(isEnded);
 	};
 
 	const handleRestartChat = async () => {
+		if (restartCount >= MAX_RESTARTS) {
+			toast.error("Maximum restart attempts reached for this step.");
+			return;
+		}
+
 		try {
 			await resetIndustryFlow({
 				agent_id: agentId,
@@ -318,16 +339,36 @@ export default function DeterministicStep1({
 
 			setIsRestartModalOpen(false);
 
-			// Reset local states
+			setRestartCount((prev) => prev + 1);
+			setShowConfirmation(false);
+			setConfirmedData(null);
+
+			// Start new session
+			shouldScrollRef.current = true;
 			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
 			setErrorText("");
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
-			setShowInstructionPhase(true); // Return to instruction step
+
+			// Start with the specific prompt mentioned in requirement
+			const customRestartConversation: ConversationFlowTurn[] = [
+				...INITIAL_CONVERSATION,
+				{ system_msg: "Okay, let’s try this again... What industry do you want?" },
+			];
+			setConversation(customRestartConversation);
 		} catch (err) {
 			toast.error(getErrorMessage(err));
+		}
+	};
+
+	const handleConfirmResults = () => {
+		if (confirmedData?.industry && confirmedData?.sub_industry) {
+			onIndustryResolved?.(confirmedData.industry, confirmedData.sub_industry);
+			setShowConfirmation(false);
+			// Chat is complete, moving next is enabled
+			onNext();
 		}
 	};
 
@@ -626,8 +667,54 @@ export default function DeterministicStep1({
 								</div>
 							)}
 
-							{chatComplete ? (
-								<div className="flex flex-col gap-4 w-full">
+							{showConfirmation ? (
+								<div className="flex flex-col gap-4 w-full mt-6 bg-blue-50/50 dark:bg-gray-800/50 p-6 rounded-xl border border-blue-100 dark:border-gray-700 items-center justify-center text-center">
+									<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+										Are you good with your results?
+									</h3>
+									<div className="flex flex-col gap-2 mb-4 text-gray-700 dark:text-gray-300">
+										<p>
+											<strong>Industry:</strong> {confirmedData?.industry || "Not set"}
+										</p>
+										<p>
+											<strong>Sub-industry:</strong> {confirmedData?.sub_industry || "Not set"}
+										</p>
+									</div>
+									<div className="flex gap-4 w-full sm:w-auto">
+										<button
+											type="button"
+											className="site-btn w-full sm:w-auto"
+											onClick={handleConfirmResults}
+										>
+											Yes, I'm good
+										</button>
+										{restartCount < MAX_RESTARTS ? (
+											<button
+												type="button"
+												className="site-btn border-btn gray v2 w-full sm:w-auto"
+												onClick={() => setIsRestartModalOpen(true)}
+											>
+												No, Start Over
+											</button>
+										) : (
+											<button
+												type="button"
+												className="site-btn border-btn gray v2 w-full sm:w-auto opacity-50 cursor-not-allowed"
+												disabled
+												title="Maximum restart attempts reached."
+											>
+												Max Restarts Reached
+											</button>
+										)}
+									</div>
+									{restartCount > 0 && restartCount < MAX_RESTARTS && (
+										<p className="text-xs text-gray-500 mt-2">
+											Restart attempts remaining: {MAX_RESTARTS - restartCount}
+										</p>
+									)}
+								</div>
+							) : chatComplete ? (
+								<div className="flex flex-col gap-4 w-full mt-6">
 									<span className="step-success">
 										Your industry and audience are now set. Let’s move on to next step
 									</span>
@@ -639,17 +726,6 @@ export default function DeterministicStep1({
 									>
 										Continue to next step
 									</button>
-
-									{!previousIndustry?.continue_chat && (
-										<button
-											type="button"
-											disabled={!!previousIndustry?.continue_chat}
-											className="site-btn border-btn gray v2 w-full mt-2"
-											onClick={() => setIsRestartModalOpen(true)}
-										>
-											Restart Chat
-										</button>
-									)}
 								</div>
 							) : (
 								<form className="w-full relative mt-6" onSubmit={handleSubmit}>

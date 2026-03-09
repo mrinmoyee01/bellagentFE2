@@ -100,6 +100,13 @@ export default function ProfilepilotStep1({
 		msg2?: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
+
+	// -- New Confirmation & Restart State --
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [restartCount, setRestartCount] = useState(0);
+	const MAX_RESTARTS = 3;
+	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
 	const shouldScrollRef = useRef(false);
@@ -146,6 +153,8 @@ export default function ProfilepilotStep1({
 
 			setUserInput("");
 			setErrorText("");
+			setShowConfirmation(false);
+			setConfirmedData(null);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
 		}
@@ -250,14 +259,79 @@ export default function ProfilepilotStep1({
 
 		setConversation(nextConversation);
 
-		setChatComplete(
-			hasChatCompleted({
-				data: { continue_chat: continueChat, chat_end: chatEnd },
-			})
-		);
+		const isEnded = hasChatCompleted({
+			data: { continue_chat: continueChat, chat_end: chatEnd },
+		});
 
-		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		if (isEnded) {
+			setShowConfirmation(true);
+			setConfirmedData({
+				industry: finalResult?.industry || "",
+				sub_industry: finalResult?.sub_industry || "",
+			});
+		} else {
+			setShowConfirmation(false);
+		}
+
+		setChatComplete(isEnded);
+	};
+
+	const handleRestartChat = async () => {
+		if (restartCount >= MAX_RESTARTS) {
+			setErrorText("Maximum restart attempts reached for this step.");
+			return;
+		}
+
+		try {
+			// Trigger a reset on the backend via industryFlow and clear the messages
+			const payload = {
+				agentId,
+				nodeCatalogKey: "template_3_chat_with_ai",
+				nodeOrder: 2,
+				isActive: true,
+				config: {
+					flowRunId: localFlowRunId,
+					// Passing empty messages array or custom initial to reset the backend context
+					messages: [
+						...INITIAL_CONVERSATION,
+						{ system_msg: "Okay, let’s try this again... What industry do you want?" },
+					],
+				},
+			};
+
+			const res = await industryFlow(payload).unwrap();
+
+			setRestartCount((prev) => prev + 1);
+			setShowConfirmation(false);
+			setConfirmedData(null);
+
+			// Start new session
+			shouldScrollRef.current = true;
+			// Start with the specific prompt mentioned in requirement
+			const customRestartConversation: ConversationFlowTurn[] = [
+				...INITIAL_CONVERSATION,
+				{ system_msg: "Okay, let’s try this again... What industry do you want?" },
+			];
+			setConversation(customRestartConversation);
+			setUserInput("");
+			setChatComplete(false);
+			setErrorText("");
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
+
+			// Re-apply the response to handle the first message of the restarted flow safely
+			applyResponse(res, customRestartConversation);
+		} catch (err) {
+			setErrorText(getErrorMessage(err));
+		}
+	};
+
+	const handleConfirmResults = () => {
+		if (confirmedData?.industry && confirmedData?.sub_industry) {
+			onIndustryResolved?.(confirmedData.industry, confirmedData.sub_industry);
+			setShowConfirmation(false);
+			// Chat is complete, moving next is enabled
+			onNext();
 		}
 	};
 
@@ -445,7 +519,53 @@ export default function ProfilepilotStep1({
 					{isSubmitting && <TypingIndicator />}
 					<div ref={messagesEndRef} />
 
-					{chatComplete ? (
+					{showConfirmation ? (
+						<div className="flex flex-col gap-4 w-full mt-6 bg-blue-50/50 dark:bg-gray-800/50 p-6 rounded-xl border border-blue-100 dark:border-gray-700 items-center justify-center text-center">
+							<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+								Are you good with your results?
+							</h3>
+							<div className="flex flex-col gap-2 mb-4 text-gray-700 dark:text-gray-300">
+								<p>
+									<strong>Industry:</strong> {confirmedData?.industry || "Not set"}
+								</p>
+								<p>
+									<strong>Sub-industry:</strong> {confirmedData?.sub_industry || "Not set"}
+								</p>
+							</div>
+							<div className="flex gap-4 w-full sm:w-auto">
+								<button
+									type="button"
+									className="site-btn w-full sm:w-auto"
+									onClick={handleConfirmResults}
+								>
+									Yes, I'm good
+								</button>
+								{restartCount < MAX_RESTARTS ? (
+									<button
+										type="button"
+										className="site-btn border-btn gray v2 w-full sm:w-auto"
+										onClick={handleRestartChat}
+									>
+										No, Start Over
+									</button>
+								) : (
+									<button
+										type="button"
+										className="site-btn border-btn gray v2 w-full sm:w-auto opacity-50 cursor-not-allowed"
+										disabled
+										title="Maximum restart attempts reached."
+									>
+										Max Restarts Reached
+									</button>
+								)}
+							</div>
+							{restartCount > 0 && restartCount < MAX_RESTARTS && (
+								<p className="text-xs text-gray-500 mt-2">
+									Restart attempts remaining: {MAX_RESTARTS - restartCount}
+								</p>
+							)}
+						</div>
+					) : chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
 								Your industry and audience are now set. Let’s move on to next step
