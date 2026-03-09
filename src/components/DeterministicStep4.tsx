@@ -1524,7 +1524,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												<div className="space-y-3">
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
-															Message for Qualified Lead
+															Message sent to a Qualified Lead
 														</label>
 														<TextField
 															fullWidth
@@ -1539,7 +1539,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</div>
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
-															Meeting Link (Optional)
+															Meeting/Website link sent to Qualified Lead
 														</label>
 														<TextField
 															fullWidth
@@ -1558,7 +1558,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</div>
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
-															Message for Unqualified Lead
+															Message sent to an Unqualified Lead (does not include
+															provided link)
 														</label>
 														<TextField
 															fullWidth
