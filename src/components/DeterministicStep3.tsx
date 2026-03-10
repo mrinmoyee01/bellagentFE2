@@ -193,7 +193,11 @@ export default function DeterministicStep3({
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
 	const [messageTwo, setMessageTwo] = useState("");
-	const [retryCount, setRetryCount] = useState(0);
+	const [retryCount, setRetryCount] = useState(previousData?.data?.retry_count ?? 0);
+	const retryRef = useRef(previousData?.data?.retry_count ?? 0);
+
+	console.log(previousData, "==previousData");
+	console.log(retryCount, "==retryCount");
 
 	useEffect(() => {
 		if (latestFactors.length && onFactorsResolved) {
@@ -276,7 +280,9 @@ export default function DeterministicStep3({
 	useEffect(() => {
 		if (open) {
 			if (previousData) {
-				setRetryCount(previousData?.data?.retry_count ?? 0); // ⭐ add this
+				const retry = previousData?.data?.retry_count ?? 0;
+				setRetryCount(retry);
+				retryRef.current = retry;
 			}
 			if (previousData && previousData.final_result) {
 				// Resuming -> allow scroll
@@ -328,6 +334,18 @@ export default function DeterministicStep3({
 			} else {
 				// Starting fresh -> NO auto scroll
 				shouldScrollRef.current = false;
+				// if retry limit reached dont call API
+				if (retryRef.current >= 2) {
+					setLatestFactors([]);
+					setTimeline([
+						{
+							id: "no-factors",
+							type: "message",
+							text: "No qualification factors found. Please restart the flow.",
+						},
+					]);
+					return;
+				}
 				void fetchInitialCase();
 			}
 		} else {
@@ -353,10 +371,11 @@ export default function DeterministicStep3({
 		const aiResponse = res?.aiResponse || res?.data?.aiResponse;
 		if (!aiResponse) throw new Error("No data returned from server.");
 
-		console.log(res?.data?.retry_count, "==res?.data?.retry_count");
-
 		// 👇 retry_count set
-		setRetryCount(res?.data?.retry_count ?? 0);
+		const newRetry = Math.min(res?.retry_count ?? payload.retry_count ?? 0, 2);
+		console.log(newRetry, "==newRetry");
+		setRetryCount(newRetry);
+		retryRef.current = newRetry;
 		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
 		return { aiResponse: aiResponse as AiQualificationResponse, factors: finalFactors };
 	};
@@ -386,7 +405,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
-				retry_count: 0,
+				retry_count: retryRef.current,
 				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
@@ -438,6 +457,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 0,
+				retry_count: retryRef.current,
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
@@ -509,6 +529,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 3,
+				retry_count: retryRef.current,
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
@@ -554,6 +575,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 2,
+				retry_count: retryRef.current,
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
@@ -726,10 +748,10 @@ export default function DeterministicStep3({
 							</tbody>
 						</table>
 					</div>
-					<div className="flex justify-end gap-2 mt-4">
+					<div className="mt-5">
 						{!factorsLocked && messageTwo && (
-							<div className="mt-4 text-sm text-gray-600 dark:text-gray-300">
-								<p>{messageTwo}</p>
+							<div className="w-full rounded-md bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300">
+								{messageTwo}
 							</div>
 						)}
 
@@ -739,28 +761,32 @@ export default function DeterministicStep3({
 							</p>
 						)}
 
-						{/*  Regenerate button only if retryCount < 3 */}
-						{!factorsLocked && retryCount < 2 && (
-							<button
-								type="button"
-								className="site-btn border-btn gray w-full"
-								onClick={handleRegenerateFactors}
-								disabled={isInitialLoading}
-							>
-								Regenerate
-							</button>
-						)}
-
-						{/*  Always show Save */}
 						{!factorsLocked && (
-							<button
-								type="button"
-								className="site-btn border-btn gray v2 w-full"
-								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
-								disabled={isInitialLoading || isSavingFactors}
-							>
-								{isSavingFactors ? "Saving..." : "Save & Continue"}
-							</button>
+							<div className="flex justify-end gap-3 mt-4">
+								{/*  Regenerate button only if retryCount < 3 */}
+
+								{retryCount < 2 && (
+									<button
+										type="button"
+										className="site-btn border-btn gray"
+										onClick={handleRegenerateFactors}
+										disabled={isInitialLoading}
+									>
+										Regenerate
+									</button>
+								)}
+
+								{/*  Always show Save */}
+
+								<button
+									type="button"
+									className="site-btn border-btn gray v2"
+									onClick={() => void handleSubmitFactors(handleSaveFactors)()}
+									disabled={isInitialLoading || isSavingFactors}
+								>
+									{isSavingFactors ? "Saving..." : "Save & Continue"}
+								</button>
+							</div>
 						)}
 					</div>
 				</div>
@@ -979,7 +1005,7 @@ export default function DeterministicStep3({
 	);
 
 	const handleRegenerateFactors = async () => {
-		if (retryCount >= 3) return; // Guardrail
+		if (retryRef.current >= 2) return;
 
 		if (!ensureContextReady()) return;
 
@@ -992,7 +1018,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
-				retry_count: retryCount, // 👈 increment
+				retry_count: retryRef.current,
 				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
