@@ -26,6 +26,7 @@ import TypingIndicator from "./TypingIndicator";
 import type { ApiResponse } from "@/types";
 
 import WorkflowStepper from "./WorkflowStepper";
+import { ConfirmationCheck } from "./ConfirmationCheck";
 
 // const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -520,51 +521,13 @@ export default function ProfilepilotStep1({
 					<div ref={messagesEndRef} />
 
 					{showConfirmation ? (
-						<div className="flex flex-col gap-4 w-full mt-6 bg-blue-50/50 dark:bg-gray-800/50 p-6 rounded-xl border border-blue-100 dark:border-gray-700 items-center justify-center text-center">
-							<h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-								Are you good with your results?
-							</h3>
-							<div className="flex flex-col gap-2 mb-4 text-gray-700 dark:text-gray-300">
-								<p>
-									<strong>Industry:</strong> {confirmedData?.industry || "Not set"}
-								</p>
-								<p>
-									<strong>Sub-industry:</strong> {confirmedData?.sub_industry || "Not set"}
-								</p>
-							</div>
-							<div className="flex gap-4 w-full sm:w-auto">
-								<button
-									type="button"
-									className="site-btn w-full sm:w-auto"
-									onClick={handleConfirmResults}
-								>
-									Yes, I'm good
-								</button>
-								{restartCount < MAX_RESTARTS ? (
-									<button
-										type="button"
-										className="site-btn border-btn gray v2 w-full sm:w-auto"
-										onClick={handleRestartChat}
-									>
-										No, Start Over
-									</button>
-								) : (
-									<button
-										type="button"
-										className="site-btn border-btn gray v2 w-full sm:w-auto opacity-50 cursor-not-allowed"
-										disabled
-										title="Maximum restart attempts reached."
-									>
-										Max Restarts Reached
-									</button>
-								)}
-							</div>
-							{restartCount > 0 && restartCount < MAX_RESTARTS && (
-								<p className="text-xs text-gray-500 mt-2">
-									Restart attempts remaining: {MAX_RESTARTS - restartCount}
-								</p>
-							)}
-						</div>
+						<ConfirmationCheck
+							confirmedData={confirmedData}
+							restartCount={restartCount}
+							maxRestarts={MAX_RESTARTS}
+							onConfirm={handleConfirmResults}
+							onRestart={handleRestartChat}
+						/>
 					) : chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
