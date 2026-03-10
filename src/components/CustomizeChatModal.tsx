@@ -115,6 +115,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [previewUrl, setPreviewUrl] = useState<string | null>(defaultAvatarUrl);
 	const [iconOption, setIconOption] = useState<string>(iconOptions[0]);
 	const [fileError, setFileError] = useState<string>("");
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -196,15 +197,17 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
-		setIconOption(value);
 
 		if (!fileInputRef?.current) return;
 
 		if (value === iconOptions[0]) {
+			setIconOption(value);
 			fileInputRef.current.value = ""; // Reset file input
+			setSelectedFile(null);
 			setPreviewUrl(defaultAvatarUrl);
 			setFileError("");
 		} else {
+			setFileError("");
 			fileInputRef.current.click();
 		}
 	};
@@ -217,6 +220,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		setPreviewUrl(defaultAvatarUrl);
 		setIconOption(iconOptions[0]);
 		setFileError("");
+		setSelectedFile(null);
 		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
@@ -225,30 +229,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		let finalIconUrl = previewUrl || defaultAvatarUrl;
 
 		try {
-			if (
-				iconOption === iconOptions[1] &&
-				fileInputRef.current &&
-				fileInputRef.current.files &&
-				fileInputRef.current.files.length > 0
-			) {
-				const file = fileInputRef.current.files[0];
-				if (file) {
-					const fileName = file.name;
-					const ext = fileName.split(".").pop();
-					const {
-						data: { presignedUrl, publicUrl },
-					} = await getUploadUrl({
-						filename_frontend: fileName || "",
-						extension: ext,
-					}).unwrap();
+			if (iconOption === iconOptions[1] && selectedFile) {
+				const fileName = selectedFile.name;
+				const ext = fileName.split(".").pop();
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getUploadUrl({
+					filename_frontend: fileName || "",
+					extension: ext,
+				}).unwrap();
 
-					await fetch(presignedUrl, {
-						method: "PUT",
-						headers: { "Content-Type": file.type },
-						body: file,
-					});
-					finalIconUrl = publicUrl;
-				}
+				await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": selectedFile.type },
+					body: selectedFile,
+				});
+				finalIconUrl = publicUrl;
 			}
 
 			const configToSave = {
@@ -397,6 +393,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									accept="image/png, image/jpeg, image/jpg"
 									ref={fileInputRef}
 									className="hidden"
+									onClick={(e) => {
+										// Reset input wrapper value to ensure identical files trigger onChange
+										(e.target as HTMLInputElement).value = "";
+									}}
 									onChange={(e) => {
 										const file = e.target.files?.[0];
 										if (!file) return;
@@ -406,15 +406,14 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
 											setFileError("Only JPG and PNG files are allowed.");
-											setIconOption(iconOptions[0]);
 											return;
 										}
 										if (file.size > MAX_FILE_SIZE) {
-											setFileError("File size cannot exceed 5mb.");
-											setIconOption(iconOptions[0]);
+											setFileError("File size cannot exceed 5MB.");
 											return;
 										}
 										setFileError("");
+										setSelectedFile(file);
 										setPreviewUrl(URL.createObjectURL(file));
 										setIconOption(iconOptions[1]);
 									}}
@@ -447,7 +446,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 											className="flex gap-0 items-center"
 											onClick={() => {
 												if (t === iconOptions[1] && iconOption === iconOptions[1]) {
+													setFileError("");
 													fileInputRef.current?.click();
+												} else if (t === iconOptions[0] && iconOption === iconOptions[0]) {
+													setFileError("");
 												}
 											}}
 										>
