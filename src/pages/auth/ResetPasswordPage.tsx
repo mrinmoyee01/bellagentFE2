@@ -3,7 +3,6 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
 
 import { useResetPasswordMutation } from "@/store/api/authApi";
 import { CustomInput } from "@/components";
@@ -31,6 +30,7 @@ const ResetPasswordPage = () => {
 	const navigate = useNavigate();
 	const [token, setToken] = useState<string | null>(null);
 	const [refreshToken, setRefreshToken] = useState<string | null>(null);
+	const [isInvalid, setIsInvalid] = useState(false);
 
 	const [resetPassword, { isLoading }] = useResetPasswordMutation();
 
@@ -46,7 +46,7 @@ const ResetPasswordPage = () => {
 
 	const onSubmit: SubmitHandler<ResetForm> = async ({ password }) => {
 		if (!token || !refreshToken) {
-			toast.error("Reset link is invalid or expired. Please request a new one.");
+			setIsInvalid(true);
 			return;
 		}
 
@@ -63,11 +63,9 @@ const ResetPasswordPage = () => {
 		// e.g. https://.../auth/reset-password#access_token=...&refresh_token=...&type=recovery
 		const hashParams = new URLSearchParams(window.location.hash.slice(1));
 		const error = hashParams.get("error");
-		const errorDescription = hashParams.get("error_description");
 
 		if (error) {
-			toast.error(errorDescription || "Invalid or expired reset link.");
-			navigate(pagePaths.auth.forgotPassword, { replace: true });
+			setIsInvalid(true);
 			return;
 		}
 
@@ -81,8 +79,7 @@ const ResetPasswordPage = () => {
 		}
 
 		// Fallback / guard rails
-		toast.error("Reset link is incomplete. Please request a new password reset link.");
-		navigate(pagePaths.auth.forgotPassword, { replace: true });
+		setIsInvalid(true);
 	}, []);
 
 	return (
@@ -109,7 +106,19 @@ const ResetPasswordPage = () => {
 
 					<div className="w-full">
 						<div className="mt-2">
-							{token ? (
+							{isInvalid ? (
+								<div className="text-center space-y-6">
+									<p className="text-md leading-[24px] text-gray-600 dark:text-white font-normal p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+										This password reset link has expired or is no longer valid.
+									</p>
+									<button
+										onClick={() => navigate(pagePaths.auth.forgotPassword)}
+										className="site-btn md w-full"
+									>
+										Request New Reset Link
+									</button>
+								</div>
+							) : token ? (
 								<form className="mb-4" onSubmit={handleSubmit(onSubmit)}>
 									<CustomInput
 										{...register("password")}
