@@ -31,6 +31,9 @@ type DeterministicStep3Props = {
 			poor_fit_lead: LeadExample[];
 			strong_qualified_lead: LeadExample[];
 		};
+		data: {
+			retry_count: number;
+		};
 	};
 	customMutationFn?: any;
 	icpData?: IcpData;
@@ -272,6 +275,9 @@ export default function DeterministicStep3({
 
 	useEffect(() => {
 		if (open) {
+			if (previousData) {
+				setRetryCount(previousData?.data?.retry_count ?? 0); // ⭐ add this
+			}
 			if (previousData && previousData.final_result) {
 				// Resuming -> allow scroll
 				shouldScrollRef.current = true;
@@ -347,8 +353,10 @@ export default function DeterministicStep3({
 		const aiResponse = res?.aiResponse || res?.data?.aiResponse;
 		if (!aiResponse) throw new Error("No data returned from server.");
 
+		console.log(res?.data?.retry_count, "==res?.data?.retry_count");
+
 		// 👇 retry_count set
-		setRetryCount(res?.retry_count ?? 0);
+		setRetryCount(res?.data?.retry_count ?? 0);
 		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
 		return { aiResponse: aiResponse as AiQualificationResponse, factors: finalFactors };
 	};
@@ -984,7 +992,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
-				retry_count: retryCount + 1, // 👈 increment
+				retry_count: retryCount, // 👈 increment
 				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
