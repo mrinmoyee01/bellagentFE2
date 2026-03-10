@@ -403,7 +403,7 @@ export default function DeterministicStep3({
 			entries.push({ id: "factors-block", type: "factors" });
 			setTimeline(entries);
 		} catch (err: any) {
-			toast.error(err?.message || "Unable to start qualification flow.");
+			// toast.error(err?.message || "Unable to start qualification flow.");
 		} finally {
 			setIsInitialLoading(false);
 		}
@@ -1003,7 +1003,7 @@ export default function DeterministicStep3({
 				})),
 			});
 		} catch (err: any) {
-			toast.error(err?.message || "Unable to regenerate factors.");
+			// toast.error(err?.message || "Unable to regenerate factors.");
 		} finally {
 			setIsInitialLoading(false);
 		}
