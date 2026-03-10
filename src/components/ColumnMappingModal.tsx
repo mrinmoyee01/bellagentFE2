@@ -17,6 +17,7 @@ interface ColumnMappingModalProps {
 
 export default function ColumnMappingModal({ open, onClose, tableData, headers, loading }: ColumnMappingModalProps) {
 	const hasData = Array.isArray(tableData) && tableData.length > 0;
+	const showLoader = loading && hasData;
 
 	return (
 		<Dialog
@@ -42,7 +43,7 @@ export default function ColumnMappingModal({ open, onClose, tableData, headers, 
 
 			<DialogContent>
 				{/* 🔥 LOADER ALWAYS RENDERS WHEN loading=true */}
-				{loading && (
+				{showLoader && (
 					<div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-md px-4 py-3 mb-4">
 						<div className="flex items-center gap-3">
 							<div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
