@@ -126,7 +126,7 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 						<div className="n-border-box !p-5.5 !items-start h-full">
 							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-9 min-h-5">
 								<img
-									src="/images/icons/message-dots-circle.svg"
+									src="/images/icons/message-dots-circle-purple.svg"
 									alt=""
 									className="h-7 w-auto absolute top-0 left-0"
 								/>{" "}

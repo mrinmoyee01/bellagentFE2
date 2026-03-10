@@ -246,6 +246,7 @@ const AiAgentRunsCards3: React.FC = () => {
 							label="Start Date"
 							value={start}
 							onChange={setStart}
+							maxDate={end || undefined} // cannot select after end date
 							slotProps={{ textField: { size: "small" } }}
 							className="w-full"
 						/>
@@ -255,6 +256,7 @@ const AiAgentRunsCards3: React.FC = () => {
 							label="End Date"
 							value={end}
 							onChange={setEnd}
+							minDate={start || undefined} // cannot select before start date
 							slotProps={{ textField: { size: "small" } }}
 							className="w-full"
 						/>

@@ -60,6 +60,7 @@ const AiAgentListPage = () => {
 
 	const location = useLocation();
 	const showModal = location.state?.showSuccessModal || false;
+	const dropdownSortFields = ["createdAt", "name", "updatedAt"];
 
 	const [open, setOpen] = useState(showModal);
 
@@ -83,7 +84,7 @@ const AiAgentListPage = () => {
 
 	const limit = 10;
 	const { data: templates } = useGetTemplatesQuery();
-	const frontendSortableFields = ["name", "createdAt"];
+	// const frontendSortableFields = ["name", "createdAt"];
 	const {
 		data: paged,
 		isLoading,
@@ -94,8 +95,8 @@ const AiAgentListPage = () => {
 		page,
 		limit,
 		search,
-		sortBy: frontendSortableFields.includes(sortBy) ? sortBy : undefined,
-		sortOrder: frontendSortableFields.includes(sortBy) && sortOrder ? sortOrder : undefined,
+		// sortBy: frontendSortableFields.includes(sortBy) ? sortBy : undefined,
+		// sortOrder: frontendSortableFields.includes(sortBy) && sortOrder ? sortOrder : undefined,
 		templateId: templateId || undefined,
 		// sortBy: frontendSortableFields.includes(sortBy) ? undefined : sortBy,
 		// sortOrder: frontendSortableFields.includes(sortBy) ? undefined : sortOrder,
@@ -357,7 +358,7 @@ const AiAgentListPage = () => {
 			setSortBy(field);
 			setSortOrder("ASC");
 		}
-		setPage(1);
+		// setPage(1);
 	};
 
 	// if (isLoading) return <div className="p-8">Loading agents…</div>;
@@ -426,7 +427,7 @@ const AiAgentListPage = () => {
 						<FormControl size="small" className="w-full">
 							{/* <InputLabel>Sort By</InputLabel> */}
 							<Select
-								value={sortBy}
+								value={dropdownSortFields.includes(sortBy) ? sortBy : ""}
 								displayEmpty
 								label=""
 								onChange={(e) => {
