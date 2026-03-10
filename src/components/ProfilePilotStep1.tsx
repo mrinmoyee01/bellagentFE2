@@ -26,7 +26,7 @@ import TypingIndicator from "./TypingIndicator";
 import type { ApiResponse } from "@/types";
 
 import WorkflowStepper from "./WorkflowStepper";
-import { ConfirmationCheck } from "./ConfirmationCheck";
+// import { ConfirmationCheck } from "./ConfirmationCheck";
 
 // const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -103,10 +103,10 @@ export default function ProfilepilotStep1({
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
 	// -- New Confirmation & Restart State --
-	const [showConfirmation, setShowConfirmation] = useState(false);
-	const [restartCount, setRestartCount] = useState(0);
-	const MAX_RESTARTS = 3;
-	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+	// const [showConfirmation, setShowConfirmation] = useState(false);
+	// const [restartCount, setRestartCount] = useState(0);
+	// const MAX_RESTARTS = 3;
+	// const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
@@ -154,8 +154,8 @@ export default function ProfilepilotStep1({
 
 			setUserInput("");
 			setErrorText("");
-			setShowConfirmation(false);
-			setConfirmedData(null);
+			// setShowConfirmation(false);
+			// setConfirmedData(null);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
 		}
@@ -260,23 +260,18 @@ export default function ProfilepilotStep1({
 
 		setConversation(nextConversation);
 
-		const isEnded = hasChatCompleted({
-			data: { continue_chat: continueChat, chat_end: chatEnd },
-		});
+		setChatComplete(
+			hasChatCompleted({
+				data: { continue_chat: continueChat, chat_end: chatEnd },
+			})
+		);
 
-		if (isEnded) {
-			setShowConfirmation(true);
-			setConfirmedData({
-				industry: finalResult?.industry || "",
-				sub_industry: finalResult?.sub_industry || "",
-			});
-		} else {
-			setShowConfirmation(false);
+		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
+			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
 		}
-
-		setChatComplete(isEnded);
 	};
 
+	/*
 	const handleRestartChat = async () => {
 		if (restartCount >= MAX_RESTARTS) {
 			setErrorText("Maximum restart attempts reached for this step.");
@@ -335,6 +330,7 @@ export default function ProfilepilotStep1({
 			onNext();
 		}
 	};
+	*/
 
 	const submitConversation = async () => {
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
@@ -520,7 +516,8 @@ export default function ProfilepilotStep1({
 					{isSubmitting && <TypingIndicator />}
 					<div ref={messagesEndRef} />
 
-					{showConfirmation ? (
+					{
+						/* showConfirmation ? (
 						<ConfirmationCheck
 							confirmedData={confirmedData}
 							restartCount={restartCount}
@@ -528,59 +525,60 @@ export default function ProfilepilotStep1({
 							onConfirm={handleConfirmResults}
 							onRestart={handleRestartChat}
 						/>
-					) : chatComplete ? (
-						<div className="flex flex-col gap-4 w-full mt-6">
-							<span className="step-success">
-								Your industry and audience are now set. Let’s move on to next step
-							</span>
-							<button type="button" className="site-btn" onClick={onNext}>
-								Continue to{" "}
-								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
-							</button>
-						</div>
-					) : (
-						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-							<div className="relative">
-								<TextField
-									placeholder="Type your answer..."
-									value={userInput}
-									onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-									onKeyDown={(e) => {
-										if (e.key === "Enter" && !e.shiftKey) {
-											e.preventDefault();
-											void submitConversation();
-										}
-									}}
-									disabled={isSubmitting || !hasPendingPrompt}
-									fullWidth
-									multiline
-									minRows={3}
-									size="small"
-									className="[&>.MuiInputBase-root]:!pb-13.5"
-								/>
-								<button
-									type="submit"
-									disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-									className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-										isSubmitting || !userInput.trim() || !hasPendingPrompt
-											? "opacity-60 cursor-not-allowed"
-											: ""
-									}`}
-								>
-									{isSubmitting && (
-										<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-									)}
-									<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+					) : */ chatComplete ? (
+							<div className="flex flex-col gap-4 w-full mt-6">
+								<span className="step-success">
+									Your industry and audience are now set. Let’s move on to next step
+								</span>
+								<button type="button" className="site-btn" onClick={onNext}>
+									Continue to{" "}
+									{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
 								</button>
 							</div>
+						) : (
+							<form className="w-full relative mt-6" onSubmit={handleSubmit}>
+								<div className="relative">
+									<TextField
+										placeholder="Type your answer..."
+										value={userInput}
+										onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" && !e.shiftKey) {
+												e.preventDefault();
+												void submitConversation();
+											}
+										}}
+										disabled={isSubmitting || !hasPendingPrompt}
+										fullWidth
+										multiline
+										minRows={3}
+										size="small"
+										className="[&>.MuiInputBase-root]:!pb-13.5"
+									/>
+									<button
+										type="submit"
+										disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+										className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+											isSubmitting || !userInput.trim() || !hasPendingPrompt
+												? "opacity-60 cursor-not-allowed"
+												: ""
+										}`}
+									>
+										{isSubmitting && (
+											<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+										)}
+										<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+									</button>
+								</div>
 
-							{errorText && (
-								<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
-									{errorText}
-								</p>
-							)}
-						</form>
-					)}
+								{errorText && (
+									<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
+										{errorText}
+									</p>
+								)}
+							</form>
+						)
+					}
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
