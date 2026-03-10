@@ -34,12 +34,14 @@ export default function ColumnMappingModal({ open, onClose, tableData, headers, 
 				},
 			}}
 		>
-			<DialogTitle className="!text-left flex justify-between items-center pr-4">
-				Preview
-				<IconButton onClick={onClose}>
-					<CloseIcon />
-				</IconButton>
-			</DialogTitle>
+			{(showLoader || hasData) && (
+				<DialogTitle className="!text-left flex justify-between items-center pr-4">
+					Preview
+					<IconButton onClick={onClose}>
+						<CloseIcon />
+					</IconButton>
+				</DialogTitle>
+			)}
 
 			<DialogContent>
 				{/* 🔥 LOADER ALWAYS RENDERS WHEN loading=true */}
