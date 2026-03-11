@@ -1,5 +1,16 @@
-import { useState } from "react";
-import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
+// import { useState } from "react";
+import React, { useState } from "react";
+import {
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Tooltip,
+	Dialog,
+	DialogContent,
+} from "@mui/material";
 import { Loader2 } from "lucide-react";
 
 import {
@@ -100,19 +111,26 @@ const BillingTab = () => {
 		currentRenewalPage * renewalPageSize
 	);
 
-	return (
-		<div className="space-y-6">
-			{/* Page Title */}
-			<div className="flex flex-col">
-				<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Billing Info</h3>
-				<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
-					Manage your payment methods and view invoices
-				</p>
-			</div>
+	// =====  DIALOG =====
+	const [open, setOpen] = React.useState(false);
 
-			<div className="mt-6">
-				{/* PAYMENT METHOD SECTION */}
-				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+	const editModalOpen = () => setOpen(true);
+	const editModalClose = () => setOpen(false);
+
+	return (
+		<>
+			<div className="space-y-6">
+				{/* Page Title */}
+				<div className="flex flex-col">
+					<h3 className="text-lg font-semibold text-gray-900 dark:text-white">Billing Info</h3>
+					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+						Manage your payment methods and view invoices
+					</p>
+				</div>
+
+				<div className="mt-6">
+					{/* PAYMENT METHOD SECTION */}
+					{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-start w-full lg:w-[280px] xl:pt-3">
 						<label className="field-label lg:!mb-0">Payment Method</label>
 					</div>
@@ -138,208 +156,237 @@ const BillingTab = () => {
 					</div>
 				</div> */}
 
-				{/* UPCOMING RENEWALS SECTION */}
-				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
-						<label className="field-label xl:!mb-0">Upcoming Renewals</label>
-					</div>
-					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
-						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
-							<TableContainer>
-								<Table className="default v3 mobile-view no-vertical-border">
-									<TableHead>
-										<TableRow>
-											<TableCell>Subscription</TableCell>
-											<TableCell>Renewal Date</TableCell>
-											<TableCell>Actions</TableCell>
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{/* Loading */}
-										{isLoadingAddons && (
+					{/* UPCOMING RENEWALS SECTION */}
+					<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
+							<label className="field-label xl:!mb-0">Upcoming Renewals</label>
+						</div>
+						<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
+							<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
+								<TableContainer>
+									<Table className="default v3 mobile-view no-vertical-border">
+										<TableHead>
 											<TableRow>
-												<TableCell
-													colSpan={3}
-													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
-												>
-													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
-													Loading...
-												</TableCell>
+												<TableCell>Subscription</TableCell>
+												<TableCell>Renewal Date</TableCell>
+												<TableCell>Actions</TableCell>
 											</TableRow>
-										)}
-										{currentRenewalRows.map((row) => (
-											<TableRow key={row.id}>
-												<TableCell data-th="Subscription:">
-													<span className="font-medium text-gray-900 dark:text-white">
-														{row.name}
-													</span>
-												</TableCell>
+										</TableHead>
+										<TableBody>
+											{/* Loading */}
+											{isLoadingAddons && (
+												<TableRow>
+													<TableCell
+														colSpan={3}
+														className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+													>
+														<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
+														Loading...
+													</TableCell>
+												</TableRow>
+											)}
+											{currentRenewalRows.map((row) => (
+												<TableRow key={row.id}>
+													<TableCell data-th="Subscription:">
+														<span className="font-medium text-gray-900 dark:text-white">
+															{row.name}
+														</span>
+													</TableCell>
 
-												<TableCell data-th="Renewal Date:">
-													<span className="text-nowrap font-normal">
-														{row.renewalDate ? formatDate(row.renewalDate) : "-"}
-													</span>
-												</TableCell>
-												<TableCell>
-													<span className="site-btn sm border-btn gray v2 text-nowrap">
-														View Ticket
-													</span>
-												</TableCell>
-											</TableRow>
-										))}
+													<TableCell data-th="Renewal Date:">
+														<span className="text-nowrap font-normal">
+															{row.renewalDate ? formatDate(row.renewalDate) : "-"}
+														</span>
+													</TableCell>
+													{/* Actions */}
+													<TableCell className="!align-middle">
+														<div className="flex items-center gap-1">
+															<Tooltip title="Configure">
+																<button className="icon-btn-2" onClick={editModalOpen}>
+																	<img
+																		src="/images/icons/edit-icon-4.svg"
+																		alt="Configure"
+																	/>
+																</button>
+															</Tooltip>
+														</div>
+													</TableCell>
+												</TableRow>
+											))}
 
-										{renewalRows.length === 0 && (
-											<TableRow>
-												<TableCell colSpan={2}>
-													<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
-														No data found
-													</span>
-												</TableCell>
-											</TableRow>
-										)}
-									</TableBody>
-								</Table>
-							</TableContainer>
-							{renewalRows.length > 0 && (
-								<div className="flex items-center justify-between px-4 py-3 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
-									<p className="text-sm text-gray-500 dark:text-gray-400">
-										Page {currentRenewalPage} of {totalRenewalPages}
-									</p>
+											{renewalRows.length === 0 && (
+												<TableRow>
+													<TableCell colSpan={2}>
+														<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
+															No data found
+														</span>
+													</TableCell>
+												</TableRow>
+											)}
+										</TableBody>
+									</Table>
+								</TableContainer>
+								{renewalRows.length > 0 && (
+									<div className="flex items-center justify-between px-4 py-3 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+										<p className="text-sm text-gray-500 dark:text-gray-400">
+											Page {currentRenewalPage} of {totalRenewalPages}
+										</p>
 
-									<div className="flex gap-3">
-										<button
-											className="site-btn sm border-btn gray"
-											disabled={currentRenewalPage === 1}
-											onClick={() => setRenewalPage((p) => Math.max(p - 1, 1))}
-										>
-											Previous
-										</button>
+										<div className="flex gap-3">
+											<button
+												className="site-btn sm border-btn gray"
+												disabled={currentRenewalPage === 1}
+												onClick={() => setRenewalPage((p) => Math.max(p - 1, 1))}
+											>
+												Previous
+											</button>
 
-										<button
-											className="site-btn sm border-btn gray"
-											disabled={currentRenewalPage === totalRenewalPages}
-											onClick={() => setRenewalPage((p) => Math.min(p + 1, totalRenewalPages))}
-										>
-											Next
-										</button>
+											<button
+												className="site-btn sm border-btn gray"
+												disabled={currentRenewalPage === totalRenewalPages}
+												onClick={() =>
+													setRenewalPage((p) => Math.min(p + 1, totalRenewalPages))
+												}
+											>
+												Next
+											</button>
+										</div>
 									</div>
-								</div>
-							)}
+								)}
+							</div>
 						</div>
 					</div>
-				</div>
 
-				{/* INVOICE HISTORY SECTION */}
-				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
-					<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
-						<label className="field-label xl:!mb-0">Invoice History</label>
-					</div>
-					<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
-						<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
-							<TableContainer>
-								<Table className="default v3 mobile-view no-vertical-border">
-									<TableHead>
-										<TableRow>
-											<TableCell>Invoice</TableCell>
-											<TableCell>Billing Date</TableCell>
-											<TableCell>Amount</TableCell>
-											{/* <TableCell>Plan</TableCell> */}
-										</TableRow>
-									</TableHead>
-									<TableBody>
-										{/* Loading */}
-										{isLoadingTransactions && (
+					{/* INVOICE HISTORY SECTION */}
+					<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+						<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
+							<label className="field-label xl:!mb-0">Invoice History</label>
+						</div>
+						<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
+							<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
+								<TableContainer>
+									<Table className="default v3 mobile-view no-vertical-border">
+										<TableHead>
 											<TableRow>
-												<TableCell
-													colSpan={3}
-													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
-												>
-													<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
-													Loading...
-												</TableCell>
+												<TableCell>Invoice</TableCell>
+												<TableCell>Billing Date</TableCell>
+												<TableCell>Amount</TableCell>
+												{/* <TableCell>Plan</TableCell> */}
 											</TableRow>
-										)}
+										</TableHead>
+										<TableBody>
+											{/* Loading */}
+											{isLoadingTransactions && (
+												<TableRow>
+													<TableCell
+														colSpan={3}
+														className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+													>
+														<Loader2 className="w-6 h-6 mx-auto animate-spin text-brand-600" />{" "}
+														Loading...
+													</TableCell>
+												</TableRow>
+											)}
 
-										{/* Error */}
-										{transactionsError && (
-											<TableRow>
-												<TableCell
-													colSpan={3}
-													className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
-												>
-													<div className="block py-2 text-center text-red-500">
-														Failed to load invoices
-													</div>
-												</TableCell>
-											</TableRow>
-										)}
+											{/* Error */}
+											{transactionsError && (
+												<TableRow>
+													<TableCell
+														colSpan={3}
+														className="!align-middle text-center py-10 text-gray-500 dark:text-gray-400"
+													>
+														<div className="block py-2 text-center text-red-500">
+															Failed to load invoices
+														</div>
+													</TableCell>
+												</TableRow>
+											)}
 
-										{currentInvoices?.map((inv, index) => (
-											<TableRow key={index}>
-												<TableCell>
-													<span className="font-medium text-gray-900 dark:text-white">
-														Invoice #{inv.id}
-													</span>
-												</TableCell>
+											{currentInvoices?.map((inv, index) => (
+												<TableRow key={index}>
+													<TableCell>
+														<span className="font-medium text-gray-900 dark:text-white">
+															Invoice #{inv.id}
+														</span>
+													</TableCell>
 
-												<TableCell data-th={`Billing Date: `}>
-													<span className="text-nowrap font-normal">
-														{formatDate(inv.created)}
-													</span>
-												</TableCell>
+													<TableCell data-th={`Billing Date: `}>
+														<span className="text-nowrap font-normal">
+															{formatDate(inv.created)}
+														</span>
+													</TableCell>
 
-												<TableCell data-th={`Amount: `}>
-													<span className="text-nowrap font-normal">
-														${(inv.total / 100).toFixed(2)} {inv.currency.toUpperCase()}
-													</span>
-												</TableCell>
-											</TableRow>
-										))}
+													<TableCell data-th={`Amount: `}>
+														<span className="text-nowrap font-normal">
+															${(inv.total / 100).toFixed(2)} {inv.currency.toUpperCase()}
+														</span>
+													</TableCell>
+												</TableRow>
+											))}
 
-										{/* No Invoice */}
-										{!isLoadingTransactions && billingTransactions?.length === 0 && (
-											<TableRow>
-												<TableCell colSpan={4}>
-													<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
-														No data found
-													</span>
-												</TableCell>
-											</TableRow>
-										)}
-									</TableBody>
-								</Table>
-							</TableContainer>
-							{/* PAGINATION */}
-							{billingTransactions && billingTransactions?.length > 0 && (
-								<div className="flex items-center justify-between px-4 py-3 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
-									<p className="text-sm text-gray-500 dark:text-gray-400">
-										Page {currentPage} of {totalPages}
-									</p>
+											{/* No Invoice */}
+											{!isLoadingTransactions && billingTransactions?.length === 0 && (
+												<TableRow>
+													<TableCell colSpan={4}>
+														<span className="block w-full text-center py-6 text-gray-600 dark:text-gray-400 font-semibold">
+															No data found
+														</span>
+													</TableCell>
+												</TableRow>
+											)}
+										</TableBody>
+									</Table>
+								</TableContainer>
+								{/* PAGINATION */}
+								{billingTransactions && billingTransactions?.length > 0 && (
+									<div className="flex items-center justify-between px-4 py-3 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
+										<p className="text-sm text-gray-500 dark:text-gray-400">
+											Page {currentPage} of {totalPages}
+										</p>
 
-									<div className="flex gap-3">
-										<button
-											className="site-btn sm border-btn gray"
-											disabled={currentPage === 1}
-											onClick={() => setPage((p) => Math.max(p - 1, 1))}
-										>
-											Previous
-										</button>
+										<div className="flex gap-3">
+											<button
+												className="site-btn sm border-btn gray"
+												disabled={currentPage === 1}
+												onClick={() => setPage((p) => Math.max(p - 1, 1))}
+											>
+												Previous
+											</button>
 
-										<button
-											className="site-btn sm border-btn gray"
-											disabled={currentPage === totalPages}
-											onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-										>
-											Next
-										</button>
+											<button
+												className="site-btn sm border-btn gray"
+												disabled={currentPage === totalPages}
+												onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+											>
+												Next
+											</button>
+										</div>
 									</div>
-								</div>
-							)}
+								)}
+							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
+
+			{/* =====  DIALOG ===== */}
+			<Dialog
+				open={open}
+				onClose={editModalClose} // backdrop click / ESC e close korbe
+				aria-labelledby="dialog-title"
+			>
+				{/* <DialogTitle id="dialog-title">Dialog Title</DialogTitle> */}
+
+				<DialogContent>
+					<p>This is the content inside the dialog.</p>
+				</DialogContent>
+
+				{/* <DialogActions>
+			<Button onClick={handleClose}>Cancel</Button>
+			<Button onClick={() => alert("Confirmed!")}>Confirm</Button>
+			</DialogActions> */}
+			</Dialog>
+		</>
 	);
 };
 
