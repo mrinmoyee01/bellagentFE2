@@ -144,6 +144,9 @@ export {};
 					boxShadow: "0 8px 24px rgba(96,44,251,0.35)",
 					transition: "transform 160ms ease, box-shadow 160ms ease",
 					display: "none",
+					alignItems: "center",
+					justifyContent: "center",
+					overflow: "hidden", // Ensures image fits nicely
 				}}
 			>
 				{`💬`}
@@ -177,11 +180,11 @@ export {};
 		window.addEventListener("message", (event) => {
 			if (event.data && event.data.type === "bellagent-chat-ready") {
 				loaderContainer.style.display = "none";
-				button.style.display = "block";
+				button.style.display = "flex";
 
 				// Apply widget customization if passed
 				if (event.data.config) {
-					const { theme } = event.data.config;
+					const { theme, iconUrl } = event.data.config;
 
 					// Customize the button using theme colors
 					if (theme && theme.botMessageBg && theme.botMessageText) {
@@ -194,8 +197,30 @@ export {};
 						}
 					}
 
-					// Ensure the icon is the default bubble instead of an image
-					button.innerHTML = "💬";
+					if (iconUrl) {
+						// Render an image instead of text
+						button.innerHTML = "";
+						const img = document.createElement("img");
+						img.src = iconUrl;
+						img.alt = "Chat Widget Icon";
+
+						// Some specific logic for default icon vs uploaded image to maintain UI
+						if (iconUrl.includes("message-dots-circle")) {
+							img.style.width = "24px";
+							img.style.height = "24px";
+							img.style.filter = "brightness(0) invert(1)"; // To make default black SVG white (optional, adjust if needed based on design)
+						} else {
+							img.style.width = "100%";
+							img.style.height = "100%";
+							img.style.objectFit = "cover";
+							img.style.borderRadius = "50%";
+						}
+
+						button.appendChild(img);
+					} else {
+						// Ensure the icon is the default bubble if no image
+						button.innerHTML = "💬";
+					}
 				}
 			}
 		});
