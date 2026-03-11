@@ -334,18 +334,6 @@ export default function DeterministicStep3({
 			} else {
 				// Starting fresh -> NO auto scroll
 				shouldScrollRef.current = false;
-				// if retry limit reached dont call API
-				if (retryRef.current >= 2) {
-					setLatestFactors([]);
-					setTimeline([
-						{
-							id: "no-factors",
-							type: "message",
-							text: "No qualification factors found. Please restart the flow.",
-						},
-					]);
-					return;
-				}
 				void fetchInitialCase();
 			}
 		} else {
@@ -765,7 +753,7 @@ export default function DeterministicStep3({
 							<div className="flex justify-end gap-3 mt-4">
 								{/*  Regenerate button only if retryCount < 3 */}
 
-								{retryCount < 2 && (
+								{retryCount <= 2 && (
 									<button
 										type="button"
 										className="site-btn border-btn gray"
@@ -1005,7 +993,7 @@ export default function DeterministicStep3({
 	);
 
 	const handleRegenerateFactors = async () => {
-		if (retryRef.current >= 2) return;
+		if (retryCount >= 2) return;
 
 		if (!ensureContextReady()) return;
 
