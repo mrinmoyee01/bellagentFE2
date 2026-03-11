@@ -244,6 +244,9 @@ const BlogCreatePage = () => {
 			blob = dataURLToBlob(maybe);
 			contentType = blob.type || contentType;
 			ext = contentType.split("/")[1] || ext;
+			if (ext === "svg+xml") {
+				ext = "svg";
+			}
 		} else {
 			// unknown type
 			throw new Error("Unsupported thumbnail format for upload");
