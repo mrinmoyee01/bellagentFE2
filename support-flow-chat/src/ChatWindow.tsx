@@ -192,6 +192,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					{
 						type: "bellagent-chat-ready",
 						config: {
+							iconUrl: avatarUrl,
 							theme: {
 								botMessageBg: effectiveTheme.colors.botMessage.bg,
 								botMessageText: effectiveTheme.colors.botMessage.text,
