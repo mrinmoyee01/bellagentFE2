@@ -37,6 +37,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
 import { useDownloadProfilePilotResultsMutation } from "@/store/api/agentNodeApi";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
@@ -363,6 +364,9 @@ const AiAgentListPage = () => {
 
 	// if (isLoading) return <div className="p-8">Loading agents…</div>;
 	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
+	if (isLoading) {
+		return <SectionLazyLoader />;
+	}
 
 	return (
 		<>
@@ -610,112 +614,122 @@ const AiAgentListPage = () => {
 									</TableRow>
 								</TableHead>
 								<TableBody>
-									{sortedAgents.map((aa) => (
-										<TableRow key={aa.id}>
-											<TableCell className="!align-middle">
-												<div className="flex items-center">
-													<AgentAvatar
-														name={aa.name}
-														profilePic={aa.profilePic}
-														colorCode={aa.colorCode}
-														size={40}
-														className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${aa.colorCode}]`}
-														aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
-													/>
-
-													<span className="text-gray-900 dark:text-white text-xm font-medium whitespace-nowrap pl-3">
-														{aa.name}
-													</span>
-												</div>
-											</TableCell>
-
-											{/* Flow Title */}
-											<TableCell className="!align-middle">{aa?.template?.name} </TableCell>
-
-											{/* Start Date */}
-											<TableCell className="!align-middle">{formatDate(aa.createdAt)}</TableCell>
-
-											{/* Updated Date */}
-											<TableCell className="!align-middle text-nowrap">
-												{formatDate(aa.updatedAt, true)}
-											</TableCell>
-
-											{/* Status Chip */}
-											<TableCell className="!align-middle">
-												<Chip
-													label={aa.isPublished ? "Active" : "Not Active"}
-													size="small"
-													className={`${
-														aa.isPublished ? "light-green" : "light-red"
-													} px-2 py-1 rounded-full text-xs font-semibold`}
-												/>
-											</TableCell>
-
-											{/* Actions */}
-											<TableCell className="!align-middle">
-												<div className="flex items-center gap-1">
-													{aiAgentsPermissions.canManage && (
-														<Tooltip title="Configure">
-															<button
-																className="icon-btn-2"
-																onClick={() => handleEdit(aa.id)}
-															>
-																<img
-																	src="/images/icons/edit-icon-4.svg"
-																	alt="Configure"
-																/>
-															</button>
-														</Tooltip>
-													)}
-													<Tooltip title="Activity">
-														<button
-															className="icon-btn-2"
-															onClick={() => handlePreview(aa.id)}
-														>
-															<img src="/images/icons/eye.svg" alt="Activity" />
-														</button>
-													</Tooltip>
-													{aa?.template?.slug === "template-3" && (
-														<Tooltip title="Download">
-															<button
-																className="icon-btn-2"
-																onClick={() => handleDownload(aa.id)}
-															>
-																<img
-																	src="/images/icons/download-icon.svg"
-																	alt="Download"
-																/>
-															</button>
-														</Tooltip>
-													)}
-													{aa.isPublished && (
-														<Tooltip title="Share">
-															<button
-																className="icon-btn-2"
-																onClick={() => handleOpenShare(aa.id)}
-															>
-																<img src="/images/icons/share.svg" alt="Share" />
-															</button>
-														</Tooltip>
-													)}
-													{aiAgentsPermissions.canManage && (
-														<Tooltip title="Delete">
-															<button
-																className="icon-btn-2"
-																onClick={() => openConfirm(aa.id, aa.name)}
-																disabled={deletingIds.includes(aa.id)}
-															>
-																<img
-																	src="/images/icons/delete-icon-4.svg"
-																	alt="Delete"
-																/>
-															</button>
-														</Tooltip>
-													)}
-												</div>
+									{isLoading || isFetching ? (
+										<TableRow>
+											<TableCell colSpan={6} align="center" style={{ height: "120px" }}>
+												<CircularProgress size={32} />
 											</TableCell>
 										</TableRow>
-									))}
+									) : (
+										sortedAgents.map((aa) => (
+											<TableRow key={aa.id}>
+												<TableCell className="!align-middle">
+													<div className="flex items-center">
+														<AgentAvatar
+															name={aa.name}
+															profilePic={aa.profilePic}
+															colorCode={aa.colorCode}
+															size={40}
+															className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${aa.colorCode}]`}
+															aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
+														/>
+
+														<span className="text-gray-900 dark:text-white text-xm font-medium whitespace-nowrap pl-3">
+															{aa.name}
+														</span>
+													</div>
+												</TableCell>
+
+												{/* Flow Title */}
+												<TableCell className="!align-middle">{aa?.template?.name} </TableCell>
+
+												{/* Start Date */}
+												<TableCell className="!align-middle">
+													{formatDate(aa.createdAt)}
+												</TableCell>
+
+												{/* Updated Date */}
+												<TableCell className="!align-middle text-nowrap">
+													{formatDate(aa.updatedAt, true)}
+												</TableCell>
+
+												{/* Status Chip */}
+												<TableCell className="!align-middle">
+													<Chip
+														label={aa.isPublished ? "Active" : "Not Active"}
+														size="small"
+														className={`${
+															aa.isPublished ? "light-green" : "light-red"
+														} px-2 py-1 rounded-full text-xs font-semibold`}
+													/>
+												</TableCell>
+
+												{/* Actions */}
+												<TableCell className="!align-middle">
+													<div className="flex items-center gap-1">
+														{aiAgentsPermissions.canManage && (
+															<Tooltip title="Configure">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleEdit(aa.id)}
+																>
+																	<img
+																		src="/images/icons/edit-icon-4.svg"
+																		alt="Configure"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+														<Tooltip title="Activity">
+															<button
+																className="icon-btn-2"
+																onClick={() => handlePreview(aa.id)}
+															>
+																<img src="/images/icons/eye.svg" alt="Activity" />
+															</button>
+														</Tooltip>
+														{aa?.template?.slug === "template-3" && (
+															<Tooltip title="Download">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleDownload(aa.id)}
+																>
+																	<img
+																		src="/images/icons/download-icon.svg"
+																		alt="Download"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+														{aa.isPublished && (
+															<Tooltip title="Share">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleOpenShare(aa.id)}
+																>
+																	<img src="/images/icons/share.svg" alt="Share" />
+																</button>
+															</Tooltip>
+														)}
+														{aiAgentsPermissions.canManage && (
+															<Tooltip title="Delete">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => openConfirm(aa.id, aa.name)}
+																	disabled={deletingIds.includes(aa.id)}
+																>
+																	<img
+																		src="/images/icons/delete-icon-4.svg"
+																		alt="Delete"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+													</div>
+												</TableCell>
+											</TableRow>
+										))
+									)}
 								</TableBody>
 							</Table>
 						</TableContainer>
