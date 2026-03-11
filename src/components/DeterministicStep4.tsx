@@ -1523,13 +1523,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												})}
 											>
 												<p>
-													{
-														"Below are responses for you may use as-is. Alternatively you may customize the message to match your brand voice, optimize for conversion, etc."
-													}
+													Below are responses for you may use as-is. Alternatively you may
+													customize the message to match your brand voice, optimize for
+													conversion, etc.
+													<br />
+													<strong>
+														Note: All messages can be edited before or after deployment.
+													</strong>
 												</p>
-												<b>{"Note: All messages can be edited before or after deployment."}</b>
-												<br />
-												<br />
 												<div className="space-y-3">
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
@@ -1543,27 +1544,38 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															value={qualifiedMsg}
 															onChange={(e) => setQualifiedMsg(e.target.value)}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md-multiline"
 														/>
 													</div>
+
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
 															Meeting/Website link sent to Qualified Lead
 														</label>
-														<TextField
-															fullWidth
-															size="small"
-															placeholder="https://calendly.com/your-link"
-															{...registerLeadMeeting("url")}
-															error={!!leadMeetingErrors.url && leadMeetingLink !== ""}
-															helperText={
-																leadMeetingLink !== ""
-																	? leadMeetingErrors.url?.message
-																	: ""
-															}
-															disabled={isLoading || continueChat === 1}
-															className="field"
-														/>
+														<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+															<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+																Insert link
+															</span>
+															<div className="w-full flex-1">
+																<TextField
+																	fullWidth
+																	size="small"
+																	placeholder="https://calendly.com/your-link"
+																	{...registerLeadMeeting("url")}
+																	error={
+																		!!leadMeetingErrors.url &&
+																		leadMeetingLink !== ""
+																	}
+																	helperText={
+																		leadMeetingLink !== ""
+																			? leadMeetingErrors.url?.message
+																			: ""
+																	}
+																	disabled={isLoading || continueChat === 1}
+																	className="field md no-border [&_fieldset]:!border-0"
+																/>
+															</div>
+														</div>
 													</div>
 													<div>
 														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
@@ -1578,7 +1590,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															value={unqualifiedMsg}
 															onChange={(e) => setUnqualifiedMsg(e.target.value)}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md-multiline"
 														/>
 													</div>
 												</div>

@@ -1593,6 +1593,13 @@ button {
 				}
 			}
 		}
+		&.md-multiline {
+			.MuiInputBase-root {
+				&.MuiInputBase-multiline {
+					@apply min-h-[112px];
+				}
+			}
+		}
 	}
 	&.error {
 		@apply !border-[var(--error-500)] dark:!border-[var(--error-400)];
