@@ -606,9 +606,7 @@ const AiAgentListPage = () => {
 												Current Status
 											</TableSortLabel>
 										</TableCell>
-										<TableCell align="center" className="w-40">
-											Actions
-										</TableCell>
+										<TableCell className="w-40">Actions</TableCell>
 									</TableRow>
 								</TableHead>
 								<TableBody>

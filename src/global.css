@@ -1062,7 +1062,7 @@ button:disabled {
 }
 
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
-	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
+	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-4 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
 	/* first:rounded-tl-[10px] last:rounded-tr-[10px] */;
 	/* first:rounded-tl-[10px] last:rounded-tr-[10px] remove for ticket page table*/
 	.MuiTableSortLabel-root {
@@ -1070,7 +1070,7 @@ button:disabled {
 	}
 }
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
-	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
+	@apply !px-2 first:!pl-4 last:!pr-4 !bg-transparent text-gray-600 dark:text-gray-300;
 }
 .MuiTable-root.default.v3.with-height .MuiTableRow-root .MuiTableCell-body {
 	@apply !h-17.5;
