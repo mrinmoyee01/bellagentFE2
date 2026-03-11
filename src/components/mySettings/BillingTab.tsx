@@ -151,6 +151,7 @@ const BillingTab = () => {
 										<TableRow>
 											<TableCell>Subscription</TableCell>
 											<TableCell>Renewal Date</TableCell>
+											<TableCell>Actions</TableCell>
 										</TableRow>
 									</TableHead>
 									<TableBody>
@@ -177,6 +178,11 @@ const BillingTab = () => {
 												<TableCell data-th="Renewal Date:">
 													<span className="text-nowrap font-normal">
 														{row.renewalDate ? formatDate(row.renewalDate) : "-"}
+													</span>
+												</TableCell>
+												<TableCell>
+													<span className="site-btn sm border-btn gray v2 text-nowrap">
+														View Ticket
 													</span>
 												</TableCell>
 											</TableRow>
