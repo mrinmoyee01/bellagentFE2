@@ -31,6 +31,13 @@ type DeterministicStep3Props = {
 			poor_fit_lead: LeadExample[];
 			strong_qualified_lead: LeadExample[];
 		};
+		ai_response: {
+			msg: string;
+			msg_2: string;
+			factors: QualificationFactor[];
+			poor_fit_lead: LeadExample[];
+			strong_qualified_lead: LeadExample[];
+		};
 		data: {
 			retry_count: number;
 		};
@@ -196,9 +203,6 @@ export default function DeterministicStep3({
 	const [retryCount, setRetryCount] = useState(previousData?.data?.retry_count ?? 0);
 	const retryRef = useRef(previousData?.data?.retry_count ?? 0);
 
-	console.log(previousData, "==previousData");
-	console.log(retryCount, "==retryCount");
-
 	useEffect(() => {
 		if (latestFactors.length && onFactorsResolved) {
 			onFactorsResolved(latestFactors);
@@ -284,6 +288,7 @@ export default function DeterministicStep3({
 				setRetryCount(retry);
 				retryRef.current = retry;
 			}
+			// ===== FINAL RESULT (NON EDITABLE) =====
 			if (previousData && previousData.final_result) {
 				// Resuming -> allow scroll
 				shouldScrollRef.current = true;
@@ -331,6 +336,40 @@ export default function DeterministicStep3({
 					strong: previousData.final_result.strong_qualified_lead || [],
 					poor: previousData.final_result.poor_fit_lead || [],
 				});
+			}
+
+			// ===== AI RESPONSE (EDITABLE / NO EXAMPLES) =====
+			else if (previousData?.ai_response) {
+				shouldScrollRef.current = true;
+				setFactorsLocked(false);
+
+				const introMessage = buildTimelineMessage(formatMessage(previousData.ai_response.msg));
+
+				const entries: TimelineEntry[] = [];
+
+				if (introMessage) entries.push(introMessage);
+
+				entries.push({
+					id: "factors-block",
+					type: "factors",
+				});
+
+				setTimeline(entries);
+
+				const factors = previousData.ai_response.factors || [];
+
+				setLatestFactors(sanitizeFactors(factors));
+
+				resetFactorsForm({
+					factors: sanitizeFactors(factors).map((factor) => ({
+						...factor,
+						influence: factor.influence || "",
+					})),
+				});
+
+				// ❗ examples hide
+				resetExamplesForm({ strong: [], poor: [] });
+				setLatestExamples({ strong: [], poor: [] });
 			} else {
 				// Starting fresh -> NO auto scroll
 				shouldScrollRef.current = false;
@@ -360,8 +399,7 @@ export default function DeterministicStep3({
 		if (!aiResponse) throw new Error("No data returned from server.");
 
 		// 👇 retry_count set
-		const newRetry = Math.min(res?.retry_count ?? payload.retry_count ?? 0, 2);
-		console.log(newRetry, "==newRetry");
+		const newRetry = Math.min(res?.retry_count ?? payload.retry_count ?? 0);
 		setRetryCount(newRetry);
 		retryRef.current = newRetry;
 		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
@@ -743,11 +781,11 @@ export default function DeterministicStep3({
 							</div>
 						)}
 
-						{retryCount >= 3 && (
+						{/* {retryCount >= 3 && (
 							<p className="text-xs text-red-500 mt-2">
 								You have reached the maximum regeneration attempts.
 							</p>
-						)}
+						)} */}
 
 						{!factorsLocked && (
 							<div className="flex justify-end gap-3 mt-4">
@@ -993,7 +1031,7 @@ export default function DeterministicStep3({
 	);
 
 	const handleRegenerateFactors = async () => {
-		if (retryCount >= 2) return;
+		if (retryCount > 2) return;
 
 		if (!ensureContextReady()) return;
 
@@ -1017,6 +1055,18 @@ export default function DeterministicStep3({
 
 			setLatestFactors(factors);
 			setMessageTwo(aiResponse.msg_2 ?? "");
+
+			// msg show hobe factors er age
+			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
+			setTimeline((prev) => {
+				const filtered = prev.filter((e) => e.type !== "message" && e.type !== "factors");
+
+				return [
+					...(introMessage ? [introMessage] : []),
+					...filtered,
+					{ id: `factors-block-${Date.now()}`, type: "factors" },
+				];
+			});
 
 			resetFactorsForm({
 				factors: factors.map((factor) => ({
