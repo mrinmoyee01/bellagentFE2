@@ -1330,10 +1330,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															error={!!websiteErrors.url}
 															helperText={websiteErrors.url?.message}
 															disabled={isLoading || continueChat === 1}
-															className="field md no-border [&_fieldset]:!border-0"
+															className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 														/>
 													</div>
 												</div>
+												{websiteErrors.url && (
+													<span className="field-error !mb-1.5 !-mt-1">
+														{websiteErrors.url.message}
+													</span>
+												)}
 												<button
 													type="submit"
 													className="site-btn white-fill w-full mb-1.5 last:mb-0"
@@ -1440,10 +1445,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
 																disabled={isLoading || continueChat === 1}
-																className="field md no-border [&_fieldset]:!border-0"
+																className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 															/>
 														</div>
 													</div>
+													{meetingErrors.url && (
+														<span className="field-error !mb-1.5 !-mt-1">
+															{meetingErrors.url.message}
+														</span>
+													)}
 													<button
 														type="submit"
 														className="site-btn white-fill w-full mb-1.5 last:mb-0"
