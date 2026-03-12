@@ -302,7 +302,10 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 							zIndex: 2,
 							cursor: "pointer",
 							bgcolor: "#fff",
-							color: themeConfig.colors.header.bg,
+							color:
+								themeConfig.colors.header.bg === "#FFD86B"
+									? themeConfig.colors.header.text
+									: themeConfig.colors.header.bg,
 						})}
 					>
 						Reset
