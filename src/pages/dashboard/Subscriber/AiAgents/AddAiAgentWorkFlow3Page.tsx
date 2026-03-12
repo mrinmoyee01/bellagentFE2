@@ -1346,7 +1346,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								// 	},
 								// }).unwrap();
 								// // 5️⃣ Fetch nodes again to refresh UI/state
-								// await getAllNodes();
+								await getAllNodes();
 							}
 
 							setNodes((prev) =>
