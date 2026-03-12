@@ -170,22 +170,33 @@ const AddAiAgentWorkFlow5Page = () => {
 	// 	// { key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
 	// ];
 
+	const dummyRowExample = {
+		profile_data: {
+			name: "John Doe",
+			email: "john.doe@example.com",
+			phone: "+1 987 654 3210",
+		},
+	};
+
 	const dummyCrmData = [
 		{
 			key: "name",
-			value: "John Doe",
+			// value: "John Doe",
+			label: "name",
 			type: "string",
 			// summary: "Interested in AI automation for sales follow-up",
 		},
 		{
 			key: "email",
-			value: "john.doe@example.com",
+			// value: "john.doe@example.com",
+			label: "email",
 			type: "string",
 			// summary: "Interested in AI automation for sales follow-up",
 		},
 		{
 			key: "phone",
-			value: "+1 987 654 3210",
+			// value: "+1 987 654 3210",
+			label: "phone",
 			type: "string",
 			// summary: "Interested in AI automation for sales follow-up",
 		},
@@ -977,6 +988,7 @@ const AddAiAgentWorkFlow5Page = () => {
 					customerToken={customerToken}
 					selectionType="Person Profile"
 					data={dummyCrmData}
+					rowExample={dummyRowExample}
 					// headers={dummyCrmHeaders}
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
