@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { CirclePlus } from "lucide-react";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+import type { ScoreHeader } from "@/store/api/aiApis";
 
 // Zod schema for HubSpot field creation
 // Zod schema for HubSpot field creation
@@ -158,16 +159,11 @@ interface HeaderItem {
 	value: string | number;
 }
 
-interface AiFieldItem {
-	key: string;
-	value: string | number | null;
-	type: string;
-}
-
 interface MapCrmModalProps {
 	open: boolean;
 	selectedCRM: string;
-	data: AiFieldItem[]; // Changed to accept raw API results
+	data: ScoreHeader[]; // Changed to accept raw API results
+	rowExample?: Record<string, any> | null;
 	onClose: () => void;
 	onSubmit: (syncDataSet: Record<string, string>) => void;
 	// onSubmit: (payload: { mapping: Record<string, string>; module: string }) => void;
@@ -181,6 +177,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	onClose,
 	onSubmit,
 	data,
+	rowExample,
 	selectedCRM,
 	selectionType,
 	customerToken,
@@ -491,7 +488,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const aiFields = React.useMemo(() => {
 		if (!Array.isArray(data)) return [];
 
-		const map = new Map<string, AiFieldItem>();
+		const map = new Map<string, ScoreHeader>();
 
 		data.forEach((item) => {
 			if (!item?.key) return;
@@ -499,7 +496,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 			if (!map.has(item.key)) {
 				map.set(item.key, {
 					key: item.key,
-					value: item.value ?? "",
+					label: item.label ?? "",
 					type: item.type ?? "string",
 				});
 			}
@@ -507,6 +504,20 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 
 		return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
 	}, [data]);
+
+	const getExampleValue = (key: string) => {
+		if (!rowExample) return "";
+
+		const lowerKey = key.toLowerCase();
+
+		return (
+			rowExample?.profile_data?.[key] ??
+			rowExample?.profile_data?.[lowerKey] ??
+			rowExample?.[key] ??
+			rowExample?.[lowerKey] ??
+			""
+		);
+	};
 
 	// incoming example fields to map
 	// Use headers if available, otherwise try to extract from keys of the first item
@@ -1049,7 +1060,8 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 										</div>
 									</div>
 									{aiFields.length > 0 ? (
-										aiFields.map(({ key, value, type }) => {
+										// aiFields.map(({ key, label, type }) => {
+										aiFields.map(({ key, type }) => {
 											const selectedValues = Object.values(mapping).filter(Boolean);
 
 											const fieldOptions = options.filter((opt) => {
@@ -1074,9 +1086,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															{key}
 														</span>
 
-														{value && (
+														{getExampleValue(key) && (
 															<span className="block w-full text-sm text-gray-500 break-all mt-1">
-																Eg: {value}
+																Eg: {String(getExampleValue(key))}
 															</span>
 														)}
 

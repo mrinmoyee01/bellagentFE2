@@ -659,7 +659,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				crmData,
 				mapping,
 				CustomerToken: customerToken,
-				profiles: reviewListData,
+				// profiles: reviewListData,
 				flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 				nodeData: {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
@@ -1954,6 +1954,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				<MapCrmModal3
 					open={true}
 					data={headersData || []}
+					rowExample={reviewListData?.[0] || null}
 					selectedCRM={selectedCRM}
 					// selectionType="Business Profile"
 					selectionType="Person Profile"
