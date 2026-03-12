@@ -482,7 +482,10 @@ export default function App() {
 								zIndex: 2,
 								cursor: "pointer",
 								bgcolor: "#fff",
-								color: themeConfig.colors.header.bg,
+								color:
+									themeConfig.id === "yellow"
+										? themeConfig.colors.header.text
+										: themeConfig.colors.header.bg,
 							})}
 						>
 							Reset

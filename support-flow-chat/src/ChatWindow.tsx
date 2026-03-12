@@ -303,7 +303,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 							cursor: "pointer",
 							bgcolor: "#fff",
 							color:
-								themeConfig.colors.header.bg === "#FFD86B"
+								themeConfig.id === "yellow"
 									? themeConfig.colors.header.text
 									: themeConfig.colors.header.bg,
 						})}
