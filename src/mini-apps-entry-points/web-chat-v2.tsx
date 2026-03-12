@@ -147,6 +147,7 @@ export {};
 					alignItems: "center",
 					justifyContent: "center",
 					overflow: "hidden", // Ensures image fits nicely
+					padding: 0,
 				}}
 			>
 				{`💬`}
@@ -206,8 +207,8 @@ export {};
 
 						// Some specific logic for default icon vs uploaded image to maintain UI
 						if (iconUrl.includes("message-dots-circle")) {
-							img.style.width = "24px";
-							img.style.height = "24px";
+							img.style.width = "48px";
+							img.style.height = "48px";
 							img.style.filter = "brightness(0) invert(1)"; // To make default black SVG white (optional, adjust if needed based on design)
 						} else {
 							img.style.width = "100%";

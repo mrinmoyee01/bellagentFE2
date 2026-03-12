@@ -175,6 +175,7 @@
 						justifyContent: "center",
 						overflow: "hidden",
 						// Ensures image fits nicely
+						padding: 0,
 					},
 				},
 				`\u{1F4AC}`
@@ -217,8 +218,8 @@
 							img.src = iconUrl;
 							img.alt = "Chat Widget Icon";
 							if (iconUrl.includes("message-dots-circle")) {
-								img.style.width = "24px";
-								img.style.height = "24px";
+								img.style.width = "48px";
+								img.style.height = "48px";
 								img.style.filter = "brightness(0) invert(1)";
 							} else {
 								img.style.width = "100%";
