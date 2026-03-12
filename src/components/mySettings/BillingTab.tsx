@@ -28,11 +28,14 @@ import {
 	useConfirmCardUpdateMutation,
 } from "@/store/api/subscriptionApi";
 import { envConfig } from "@/configs/env";
+import { useSearchParams } from "react-router-dom";
 
 const BillingTab = () => {
+	const [searchParams] = useSearchParams();
+	const status = searchParams.get("pm_update");
+
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: activeAddons, isLoading: isLoadingAddons } = useGetSubscriberActiveAddonsQuery();
-
 	const {
 		data: defaultCard,
 		isLoading: isLoadingDefaultCard,
