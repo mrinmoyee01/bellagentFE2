@@ -9,11 +9,13 @@ export default function ViewResultsModal({
 	onClose,
 	tableData,
 	onNext,
+	loading,
 }: {
 	open: boolean;
 	onClose: () => void;
 	tableData: any[][]; // [{ key, label, value }] per row
 	onNext: () => void;
+	loading?: boolean;
 }) {
 	// empty fallback
 	if (!tableData || tableData.length === 0) {
@@ -96,6 +98,19 @@ export default function ViewResultsModal({
 				</button>
 			</DialogTitle>
 			<DialogContent>
+				{loading && (
+					<div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-md px-4 py-3 mb-4">
+						<div className="flex items-center gap-3">
+							<div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+							<div className="text-sm text-blue-900">
+								<div className="font-medium">Processing additional records...</div>
+								<div className="text-xs text-blue-700">Scores are being generated in real-time.</div>
+							</div>
+						</div>
+
+						<div className="text-xs font-medium text-blue-800">{tableData.length} loaded</div>
+					</div>
+				)}
 				{/* TABLE */}
 				<div className="overflow-auto site-table-c">
 					<table className="site-table">

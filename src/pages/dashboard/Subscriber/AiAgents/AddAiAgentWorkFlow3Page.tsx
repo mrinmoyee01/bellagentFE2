@@ -27,7 +27,11 @@ import {
 import { NODE_STATUS } from "@/helpers/constants";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
-import { useCheckProfileExtractStatusMutation, useCheckScoreStatusMutation } from "@/store/api/aiApis";
+import {
+	useCheckProfileExtractStatusMutation,
+	useCheckScoreStatusMutation,
+	type ScoreHeader,
+} from "@/store/api/aiApis";
 
 import ProfilePilotStep1 from "@/components/ProfilePilotStep1";
 import type { QualificationFactor } from "@/components/ProfilePilotStep3";
@@ -247,6 +251,7 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [columnMappingData, setColumnMappingData] = useState<ExtractedDataPayload>([]);
 	const [reviewListData, setReviewListData] = useState<any[][]>([]);
+	const [headersData, setHeadersData] = useState<ScoreHeader[]>([]);
 
 	const [tableHeaders, setTableHeaders] = useState<string[]>([]);
 	const [isExtractPolling, setIsExtractPolling] = useState(false);
@@ -382,6 +387,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			const savedResponse = scoreNode?.config?.aiScoreDatasetResponse;
 			if (savedResponse?.headers && savedResponse?.results) {
 				setReviewListData(savedResponse);
+				console.log("HII==>setReviewListData");
 			}
 		}
 	}, [allAgentNodes, reviewListData]);
@@ -576,84 +582,62 @@ const AddAiAgentWorkFlow3Page = () => {
 		);
 	}
 
-	function transformRows(rows: any[][]) {
-		return rows.map((row, index) => ({
-			row_id: String(index + 1),
-			data: row.reduce((acc, item) => {
-				acc[item.label] = item.value; // label → key
-				return acc;
-			}, {}),
-		}));
-	}
+	// function transformRows(rows: any[][]) {
+	// 	return rows.map((row, index) => ({
+	// 		row_id: String(index + 1),
+	// 		data: row.reduce((acc, item) => {
+	// 			acc[item.label] = item.value; // label → key
+	// 			return acc;
+	// 		}, {}),
+	// 	}));
+	// }
 
-	const normalizeHeaders = (headers: Header[]): Header[] => {
-		const seen = new Set<string>();
-		return headers.filter((h) => {
-			const k = h.key.toLowerCase();
-			if (seen.has(k)) return false;
-			seen.add(k);
-			return true;
-		});
-	};
+	const convertProfilePilotData = (rows: any[], headers: ScoreHeader[]) => {
+		if (!rows?.length || !headers?.length) return [];
 
-	const reorderHeaders = (headers: any[]) => {
-		if (!headers || !Array.isArray(headers)) return [];
+		// 1️⃣ remove duplicate headers
+		const uniqueHeaders = Array.from(
+			new Map(
+				headers.map((h) => [
+					h.key.replace(/_/g, " ").toLowerCase(),
+					{
+						...h,
+						normalizedKey: h.key.replace(/_/g, " ").toLowerCase(),
+					},
+				])
+			).values()
+		);
 
-		const rowHeader = headers.find((h) => h.key?.toLowerCase() === "row");
-		const rest = headers.filter((h) => h.key?.toLowerCase() !== "row");
+		// 2️⃣ alphabetic sort
+		uniqueHeaders.sort((a: any, b: any) => a.label.localeCompare(b.label));
 
-		return rowHeader ? [rowHeader, ...rest] : rest;
-	};
+		return rows.map((item) => {
+			// merge profile_data + root fields
+			const mergedData = {
+				...(item.profile_data || {}),
+				score: item.score,
+				status: item.status,
+				summary: item.summary,
+				ideal_customer_status: item.ideal_customer_status,
+			};
 
-	const convertProfilePilotData = (response: any) => {
-		console.log(response, "==response");
-		if (!response || !response.headers || !response.results) {
-			return [];
-		}
-		const headers = reorderHeaders(normalizeHeaders(response.headers));
+			const normalizedMerged: Record<string, any> = {};
 
-		const rows = response.results;
+			Object.keys(mergedData).forEach((k) => {
+				const normalized = k.replace(/_/g, " ").toLowerCase();
+				normalizedMerged[normalized] = mergedData[k];
+			});
 
-		return rows.map((item: any) =>
-			headers.map((header: { key: string }) => {
-				const key = header.key.toLowerCase();
-
-				// direct field
-				if (item[key] !== undefined) {
-					return {
-						key,
-						label: header.key,
-						value: item[key] === "nan" ? "" : item[key],
-					};
-				}
-
-				// profile_data exact match
-				if (item.profile_data?.[header.key] !== undefined) {
-					return {
-						key,
-						label: header.key,
-						value: item.profile_data[header.key] ?? "",
-					};
-				}
-
-				// profile_data lowercase match
-				const matchedKey = Object.keys(item.profile_data || {}).find((k) => k.toLowerCase() === key);
-
-				if (matchedKey) {
-					return {
-						key,
-						label: header.key,
-						value: item.profile_data[matchedKey] ?? "",
-					};
-				}
+			return uniqueHeaders.map((header: any) => {
+				const value = normalizedMerged[header.normalizedKey];
 
 				return {
-					key,
-					label: header.key,
-					value: "",
+					key: header.normalizedKey,
+					label: header.label,
+					value: value ?? "",
 				};
-			})
-		);
+			});
+		});
 	};
 
 	async function saveSyncCrmNode(mapping: Record<string, string>) {
@@ -695,6 +679,7 @@ const AddAiAgentWorkFlow3Page = () => {
 	const loadChannels = useCallback(async () => {
 		try {
 			const { items } = await integrationApp.integrations.find({ limit: 50 });
+			console.log(items, "==items");
 			setAllIntegrationChannels(items);
 		} catch (err) {
 			console.error("Couldn’t load integrations", err);
@@ -1719,7 +1704,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									factors: qualificationContext.factors ?? [],
 									strong_qualified_lead: qualificationContext.strong_qualified_lead ?? [],
 									poor_fit_lead: qualificationContext.poor_fit_lead ?? [],
-									profiles: transformRows(columnMappingData) ?? [],
+									// profiles: transformRows(columnMappingData) ?? [],
 									nodeData: {
 										completedModal: [],
 										completedNodeId: 3,
@@ -1770,41 +1755,61 @@ const AddAiAgentWorkFlow3Page = () => {
 
 							// 2️⃣ Poll API until done
 							let isCompleted = false;
-							let reviewList;
+							let offset = 0;
+							let accumulatedResults: any[] = [];
+							let hasOpenedModal = false;
 
 							while (!isCompleted) {
 								try {
-									const data = await checkScoreStatus({
+									const result = await checkScoreStatus({
 										jobId,
 										agentId: id!,
 										nodeRunId: activeNodeRunId,
+										offset,
 									}).unwrap();
 
-									const result = data.aiResponse;
+									setHeadersData(result.headers);
 
-									// Update loader progress
-									// percentage
-									if (result.total && result.progress !== undefined) {
-										const percentage = Math.round((result.progress / result.total) * 100);
-										setTaskProgress(percentage);
+									// offset update
+									if (result.newOffset !== undefined) {
+										offset = result.newOffset;
 									}
 
-									const isDone = result.progress >= result.total;
+									// chunk data append
+									if (result.chunk?.results?.length) {
+										accumulatedResults = [...accumulatedResults, ...result.chunk.results];
 
-									if (!isDone) {
-										await new Promise((res) => setTimeout(res, 2000));
-										continue;
+										setReviewListData([...accumulatedResults]);
+
+										// first chunk → open modal
+										if (!hasOpenedModal) {
+											setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
+											hasOpenedModal = true;
+										}
 									}
 
-									isCompleted = true;
-									reviewList = result;
+									// progress
+									if (result.progress !== undefined) {
+										setTaskProgress(result.progress);
+									}
+
+									// completion check
+									if (result.status === "completed") {
+										isCompleted = true;
+										break;
+									}
+									if (result.status === "failed") {
+										break;
+									}
+
+									await new Promise((res) => setTimeout(res, 2000));
 								} catch (err) {
 									console.error("Polling failed", err);
 									break;
 								}
 							}
 
-							setReviewListData(reviewList);
+							setReviewListData(accumulatedResults);
 							setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
 							await getAllNodes().unwrap();
 
@@ -1833,7 +1838,8 @@ const AddAiAgentWorkFlow3Page = () => {
 			{modal.type === ALL_MODAL_TYPES.VIEW_RESULTS && (
 				<ViewResultsModal
 					open={true}
-					tableData={convertProfilePilotData(reviewListData)}
+					loading={taskProgress < 100}
+					tableData={convertProfilePilotData(reviewListData, headersData)}
 					onClose={async () => {
 						await handleViewresultNodePersist();
 						setModal({});
