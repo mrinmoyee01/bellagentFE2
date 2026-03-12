@@ -10,8 +10,13 @@ import {
 	Tooltip,
 	Dialog,
 	DialogContent,
+	DialogTitle,
+	IconButton,
+	Switch,
+	DialogActions,
 } from "@mui/material";
 import { Loader2 } from "lucide-react";
+import CloseIcon from "@mui/icons-material/Close";
 
 import {
 	useGetCurrentSubscriptionQuery,
@@ -113,6 +118,9 @@ const BillingTab = () => {
 
 	// =====  DIALOG =====
 	const [open, setOpen] = React.useState(false);
+	const [confirmOpen, setConfirmOpen] = useState(false);
+	const [confirm2Open, setConfirm2Open] = useState(false);
+	const [confirm3Open, setConfirm3Open] = useState(false);
 
 	const editModalOpen = () => setOpen(true);
 	const editModalClose = () => setOpen(false);
@@ -203,10 +211,11 @@ const BillingTab = () => {
 														<div className="flex items-center gap-1">
 															<Tooltip title="Configure">
 																<button className="icon-btn-2" onClick={editModalOpen}>
-																	<img
+																	{/* <img
 																		src="/images/icons/edit-icon-4.svg"
 																		alt="Configure"
-																	/>
+																	/> */}
+																	edit
 																</button>
 															</Tooltip>
 														</div>
@@ -369,22 +378,279 @@ const BillingTab = () => {
 				</div>
 			</div>
 
-			{/* =====  DIALOG ===== */}
+			{/* =====  DIALOG - 1 ===== */}
 			<Dialog
 				open={open}
-				onClose={editModalClose} // backdrop click / ESC e close korbe
+				onClose={editModalClose}
 				aria-labelledby="dialog-title"
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "544px",
+						borderRadius: "10px",
+					},
+				}}
 			>
-				{/* <DialogTitle id="dialog-title">Dialog Title</DialogTitle> */}
+				<DialogTitle className="">
+					<div className="relative pr-10">
+						<div className="configure-text !py-0 !gap-1.5">
+							<h6>Configure Add-On Renewal</h6>
+							<p>Review and update your add-on renewal settings.</p>
+						</div>
+						<IconButton onClick={editModalClose} aria-label="close" className="!absolute -top-2 -right-1">
+							<CloseIcon />
+						</IconButton>
+					</div>
+				</DialogTitle>
 
-				<DialogContent>
-					<p>This is the content inside the dialog.</p>
+				<DialogContent className="!pb-0">
+					<div className="configure-text">
+						<h6>Renewal Details</h6>
+						<p>
+							<strong>Plan:</strong> Starter Plan (Jan 1, 2026 → Dec 31, 2026)
+						</p>
+						<p>
+							<strong>Next Payment Date:</strong> December 31, 2026
+						</p>
+						<p>
+							<strong>Amount:</strong> USD $64.99
+						</p>
+						<p>
+							<strong>Payment Method:</strong> Default Visa •••• 1234
+						</p>
+					</div>
+					<div className="configure-text with-border">
+						<p>
+							<strong>Auto-Renew</strong>
+						</p>
+						<div className="flex items-start gap-4 ">
+							<p>Keep your base plan active to avoid interruption to your agents, seats, and add-ons.</p>
+							<Switch defaultChecked className="md-circle ml-auto" />
+						</div>
+					</div>
 				</DialogContent>
 
-				{/* <DialogActions>
-			<Button onClick={handleClose}>Cancel</Button>
-			<Button onClick={() => alert("Confirmed!")}>Confirm</Button>
-			</DialogActions> */}
+				<DialogActions className="!py-5">
+					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
+						<button className="site-btn border-btn md gray" onClick={editModalClose}>
+							Cancel
+						</button>
+						<button
+							className="site-btn md"
+							onClick={() => {
+								setOpen(false);
+								setConfirmOpen(true);
+							}}
+						>
+							Save Changes
+						</button>
+					</div>
+				</DialogActions>
+			</Dialog>
+
+			{/* =====  DIALOG - 2 ===== */}
+			<Dialog
+				open={confirmOpen}
+				onClose={() => setConfirmOpen(false)}
+				aria-labelledby="dialog-title"
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "544px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				<DialogTitle className="">
+					<div className="relative pr-10">
+						<div className="configure-text !py-0 !gap-1.5">
+							<h6>Turn off auto-renew?</h6>
+							<p>
+								If you proceed, this renewal will not be charged on <strong>December 31, 2026</strong>{" "}
+								and you will lose access to the following
+							</p>
+						</div>
+						<IconButton
+							onClick={() => setConfirmOpen(false)}
+							aria-label="close"
+							className="!absolute -top-2 -right-1"
+						>
+							<CloseIcon />
+						</IconButton>
+					</div>
+				</DialogTitle>
+
+				<DialogContent className="!pb-0">
+					<div className="configure-text with-border !border-b-0">
+						<ul>
+							<li>
+								<strong>AI Agent:</strong> LeadQualify AI - Inbound Qualification Flow
+							</li>
+							<li>
+								<strong>AI Agent:</strong> Support Navigator - Advance Support Flow
+							</li>
+							<li>
+								<strong>AI Agent:</strong> SignalSales - Sales Intelligence Flow
+							</li>
+							<li>
+								<strong>Add-on:</strong> Additional Team Seat (5)
+							</li>
+						</ul>
+					</div>
+					<div className="configure-text">
+						<p>
+							Access will end on <strong>December 31, 2026.</strong>
+						</p>
+					</div>
+					<div className="configure-text">
+						<p>To avoid disruption to your team and workflows, keep auto-renew enabled.</p>
+					</div>
+				</DialogContent>
+
+				<DialogActions className="!py-5">
+					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
+						<button className="site-btn border-btn md gray" onClick={() => setConfirmOpen(false)}>
+							Keep Auto-Renew On
+						</button>
+						<button
+							className="site-btn md"
+							onClick={() => {
+								setConfirmOpen(false);
+								setConfirm2Open(true);
+							}}
+						>
+							Confirm Turn Off
+						</button>
+					</div>
+				</DialogActions>
+			</Dialog>
+
+			{/* =====  DIALOG - 3 ===== */}
+			<Dialog
+				open={confirm2Open}
+				onClose={() => setConfirm2Open(false)}
+				aria-labelledby="dialog-title"
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "544px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				<DialogTitle className="">
+					<div className="relative pr-10">
+						<div className="configure-text !py-0 !gap-1.5">
+							<h6>Configure Add-On Renewal</h6>
+							<p>Review and update your add-on renewal settings.</p>
+						</div>
+						<IconButton
+							onClick={() => setConfirm2Open(false)}
+							aria-label="close"
+							className="!absolute -top-2 -right-1"
+						>
+							<CloseIcon />
+						</IconButton>
+					</div>
+				</DialogTitle>
+
+				<DialogContent className="!pb-0">
+					<div className="configure-text">
+						<h6>Renewal Details</h6>
+						<p>
+							<strong>Add-on:</strong> 5 Additional Seats
+						</p>
+						<p>
+							<strong>Next Payment Date:</strong> March 15, 2026
+						</p>
+						<p>
+							<strong>Amount:</strong> USD $50.00
+						</p>
+						<p>
+							<strong>Payment Method:</strong> Default Visa •••• 1234
+						</p>
+					</div>
+					<div className="configure-text with-border">
+						<p>
+							<strong>Auto-Renew</strong>
+						</p>
+						<div className="flex items-start gap-4 ">
+							<p>Keep this renewal active to avoid interruption</p>
+							<Switch defaultChecked className="md-circle ml-auto" />
+						</div>
+					</div>
+				</DialogContent>
+
+				<DialogActions className="!py-5">
+					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
+						<button className="site-btn border-btn md gray" onClick={() => setConfirm2Open(false)}>
+							Cancel
+						</button>
+						<button
+							className="site-btn md"
+							onClick={() => {
+								setConfirm2Open(false);
+								setConfirm3Open(true);
+							}}
+						>
+							Save Changes
+						</button>
+					</div>
+				</DialogActions>
+			</Dialog>
+
+			{/* =====  DIALOG - 4 ===== */}
+			<Dialog
+				open={confirm3Open}
+				onClose={() => setConfirm3Open(false)}
+				aria-labelledby="dialog-title"
+				PaperProps={{
+					sx: {
+						width: "100%",
+						maxWidth: "544px",
+						borderRadius: "10px",
+					},
+				}}
+			>
+				<DialogTitle className="">
+					<div className="relative pr-10">
+						<div className="configure-text !py-0 !gap-1.5">
+							<h6>Turn off auto-renew?</h6>
+							<p>
+								If you proceed, this renewal will not be charged on <strong>March 15, 2026.</strong>
+							</p>
+						</div>
+						<IconButton
+							onClick={() => setConfirm2Open(false)}
+							aria-label="close"
+							className="!absolute -top-2 -right-1"
+						>
+							<CloseIcon />
+						</IconButton>
+					</div>
+				</DialogTitle>
+
+				<DialogContent className="!pb-0">
+					<div className="configure-text">
+						<p>
+							Access will end on <strong>March 15, 2026.</strong>
+						</p>
+					</div>
+					<div className="configure-text">
+						<p>To avoid disruption to your team and workflows, keep auto-renew enabled.</p>
+					</div>
+				</DialogContent>
+
+				<DialogActions className="!py-5">
+					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
+						<button className="site-btn border-btn md gray" onClick={() => setConfirm3Open(false)}>
+							Keep Auto-Renew On
+						</button>
+						<button className="site-btn md" onClick={() => setConfirm3Open(false)}>
+							Confirm Turn Off
+						</button>
+					</div>
+				</DialogActions>
 			</Dialog>
 		</>
 	);
