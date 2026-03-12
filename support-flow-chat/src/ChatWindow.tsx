@@ -283,7 +283,27 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						gap: 2,
 					}}
 				>
-					<Avatar src={avatarUrl} alt={heading} />
+					<Avatar
+						aria-label="recipe"
+						src={avatarUrl}
+						alt={heading}
+						sx={{
+							display: "inline-flex",
+							justifyContent: "center",
+							alignItems: "center",
+							width: 48,
+							height: 48,
+							borderRadius: "100px",
+							bgcolor: themeConfig.id === "dark" ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)",
+
+							"& .MuiAvatar-img": {
+								objectFit: "cover",
+								width: "100%",
+								height: "100%",
+								borderRadius: "50%",
+							},
+						}}
+					/>
 					<Box sx={{ flexGrow: 1 }}>
 						<Typography variant="h6" fontWeight={600}>
 							{heading}

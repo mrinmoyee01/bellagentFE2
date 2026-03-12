@@ -436,6 +436,7 @@ export default function App() {
 						<Avatar
 							aria-label="recipe"
 							src={avatarUrl}
+							alt={headerTitle}
 							sx={{
 								display: "inline-flex",
 								justifyContent: "center",
