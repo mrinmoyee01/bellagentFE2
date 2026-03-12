@@ -25,7 +25,7 @@ import {
 	useCheckoutIntentMutation,
 	useCheckoutResolveMutation,
 	type typeBillingCadence,
-	useCancelSubscriptionMutation,
+	// useCancelSubscriptionMutation,
 } from "@/store/api/subscriptionApi";
 import { useGetAiAgentsQuery } from "@/store/api/aiAgentApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
@@ -234,7 +234,7 @@ const OnBoardingPlans = () => {
 
 	// API Mutations
 	const [purchaseAddons, { isLoading: isPurchasing }] = usePurchaseAddonsMutation();
-	const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
+	// const [cancelSubscription, { isLoading: isCancelling }] = useCancelSubscriptionMutation();
 	const [changePlan, { isLoading: isChangingPlan }] = useChangePlanMutation();
 	const [restartPlan, { isLoading: isRestartingPlan }] = useRestartPlanMutation();
 	const [checkoutIntent, { isLoading: isCreatingIntent }] = useCheckoutIntentMutation();
@@ -476,15 +476,15 @@ const OnBoardingPlans = () => {
 	};
 
 	// Handle subscription cancellation
-	const handleCancelSubscription = async () => {
-		showConfirmModal({
-			title: "Cancel Subscription",
-			message: "Are you sure you want to cancel your subscription? This action cannot be undone.",
-			confirmText: "Cancel Subscription",
-			type: "warning",
-			onConfirm: performCancelSubscription,
-		});
-	};
+	// const handleCancelSubscription = async () => {
+	// 	showConfirmModal({
+	// 		title: "Cancel Subscription",
+	// 		message: "Are you sure you want to cancel your subscription? This action cannot be undone.",
+	// 		confirmText: "Cancel Subscription",
+	// 		type: "warning",
+	// 		onConfirm: performCancelSubscription,
+	// 	});
+	// };
 	// 🚫 Self-service cancellation disabled (temporarily)
 	// const handleCancelSubscription = async () => {
 	// 	showNotificationModal({
@@ -495,27 +495,27 @@ const OnBoardingPlans = () => {
 	// 	});
 	// };
 
-	const performCancelSubscription = async () => {
-		try {
-			await cancelSubscription().unwrap();
-			showNotificationModal({
-				title: "Subscription Cancelled",
-				message: "Your subscription has been cancelled successfully.",
-				type: "success",
-			});
-			// Refresh the subscription data after a short delay
-			setTimeout(() => {
-				window.location.reload();
-			}, 2000);
-		} catch (error) {
-			console.error("Failed to cancel subscription:", error);
-			showNotificationModal({
-				title: "Cancellation Failed",
-				message: "Failed to cancel subscription. Please try again.",
-				type: "error",
-			});
-		}
-	};
+	// const performCancelSubscription = async () => {
+	// 	try {
+	// 		await cancelSubscription().unwrap();
+	// 		showNotificationModal({
+	// 			title: "Subscription Cancelled",
+	// 			message: "Your subscription has been cancelled successfully.",
+	// 			type: "success",
+	// 		});
+	// 		// Refresh the subscription data after a short delay
+	// 		setTimeout(() => {
+	// 			window.location.reload();
+	// 		}, 2000);
+	// 	} catch (error) {
+	// 		console.error("Failed to cancel subscription:", error);
+	// 		showNotificationModal({
+	// 			title: "Cancellation Failed",
+	// 			message: "Failed to cancel subscription. Please try again.",
+	// 			type: "error",
+	// 		});
+	// 	}
+	// };
 
 	// Handle plan change (upgrade/downgrade) or initial selection
 	const handlePlanChange = React.useCallback(
@@ -1683,14 +1683,14 @@ const OnBoardingPlans = () => {
 								</button>
 							) : currentSubscription?.subscription?.status === "trialing" ? (
 								<>
-									{canManageSubPlans && (
+									{/* {canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none ml-auto"
 											onClick={handleCancelSubscription}
 										>
 											{isCancelling ? "Cancelling..." : "Cancel Trial"}
 										</button>
-									)}
+									)} */}
 								</>
 							) : (
 								// Active subscription: Show addon buttons (but hide for create intent when subscription is null)
@@ -1719,7 +1719,7 @@ const OnBoardingPlans = () => {
 												)}
 											</>
 										)}  */}
-									{canManageSubPlans && (
+									{/* {canManageSubPlans && (
 										<button
 											className="py-2 px-3 min-h-11 text-[#FF1A1A] font-semibold rounded-[8px] border-1 border-[#FF1A1A] hover:text-white hover:bg-[#FF1A1A] shadow-[0px_1px_2px_0px_rgba(255,26,26,1)] transition cursor-pointer outline-none"
 											onClick={handleCancelSubscription}
@@ -1730,7 +1730,7 @@ const OnBoardingPlans = () => {
 													? "Reactivate Subscription"
 													: "Cancel Subscription"}
 										</button>
-									)}
+									)} */}
 								</>
 							)}
 						</div>
