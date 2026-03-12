@@ -848,17 +848,17 @@ const MapCrmModal1: React.FC<MapCrmModalProps> = ({
 						{!showAddFieldForm && (
 							<div className="block mb-6 mt-1 sm:mt-6">
 								<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
-									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3">
 										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
 											Incoming data
 										</span>
 									</div>
-									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3">
 										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
 											Sample data
 										</span>
 									</div>
-									<div className="inline-flex flex-wrap w-full sm:w-1/3]">
+									<div className="inline-flex flex-wrap w-full sm:w-1/3">
 										<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
 											Select where to store
 										</span>

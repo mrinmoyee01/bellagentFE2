@@ -645,6 +645,7 @@ const AddAiAgentWorkFlow3Page = () => {
 		});
 	};
 
+	// async function saveSyncCrmNode({ mapping, module }: { mapping: Record<string, string>; module: string }) {
 	async function saveSyncCrmNode(mapping: Record<string, string>) {
 		const nodePayload = {
 			templateId,
@@ -662,6 +663,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				flowRunId: flowRunId || localStorage.getItem("template3:flowRunId"),
 				nodeData: {
 					completedModal: ["SYNC_CRM", "MAP_WITH_CRM"],
+					// module,
 					mapping,
 					completedNodeId: 4,
 					syncFilter: syncFilterData, // Include sync filter data
@@ -1951,7 +1953,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			{modal.type === ALL_MODAL_TYPES.MAP_WITH_CRM && (
 				<MapCrmModal3
 					open={true}
-					data={reviewListData || []}
+					data={headersData || []}
 					selectedCRM={selectedCRM}
 					// selectionType="Business Profile"
 					selectionType="Person Profile"
@@ -1961,8 +1963,13 @@ const AddAiAgentWorkFlow3Page = () => {
 					}
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
+						// onSubmit={async ({ mapping, module }) => {
 						setMapping(mapping);
 						await saveSyncCrmNode(mapping);
+						// await saveSyncCrmNode({
+						// 	mapping,
+						// 	module,
+						// });
 
 						// ⭐ FIX: Mark Node #4 as Completed locally
 						setNodes((prev) =>
