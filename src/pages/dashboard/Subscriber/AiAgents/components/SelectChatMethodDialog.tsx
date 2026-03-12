@@ -67,10 +67,10 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 			id: "embedded_chatbot",
 			title: "Embedded Website Chatbot",
 		},
-		// {
-		// 	id: "email_conversation",
-		// 	title: "Email-based conversations with Gmail",
-		// },
+		{
+			id: "email_conversation",
+			title: "Email-based conversations with Gmail",
+		},
 		{
 			id: "custom_api",
 			title: "Request custom API integration",
