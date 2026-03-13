@@ -7,7 +7,6 @@ import {
 	Button,
 	CircularProgress,
 	CssBaseline,
-	Paper,
 	TextField,
 	ThemeProvider,
 	Typography,

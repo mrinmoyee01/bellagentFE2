@@ -120,6 +120,27 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+	// Ref mirror of isSubmitting so we can read it synchronously inside effects
+	// without stale-closure issues.
+	const isSubmittingRef = useRef(false);
+	useEffect(() => {
+		isSubmittingRef.current = isSubmitting;
+	}, [isSubmitting]);
+
+	// Tracks whether the form has already been populated for the current open
+	// session. This prevents the initialization effect from overwriting the
+	// user's in-progress edits when parent re-renders pass new object references
+	// for `previousData` or `iAiAgent` while the modal is open.
+	const isInitializedRef = useRef(false);
+
+	// Reset the initialization flag each time the modal closes so the next
+	// open always picks up the latest data.
+	useEffect(() => {
+		if (!open) {
+			isInitializedRef.current = false;
+		}
+	}, [open]);
+
 	const {
 		control,
 		handleSubmit,
@@ -140,8 +161,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
 
-	// Initialize state from previousData
+	// Initialize form state from previousData / iAiAgent.
+	//
+	// Guards:
+	//  1. `isSubmittingRef` – skip the reset while an API request is in-flight
+	//     to prevent the form from visually reverting to stale/initial data.
+	//  2. `isInitializedRef` – skip after the first population so that new
+	//     object references from parent re-renders don't silently overwrite the
+	//     user's in-progress edits.
 	useEffect(() => {
+		// Do not reset form values while the user's submission is in flight.
+		if (isSubmittingRef.current) return;
+
+		// Only populate once per open session; ignore prop-reference changes
+		// that happen while the modal is already showing.
+		if (isInitializedRef.current) return;
+
 		let newTheme = "purple";
 		let newName = iAiAgent?.name || "Prospect Link Qualifier";
 		let newIcon = defaultAvatarUrl;
@@ -193,6 +228,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		});
 		setPreviewUrl(newIcon);
 		setIconOption(newIconOption);
+
+		// Mark as initialized so subsequent prop-reference changes (e.g. RTK
+		// Query re-renders) don't reset the form while the user is editing.
+		isInitializedRef.current = true;
 	}, [previousData, iAiAgent, reset]);
 
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
