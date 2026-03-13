@@ -118,7 +118,7 @@
 						right: "20px",
 						width: "420px",
 						maxWidth: "calc(100% - 40px)",
-						height: "560px",
+						height: "540px",
 						border: "none",
 						overflow: "hidden",
 						display: "none",
