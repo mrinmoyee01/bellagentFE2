@@ -57,7 +57,8 @@ const Bubble = ({ message, themeConfig }: { message: ChatMessage; themeConfig: C
 					// Apply theme colors
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
-					borderRadius: 2,
+					// borderRadius: 2,
+					borderRadius: isUser ? "8px 0 8px 8px" : "0px 8px 8px 8px",
 					boxShadow: "none",
 					"& p": { m: 0 },
 					"& a": { color: "inherit" },
