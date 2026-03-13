@@ -305,6 +305,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
 	const uploadAbortControllerRef = useRef<AbortController | null>(null);
+	const cancelUploadRef = useRef(false);
 
 	const [resetKnowledgeFlow, { isLoading: isResettingKnowledgeFlow }] = useKnowledgeFlowV2ResetMutation();
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
@@ -945,22 +946,26 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const handleCancelUpload = () => {
-		if (uploadAbortControllerRef.current) {
-			uploadAbortControllerRef.current.abort();
-		}
-
+		cancelUploadRef.current = true;
+		// Do NOT cancel the running API request
+		// Only reset UI state so user can start upload again
+		setUploads([]);
+		setUploadError("");
 		setUploading(false);
-		setUploads((prev) =>
-			prev.map((u) =>
-				u.uploadStatus === "uploading"
-					? { ...u, uploadStatus: "error", progress: 0, error: "Upload cancelled" }
-					: u
-			)
-		);
+		setProcessingProgress(0);
+		setShouldPollDocStatus(false);
+
+		if (fileInputRef.current) {
+			fileInputRef.current.value = "";
+		}
 	};
 
 	const handleUploadAndSend = async () => {
 		if (continueChat === 1) return;
+
+		// reset cancel flag for new upload session
+		cancelUploadRef.current = false;
+
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
@@ -979,6 +984,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setProcessingProgress(0);
 
 			const documents = await uploadPendingFiles();
+
+			// If user cancelled while upload was in progress
+			if (cancelUploadRef.current) return;
 			if (!documents.length) {
 				throw new Error("No files uploaded. Please try again.");
 			}
@@ -994,6 +1002,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setShouldPollDocStatus(true);
 
 			const joinedLinks = documents.join(", ");
+
+			// Prevent success message after cancel
+			if (cancelUploadRef.current) return;
+
 			await sendConversation(joinedLinks);
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
@@ -1265,7 +1277,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												{uploading ? (
 													<button
 														type="button"
-														// onClick={handleCancelUpload}
+														onClick={handleCancelUpload}
 														className="w-full text-center text-red-600 font-medium text-sm hover:underline"
 													>
 														Cancel upload
