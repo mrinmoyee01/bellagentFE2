@@ -337,7 +337,7 @@ const SubscriberRolesPage = () => {
 				}}
 			>
 				<DialogTitle className="flex items-center justify-between">
-					Confirm Delete
+					Confirm Delete Role
 					<button
 						onClick={() => setConfirmDeleteOpen(false)}
 						className="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition-colors cursor-pointer"
