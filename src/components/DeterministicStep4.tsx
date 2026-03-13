@@ -304,6 +304,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [processingProgress, setProcessingProgress] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
+	const uploadAbortControllerRef = useRef<AbortController | null>(null);
 
 	const [resetKnowledgeFlow, { isLoading: isResettingKnowledgeFlow }] = useKnowledgeFlowV2ResetMutation();
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
@@ -877,6 +878,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		const completed: string[] = [];
 
 		try {
+			uploadAbortControllerRef.current = new AbortController();
 			for (const item of uploads) {
 				if (item.uploadStatus === "uploaded" && item.url) {
 					completed.push(item.url);
@@ -910,6 +912,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					method: "PUT",
 					headers: { "Content-Type": item.file.type || "application/octet-stream" },
 					body: item.file,
+					signal: uploadAbortControllerRef.current?.signal,
 				});
 
 				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
@@ -937,7 +940,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			throw err;
 		} finally {
 			setUploading(false);
+			uploadAbortControllerRef.current = null;
 		}
+	};
+
+	const handleCancelUpload = () => {
+		if (uploadAbortControllerRef.current) {
+			uploadAbortControllerRef.current.abort();
+		}
+
+		setUploading(false);
+		setUploads((prev) =>
+			prev.map((u) =>
+				u.uploadStatus === "uploading"
+					? { ...u, uploadStatus: "error", progress: 0, error: "Upload cancelled" }
+					: u
+			)
+		);
 	};
 
 	const handleUploadAndSend = async () => {
@@ -1242,57 +1261,73 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													</div>
 												)}
 												{renderUploads()}
-												{/* UPLOAD DROP ZONE */}
-												<label
-													className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
-													onDragOver={handleDragOver}
-													onDrop={handleDrop}
-												>
-													<input
-														type="file"
-														multiple
-														accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-														ref={fileInputRef}
-														onChange={handleFileSelection}
-														disabled={uploading || continueChat === 1}
-														className="upload-input"
-													/>
-													<div className="inner-box">
-														<span className="ico">
-															<CloudUpload size={20} />
-														</span>
-														<span className="tl">
-															<span>Click to upload</span> or drag and drop
-														</span>
-														<span className="txt-msg">PDF, CSV, DOC or XL (max. 2MB)</span>
-													</div>
-												</label>
-												{uploadError && (
-													<p className="text-sm text-red-500 mt-2">{uploadError}</p>
+
+												{uploading ? (
+													<button
+														type="button"
+														// onClick={handleCancelUpload}
+														className="w-full text-center text-red-600 font-medium text-sm hover:underline"
+													>
+														Cancel upload
+													</button>
+												) : (
+													<>
+														{/* UPLOAD DROP ZONE */}
+														<label
+															className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
+															onDragOver={handleDragOver}
+															onDrop={handleDrop}
+														>
+															<input
+																type="file"
+																multiple
+																accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+																ref={fileInputRef}
+																onChange={handleFileSelection}
+																disabled={uploading || continueChat === 1}
+																className="upload-input"
+															/>
+															<div className="inner-box">
+																<span className="ico">
+																	<CloudUpload size={20} />
+																</span>
+																<span className="tl">
+																	<span>Click to upload</span> or drag and drop
+																</span>
+																<span className="txt-msg">
+																	PDF, CSV, DOC or XL (max. 2MB)
+																</span>
+															</div>
+														</label>
+														{uploadError && (
+															<p className="text-sm text-red-500 mt-2">{uploadError}</p>
+														)}
+														<div className="flex flex-col gap-2 mt-1.5">
+															<button
+																type="button"
+																className="site-btn md w-full"
+																onClick={handleUploadAndSend}
+																disabled={
+																	isLoading ||
+																	uploading ||
+																	!uploads.length ||
+																	continueChat === 1
+																}
+															>
+																{uploading ? "Uploading..." : "Upload File"}
+															</button>
+
+															<button
+																type="button"
+																className="text-btn w-full"
+																onClick={() => sendConversation("skip")}
+																disabled={isLoading || continueChat === 1}
+															>
+																Skip step
+															</button>
+														</div>
+													</>
 												)}
-												<div className="flex flex-col gap-2 mt-1.5">
-													<button
-														type="button"
-														className="site-btn md w-full"
-														onClick={handleUploadAndSend}
-														disabled={
-															isLoading ||
-															uploading ||
-															!uploads.length ||
-															continueChat === 1
-														}
-													>
-														{uploading ? "Uploading..." : "Upload File"}
-													</button>
-													<button
-														type="button"
-														className="text-btn w-full"
-														onClick={() => sendConversation("skip")}
-														disabled={isLoading || continueChat === 1}
-													>
-														Skip step
-													</button>
-												</div>
 											</div>
 										)}
 										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
