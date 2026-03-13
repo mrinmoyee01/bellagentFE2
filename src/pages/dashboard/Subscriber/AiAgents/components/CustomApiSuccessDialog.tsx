@@ -31,12 +31,12 @@ export const CustomApiSuccessDialog: React.FC<CustomApiSuccessDialogProps> = ({ 
 						Request Sent Successfully
 					</h2>
 					<p className="text-gray-600 dark:text-gray-300">
-						We’ve received your request and our team will be in touch soon. You’re welcome to create a new
-						agent and keep building while you wait.
+						Once our team has reviewed your request, usually same within hours, we will be in-touch within
+						24 business hours to execute your request, and share next steps.
 					</p>
 					<div className="inline-flex flex-wrap justify-center items-center gap-x-8 gap-y-4 mt-6">
 						<button className="site-btn md w-full sm:w-auto" onClick={onContinue}>
-							Continue
+							Track Your Request
 						</button>
 						{/* <button className="site-btn md border-btn gray v2 w-full sm:w-auto">View Message Sent</button> */}
 					</div>

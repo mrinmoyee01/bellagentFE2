@@ -65,15 +65,15 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 	const options = [
 		{
 			id: "embedded_chatbot",
-			title: "Embedded Website Chatbot",
+			title: "Embedded Chatbot",
 		},
 		{
 			id: "email_conversation",
-			title: "Email-based conversations with Gmail",
+			title: "Email Automation",
 		},
 		{
 			id: "custom_api",
-			title: "Request custom API integration",
+			title: "Custom Request",
 		},
 	];
 
@@ -93,7 +93,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 				},
 			}}
 		>
-			<DialogTitle>Select Chat Method</DialogTitle>
+			<DialogTitle>Select Support Channel</DialogTitle>
 
 			<DialogContent>
 				<span className="block mb-5 text-gray-600 dark:text-gray-300">
@@ -108,7 +108,7 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 						className="field"
 						renderValue={(selected) => {
 							if (!selected) {
-								return <>Select chat method type</>;
+								return <>Select method</>;
 							}
 							const option = options.find((opt) => opt.id === selected);
 							return option ? option.title : selected;
