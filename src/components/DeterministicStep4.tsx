@@ -1226,6 +1226,75 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								if (!isLastMessageInTurn) return null;
 								return (
 									<>
+										{/* UPLOAD UI INJECTED HERE — same bubble as system_msg */}
+										{isLastItem && showUploadUI && (
+											<div className="mt-4">
+												{lastMsg2 && (
+													<div className="mb-2">
+														<ReactMarkdown
+															remarkPlugins={[remarkGfm]}
+															components={{
+																a: LocalLinkPreviewRenderer,
+															}}
+														>
+															{lastMsg2}
+														</ReactMarkdown>
+													</div>
+												)}
+												{renderUploads()}
+												{/* UPLOAD DROP ZONE */}
+												<label
+													className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
+													onDragOver={handleDragOver}
+													onDrop={handleDrop}
+												>
+													<input
+														type="file"
+														multiple
+														accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+														ref={fileInputRef}
+														onChange={handleFileSelection}
+														disabled={uploading || continueChat === 1}
+														className="upload-input"
+													/>
+													<div className="inner-box">
+														<span className="ico">
+															<CloudUpload size={20} />
+														</span>
+														<span className="tl">
+															<span>Click to upload</span> or drag and drop
+														</span>
+														<span className="txt-msg">PDF, CSV, DOC or XL (max. 2MB)</span>
+													</div>
+												</label>
+												{uploadError && (
+													<p className="text-sm text-red-500 mt-2">{uploadError}</p>
+												)}
+												<div className="flex flex-col gap-2 mt-1.5">
+													<button
+														type="button"
+														className="site-btn md w-full"
+														onClick={handleUploadAndSend}
+														disabled={
+															isLoading ||
+															uploading ||
+															!uploads.length ||
+															continueChat === 1
+														}
+													>
+														{uploading ? "Uploading..." : "Upload File"}
+													</button>
+													<button
+														type="button"
+														className="text-btn w-full"
+														onClick={() => sendConversation("skip")}
+														disabled={isLoading || continueChat === 1}
+													>
+														Skip step
+													</button>
+												</div>
+											</div>
+										)}
 										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
 											<div className="space-y-4 mt-4 text-left">
 												<p>
@@ -1710,89 +1779,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								</div>
 							);
 						})}
-
-						{showUploadUI && (
-							<>
-								<div className="chat-list justify-start pl-14">
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className="chat-avatar left-0"
-									/>
-									<span className="nm sm-view">Bellagent</span>
-									<div className="message-area max-w-[760px] w-full">
-										<div className="message-top">
-											<span className="nm ai-nm">Bellagent</span>
-										</div>
-										<div className="message-box ai">
-											{lastMsg2 && (
-												<div className="mb-2">
-													<ReactMarkdown
-														remarkPlugins={[remarkGfm]}
-														components={{
-															a: LocalLinkPreviewRenderer,
-														}}
-													>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											)}
-											{renderUploads()}
-											{/* UPLOAD */}
-
-											<label
-												className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
-												onDragOver={handleDragOver}
-												onDrop={handleDrop}
-											>
-												<input
-													type="file"
-													multiple
-													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-													ref={fileInputRef}
-													onChange={handleFileSelection}
-													disabled={uploading || continueChat === 1}
-													className="upload-input"
-												/>
-
-												<div className="inner-box">
-													<span className="ico">
-														<CloudUpload size={20} />
-													</span>
-													<span className="tl">
-														<span>Click to upload</span> or drag and drop
-													</span>
-													<span className="txt-msg">PDF, CSV, DOC or XL (max. 2MB)</span>
-												</div>
-											</label>
-
-											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
-
-											<div className="flex flex-col gap-2 mt-1.5">
-												<button
-													type="button"
-													className="site-btn md w-full"
-													onClick={handleUploadAndSend}
-													disabled={
-														isLoading || uploading || !uploads.length || continueChat === 1
-													}
-												>
-													{uploading ? "Uploading..." : "Upload & continue"}
-												</button>
-												<button
-													type="button"
-													className="text-btn w-full"
-													onClick={() => sendConversation("skip")}
-													disabled={isLoading || continueChat === 1}
-												>
-													Skip
-												</button>
-											</div>
-										</div>
-									</div>
-								</div>
-							</>
-						)}
 					</div>
 					<div className="m-0" ref={messagesEndRef} />
 
