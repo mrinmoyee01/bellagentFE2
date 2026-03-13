@@ -1,23 +1,12 @@
 // import { useState } from "react";
 import React, { useEffect, useState } from "react";
-import {
-	TableContainer,
-	Table,
-	TableHead,
-	TableRow,
-	TableCell,
-	TableBody,
-	Tooltip,
-	Dialog,
-	DialogContent,
-	DialogTitle,
-	IconButton,
-	Switch,
-	DialogActions,
-} from "@mui/material";
+import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Tooltip } from "@mui/material";
 import { Loader2 } from "lucide-react";
-import CloseIcon from "@mui/icons-material/Close";
 import { toast } from "react-toastify";
+import { useSearchParams } from "react-router-dom";
+
+import ConfigureRenewalModal from "../renewal/ConfigureRenewalModal";
+import ConfirmTurnOffModal from "../renewal/ConfirmTurnOffModal";
 
 import {
 	useGetCurrentSubscriptionQuery,
@@ -26,9 +15,20 @@ import {
 	useGetDefaultPaymentCardQuery,
 	useUpdateCardSessionMutation,
 	useConfirmCardUpdateMutation,
+	type DefaultCardResponse,
+	useCancelSubscriptionMutation,
+	useCancelAddonsMutation,
 } from "@/store/api/subscriptionApi";
 import { envConfig } from "@/configs/env";
-import { useSearchParams } from "react-router-dom";
+
+// ---------- Build Combined Rows ----------
+
+export type RenewalRow = {
+	id: string;
+	name: string;
+	renewalDate?: string | null;
+	isBasePlan: boolean;
+};
 
 const BillingTab = () => {
 	const [searchParams] = useSearchParams();
@@ -53,6 +53,16 @@ const BillingTab = () => {
 	const [updateCardSession, { isLoading: isUpdatingCard }] = useUpdateCardSessionMutation();
 
 	const [confirmCardUpdate] = useConfirmCardUpdateMutation();
+
+	const [cancelSubscription] = useCancelSubscriptionMutation();
+	const [cancelAddons] = useCancelAddonsMutation();
+
+	// Renewal releted State
+
+	const [selectedRenewalInfo, setSelectedRenewalInfo] = useState<RenewalRow | null>(null);
+	const [renewalDetails, setRenewalDetails] = useState<any>(null);
+
+	// end Renewal code
 
 	const baseUrl = `${envConfig.CURRENT_URL}/dashboard/profile?tab=billing`;
 
@@ -99,17 +109,12 @@ const BillingTab = () => {
 	const subscription = currentSubscription?.subscription;
 	const isTrial = subscription?.status === "trialing";
 
-	// ---------- Build Combined Rows ----------
-	const renewalRows = [] as {
-		id: string;
-		name: string;
-		renewalDate?: string | null;
-	}[];
+	const renewalRows: RenewalRow[] = [];
 
 	// Add subscription row
 	if (subscription) {
 		renewalRows.push({
-			id: "subscription",
+			id: subscription.id,
 			name: isTrial
 				? `Trial Plan (${subscription?.trial?.start ? formatDate(subscription.trial.start) : "-"} → ${
 						subscription?.trial?.end ? formatDate(subscription.trial.end) : "-"
@@ -118,6 +123,7 @@ const BillingTab = () => {
 						subscription?.window?.start
 					)} → ${formatDate(subscription?.window?.end)})`,
 			renewalDate: isTrial ? subscription?.trial?.end : subscription?.window?.end,
+			isBasePlan: true,
 		});
 	}
 
@@ -138,6 +144,7 @@ const BillingTab = () => {
 				id: addon.id,
 				name: `${readableName} (${addon.quantity}${readableName === "Team Seat Add-on" ? " seats" : ""})`,
 				renewalDate: addon.nextRenewalDate,
+				isBasePlan: false,
 			});
 		});
 
@@ -185,13 +192,10 @@ const BillingTab = () => {
 	}, [status]);
 
 	// =====  DIALOG =====
-	const [open, setOpen] = React.useState(false);
+	const [openRenewal, setOpenRenewal] = React.useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
-	const [confirm2Open, setConfirm2Open] = useState(false);
-	const [confirm3Open, setConfirm3Open] = useState(false);
 
-	const editModalOpen = () => setOpen(true);
-	const editModalClose = () => setOpen(false);
+	const editModalClose = () => setOpenRenewal(false);
 
 	const getCardLogo = (brand?: string) => {
 		if (!brand) return "/images/icons/card-default.svg";
@@ -269,7 +273,7 @@ const BillingTab = () => {
 					{/* UPCOMING RENEWALS SECTION */}
 					<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 						<div className="flex flex-col justify-start w-full xl:w-[280px] xl:pt-3">
-							<label className="field-label xl:!mb-0">Upcoming Renewals</label>
+							<label className="field-label xl:!mb-0">Subscriptions</label>
 						</div>
 						<div className="flex flex-col w-full xl:flex-1 xl:w-[calc(100%-280px)] xl:pl-6">
 							<div className="w-full sm:border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] dark:bg-gray-800 overflow-auto">
@@ -305,6 +309,7 @@ const BillingTab = () => {
 
 													<TableCell data-th="Renewal Date:">
 														<span className="text-nowrap font-normal">
+															Ends on{""}{" "}
 															{row.renewalDate ? formatDate(row.renewalDate) : "-"}
 														</span>
 													</TableCell>
@@ -312,7 +317,13 @@ const BillingTab = () => {
 													<TableCell className="!align-middle">
 														<div className="flex items-center gap-1">
 															<Tooltip title="Configure">
-																<button className="icon-btn-2" onClick={editModalOpen}>
+																<button
+																	className="icon-btn-2"
+																	onClick={() => {
+																		setSelectedRenewalInfo(row);
+																		setOpenRenewal(true);
+																	}}
+																>
 																	{/* <img
 																		src="/images/icons/edit-icon-4.svg"
 																		alt="Configure"
@@ -481,154 +492,54 @@ const BillingTab = () => {
 			</div>
 
 			{/* =====  DIALOG - 1 ===== */}
-			<Dialog
-				open={open}
+
+			<ConfigureRenewalModal
+				key={selectedRenewalInfo?.id}
+				open={openRenewal}
+				renewalInfo={selectedRenewalInfo}
+				defaultCard={defaultCard as DefaultCardResponse}
 				onClose={editModalClose}
-				aria-labelledby="dialog-title"
-				PaperProps={{
-					sx: {
-						width: "100%",
-						maxWidth: "544px",
-						borderRadius: "10px",
-					},
+				onSave={(details) => {
+					setRenewalDetails(details);
+					setOpenRenewal(false);
+					setConfirmOpen(true);
 				}}
-			>
-				<DialogTitle className="">
-					<div className="relative pr-10">
-						<div className="configure-text !py-0 !gap-1.5">
-							<h6>Configure Add-On Renewal</h6>
-							<p>Review and update your add-on renewal settings.</p>
-						</div>
-						<IconButton onClick={editModalClose} aria-label="close" className="!absolute -top-2 -right-1">
-							<CloseIcon />
-						</IconButton>
-					</div>
-				</DialogTitle>
-
-				<DialogContent className="!pb-0">
-					<div className="configure-text">
-						<h6>Renewal Details</h6>
-						<p>
-							<strong>Plan:</strong> Starter Plan (Jan 1, 2026 → Dec 31, 2026)
-						</p>
-						<p>
-							<strong>Next Payment Date:</strong> December 31, 2026
-						</p>
-						<p>
-							<strong>Amount:</strong> USD $64.99
-						</p>
-						<p>
-							<strong>Payment Method:</strong> Default Visa •••• 1234
-						</p>
-					</div>
-					<div className="configure-text with-border">
-						<p>
-							<strong>Auto-Renew</strong>
-						</p>
-						<div className="flex items-start gap-4 ">
-							<p>Keep your base plan active to avoid interruption to your agents, seats, and add-ons.</p>
-							<Switch defaultChecked className="md-circle ml-auto" />
-						</div>
-					</div>
-				</DialogContent>
-
-				<DialogActions className="!py-5">
-					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
-						<button className="site-btn border-btn md gray" onClick={editModalClose}>
-							Cancel
-						</button>
-						<button
-							className="site-btn md"
-							onClick={() => {
-								setOpen(false);
-								setConfirmOpen(true);
-							}}
-						>
-							Save Changes
-						</button>
-					</div>
-				</DialogActions>
-			</Dialog>
+			/>
 
 			{/* =====  DIALOG - 2 ===== */}
-			<Dialog
+
+			<ConfirmTurnOffModal
 				open={confirmOpen}
+				renewalInfo={selectedRenewalInfo}
+				renewalDetails={renewalDetails}
 				onClose={() => setConfirmOpen(false)}
-				aria-labelledby="dialog-title"
-				PaperProps={{
-					sx: {
-						width: "100%",
-						maxWidth: "544px",
-						borderRadius: "10px",
-					},
+				onConfirm={async () => {
+					try {
+						if (selectedRenewalInfo?.isBasePlan) {
+							await cancelSubscription().unwrap();
+						} else if (selectedRenewalInfo?.id) {
+							await cancelAddons({
+								addOnIds: [selectedRenewalInfo.id],
+							}).unwrap();
+						}
+
+						// ✅ banner message set
+						sessionStorage.setItem("billingSuccessMessage", "Auto-renew has been successfully turned off.");
+
+						sessionStorage.removeItem("billingBannerClosed");
+
+						// ✅ banner trigger without reload
+						window.dispatchEvent(new Event("billing-banner-update"));
+						setConfirmOpen(false);
+					} catch (error) {
+						// toast.error("Failed to cancel renewal");
+						console.error(error);
+					}
 				}}
-			>
-				<DialogTitle className="">
-					<div className="relative pr-10">
-						<div className="configure-text !py-0 !gap-1.5">
-							<h6>Turn off auto-renew?</h6>
-							<p>
-								If you proceed, this renewal will not be charged on <strong>December 31, 2026</strong>{" "}
-								and you will lose access to the following
-							</p>
-						</div>
-						<IconButton
-							onClick={() => setConfirmOpen(false)}
-							aria-label="close"
-							className="!absolute -top-2 -right-1"
-						>
-							<CloseIcon />
-						</IconButton>
-					</div>
-				</DialogTitle>
-
-				<DialogContent className="!pb-0">
-					<div className="configure-text with-border !border-b-0">
-						<ul>
-							<li>
-								<strong>AI Agent:</strong> LeadQualify AI - Inbound Qualification Flow
-							</li>
-							<li>
-								<strong>AI Agent:</strong> Support Navigator - Advance Support Flow
-							</li>
-							<li>
-								<strong>AI Agent:</strong> SignalSales - Sales Intelligence Flow
-							</li>
-							<li>
-								<strong>Add-on:</strong> Additional Team Seat (5)
-							</li>
-						</ul>
-					</div>
-					<div className="configure-text">
-						<p>
-							Access will end on <strong>December 31, 2026.</strong>
-						</p>
-					</div>
-					<div className="configure-text">
-						<p>To avoid disruption to your team and workflows, keep auto-renew enabled.</p>
-					</div>
-				</DialogContent>
-
-				<DialogActions className="!py-5">
-					<div className="flex flex-wrap justify-center sm:justify-end gap-3">
-						<button className="site-btn border-btn md gray" onClick={() => setConfirmOpen(false)}>
-							Keep Auto-Renew On
-						</button>
-						<button
-							className="site-btn md"
-							onClick={() => {
-								setConfirmOpen(false);
-								setConfirm2Open(true);
-							}}
-						>
-							Confirm Turn Off
-						</button>
-					</div>
-				</DialogActions>
-			</Dialog>
+			/>
 
 			{/* =====  DIALOG - 3 ===== */}
-			<Dialog
+			{/* <Dialog
 				open={confirm2Open}
 				onClose={() => setConfirm2Open(false)}
 				aria-labelledby="dialog-title"
@@ -699,10 +610,10 @@ const BillingTab = () => {
 						</button>
 					</div>
 				</DialogActions>
-			</Dialog>
+			</Dialog> */}
 
 			{/* =====  DIALOG - 4 ===== */}
-			<Dialog
+			{/* <Dialog
 				open={confirm3Open}
 				onClose={() => setConfirm3Open(false)}
 				aria-labelledby="dialog-title"
@@ -753,7 +664,7 @@ const BillingTab = () => {
 						</button>
 					</div>
 				</DialogActions>
-			</Dialog>
+			</Dialog> */}
 		</>
 	);
 };
