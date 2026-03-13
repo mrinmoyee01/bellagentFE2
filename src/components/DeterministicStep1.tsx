@@ -26,7 +26,7 @@ import {
 	type ConversationFlowTurn,
 } from "@/store/api/aiApisViaBackend";
 import { useLazyGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
-import { toast } from "react-toastify";
+
 import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 import { ConfirmationCheck } from "./ConfirmationCheck";
 
@@ -324,11 +324,6 @@ export default function DeterministicStep1({
 	};
 
 	const handleRestartChat = async () => {
-		if (restartCount >= MAX_RESTARTS) {
-			toast.error("Maximum restart attempts reached for this step.");
-			return;
-		}
-
 		try {
 			await resetIndustryFlow({
 				agent_id: agentId,
@@ -340,7 +335,7 @@ export default function DeterministicStep1({
 
 			setIsRestartModalOpen(false);
 
-			setRestartCount((prev) => prev + 1);
+			setRestartCount((prev) => prev + 1); // informational only — backend enforces the actual limit
 			setShowConfirmation(false);
 			setConfirmedData(null);
 
@@ -356,11 +351,11 @@ export default function DeterministicStep1({
 			// Start with the specific prompt mentioned in requirement
 			const customRestartConversation: ConversationFlowTurn[] = [
 				...INITIAL_CONVERSATION,
-				{ system_msg: "Okay, let’s try this again... What industry do you want?" },
+				{ system_msg: "Okay, let's try this again... What industry do you want?" },
 			];
 			setConversation(customRestartConversation);
-		} catch (err) {
-			toast.error(getErrorMessage(err));
+		} catch (_err) {
+			// Global API error handler shows the toast automatically
 		}
 	};
 
