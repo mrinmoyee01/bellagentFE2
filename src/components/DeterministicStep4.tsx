@@ -17,6 +17,12 @@ import { CloudUpload } from "lucide-react";
 import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
 import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;
@@ -31,12 +37,6 @@ const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
 		<DefaultLinkRenderer>{children}</DefaultLinkRenderer>
 	);
 };
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 const urlSchema = z.object({
 	url: z
@@ -45,7 +45,11 @@ const urlSchema = z.object({
 		.regex(
 			/^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i,
 			"Please enter a valid URL. e.g. example.com or https://example.com"
-		),
+		)
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
+		}),
 });
 const optionalUrlSchema = z.object({
 	url: z
@@ -53,6 +57,10 @@ const optionalUrlSchema = z.object({
 		.trim()
 		.refine((val) => val === "" || /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i.test(val), {
 			message: "Please enter a valid URL. e.g. example.com or https://example.com",
+		})
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
 		}),
 });
 type UrlFormValues = z.infer<typeof urlSchema>;
@@ -715,8 +723,17 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			return false;
 		}
 		if (isLoading || continueChat === 1 || uploading) return false;
-		const trimmed = reply.trim();
+		let trimmed = reply.trim();
 		if (!trimmed) return false;
+
+		// Intelligently normalize domains without protocol into full URLs
+		const domainRegex = /(^|\s)([\w.-]+\.[a-zA-Z]{2,6}(?:\:\d{1,5})?(?:\/[^\s]*)?)(\s|$)/gi;
+		trimmed = trimmed.replace(domainRegex, (match, prefix, word, suffix) => {
+			if (/^https?:\/\//i.test(word)) {
+				return match;
+			}
+			return `${prefix}https://${word}${suffix}`;
+		});
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
 		setIsLoading(true);
