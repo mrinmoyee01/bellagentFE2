@@ -264,11 +264,11 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					width: "100%",
 					maxWidth: 420,
 					height: "100vh",
+					maxHeight: "540px",
 					display: "flex",
 					flexDirection: "column",
 					borderRadius: 4,
 					overflow: "hidden",
-					maxHeight: 540,
 				}}
 			>
 				{/* Header */}

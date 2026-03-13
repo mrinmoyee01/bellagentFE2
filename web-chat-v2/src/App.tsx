@@ -380,12 +380,12 @@ export default function App() {
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
 				<FullscreenContainer>
-					<Paper
+					{/* <Paper
 						elevation={6}
 						sx={{
 							width: "100%",
 							maxWidth: 420,
-							height: "100vh",
+							height: "540px",
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
@@ -394,7 +394,8 @@ export default function App() {
 						}}
 					>
 						<CircularProgress />
-					</Paper>
+					</Paper> */}
+					<CircularProgress />
 				</FullscreenContainer>
 			</ThemeProvider>
 		);
