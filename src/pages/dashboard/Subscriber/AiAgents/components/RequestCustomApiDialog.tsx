@@ -87,7 +87,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 				},
 			}}
 		>
-			<DialogTitle>Request Custom API Integration</DialogTitle>
+			<DialogTitle>Customize your channel</DialogTitle>
 
 			<DialogContent>
 				<span className="block mb-5 text-gray-600 dark:text-gray-300">
@@ -96,7 +96,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 				</span>
 				<form onSubmit={handleSubmit(onFormSubmit)}>
 					<div className="flex flex-wrap -mx-2">
-						<div className="flex flex-col w-full md:w-1/2 p-2">
+						<div className="flex flex-col w-full p-2">
 							<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] px-5 py-6 min-h-full">
 								<h3 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold">
 									Request Questionnaire
@@ -114,7 +114,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 													{...field}
 													fullWidth
 													disabled={isSubmitting}
-													placeholder="e.g. Company Website, Mobile App, Internal Dashboard"
+													placeholder="ex: Enter Marketing Website, Product Dashboard, etc"
 													className="field"
 													size="small"
 													error={!!errors.experienceLocation}
@@ -135,7 +135,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 													{...field}
 													fullWidth
 													disabled={isSubmitting}
-													placeholder="e.g. Voice commands for searching products"
+													placeholder="ex: Embedded chat, email-based, etc."
 													className="field"
 													size="small"
 													error={!!errors.userInteractionDescription}
@@ -156,7 +156,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 													{...field}
 													fullWidth
 													disabled={isSubmitting}
-													placeholder="e.g. Next.js, Node.js, Python"
+													placeholder="ex: Custom backend or API, CRM, Web app, etc"
 													className="field"
 													size="small"
 													error={!!errors.platformStack}
@@ -168,7 +168,7 @@ export const RequestCustomApiDialog: React.FC<RequestCustomApiDialogProps> = ({
 								</div>
 							</div>
 						</div>
-						<div className="flex flex-col w-full md:w-1/2 p-2">
+						<div className="hidden flex-col w-full md:w-1/2 p-2">
 							<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] px-5 py-6 min-h-full">
 								<h3 className="text-gray-900 dark:text-white text-lg md:text-xl font-semibold">
 									Watch an Example of Custom Integration
