@@ -145,6 +145,8 @@ export default function DeterministicStep1({
 		options: string[];
 		turnIndex: number;
 		msg2?: string;
+		locked: boolean;
+		selectedValue: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
@@ -279,6 +281,7 @@ export default function DeterministicStep1({
 			: [...fallbackConversation];
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
+			// Fresh set of sub-industries from the API — create a new unlocked radio group
 			setSelectedSubIndustry("");
 			if (nextConversation.length) {
 				const lastIdx = nextConversation.length - 1;
@@ -291,16 +294,20 @@ export default function DeterministicStep1({
 				options: subIndustries,
 				turnIndex: nextConversation.length - 1,
 				msg2: msg2 || "",
+				locked: false,
+				selectedValue: "",
 			});
 		} else if (msg) {
 			setSelectedSubIndustry("");
-			setSubIndustryMeta(null);
+			// Only clear an UNLOCKED meta — a locked (submitted) radio group must stay visible
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 			if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
 				nextConversation.push({ system_msg: msg });
 			}
 		} else {
-			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
+			// Only clear an UNLOCKED meta
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 		}
 
 		if (!msg && !(Array.isArray(subIndustries) && subIndustries.length) && !updatedConversation) {
@@ -378,6 +385,8 @@ export default function DeterministicStep1({
 		}
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		// Snapshot current meta for error recovery
+		const previousSubIndustryMeta = subIndustryMeta;
 		setIsSubmitting(true);
 		setErrorText("");
 
@@ -396,8 +405,9 @@ export default function DeterministicStep1({
 		const updatedConversation = mergeUserResponse(conversationToUpdate, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
+		// Lock the radio group in place (keep it visible but disabled, showing the chosen value)
+		setSubIndustryMeta((prev) => (prev ? { ...prev, locked: true, selectedValue: trimmed } : null));
 		setSelectedSubIndustry("");
-		setSubIndustryMeta(null);
 
 		try {
 			const payload = {
@@ -409,10 +419,12 @@ export default function DeterministicStep1({
 			const res = await industryFlow(payload).unwrap();
 			applyResponse(res, updatedConversation);
 		} catch (err) {
+			// Restore everything so the user can retry
 			setErrorText(getErrorMessage(err));
 			setConversation(previousConversation);
 			setUserInput(trimmed);
 			setSelectedSubIndustry(trimmed);
+			setSubIndustryMeta(previousSubIndustryMeta);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -595,8 +607,13 @@ export default function DeterministicStep1({
 															<div className="mt-4 flex flex-col gap-3">
 																<FormControl component="fieldset">
 																	<RadioGroup
-																		value={selectedSubIndustry}
+																		value={
+																			subIndustryMeta.locked
+																				? subIndustryMeta.selectedValue
+																				: selectedSubIndustry
+																		}
 																		onChange={(e) => {
+																			if (subIndustryMeta.locked) return;
 																			setSelectedSubIndustry(e.target.value);
 																			setUserInput(e.target.value);
 																			setErrorText("");
@@ -606,7 +623,14 @@ export default function DeterministicStep1({
 																			<FormControlLabel
 																				key={option}
 																				value={option}
-																				control={<Radio color="primary" />}
+																				control={
+																					<Radio
+																						color="primary"
+																						disabled={
+																							subIndustryMeta.locked
+																						}
+																					/>
+																				}
 																				label={option}
 																				className="bg-radio"
 																			/>

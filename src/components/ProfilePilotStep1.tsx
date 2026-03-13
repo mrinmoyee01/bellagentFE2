@@ -102,6 +102,8 @@ export default function ProfilepilotStep1({
 		options: string[];
 		turnIndex: number;
 		msg2?: string;
+		locked: boolean;
+		selectedValue: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
@@ -254,13 +256,18 @@ export default function ProfilepilotStep1({
 
 		// Only UI metadata
 		if (Array.isArray(subIndustries) && subIndustries.length > 0) {
+			// Fresh set of sub-industries from API — create a new unlocked radio group
 			setSubIndustryMeta({
 				options: subIndustries,
 				turnIndex: nextConversation.length - 1,
 				msg2,
+				locked: false,
+				selectedValue: "",
 			});
+			setSelectedSubIndustry("");
 		} else {
-			setSubIndustryMeta(null);
+			// Only clear an UNLOCKED meta — a locked (submitted) radio group must stay visible
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 		}
 
 		setConversation(nextConversation);
@@ -330,14 +337,17 @@ export default function ProfilepilotStep1({
 		}
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		// Snapshot current meta for error recovery
+		const previousSubIndustryMeta = subIndustryMeta;
 		setIsSubmitting(true);
 		setErrorText("");
 
 		const updatedConversation = mergeUserResponse(conversation, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
+		// Lock the radio group in place (keep it visible but disabled, showing chosen value)
+		setSubIndustryMeta((prev) => (prev ? { ...prev, locked: true, selectedValue: trimmed } : null));
 		setSelectedSubIndustry("");
-		setSubIndustryMeta(null);
 
 		try {
 			const payload = {
@@ -354,10 +364,12 @@ export default function ProfilepilotStep1({
 			const res = await industryFlow(payload).unwrap();
 			applyResponse(res, updatedConversation);
 		} catch (err) {
+			// Restore everything so the user can retry
 			setErrorText(getErrorMessage(err));
 			setConversation(previousConversation);
 			setUserInput(trimmed);
 			setSelectedSubIndustry(trimmed);
+			setSubIndustryMeta(previousSubIndustryMeta);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -448,8 +460,13 @@ export default function ProfilepilotStep1({
 														<div className="mt-4 flex flex-col gap-3">
 															<FormControl component="fieldset">
 																<RadioGroup
-																	value={selectedSubIndustry}
+																	value={
+																		subIndustryMeta.locked
+																			? subIndustryMeta.selectedValue
+																			: selectedSubIndustry
+																	}
 																	onChange={(e) => {
+																		if (subIndustryMeta.locked) return;
 																		setSelectedSubIndustry(e.target.value);
 																		setUserInput(e.target.value);
 																		setErrorText("");
@@ -459,7 +476,12 @@ export default function ProfilepilotStep1({
 																		<FormControlLabel
 																			key={option}
 																			value={option}
-																			control={<Radio color="primary" />}
+																			control={
+																				<Radio
+																					color="primary"
+																					disabled={subIndustryMeta.locked}
+																				/>
+																			}
 																			label={option}
 																			className="bg-radio"
 																		/>
