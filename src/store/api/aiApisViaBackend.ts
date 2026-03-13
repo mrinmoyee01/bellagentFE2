@@ -363,6 +363,18 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		industryPilotFlowReset: builder.mutation<
+			any,
+			Pick<ProfilePilotIndustryFlowRequest, "agentId" | "nodeCatalogKey" | "nodeOrder" | "isActive">
+		>({
+			query: (body) => ({
+				url: "/ai-api/profile-pilot/industry-flow-profile/reset",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		profilePilotGenerateCustomerIcp: builder.mutation<
 			GenerateProfilePilotCustomerIcpResponse,
 			profilePilotGenerateCustomerIcpRequest
@@ -479,6 +491,7 @@ export const {
 	useIndustryFlowResetMutation,
 	useIndustryFlowV2Mutation, // V2
 	useIndustryPilotFlowMutation,
+	useIndustryPilotFlowResetMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,

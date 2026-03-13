@@ -19,14 +19,17 @@ import { useParams } from "react-router-dom";
 
 import {
 	useIndustryPilotFlowMutation,
+	useIndustryPilotFlowResetMutation,
 	type ConversationFlowResponse,
 	type ConversationFlowTurn,
 } from "@/store/api/aiApisViaBackend";
+import { useLazyGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 import TypingIndicator from "./TypingIndicator";
 import type { ApiResponse } from "@/types";
 
 import WorkflowStepper from "./WorkflowStepper";
-// import { ConfirmationCheck } from "./ConfirmationCheck";
+import { ConfirmationCheck } from "./ConfirmationCheck";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
 // const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
@@ -102,17 +105,19 @@ export default function ProfilepilotStep1({
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
-	// -- New Confirmation & Restart State --
-	// const [showConfirmation, setShowConfirmation] = useState(false);
-	// const [restartCount, setRestartCount] = useState(0);
-	// const MAX_RESTARTS = 3;
-	// const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+	// -- Confirmation & Restart State --
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [restartCount, setRestartCount] = useState(0); // informational — backend enforces the actual limit
+	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
 	const shouldScrollRef = useRef(false);
 
 	const [industryFlow] = useIndustryPilotFlowMutation();
+	const [resetIndustryPilotFlow, { isLoading: isResettingIndustryPilotFlow }] = useIndustryPilotFlowResetMutation();
+	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
 
 	const hasPendingPrompt = useMemo(
 		() =>
@@ -154,8 +159,8 @@ export default function ProfilepilotStep1({
 
 			setUserInput("");
 			setErrorText("");
-			// setShowConfirmation(false);
-			// setConfirmedData(null);
+			setShowConfirmation(false);
+			setConfirmedData(null);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
 		}
@@ -260,65 +265,50 @@ export default function ProfilepilotStep1({
 
 		setConversation(nextConversation);
 
-		setChatComplete(
-			hasChatCompleted({
-				data: { continue_chat: continueChat, chat_end: chatEnd },
-			})
-		);
+		const isEnded = hasChatCompleted({
+			data: { continue_chat: continueChat, chat_end: chatEnd },
+		});
 
-		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		if (isEnded) {
+			setShowConfirmation(true);
+			setConfirmedData({
+				industry: finalResult?.industry || "",
+				sub_industry: finalResult?.sub_industry || "",
+			});
+		} else {
+			setShowConfirmation(false);
 		}
+
+		setChatComplete(isEnded);
 	};
 
-	/*
 	const handleRestartChat = async () => {
-		if (restartCount >= MAX_RESTARTS) {
-			setErrorText("Maximum restart attempts reached for this step.");
-			return;
-		}
-
 		try {
-			// Trigger a reset on the backend via industryFlow and clear the messages
-			const payload = {
+			await resetIndustryPilotFlow({
 				agentId,
 				nodeCatalogKey: "template_3_chat_with_ai",
 				nodeOrder: 2,
 				isActive: true,
-				config: {
-					flowRunId: localFlowRunId,
-					// Passing empty messages array or custom initial to reset the backend context
-					messages: [
-						...INITIAL_CONVERSATION,
-						{ system_msg: "Okay, let’s try this again... What industry do you want?" },
-					],
-				},
-			};
+			}).unwrap();
 
-			const res = await industryFlow(payload).unwrap();
+			await getAllNodesForAgent(agentId, false).unwrap();
 
-			setRestartCount((prev) => prev + 1);
+			setIsRestartModalOpen(false);
+			setRestartCount((prev) => prev + 1); // informational only
 			setShowConfirmation(false);
 			setConfirmedData(null);
 
-			// Start new session
 			shouldScrollRef.current = true;
-			// Start with the specific prompt mentioned in requirement
-			const customRestartConversation: ConversationFlowTurn[] = [
-				...INITIAL_CONVERSATION,
-				{ system_msg: "Okay, let’s try this again... What industry do you want?" },
-			];
-			setConversation(customRestartConversation);
+			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
 			setErrorText("");
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
 
-			// Re-apply the response to handle the first message of the restarted flow safely
-			applyResponse(res, customRestartConversation);
-		} catch (err) {
-			setErrorText(getErrorMessage(err));
+			void fetchInitialMessage();
+		} catch (_err) {
+			// Global API error handler shows the toast automatically
 		}
 	};
 
@@ -326,11 +316,9 @@ export default function ProfilepilotStep1({
 		if (confirmedData?.industry && confirmedData?.sub_industry) {
 			onIndustryResolved?.(confirmedData.industry, confirmedData.sub_industry);
 			setShowConfirmation(false);
-			// Chat is complete, moving next is enabled
 			onNext();
 		}
 	};
-	*/
 
 	const submitConversation = async () => {
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
@@ -516,80 +504,82 @@ export default function ProfilepilotStep1({
 					{isSubmitting && <TypingIndicator />}
 					<div ref={messagesEndRef} />
 
-					{
-						/* showConfirmation ? (
+					{showConfirmation ? (
 						<ConfirmationCheck
 							confirmedData={confirmedData}
 							restartCount={restartCount}
-							maxRestarts={MAX_RESTARTS}
+							maxRestarts={null}
 							onConfirm={handleConfirmResults}
-							onRestart={handleRestartChat}
+							onRestart={() => setIsRestartModalOpen(true)}
 						/>
-					) : */ chatComplete ? (
-							<div className="flex flex-col gap-4 w-full mt-6">
-								<span className="step-success">
-									Your industry and audience are now set. Let’s move on to next step
-								</span>
-								<button type="button" className="site-btn" onClick={onNext}>
-									Continue to{" "}
-									{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+					) : chatComplete ? (
+						<div className="flex flex-col gap-4 w-full mt-6">
+							<span className="step-success">
+								Your industry and audience are now set. Let's move on to next step
+							</span>
+							<button type="button" className="site-btn" onClick={onNext}>
+								Continue to{" "}
+								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+							</button>
+						</div>
+					) : (
+						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
+							<div className="relative">
+								<TextField
+									placeholder="Type your answer..."
+									value={userInput}
+									onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
+									onKeyDown={(e) => {
+										if (e.key === "Enter" && !e.shiftKey) {
+											e.preventDefault();
+											void submitConversation();
+										}
+									}}
+									disabled={isSubmitting || !hasPendingPrompt}
+									fullWidth
+									multiline
+									minRows={3}
+									size="small"
+									className="[&>.MuiInputBase-root]:!pb-13.5"
+								/>
+								<button
+									type="submit"
+									disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+									className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
+										isSubmitting || !userInput.trim() || !hasPendingPrompt
+											? "opacity-60 cursor-not-allowed"
+											: ""
+									}`}
+								>
+									{isSubmitting && (
+										<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+									)}
+									<span>{isSubmitting ? "Loading..." : "Continue"}</span>
 								</button>
 							</div>
-						) : (
-							<form className="w-full relative mt-6" onSubmit={handleSubmit}>
-								<div className="relative">
-									<TextField
-										placeholder="Type your answer..."
-										value={userInput}
-										onChange={(e) => setUserInput(e.target.value.replace(/^\s+/, ""))}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" && !e.shiftKey) {
-												e.preventDefault();
-												void submitConversation();
-											}
-										}}
-										disabled={isSubmitting || !hasPendingPrompt}
-										fullWidth
-										multiline
-										minRows={3}
-										size="small"
-										className="[&>.MuiInputBase-root]:!pb-13.5"
-									/>
-									<button
-										type="submit"
-										disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
-										className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-											isSubmitting || !userInput.trim() || !hasPendingPrompt
-												? "opacity-60 cursor-not-allowed"
-												: ""
-										}`}
-									>
-										{isSubmitting && (
-											<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
-										)}
-										<span>{isSubmitting ? "Loading..." : "Continue"}</span>
-									</button>
-								</div>
 
-								{errorText && (
-									<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
-										{errorText}
-									</p>
-								)}
-							</form>
-						)
-					}
+							{errorText && (
+								<p className="text-red-500 text-[12px] mt-1 text-left" role="alert">
+									{errorText}
+								</p>
+							)}
+						</form>
+					)}
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
 					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
 						Cancel
 					</button>
-					{/* <button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
-						Save and continue
-					</button> */}
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingIndustryPilotFlow}
+			/>
 		</Dialog>
 	);
 }

@@ -6,7 +6,7 @@ export interface ConfirmedData {
 interface ConfirmationCheckProps {
 	confirmedData: ConfirmedData | null;
 	restartCount: number;
-	maxRestarts: number;
+	maxRestarts: number | null;
 	onConfirm: () => void;
 	onRestart: () => void;
 }
@@ -35,7 +35,7 @@ export function ConfirmationCheck({
 				<button type="button" className="site-btn w-full sm:w-auto" onClick={onConfirm}>
 					Yes, I'm good
 				</button>
-				{restartCount < maxRestarts ? (
+				{maxRestarts === null || restartCount < maxRestarts ? (
 					<button type="button" className="site-btn border-btn gray v2 w-full sm:w-auto" onClick={onRestart}>
 						No, Start Over
 					</button>
@@ -50,7 +50,7 @@ export function ConfirmationCheck({
 					</button>
 				)}
 			</div>
-			{restartCount > 0 && restartCount < maxRestarts && (
+			{restartCount > 0 && maxRestarts !== null && restartCount < maxRestarts && (
 				<p className="text-xs text-gray-500 mt-2">Restart attempts remaining: {maxRestarts - restartCount}</p>
 			)}
 		</div>
