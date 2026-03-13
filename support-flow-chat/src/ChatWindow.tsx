@@ -51,17 +51,18 @@ const Bubble = ({ message, themeConfig }: { message: ChatMessage; themeConfig: C
 		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
 			<Box
 				sx={{
-					maxWidth: "85%",
-					px: 1.5,
-					py: 1,
-					// Apply theme colors
+					maxWidth: "calc(100% - 56px)",
+					px: 2,
+					py: 1.5,
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
-					// borderRadius: 2,
+					border: "1px solid",
+					borderColor: colors.userMessage.border,
 					borderRadius: isUser ? "8px 0 8px 8px" : "0px 8px 8px 8px",
-					boxShadow: "none",
-					"& p": { m: 0 },
-					"& a": { color: "inherit" },
+					fontSize: "16px",
+					lineHeight: "24px",
+					"& p": { m: 0, fontSize: "16px", lineHeight: "24px" },
+					"& a": { color: "inherit", fontSize: "16px", lineHeight: "24px" },
 				}}
 			>
 				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
