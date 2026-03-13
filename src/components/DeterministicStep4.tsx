@@ -138,9 +138,26 @@ type UploadItem = {
 const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+/**
+ * File upload configuration
+ * Single source of truth for validation + UI
+ */
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 const MAX_FILES = 5;
-const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx", "csv", "xls", "xlsx"];
+
+const ACCEPTED_MIME_TYPES = [
+	"application/pdf",
+	"application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"text/csv",
+	"application/vnd.ms-excel",
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+];
+
+const ACCEPT_STRING = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(",");
+
+const formatMaxSize = () => `${MAX_FILE_SIZE / (1024 * 1024)}MB`;
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 const formatFileSize = (bytes: number) => {
@@ -789,19 +806,16 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// 1. Strict Extension Check
 		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
+			return `Unsupported file type: ${file.name}. Supported formats: ${ACCEPTED_EXTENSIONS.join(", ").toUpperCase()}.`;
 		}
 
 		// 2. MIME Type Check (Block common non-document types like images)
-		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
-		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
-		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
-			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		if (file.type && !ACCEPTED_MIME_TYPES.includes(file.type) && !file.type.startsWith("application/")) {
+			return `Invalid file format: ${file.name}.`;
 		}
-
 		// 3. Size Check
 		if (file.size > MAX_FILE_SIZE) {
-			return `${file.name} exceeds the 5MB size limit.`;
+			return `${file.name} exceeds the ${formatMaxSize()} size limit.`;
 		}
 
 		return null;
@@ -1293,7 +1307,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															<input
 																type="file"
 																multiple
-																accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+																accept={ACCEPT_STRING}
 																ref={fileInputRef}
 																onChange={handleFileSelection}
 																disabled={uploading || continueChat === 1}
@@ -1307,7 +1321,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																	<span>Click to upload</span> or drag and drop
 																</span>
 																<span className="txt-msg">
-																	PDF, CSV, DOC or XL (max. 2MB)
+																	{ACCEPTED_EXTENSIONS.join(", ").toUpperCase()} (max.{" "}
+																	{formatMaxSize()})
 																</span>
 															</div>
 														</label>
