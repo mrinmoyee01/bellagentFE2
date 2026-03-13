@@ -1725,7 +1725,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<span className="nm ai-nm">Bellagent</span>
 										</div>
 										<div className="message-box ai">
-											{lastMsg2 ? (
+											{lastMsg2 && (
 												<div className="mb-2">
 													<ReactMarkdown
 														remarkPlugins={[remarkGfm]}
@@ -1736,17 +1736,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														{lastMsg2}
 													</ReactMarkdown>
 												</div>
-											) : (
-												<p>
-													<strong>
-														Please, add your documents for the knowledge hub below.
-													</strong>{" "}
-													Don’t have the files ready? Add your website and edit and add
-													documents later. You can edit this anytime, before or after
-													deployment.{" "}
-												</p>
 											)}
-
 											{renderUploads()}
 											{/* UPLOAD */}
 
