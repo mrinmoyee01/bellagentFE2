@@ -600,13 +600,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const processFiles = (list: File[]) => {
+		// restriction for multiple upload of same file based on file name
+		const fileNames = uploads.map((upload) => upload.name);
+		for (const file of list) {
+			if (fileNames.includes(file.name)) {
+				setUploadError("You can not upload same file twice.");
+				return;
+			}
+		}
+		// end restriction for multiple upload of same file based on file name
+
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
 		const total = uploads.length + list.length;
 		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`); //
 			return;
 		}
 
