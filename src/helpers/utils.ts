@@ -40,3 +40,27 @@ export const getUserFriendlyName = (link?: string) => {
 	}
 	return file || parent || "";
 };
+
+export const getBaseName = (fileName: string) => {
+	if (!fileName) return "";
+	try {
+		fileName = decodeURIComponent(fileName);
+	} catch {}
+	const cleanName = fileName.split("/").pop()?.split("?")[0].split("#")[0] || fileName;
+	const lastDotIndex = cleanName.lastIndexOf(".");
+	return lastDotIndex !== -1 ? cleanName.substring(0, lastDotIndex) : cleanName;
+};
+
+export const checkDuplicateFile = (file: File, existingNames: string[]): string | null => {
+	const newBase = getBaseName(file.name).toLowerCase();
+	const isDuplicate = existingNames.some((name) => {
+		const existingBase = getBaseName(name).toLowerCase();
+		return newBase === existingBase;
+	});
+
+	if (isDuplicate) {
+		return `A file with the name '${getBaseName(file.name)}' already exists. Please rename the file before uploading.`;
+	}
+
+	return null;
+};

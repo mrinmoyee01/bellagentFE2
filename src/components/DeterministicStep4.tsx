@@ -23,6 +23,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { checkDuplicateFile } from "@/helpers/utils";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;
@@ -805,15 +806,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const processFiles = (list: File[]) => {
-		// restriction for multiple upload of same file based on file name
-		const fileNames = uploads.map((upload) => upload.name);
+		const existingNames = uploads.map((upload) => upload.name);
 		for (const file of list) {
-			if (fileNames.includes(file.name)) {
-				setUploadError("You can not upload same file twice.");
+			const duplicateError = checkDuplicateFile(file, existingNames);
+			if (duplicateError) {
+				setUploadError(duplicateError);
 				return;
 			}
+			existingNames.push(file.name);
 		}
-		// end restriction for multiple upload of same file based on file name
 
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
