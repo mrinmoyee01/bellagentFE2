@@ -1,4 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { useEffect, useState } from "react";
 
 type RestartChatConfirmationModalProps = {
 	open: boolean;
@@ -13,11 +14,27 @@ export const RestartChatConfirmationModal = ({
 	onConfirm,
 	isLoading,
 }: RestartChatConfirmationModalProps) => {
+	const [isActionTriggered, setIsActionTriggered] = useState(false);
+
+	// Reset local state when modal closes
+	useEffect(() => {
+		if (!open) {
+			setIsActionTriggered(false);
+		}
+	}, [open]);
+
+	const isDisabled = isLoading || isActionTriggered;
+
+	const handleConfirm = () => {
+		setIsActionTriggered(true);
+		onConfirm();
+	};
+
 	return (
 		<Dialog
 			open={open}
 			onClose={() => {
-				if (!isLoading) onClose();
+				if (!isDisabled) onClose();
 			}}
 			PaperProps={{
 				sx: {
@@ -40,12 +57,12 @@ export const RestartChatConfirmationModal = ({
 						type="button"
 						className="site-btn border-btn gray v2"
 						onClick={onClose}
-						disabled={isLoading}
+						disabled={isDisabled}
 					>
 						Cancel
 					</button>
-					<button type="button" className="site-btn" onClick={onConfirm} disabled={isLoading}>
-						{isLoading ? (
+					<button type="button" className="site-btn" onClick={handleConfirm} disabled={isDisabled}>
+						{isDisabled ? (
 							<span className="flex items-center gap-2">
 								<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
 								Restarting...

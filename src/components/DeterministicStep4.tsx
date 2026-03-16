@@ -338,19 +338,17 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	});
 
 	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsLoading(true);
 		try {
 			await resetKnowledgeFlow({
 				agent_id: agentId,
 				flow_nodes_catalog: FLOW_CATALOG_KEY,
 			}).unwrap();
 
-			setIsRestartModalOpen(false);
-
 			// reset state
 			setConversation([...INITIAL_MESSAGES]);
 			setUserInput("");
-			setIsLoading(false);
-			setIsInitialLoading(false);
 			setLastSystemContext("");
 			setShowUploadUI(false);
 			setShowControllerUI(false);
@@ -380,6 +378,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			void fetchInitialMessage();
 		} catch (err) {
 			toast.error(getErrorMessage(err));
+		} finally {
+			setIsLoading(false);
 		}
 	};
 
