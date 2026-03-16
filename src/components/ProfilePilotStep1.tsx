@@ -290,6 +290,8 @@ export default function ProfilepilotStep1({
 	};
 
 	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsSubmitting(true);
 		try {
 			await resetIndustryPilotFlow({
 				agentId,
@@ -300,7 +302,6 @@ export default function ProfilepilotStep1({
 
 			await getAllNodesForAgent(agentId, false).unwrap();
 
-			setIsRestartModalOpen(false);
 			setRestartCount((prev) => prev + 1); // informational only
 			setShowConfirmation(false);
 			setConfirmedData(null);
@@ -314,8 +315,10 @@ export default function ProfilepilotStep1({
 			setSelectedSubIndustry("");
 
 			void fetchInitialMessage();
-		} catch (_err) {
+		} catch {
 			// Global API error handler shows the toast automatically
+		} finally {
+			setIsSubmitting(false);
 		}
 	};
 

@@ -9,6 +9,7 @@ import {
 	type SelectChangeEvent,
 	CircularProgress,
 } from "@mui/material";
+import { IS_PRODUCTION } from "@/configs/env";
 
 interface SelectChatMethodDialogProps {
 	open: boolean;
@@ -75,7 +76,12 @@ export const SelectChatMethodDialog: React.FC<SelectChatMethodDialogProps> = ({
 			id: "custom_api",
 			title: "Custom Request",
 		},
-	];
+	].filter((option) => {
+		if (IS_PRODUCTION && option.id === "email_conversation") {
+			return false;
+		}
+		return true;
+	});
 
 	return (
 		<Dialog

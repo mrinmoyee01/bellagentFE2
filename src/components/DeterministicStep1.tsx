@@ -331,6 +331,8 @@ export default function DeterministicStep1({
 	};
 
 	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsSubmitting(true);
 		try {
 			await resetIndustryFlow({
 				agent_id: agentId,
@@ -339,8 +341,6 @@ export default function DeterministicStep1({
 
 			// Reload nodes quietly like the other components do or just directly refetch
 			await getAllNodesForAgent(agentId, false).unwrap();
-
-			setIsRestartModalOpen(false);
 
 			setRestartCount((prev) => prev + 1); // informational only — backend enforces the actual limit
 			setShowConfirmation(false);
@@ -361,8 +361,10 @@ export default function DeterministicStep1({
 				{ system_msg: "Okay, let's try this again... What industry do you want?" },
 			];
 			setConversation(customRestartConversation);
-		} catch (_err) {
+		} catch {
 			// Global API error handler shows the toast automatically
+		} finally {
+			setIsSubmitting(false);
 		}
 	};
 
