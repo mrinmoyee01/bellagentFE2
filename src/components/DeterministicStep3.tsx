@@ -31,6 +31,16 @@ type DeterministicStep3Props = {
 			poor_fit_lead: LeadExample[];
 			strong_qualified_lead: LeadExample[];
 		};
+		ai_response: {
+			msg: string;
+			msg_2: string;
+			factors: QualificationFactor[];
+			poor_fit_lead: LeadExample[];
+			strong_qualified_lead: LeadExample[];
+		};
+		data: {
+			retry_count: number;
+		};
 	};
 	customMutationFn?: any;
 	icpData?: IcpData;
@@ -78,6 +88,7 @@ type QualificationsPayload = {
 	poor_fit_lead: LeadExample[];
 	index: number;
 	user_response: number;
+	retry_count?: number;
 	icp_data?: IcpData;
 };
 
@@ -132,6 +143,7 @@ const createBasePayload = ({
 	factors,
 	strong_qualified_lead,
 	poor_fit_lead,
+	retry_count,
 	icp_data,
 }: Omit<QualificationsPayload, "agent_id" | "flow_nodes_catalog" | "industry" | "sub_industry"> & {
 	agentId: string;
@@ -147,6 +159,7 @@ const createBasePayload = ({
 	poor_fit_lead,
 	index,
 	user_response,
+	retry_count,
 	icp_data,
 });
 
@@ -186,6 +199,9 @@ export default function DeterministicStep3({
 	const [_latestExamples, setLatestExamples] = useState<ExamplesFormValues>({ strong: [], poor: [] });
 	const [canProceed, setCanProceed] = useState(false);
 	const [latestFactors, setLatestFactors] = useState<QualificationFactor[]>([]);
+	const [messageTwo, setMessageTwo] = useState("");
+	const [retryCount, setRetryCount] = useState(previousData?.data?.retry_count ?? 0);
+	const retryRef = useRef(previousData?.data?.retry_count ?? 0);
 
 	useEffect(() => {
 		if (latestFactors.length && onFactorsResolved) {
@@ -267,6 +283,12 @@ export default function DeterministicStep3({
 
 	useEffect(() => {
 		if (open) {
+			if (previousData) {
+				const retry = previousData?.data?.retry_count ?? 0;
+				setRetryCount(retry);
+				retryRef.current = retry;
+			}
+			// ===== FINAL RESULT (NON EDITABLE) =====
 			if (previousData && previousData.final_result) {
 				// Resuming -> allow scroll
 				shouldScrollRef.current = true;
@@ -314,6 +336,40 @@ export default function DeterministicStep3({
 					strong: previousData.final_result.strong_qualified_lead || [],
 					poor: previousData.final_result.poor_fit_lead || [],
 				});
+			}
+
+			// ===== AI RESPONSE (EDITABLE / NO EXAMPLES) =====
+			else if (previousData?.ai_response) {
+				shouldScrollRef.current = true;
+				setFactorsLocked(false);
+
+				const introMessage = buildTimelineMessage(formatMessage(previousData.ai_response.msg));
+
+				const entries: TimelineEntry[] = [];
+
+				if (introMessage) entries.push(introMessage);
+
+				entries.push({
+					id: "factors-block",
+					type: "factors",
+				});
+
+				setTimeline(entries);
+
+				const factors = previousData.ai_response.factors || [];
+
+				setLatestFactors(sanitizeFactors(factors));
+
+				resetFactorsForm({
+					factors: sanitizeFactors(factors).map((factor) => ({
+						...factor,
+						influence: factor.influence || "",
+					})),
+				});
+
+				// ❗ examples hide
+				resetExamplesForm({ strong: [], poor: [] });
+				setLatestExamples({ strong: [], poor: [] });
 			} else {
 				// Starting fresh -> NO auto scroll
 				shouldScrollRef.current = false;
@@ -341,6 +397,11 @@ export default function DeterministicStep3({
 		const finalResult = res?.final_result || res?.data?.final_result;
 		const aiResponse = res?.aiResponse || res?.data?.aiResponse;
 		if (!aiResponse) throw new Error("No data returned from server.");
+
+		// 👇 retry_count set
+		const newRetry = Math.min(res?.retry_count ?? payload.retry_count ?? 0);
+		setRetryCount(newRetry);
+		retryRef.current = newRetry;
 		const finalFactors = sanitizeFactors(finalResult?.factors || aiResponse?.factors);
 		return { aiResponse: aiResponse as AiQualificationResponse, factors: finalFactors };
 	};
@@ -370,6 +431,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 0,
 				user_response: 0,
+				retry_count: retryRef.current,
 				icp_data: icpData,
 				factors: [],
 				strong_qualified_lead: [],
@@ -379,6 +441,7 @@ export default function DeterministicStep3({
 			const { aiResponse, factors } = await callQualificationsFlow(payload);
 			setLatestFactors(factors);
 			setCanProceed(Boolean(aiResponse.continue_chat));
+			setMessageTwo(aiResponse.msg_2 ?? "");
 			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
 
 			resetFactorsForm({
@@ -393,7 +456,7 @@ export default function DeterministicStep3({
 			entries.push({ id: "factors-block", type: "factors" });
 			setTimeline(entries);
 		} catch (err: any) {
-			toast.error(err?.message || "Unable to start qualification flow.");
+			// toast.error(err?.message || "Unable to start qualification flow.");
 		} finally {
 			setIsInitialLoading(false);
 		}
@@ -420,6 +483,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 0,
+				retry_count: retryRef.current,
 				factors: sanitizedFactors,
 				strong_qualified_lead: [],
 				poor_fit_lead: [],
@@ -491,6 +555,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 3,
+				retry_count: retryRef.current,
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
@@ -536,6 +601,7 @@ export default function DeterministicStep3({
 				subIndustry: resolvedSubIndustry,
 				index: 1,
 				user_response: 2,
+				retry_count: retryRef.current,
 				factors,
 				strong_qualified_lead: examples.strong,
 				poor_fit_lead: examples.poor,
@@ -708,16 +774,45 @@ export default function DeterministicStep3({
 							</tbody>
 						</table>
 					</div>
-					<div className="flex justify-end gap-2 mt-4 ffgfg">
+					<div className="mt-5">
+						{!factorsLocked && messageTwo && (
+							<div className="w-full rounded-md bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300">
+								{messageTwo}
+							</div>
+						)}
+
+						{/* {retryCount >= 3 && (
+							<p className="text-xs text-red-500 mt-2">
+								You have reached the maximum regeneration attempts.
+							</p>
+						)} */}
+
 						{!factorsLocked && (
-							<button
-								type="button"
-								className="site-btn border-btn gray v2 w-full"
-								onClick={() => void handleSubmitFactors(handleSaveFactors)()}
-								disabled={isInitialLoading || isSavingFactors}
-							>
-								{isSavingFactors ? "Saving..." : "Save & Continue"}
-							</button>
+							<div className="flex justify-end gap-3 mt-4">
+								{/*  Regenerate button only if retryCount < 3 */}
+
+								{retryCount <= 2 && (
+									<button
+										type="button"
+										className="site-btn border-btn gray"
+										onClick={handleRegenerateFactors}
+										disabled={isInitialLoading}
+									>
+										Regenerate
+									</button>
+								)}
+
+								{/*  Always show Save */}
+
+								<button
+									type="button"
+									className="site-btn border-btn gray v2"
+									onClick={() => void handleSubmitFactors(handleSaveFactors)()}
+									disabled={isInitialLoading || isSavingFactors}
+								>
+									{isSavingFactors ? "Saving..." : "Save & Continue"}
+								</button>
+							</div>
 						)}
 					</div>
 				</div>
@@ -934,6 +1029,57 @@ export default function DeterministicStep3({
 			)}
 		</div>
 	);
+
+	const handleRegenerateFactors = async () => {
+		if (retryCount > 2) return;
+
+		if (!ensureContextReady()) return;
+
+		setIsInitialLoading(true);
+
+		try {
+			const payload = createBasePayload({
+				agentId,
+				industry: resolvedIndustry,
+				subIndustry: resolvedSubIndustry,
+				index: 0,
+				user_response: 0,
+				retry_count: retryRef.current,
+				icp_data: icpData,
+				factors: [],
+				strong_qualified_lead: [],
+				poor_fit_lead: [],
+			});
+
+			const { aiResponse, factors } = await callQualificationsFlow(payload);
+
+			setLatestFactors(factors);
+			setMessageTwo(aiResponse.msg_2 ?? "");
+
+			// msg show hobe factors er age
+			const introMessage = buildTimelineMessage(formatMessage(aiResponse.msg));
+			setTimeline((prev) => {
+				const filtered = prev.filter((e) => e.type !== "message" && e.type !== "factors");
+
+				return [
+					...(introMessage ? [introMessage] : []),
+					...filtered,
+					{ id: `factors-block-${Date.now()}`, type: "factors" },
+				];
+			});
+
+			resetFactorsForm({
+				factors: factors.map((factor) => ({
+					...factor,
+					influence: factor.influence || "",
+				})),
+			});
+		} catch (err: any) {
+			// toast.error(err?.message || "Unable to regenerate factors.");
+		} finally {
+			setIsInitialLoading(false);
+		}
+	};
 
 	return (
 		<Dialog

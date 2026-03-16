@@ -352,7 +352,7 @@ const HelpCenterPage = () => {
 				</TableContainer>
 
 				{!isLoading && helps.length > 0 && (
-					<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+					<div className="flex items-center justify-between gap-3 px-4 py-3.5 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
 						<button
 							className="site-btn border-btn gray"
 							disabled={page === 1}
