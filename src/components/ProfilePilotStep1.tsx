@@ -315,7 +315,7 @@ export default function ProfilepilotStep1({
 			setSelectedSubIndustry("");
 
 			void fetchInitialMessage();
-		} catch (_err) {
+		} catch {
 			// Global API error handler shows the toast automatically
 		} finally {
 			setIsSubmitting(false);
