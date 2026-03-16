@@ -108,7 +108,7 @@ const ExampleChatBubble: React.FC<{
 };
 
 const iconOptions = ["Use default icon", "Upload a JPG or PNG file (max 5MB)"];
-const defaultAvatarUrl = "https://app-staging.bellagent.ai/images/icons/message-dots-circle-2.svg";
+const defaultAvatarUrl = "https://app.bellagent.ai/images/icons/message-dots-circle-2.svg";
 
 export default function CustomizeChatModal({ open, onClose, onSubmit, previousData, iAiAgent }: Props) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
