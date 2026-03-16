@@ -33,7 +33,7 @@ const FullscreenContainer = ({ children }: PropsWithChildren) => (
 			display: "flex",
 			justifyContent: "center",
 			alignItems: "center",
-			p: { xs: 1.5, sm: 3 },
+			padding: 0,
 			boxSizing: "border-box",
 		}}
 	>

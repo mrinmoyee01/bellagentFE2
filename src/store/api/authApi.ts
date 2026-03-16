@@ -21,6 +21,7 @@ export const authApi = apiSlice.injectEndpoints({
 				url: API_AUTH_PATHS.LOGIN.path,
 				method: API_AUTH_PATHS.LOGIN.method,
 				body: credentials,
+				skipErrToast: true,
 			}),
 			transformResponse: (
 				response: ApiResponse<{
@@ -66,6 +67,38 @@ export const authApi = apiSlice.injectEndpoints({
 				};
 			},
 			invalidatesTags: ["Auth", "User"],
+		}),
+
+		oauthSync: builder.mutation<iLoginResponse, { overrideSession?: boolean } | void>({
+			query: (body) => ({
+				url: "/auth/oauth-sync",
+				method: "POST",
+				body: body ? body : undefined,
+				skipErrToast: true,
+			}),
+			transformResponse: (
+				response: ApiResponse<{
+					accessToken: string;
+					refreshToken: string;
+					user: iUser;
+				}>
+			) => {
+				if (!response.success) throw new Error(response.message);
+				return {
+					accessToken: response.data.accessToken,
+					refreshToken: response.data.refreshToken,
+					user: response.data.user,
+				};
+			},
+			invalidatesTags: ["Auth", "User"],
+			onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+				try {
+					await queryFulfilled;
+					dispatch(authApi.util.invalidateTags(["User"]));
+				} catch {
+					// noop
+				}
+			},
 		}),
 
 		forgotPassword: builder.mutation<void, iForgotPasswordRequest>({
@@ -335,6 +368,15 @@ export const authApi = apiSlice.injectEndpoints({
 				};
 			},
 		}),
+
+		logout: builder.mutation<{ success: boolean; message: string }, void>({
+			query: () => ({
+				url: "/auth/logout",
+				method: "POST",
+				skipErrToast: true,
+				skipSuccessToast: true,
+			}),
+		}),
 	}),
 });
 
@@ -352,4 +394,6 @@ export const {
 	// useGetProfileMeQuery,
 	useDeleteAccountMutation,
 	useResendConfirmationMutation,
+	useOauthSyncMutation,
+	useLogoutMutation,
 } = authApi;

@@ -117,8 +117,8 @@ const HelpCenterPage = () => {
 					Have a question or need help with your ticket?
 				</span>
 				You can raise a ticket or ask any support related questions by emailing us at{" "}
-				<a href="mailto:support@bellagent.com" className="text-[var(--brand-600)] dark:text-[var(--brand-400)]">
-					support@bellagent.com
+				<a href="mailto:support@bellagent.ai" className="text-[var(--brand-600)] dark:text-[var(--brand-400)]">
+					support@bellagent.ai
 				</a>
 			</div>
 
@@ -352,7 +352,7 @@ const HelpCenterPage = () => {
 				</TableContainer>
 
 				{!isLoading && helps.length > 0 && (
-					<div className="flex items-center justify-between gap-3 px-4 py-3.5">
+					<div className="flex items-center justify-between gap-3 px-4 py-3.5 border-t border-t-[#E9EAEB] dark:border-t-gray-600">
 						<button
 							className="site-btn border-btn gray"
 							disabled={page === 1}

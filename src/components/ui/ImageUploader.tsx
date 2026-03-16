@@ -76,7 +76,9 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
 		try {
 			let result: string;
 
-			if (autoResize) {
+			const isSvgLessThan1MB = file.type === "image/svg+xml" && file.size < 1024 * 1024;
+
+			if (autoResize && !isSvgLessThan1MB) {
 				await getImageDimensions(file);
 
 				// Resize and compress the image

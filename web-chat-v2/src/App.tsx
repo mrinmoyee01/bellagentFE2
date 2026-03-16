@@ -2,25 +2,38 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
+	Avatar,
 	Box,
 	Button,
 	CircularProgress,
 	CssBaseline,
-	Paper,
-	Stack,
 	TextField,
 	ThemeProvider,
 	Typography,
 	createTheme,
 } from "@mui/material";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { postDataFeed, type Message, fetchCustomizeChat, getAgentName } from "./api";
+
+import { postDataFeed, type Message, fetchCustomizeChatV2 } from "./api";
 import "./index.css";
 import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThemes";
 import { LinkRenderer } from "../../src/components/LinkRenderer";
+import { LinkPreview } from "../../src/components/LinkPreview";
+import type { ReactNode } from "react";
+const defaultAvatarUrl = "/assets/icons/bot.png";
 
+interface LocalLinkPreviewRendererProps {
+	href?: string;
+	children?: ReactNode;
+}
+
+const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
+	const { href, children } = props;
+	return href ? (
+		<LinkPreview url={href} fallbackNode={<LinkRenderer href={href}>{children}</LinkRenderer>} />
+	) : (
+		<LinkRenderer>{children}</LinkRenderer>
+	);
+}; // --- Theme Definition (Aligned with support-flow-chat) ---
 // --- Theme Definition (Aligned with support-flow-chat) ---
 const theme = createTheme({
 	palette: {
@@ -44,12 +57,13 @@ const FullscreenContainer = ({ children }: { children: React.ReactNode }) => (
 	<Box
 		sx={{
 			width: "100%",
-			minHeight: "100vh",
+			height: "100vh",
 			bgcolor: "background.default",
 			display: "flex",
 			justifyContent: "center",
 			alignItems: "center",
-			p: { xs: 1.5, sm: 3 },
+			// p: { xs: 1.5, sm: 3 },
+			padding: 0,
 			boxSizing: "border-box",
 		}}
 	>
@@ -64,22 +78,25 @@ const Bubble = ({ message, themeConfig }: { message: Message; themeConfig: Chatb
 		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
 			<Box
 				sx={{
-					maxWidth: "85%",
-					px: 1.5,
-					py: 1,
+					maxWidth: "calc(100% - 56px)",
+					px: 2,
+					py: 1.5,
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
-					borderRadius: 2,
-					boxShadow: "none",
-					"& p": { m: 0 },
-					"& a": { color: "inherit" },
+					border: "1px solid",
+					borderColor: colors.userMessage.border,
+					borderRadius: isUser ? "8px 0 8px 8px" : "0px 8px 8px 8px",
+					fontSize: "16px",
+					lineHeight: "24px",
+					"& p": { m: 0, fontSize: "16px", lineHeight: "24px" },
+					"& a": { color: "inherit", fontSize: "16px", lineHeight: "24px" },
 				}}
 			>
 				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
 					<ReactMarkdown
 						remarkPlugins={[remarkGfm]}
 						components={{
-							a: LinkRenderer,
+							a: LocalLinkPreviewRenderer,
 						}}
 					>
 						{message.text}
@@ -96,6 +113,20 @@ function useParams() {
 	return useMemo(() => Object.fromEntries(new URLSearchParams(window.location.search)), []);
 }
 
+function createRandomIdWithTimestamp() {
+	// Get the current Unix timestamp in milliseconds
+	const timestamp = new Date().getTime();
+
+	// Generate a random integer (e.g., between 0 and 999999)
+	const randomNum = Math.floor(Math.random() * 1000000);
+
+	// Concatenate them to create the ID
+	// Using a separator (like '-') can improve readability
+	const randomId = `${timestamp}-${randomNum}`;
+
+	return randomId;
+}
+
 export default function App() {
 	const { bot: botSlug, page: pageUrl, agentId, agentName: initialAgentName } = useParams() as Record<string, string>;
 
@@ -103,20 +134,60 @@ export default function App() {
 	const [customize, setCustomize] = useState<any | null>(null);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 
+	const [sessionId, setSessionId] = useState<string>(() => {
+		const existingId = localStorage.getItem("chatbot_session_id");
+		if (existingId) return existingId;
+		const id = createRandomIdWithTimestamp();
+		localStorage.setItem("chatbot_session_id", id);
+		return id;
+	});
+
+	const resetSession = async () => {
+		const newId = createRandomIdWithTimestamp();
+		localStorage.setItem("chatbot_session_id", newId);
+		setSessionId(newId);
+		setMessages([]);
+		setIsBotTyping(true);
+
+		try {
+			const initPayload = {
+				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+				sender_data: {
+					session_id: newId,
+					phone: null,
+					message: "",
+				},
+			};
+			const resInit = await postDataFeed(initPayload);
+			const responseMsg = resInit?.data?.message;
+			if (responseMsg) {
+				setMessages([
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: resInit.data?.chat_ended },
+				]);
+			}
+		} catch (e) {
+			console.warn("Error fetching initial message after reset", e);
+		} finally {
+			setIsBotTyping(false);
+		}
+	};
+
 	// Derived theme
 	const themeConfig = getThemeById(customize?.chatBotConfig);
 
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [input, setInput] = useState("");
-	const [email, setEmail] = useState<string>("");
+	// const [email, setEmail] = useState<string>("");
 
 	const chatRef = useRef<HTMLDivElement | null>(null);
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const [isBotTyping, setIsBotTyping] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
+	const [avatarUrl, setAvatarUrl] = useState(defaultAvatarUrl);
 
-	// Fetch Customization & Name Effect
+	// Fetch Customization, Name Effect & Initial Message
 	useEffect(() => {
 		let cancelled = false;
 		(async () => {
@@ -126,34 +197,95 @@ export default function App() {
 				return;
 			}
 			try {
-				const [cfg, name] = await Promise.all([fetchCustomizeChat(agentId), getAgentName(agentId)]);
+				const cfg = await fetchCustomizeChatV2(agentId);
+
 				if (cancelled) return;
-				setCustomize(cfg);
-				if (name) setDynamicAgentName(name);
+				const configRaw = cfg?.config?.chatBotConfig;
+				let themeVal = "purple";
+				let nameVal = cfg?.agent?.name;
+				let iconVal = cfg?.agent?.profilePic;
+
+				if (configRaw) {
+					try {
+						let c = configRaw;
+						if (typeof c === "string" && c.startsWith("{")) {
+							c = JSON.parse(c);
+						} else if (typeof c === "string") {
+							// fallback old style
+							themeVal = c;
+						}
+
+						if (typeof c === "object" && c !== null) {
+							if (c.theme) themeVal = c.theme;
+							if (c.name) nameVal = c.name;
+							if (c.icon) iconVal = c.icon;
+						}
+					} catch (e) {
+						console.warn("failed to parse chatBotConfig", e);
+						if (typeof configRaw === "string") themeVal = configRaw;
+					}
+				}
+
+				setCustomize({ ...cfg?.config, chatBotConfig: themeVal });
+				setAvatarUrl(iconVal || defaultAvatarUrl);
+				if (nameVal) setDynamicAgentName(nameVal);
+
+				// Fetch dynamic initial message
+				const initPayload = {
+					customer: { id: agentId || botSlug, name: nameVal || initialAgentName || "agent_id" },
+					sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+					sender_data: {
+						session_id: sessionId,
+						phone: null,
+						message: "",
+					},
+				};
+				const resInit = await postDataFeed(initPayload);
+				if (!cancelled) {
+					const responseMsg = resInit?.data?.message;
+					if (responseMsg) {
+						setMessages([
+							{
+								role: "assistant",
+								text: responseMsg,
+								ts: Date.now(),
+								isChatEnded: resInit.data?.chat_ended,
+							},
+						]);
+					}
+				}
+
+				const effectiveTheme = getThemeById(themeVal);
+				window.parent.postMessage(
+					{
+						type: "bellagent-chat-ready",
+						config: {
+							iconUrl: iconVal || defaultAvatarUrl,
+							theme: {
+								botMessageBg: effectiveTheme.colors.botMessage.bg,
+								botMessageText: effectiveTheme.colors.botMessage.text,
+							},
+						},
+					},
+					"*"
+				);
 			} catch (e) {
-				console.warn("customize-chat/name load error", e);
+				console.warn("customize-chat/name or initial message load error", e);
+				if (!cancelled) {
+					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+				}
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
-					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				}
 			}
 		})();
 		return () => {
 			cancelled = true;
 		};
-	}, [agentId]);
+	}, [agentId, botSlug, initialAgentName, sessionId]);
 
 	// Safe Accessor
-
-	// Initial Message
-	useEffect(() => {
-		setMessages([{ role: "assistant", text: "Hi, may I know your email?", ts: Date.now() }]);
-		const t = setTimeout(() => {
-			// Rely on the main loading effect if agentId exists
-		}, 800);
-		return () => clearTimeout(t);
-	}, []);
 
 	// Auto-scroll
 	useEffect(() => {
@@ -174,42 +306,37 @@ export default function App() {
 		}
 	}
 
-	// Logic: Email Capture
-	const EmailSchema = z.object({
-		email: z.string().email("Please enter a valid email"),
-	});
-	type EmailForm = z.infer<typeof EmailSchema>;
+	// const {
+	// 	register,
+	// 	handleSubmit,
+	// 	formState: { errors, isValid, isSubmitting: isEmailSubmitting },
+	// } = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
 
-	const {
-		register,
-		handleSubmit,
-		formState: { errors, isValid, isSubmitting: isEmailSubmitting },
-	} = useForm<EmailForm>({ resolver: zodResolver(EmailSchema), mode: "onChange" });
+	// const onSubmitEmail = handleSubmit(async (data) => {
+	// 	const e = data.email.trim();
+	// 	if (!e) return;
+	// 	setEmail(e);
+	// 	setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
+	// 	setIsBotTyping(true); // Immediate feedback
 
-	const onSubmitEmail = handleSubmit(async (data) => {
-		const e = data.email.trim();
-		if (!e) return;
-		setEmail(e);
-		setMessages((prev) => [...prev, { role: "user", text: e, ts: Date.now() }]);
-		setIsBotTyping(true); // Immediate feedback
+	// 	try {
+	// 		const payload = {
+	// 			customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
+	// 			sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
+	// 			sender_data: { email: e, phone: null, message: e },
 
-		try {
-			const payload = {
-				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
-				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email: e, phone: null, message: e },
-			};
-			const res = await postDataFeed(payload);
-			const responseMsg = res?.data?.message;
-			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
-			}
-			setIsBotTyping(false);
-		} catch (err) {
-			console.error(err);
-			setIsBotTyping(false);
-		}
-	});
+	// 		};
+	// 		const res = await postDataFeed(payload);
+	// 		const responseMsg = res?.data?.message;
+	// 		if (responseMsg) {
+	// 			setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+	// 		}
+	// 		setIsBotTyping(false);
+	// 	} catch (err) {
+	// 		console.error(err);
+	// 		setIsBotTyping(false);
+	// 	}
+	// });
 
 	// Logic: Send Chat
 	async function onSend() {
@@ -223,12 +350,15 @@ export default function App() {
 			const payload = {
 				customer: { id: agentId || botSlug, name: dynamicAgentName || initialAgentName || "agent_id" },
 				sender_app: { id: getSenderAppId(), key: "chatbot", name: "Chatbot" },
-				sender_data: { email, phone: null, message: text },
+				sender_data: { session_id: sessionId, phone: null, message: text },
 			};
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
 			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+				setMessages((prev) => [
+					...prev,
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: res.data?.chat_ended },
+				]);
 			}
 			setIsBotTyping(false);
 		} catch (e) {
@@ -239,6 +369,9 @@ export default function App() {
 
 	const headerTitle = dynamicAgentName || initialAgentName || "Assistant";
 
+	const lastMessage = messages[messages.length - 1];
+	const isChatEnded = lastMessage?.isChatEnded === true;
+
 	// --- Rendering ---
 
 	if (isLoading) {
@@ -246,12 +379,12 @@ export default function App() {
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
 				<FullscreenContainer>
-					<Paper
+					{/* <Paper
 						elevation={6}
 						sx={{
 							width: "100%",
 							maxWidth: 420,
-							height: { xs: "90vh", sm: 600 },
+							height: "540px",
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
@@ -260,7 +393,8 @@ export default function App() {
 						}}
 					>
 						<CircularProgress />
-					</Paper>
+					</Paper> */}
+					<CircularProgress />
 				</FullscreenContainer>
 			</ThemeProvider>
 		);
@@ -270,150 +404,207 @@ export default function App() {
 		<ThemeProvider theme={theme}>
 			<CssBaseline />
 			<FullscreenContainer>
-				<Paper
-					elevation={6}
+				<Box
+					// elevation={6}
 					sx={{
 						width: "100%",
-						maxWidth: 420,
-						height: { xs: "90vh", sm: 600 },
+						maxWidth: 446,
+						height: "100vh",
+						maxHeight: "540px",
 						display: "flex",
 						flexDirection: "column",
-						borderRadius: 4,
+						borderRadius: 3,
 						overflow: "hidden",
+						border: 0,
+						// borderColor: "#E9EAEB",
 					}}
 				>
 					{/* Header */}
 					<Box
 						sx={{
-							px: 3,
-							py: 2.5,
+							px: 2.25,
+							py: 2.25,
 							bgcolor: themeConfig.colors.header.bg,
 							color: themeConfig.colors.header.text,
 							display: "flex",
 							alignItems: "center",
-							justifyContent: "space-between",
+							gap: 1.5,
+							borderTopLeftRadius: 3,
+							borderTopRightRadius: 3,
 						}}
 					>
-						<div>
-							<Typography variant="h6" fontWeight={600}>
-								{headerTitle}
-							</Typography>
-						</div>
+						<Avatar
+							aria-label="recipe"
+							src={avatarUrl}
+							alt={headerTitle}
+							sx={{
+								display: "inline-flex",
+								justifyContent: "center",
+								alignItems: "center",
+								width: 48,
+								height: 48,
+								borderRadius: "100px",
+								bgcolor:
+									themeConfig.id === "dark" || theme.palette.mode === "dark"
+										? "rgba(255,255,255,0.2)"
+										: "rgba(0,0,0,0.2)",
+
+								"& .MuiAvatar-img": {
+									objectFit: "cover",
+									width: "100%",
+									height: "100%",
+									borderRadius: "50%",
+								},
+							}}
+						/>
+						<Box
+							component="span"
+							sx={{
+								display: "block",
+								fontSize: "20px",
+								lineHeight: "24px",
+								fontWeight: "600",
+								color: themeConfig.colors.header.text,
+							}}
+						>
+							{headerTitle}
+						</Box>
+						<Box sx={{ flexGrow: 1 }} />
+						<Button
+							variant="contained"
+							size="small"
+							onClick={() => void resetSession()}
+							sx={() => ({
+								height: "24px !important",
+								minWidth: "40px !important",
+								padding: "8px 10px !important",
+								margin: "0 !important",
+								borderRadius: "6px",
+								zIndex: 2,
+								cursor: "pointer",
+								bgcolor: "#fff",
+								color:
+									themeConfig.id === "yellow"
+										? themeConfig.colors.header.text
+										: themeConfig.colors.header.bg,
+							})}
+						>
+							Reset
+						</Button>
 					</Box>
 
 					{/* <Divider /> */}
 
-					{/* Message List */}
 					<Box
-						ref={chatRef}
 						sx={{
-							flexGrow: 1,
-							overflowY: "auto",
-							px: 3,
-							py: 2,
-							gap: 1.5,
 							display: "flex",
 							flexDirection: "column",
-							bgcolor: themeConfig.colors.chatBody.bg,
+							flexGrow: 1,
+							overflow: "hidden",
+							border: "1px solid",
+							borderTop: "none",
+							borderColor: themeConfig.colors.userMessage.border,
+							// borderLeft: "1px solid",
+							// borderRight: "1px solid",
+							// borderColor: "#E9EAEB",
+							borderRadius: "0 0 12px 12px",
 						}}
 					>
-						{messages.map((m, i) => (
-							<Bubble key={i} message={m} themeConfig={themeConfig} />
-						))}
-						{isBotTyping && (
+						{/* Message List */}
+						<Box
+							ref={chatRef}
+							sx={{
+								flexGrow: 1,
+								overflowY: "auto",
+								px: 2.25,
+								py: 2.25,
+								gap: 1.5,
+								display: "flex",
+								flexDirection: "column",
+								bgcolor: themeConfig.colors.chatBody.bg,
+							}}
+						>
+							{messages.map((m, i) => (
+								<Bubble key={i} message={m} themeConfig={themeConfig} />
+							))}
+							{isBotTyping && (
+								<Box
+									sx={{
+										display: "flex",
+										alignItems: "center",
+										gap: 1,
+										color: themeConfig.colors.progress.text,
+										mt: 1,
+									}}
+								>
+									<CircularProgress
+										size={16}
+										thickness={6}
+										sx={{ color: themeConfig.colors.progress.color }}
+									/>
+									<Typography variant="caption">Bellagent is typing…</Typography>
+								</Box>
+							)}
+							<div ref={messagesEndRef} />
+						</Box>
+
+						{/* Input Area */}
+						<Box
+							sx={{
+								display: "flex",
+								flexFlow: "column",
+								bgcolor: themeConfig.colors.footer.bg,
+								borderRadius: "0 0 12px 12px",
+								// bgcolor: themeConfig.colors.footer.bg,
+								// borderTop: "1px solid",
+								// borderColor: themeConfig.colors.footer.border,
+							}}
+						>
 							<Box
 								sx={{
 									display: "flex",
 									alignItems: "center",
-									gap: 1,
-									color: themeConfig.colors.progress.text,
-									mt: 1,
+									gap: 1.25,
+									px: 2.25,
+									py: 2.25,
 								}}
 							>
-								<CircularProgress
-									size={16}
-									thickness={6}
-									sx={{ color: themeConfig.colors.progress.color }}
-								/>
-								<Typography variant="caption">Bellagent is typing…</Typography>
-							</Box>
-						)}
-						<div ref={messagesEndRef} />
-					</Box>
-
-					{/* <Divider /> */}
-
-					{/* Input Area */}
-					<Box
-						sx={{
-							p: 2,
-							bgcolor: themeConfig.colors.footer.bg,
-							borderTop: "1px solid",
-							borderColor: themeConfig.colors.footer.border,
-						}}
-					>
-						{!email ? (
-							// Email Form
-							<Stack
-								component="form"
-								onSubmit={onSubmitEmail}
-								direction="row"
-								spacing={1}
-								alignItems="flex-start"
-							>
-								<TextField
-									fullWidth
-									size="small"
-									placeholder="Enter your email"
-									{...register("email")}
-									error={!!errors.email}
-									helperText={errors.email?.message}
-									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
-										"& .MuiOutlinedInput-root": {
-											bgcolor: themeConfig.colors.input.bg,
-											"&.Mui-focused fieldset": {
-												borderColor: themeConfig.colors.input.focus,
-											},
-										},
-									}}
-								/>
-								<Button
-									type="submit"
-									variant="contained"
-									disableElevation
-									disabled={!isValid || isEmailSubmitting}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
-								>
-									Send
-								</Button>
-							</Stack>
-						) : (
-							// Chat Input
-							<Stack direction="row" spacing={1}>
 								<TextField
 									fullWidth
 									size="small"
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
-									placeholder="Type a message…"
+									placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+									disabled={isChatEnded}
 									sx={{
-										"& .MuiInputBase-input": { color: themeConfig.colors.input.text },
+										borderRadius: "6px",
+										// boxShadow: "0 1px 4px 1px rgba(0,0,0,0.1)",
+										"& .MuiFormControl-root": {
+											borderRadius: "6px",
+										},
+										"& .MuiInputBase-root": {
+											borderRadius: "6px",
+										},
+										"& .MuiInputBase-input": {
+											borderRadius: "6px",
+											color: themeConfig.colors.input.text,
+											height: 27,
+											// paddingRight: 6,
+										},
+										"& fieldset": {
+											borderRadius: "6px",
+											borderColor: "rgba(0, 0, 0, 0.23) !important",
+											// paddingRight: 6,
+										},
 										"& .MuiOutlinedInput-root": {
 											bgcolor: themeConfig.colors.input.bg,
+											fontSize: "15px",
 											"&.Mui-focused fieldset": {
 												borderColor: themeConfig.colors.input.focus,
 											},
+										},
+										"& .Mui-focused fieldset": {
+											borderColor: `${themeConfig.colors.header.bg} !important`,
 										},
 									}}
 									onKeyDown={(e) => {
@@ -426,57 +617,63 @@ export default function App() {
 								<Button
 									variant="contained"
 									disableElevation
-									disabled={!input.trim() || isBotTyping}
+									disabled={!input.trim() || isBotTyping || isChatEnded}
 									onClick={() => void onSend()}
-									sx={{
-										height: 40,
-										bgcolor: themeConfig.colors.button.bg,
-										color: themeConfig.colors.button.text,
-										"&:hover": { bgcolor: themeConfig.colors.button.bg, opacity: 0.9 },
-										"&:disabled": {
-											bgcolor: themeConfig.colors.button.bg,
-											color: themeConfig.colors.button.text,
-											opacity: 0.3,
-										},
-									}}
+									sx={(theme) => ({
+										height: "44px !important",
+										minWidth: "40px !important",
+										padding: "8px 16px !important",
+										margin: "0 !important",
+										borderRadius: "6px",
+										zIndex: 2,
+										cursor: "pointer",
+										bgcolor:
+											themeConfig.id === "dark" || theme.palette.mode === "dark"
+												? "#ced0d2 !important"
+												: themeConfig.colors.header.bg,
+										color:
+											themeConfig.id === "dark" || theme.palette.mode === "dark"
+												? "#222 !important"
+												: themeConfig.colors.header.text,
+									})}
 								>
 									Send
 								</Button>
-							</Stack>
-						)}
-					</Box>
+							</Box>
 
-					{/* <Divider /> */}
-
-					{/* Branding Footer */}
-					<Box
-						sx={{
-							textAlign: "center",
-							py: 1.5,
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							gap: 0.5,
-							borderTop: "1px solid",
-							borderColor: themeConfig.colors.footer.border,
-							bgcolor: themeConfig.colors.footer.bg,
-						}}
-					>
-						<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
-							Powered by
-						</Typography>
-						<img
-							// src="/images/bellagent-logo.svg"
-							src={
-								themeConfig.id === "dark"
-									? "/images/bellagent-white-logo.svg"
-									: "/images/bellagent-logo.svg"
-							}
-							alt="Bellagent Logo"
-							style={{ height: "14px", width: "auto" }}
-						/>
+							{/* Branding Footer */}
+							<Box
+								sx={{
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									textAlign: "center",
+									fontSize: 14,
+									lineHeight: 16,
+									py: 1.25,
+									px: 2.25,
+									gap: 0.5,
+									borderTop: "1px solid",
+									borderColor: themeConfig.colors.footer.border,
+								}}
+							>
+								<Typography variant="caption" sx={{ color: themeConfig.colors.footer.text }}>
+									Powered by
+								</Typography>
+								<img
+									// src="/images/bellagent-logo.svg"
+									src={
+										themeConfig.id === "dark"
+											? "/images/bellagent-white-logo-bold.svg"
+											: "/images/bellagent-logo-bold.svg"
+									}
+									alt="Bellagent Logo"
+									style={{ height: "14px", width: "auto" }}
+								/>
+							</Box>
+						</Box>
 					</Box>
-				</Paper>
+				</Box>
 			</FullscreenContainer>
 		</ThemeProvider>
 	);

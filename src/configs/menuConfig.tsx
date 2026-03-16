@@ -16,9 +16,10 @@ import {
 	TrendingUp,
 	User,
 	LifeBuoy,
+	Ticket,
 } from "lucide-react";
 
-import { envConfig } from "./env";
+// import { envConfig } from "./env";
 
 import { PERMISSION_SLUGS } from "@/hooks/usePermissions";
 
@@ -115,7 +116,8 @@ const unifiedMenuList: MenuConfig[] = [
 	{
 		text: "Contact Sales",
 		icon: <UserCircle size={20} />,
-		to: `${envConfig.PUBLIC_URL}/calendly`,
+		// to: `${envConfig.PUBLIC_URL}/calendly`,
+		to: `/dashboard/contact-sales`,
 		permissions: [PERMISSION_SLUGS.CONTACT_SALES.MANAGE],
 	},
 	{
@@ -135,6 +137,12 @@ const unifiedMenuList: MenuConfig[] = [
 		icon: <BookAIcon size={20} />,
 		to: "/dashboard/blog",
 		permissions: [PERMISSION_SLUGS.ADMIN_BLOG.VIEW, PERMISSION_SLUGS.ADMIN_BLOG.MANAGE],
+	},
+	{
+		text: "Coupon",
+		icon: <Ticket size={20} />,
+		to: "/dashboard/coupon",
+		permissions: [PERMISSION_SLUGS.ADMIN_COUPON.VIEW, PERMISSION_SLUGS.ADMIN_COUPON.MANAGE],
 	},
 	{
 		text: "Settings",

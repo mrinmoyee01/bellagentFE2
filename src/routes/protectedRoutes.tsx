@@ -132,6 +132,20 @@ export const protectedRoutes: RouteObject[] = [
 						),
 					},
 					{
+						path: "contact-sales",
+						element: (
+							<PermissionMiddleware permissions={[PERMISSION_SLUGS.CONTACT_SALES.MANAGE]}>
+								{lazyLoader(
+									() => import("@/pages/dashboard/ContactSalesPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.CONTACT_SALES) as unknown as (
+											props: unknown
+										) => JSX.Element
+								)}
+							</PermissionMiddleware>
+						),
+					},
+					{
 						path: "admin",
 						element: (
 							<PermissionMiddleware
@@ -306,7 +320,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentTemplatePage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -322,7 +338,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -422,7 +440,9 @@ export const protectedRoutes: RouteObject[] = [
 											<PermissionMiddleware permissions={[PERMISSION_SLUGS.AI_AGENTS.MANAGE]}>
 												{lazyLoader(
 													() =>
-														import("@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"),
+														import(
+															"@/pages/dashboard/Subscriber/AiAgents/AddAiAgentInitializationPage"
+														),
 													(Comp: React.ComponentType<any>) =>
 														withPageMeta(
 															Comp,
@@ -682,6 +702,31 @@ export const protectedRoutes: RouteObject[] = [
 											() => import("@/pages/dashboard/FAQCreatePage"),
 											(Comp: React.ComponentType<any>) =>
 												withPageMeta(Comp, PROTECTED_PAGE_META.DASHBOARD) as unknown as (
+													props: unknown
+												) => JSX.Element
+										)}
+									</PermissionMiddleware>
+								),
+							},
+						],
+					},
+					// Coupon
+					{
+						path: "coupon",
+						children: [
+							{
+								index: true,
+								element: (
+									<PermissionMiddleware
+										permissions={[
+											PERMISSION_SLUGS.ADMIN_COUPON.VIEW,
+											PERMISSION_SLUGS.ADMIN_COUPON.MANAGE,
+										]}
+									>
+										{lazyLoader(
+											() => import("@/pages/dashboard/CouponPage"),
+											(Comp: React.ComponentType<any>) =>
+												withPageMeta(Comp, PROTECTED_PAGE_META.COUPON) as unknown as (
 													props: unknown
 												) => JSX.Element
 										)}

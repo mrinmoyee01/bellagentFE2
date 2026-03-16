@@ -19,6 +19,7 @@ const hubspotSchema = z.object({
 		errorMap: () => ({ message: "Field type is required" }),
 	}),
 	description: z.string().optional(), // Made optional
+	groupName: z.enum(["contactinformation", "socialinformation", "emailinformation", "websiteinformation"]).optional(),
 });
 
 // Zod schema for Zoho CRM field creation
@@ -197,8 +198,9 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		if (isZoho) return ["text", "integer", "decimal"];
 		if (isPipedrive) return ["text", "decimal"];
 		if (isSalesforce) return ["text", "integer"];
+		if (isHubspot && selectionType !== "Business Profile") return ["text", "integer"];
 		return ["text"];
-	}, [isZoho, isPipedrive, isSalesforce]);
+	}, [isZoho, isPipedrive, isSalesforce, isHubspot, selectionType]);
 	const canSelectFieldType = availableFieldTypes.length > 1;
 	const isNumberFieldSelected = fieldSelection !== "text";
 	const isIntegerFieldSelected = fieldSelection === "integer";
@@ -233,6 +235,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 			fieldType: (isHubspot || isPipedrive ? "text" : "string") as any,
 			data_type: "text" as any,
 			length: 50,
+			groupName: "contactinformation" as any,
 		},
 	});
 
@@ -383,7 +386,10 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 			let body: any;
 			if (isHubspot) {
 				// HubSpot expects flat object
-				const groupName = selectionType === "Business Profile" ? "companyinformation" : "contactinformation";
+				const groupName =
+					selectionType === "Business Profile"
+						? "companyinformation"
+						: formData.groupName || "contactinformation";
 				body = {
 					name: formData.name,
 					label: formData.label,
@@ -671,60 +677,6 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 														)}
 													</div>
 													<div>
-														<label className="field-label required">Type</label>
-														<Controller
-															control={control}
-															name="type"
-															render={({ field }) => (
-																<Select
-																	{...field}
-																	size="small"
-																	className="field"
-																	displayEmpty
-																>
-																	{isPipedrive && fieldSelection === "text" && (
-																		<MenuItem value="string">String</MenuItem>
-																	)}
-
-																	{isPipedrive && fieldSelection === "decimal" && (
-																		<MenuItem value="Numerical">Numerical</MenuItem>
-																	)}
-																</Select>
-															)}
-														/>
-														{errors.type && (
-															<span className="field-error">{errors.type.message}</span>
-														)}
-													</div>
-													<div>
-														<label className="field-label required">Field Type</label>
-														<Controller
-															control={control}
-															name="fieldType"
-															render={({ field }) => (
-																<Select
-																	{...field}
-																	size="small"
-																	className="field"
-																	displayEmpty
-																>
-																	{isPipedrive && fieldSelection === "text" && (
-																		<MenuItem value="text">Text</MenuItem>
-																	)}
-
-																	{isPipedrive && fieldSelection === "decimal" && (
-																		<MenuItem value="double">Double</MenuItem>
-																	)}
-																</Select>
-															)}
-														/>
-														{errors.fieldType && (
-															<span className="field-error">
-																{errors.fieldType.message}
-															</span>
-														)}
-													</div>
-													<div>
 														<label className="field-label">
 															Description{" "}
 															<span className="text-xs text-gray-500 dark:text-gray-300">
@@ -743,6 +695,36 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 															</span>
 														)}
 													</div>
+													{isHubspot && selectionType !== "Business Profile" && (
+														<div>
+															<label className="field-label">Group Name</label>
+															<Controller
+																name="groupName"
+																control={control}
+																render={({ field }) => (
+																	<Select
+																		{...field}
+																		size="small"
+																		className="field"
+																		displayEmpty
+																	>
+																		<MenuItem value="contactinformation">
+																			Contact Information
+																		</MenuItem>
+																		<MenuItem value="socialinformation">
+																			Social Information
+																		</MenuItem>
+																		<MenuItem value="emailinformation">
+																			Email Information
+																		</MenuItem>
+																		<MenuItem value="websiteinformation">
+																			Website Information
+																		</MenuItem>
+																	</Select>
+																)}
+															/>
+														</div>
+													)}
 												</>
 											)}
 

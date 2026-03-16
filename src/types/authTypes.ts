@@ -34,6 +34,7 @@ export interface iUser {
 	isQuestionnairesCompleted: boolean;
 	hasProfile: boolean;
 	profileCompleted?: boolean;
+	sessionVersion?: number; // New field for session version tracking
 	profile?: {
 		id: string;
 		aiTaskId: string;
@@ -96,6 +97,7 @@ export interface iUserProfile {
 export interface iLoginRequest {
 	email: string;
 	password: string;
+	overrideSession?: boolean;
 }
 
 export interface iRegisterRequest {
