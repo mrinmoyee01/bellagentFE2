@@ -361,7 +361,7 @@ export default function DeterministicStep1({
 				{ system_msg: "Okay, let's try this again... What industry do you want?" },
 			];
 			setConversation(customRestartConversation);
-		} catch (_err) {
+		} catch {
 			// Global API error handler shows the toast automatically
 		} finally {
 			setIsSubmitting(false);
