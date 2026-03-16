@@ -9,6 +9,7 @@ import type { RootState } from "@/store/store";
 import AccountTab from "@/components/mySettings/AccountTab";
 import PlanTab from "@/components/mySettings/PlanTab";
 import BillingTab from "@/components/mySettings/BillingTab";
+// import CouponTab from "@/components/mySettings/CouponTab";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);

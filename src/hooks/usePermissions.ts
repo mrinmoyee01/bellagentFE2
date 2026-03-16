@@ -195,6 +195,10 @@ export const PERMISSION_SLUGS = {
 		VIEW: "view-admin-faq",
 		MANAGE: "manage-admin-faq",
 	},
+	ADMIN_COUPON: {
+		VIEW: "view-admin-coupon",
+		MANAGE: "manage-admin-coupon",
+	},
 	SUBSCRIPTION_PLANS: {
 		VIEW: "view-subscription-plans",
 		MANAGE: "manage-subscription-plans",
