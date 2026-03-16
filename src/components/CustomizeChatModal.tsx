@@ -150,7 +150,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	} = useForm<CustomizeChatFormValues>({
 		resolver: zodResolver(customizeChatSchema),
 		defaultValues: {
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		},
 		mode: "onChange",
@@ -178,7 +178,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		if (isInitializedRef.current) return;
 
 		let newTheme = "purple";
-		let newName = iAiAgent?.name || "Prospect Link Qualifier";
+		let newName = iAiAgent?.name || "";
 		let newIcon = defaultAvatarUrl;
 		let newIconOption = iconOptions[0];
 
@@ -237,23 +237,20 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
 		const value = e.target.value as string;
 
-		if (!fileInputRef?.current) return;
-
 		if (value === iconOptions[0]) {
-			setIconOption(value);
-			fileInputRef.current.value = ""; // Reset file input
-			setSelectedFile(null);
+			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
-			setFileError("");
+			if (fileInputRef.current) {
+				fileInputRef.current.value = "";
+			}
 		} else {
-			setFileError("");
-			fileInputRef.current.click();
+			setIconOption(iconOptions[1]);
 		}
 	};
 
 	const resetToDefault = () => {
 		reset({
-			displayName: iAiAgent?.name || "Prospect Link Qualifier",
+			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		});
 		setPreviewUrl(defaultAvatarUrl);

@@ -6,13 +6,15 @@ import { useEffect, useRef, useState, type ChangeEvent, type FC } from "react";
 // import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
+// import { useParams } from "react-router-dom";
 import { getUserFriendlyName, checkDuplicateFile } from "@/helpers/utils";
-import { useParams } from "react-router-dom";
 import { IS_DEVELOPMENT } from "@/configs/env";
+import { toast } from "react-toastify";
 
 interface ModalResponse {
 	link: string[];
 	prompt: string;
+	deletedLinks?: string[];
 }
 
 interface ModalProps {
@@ -23,6 +25,7 @@ interface ModalProps {
 	initialData?: { link?: string[]; prompt: string };
 	canModifyFiles?: boolean;
 	readOnly?: boolean;
+	isParentSaving?: boolean;
 }
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -45,10 +48,11 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	open,
 	onClose,
 	onSubmit,
-	onDelete,
+	// onDelete,
 	initialData,
 	canModifyFiles = true,
 	readOnly = false,
+	isParentSaving = false,
 }) => {
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 
@@ -57,9 +61,10 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 	const [existingLinks, setExistingLinks] = useState<string[]>(() => toInitialLinks(initialData));
 	const [queuedFiles, setQueuedFiles] = useState<File[]>([]);
 	const [fileError, setFileError] = useState<string | null>(null);
+	const [deletedExistingLinks, setDeletedExistingLinks] = useState<string[]>([]);
 
 	// console.log(initialData, "existingLinks");
-	const { id: nodeId } = useParams<{ id: string }>();
+	// const { id: nodeId } = useParams<{ id: string }>();
 
 	const {
 		handleSubmit,
@@ -141,13 +146,20 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 
 	const removeExistingFile = async (index: number, url: string) => {
 		if (!canModifyFiles) return;
-		if (nodeId) {
-			setUploading(true);
-			await onDelete(url);
-			setUploading(false);
-		}
+		// if (nodeId) {
+		// 	setUploading(true);
+		// 	await onDelete(url);
+		// 	setUploading(false);
+		// }
+		const fileName = getUserFriendlyName(url) || decodeURIComponent(url.split("/").pop() || "Document");
+		// mark as soft deleted
+		setDeletedExistingLinks((prev) => [...prev, url]);
+
+		// remove from UI
 		setExistingLinks((prev) => prev.filter((_, idx) => idx !== index));
+
 		setFileError(null);
+		toast.info(`${fileName} marked for deletion. Click Save to confirm.`);
 	};
 
 	const removeQueuedFile = (index: number) => {
@@ -197,6 +209,7 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 			onSubmit({
 				link: finalLinks,
 				prompt: data.prompt,
+				deletedLinks: deletedExistingLinks,
 			});
 		} catch (err) {
 			console.error("Upload error", err);
@@ -352,6 +365,12 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 						)}
 					</div>
 
+					{deletedExistingLinks.length > 0 && (
+						<div className="mt-2 text-xs text-orange-600">
+							{deletedExistingLinks.length} file(s) will be deleted after saving.
+						</div>
+					)}
+
 					{/* BUTTONS */}
 					<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 						<button
@@ -367,9 +386,9 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 							<button
 								type="submit"
 								className="site-btn md"
-								disabled={isSubmitting || uploading || !hasFiles}
+								disabled={isSubmitting || uploading || isParentSaving || !hasFiles}
 							>
-								{uploading ? "Processing…" : "Save"}
+								{uploading || isParentSaving ? "Processing…" : "Save"}
 							</button>
 						)}
 					</div>

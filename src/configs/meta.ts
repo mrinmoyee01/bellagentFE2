@@ -94,6 +94,10 @@ const PROTECTED_PAGE_META = {
 		title: "Plan Management",
 		description: "Manage subscription plans and pricing.",
 	},
+	CONTACT_SALES: {
+		title: "Contact Sales",
+		description: "Contact Sales.",
+	},
 };
 
 export { AUTH_PAGE_META, PROTECTED_PAGE_META };

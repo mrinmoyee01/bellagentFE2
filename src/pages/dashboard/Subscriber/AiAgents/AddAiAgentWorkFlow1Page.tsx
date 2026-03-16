@@ -213,18 +213,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	};
 
 	useEffect(() => {
-		nodeStatusRef.current = nodeStatus;
-	}, [nodeStatus]);
-
-	useEffect(() => {
-		selectedChannelRef.current = selectedChannel;
-	}, [selectedChannel]);
-
-	useEffect(() => {
-		loadChannels();
-	}, []);
-
-	useEffect(() => {
 		if (!allAgentNodes?.length) return;
 
 		// marking completed modals as completed

@@ -26,11 +26,13 @@ import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
 import { useDownloadProfilePilotResultsMutation } from "@/store/api/agentNodeApi";
+import { useDispatch } from "react-redux";
+import { setAgentUsage } from "@/store/slices/authSlice";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
 	const navigate = useNavigate();
-
+	const dispatch = useDispatch();
 	const { hasPermission, getResourcePermissions } = usePermissions();
 	const [shareModalOpen, setShareModalOpen] = useState(false);
 	const [shareAgentId, setShareAgentId] = useState<string | null>(null);
@@ -88,6 +90,12 @@ const AiAgentListPage = () => {
 	});
 	const agents = paged?.data || [];
 	const totalPages = paged?.pagination?.totalPages || 0;
+
+	useEffect(() => {
+		if (paged?.pagination?.total != null) {
+			dispatch(setAgentUsage(paged.pagination.total));
+		}
+	}, [paged, dispatch]);
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();

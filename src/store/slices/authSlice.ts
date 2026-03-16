@@ -58,11 +58,16 @@ const authSlice = createSlice({
 				isFirstTimeSubscriber: false,
 			};
 		},
+		setAgentUsage: (state, action: PayloadAction<number>) => {
+			if (state.subscription?.usage) {
+				state.subscription.usage.agentsUsed = action.payload;
+			}
+		},
 	},
 });
 
 // Create async logout action that clears both state and persistence
 export const logoutAndClearAuth = createAction("auth/logoutAndClearAuth");
 
-export const { setUser, logout, clearPersistedAuth } = authSlice.actions;
+export const { setUser, logout, clearPersistedAuth, setAgentUsage } = authSlice.actions;
 export default authSlice.reducer;
