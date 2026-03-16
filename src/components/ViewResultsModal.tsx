@@ -125,7 +125,8 @@ export default function ViewResultsModal({
 						</thead>
 
 						<tbody>
-							{tableData.map((row, rowIndex) => (
+							{/* {tableData.map((row, rowIndex) => ( */}
+							{tableData.slice(0, 10).map((row, rowIndex) => (
 								<tr key={rowIndex}>
 									{row.map((cell: any, colIndex: number) => (
 										<td key={colIndex}>

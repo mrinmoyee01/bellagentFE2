@@ -258,6 +258,9 @@ const AddAiAgentWorkFlow3Page = () => {
 	const stopExtractPollingRef = useRef(false);
 	const extractPollingRef = useRef(false);
 
+	const scorePollingRef = useRef(false);
+	// const [isScorePolling, setIsScorePolling] = useState(false);
+
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
 		deterministicStep2: false,
@@ -533,6 +536,12 @@ const AddAiAgentWorkFlow3Page = () => {
 				subtitle: "Map fields and sync selected qualified leads directly into your CRM.",
 				text: "",
 				onThreeDots: () => {
+					//  If scoring polling still running
+					if (scorePollingRef.current) {
+						toast.info("AI scoring is still processing. Please wait until processing completes.");
+						return;
+					}
+
 					const { VIEW_RESULTS } = modalStatusRef.current;
 					const nodes = allAgentNodesRef.current;
 					const isNode3Completed = nodes?.some(
@@ -1693,6 +1702,9 @@ const AddAiAgentWorkFlow3Page = () => {
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
+						scorePollingRef.current = true;
+						//  setIsScorePolling(true);
+
 						try {
 							const nodePayload = {
 								templateId,
@@ -1815,6 +1827,9 @@ const AddAiAgentWorkFlow3Page = () => {
 								}
 							}
 
+							scorePollingRef.current = false;
+							// setIsScorePolling(false);
+
 							setReviewListData(accumulatedResults);
 							setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
 							await getAllNodes().unwrap();
@@ -1854,6 +1869,12 @@ const AddAiAgentWorkFlow3Page = () => {
 						navigate(target); */
 					}}
 					onNext={async () => {
+						// 🔥 BLOCK while scoring polling running
+						if (scorePollingRef.current) {
+							toast.info("AI scoring is still processing. Please wait until processing completes.");
+							return;
+						}
+
 						await handleViewresultNodePersist();
 						// open node 4 or sync srm modal
 						setModal({ type: ALL_MODAL_TYPES.SYNC_CRM });
