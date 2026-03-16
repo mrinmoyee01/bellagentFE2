@@ -248,6 +248,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 					className="sm:!w-[calc(100%-100px)] sm:!pl-4 sm:!pt-0"
 				>
 					<Typography
+						component="span"
 						sx={{
 							color: "#101828",
 							fontSize: "1rem",
@@ -259,6 +260,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 					</Typography>
 					{description && (
 						<Typography
+							component="span"
 							sx={{
 								fontSize: "0.875rem",
 								lineHeight: "16px",
@@ -270,6 +272,7 @@ export const LinkPreview: React.FC<LinkPreviewProps> = ({ url, fallbackNode }) =
 						</Typography>
 					)}
 					<Typography
+						component="span"
 						sx={{
 							mt: "12px !important",
 							fontSize: "0.875rem",

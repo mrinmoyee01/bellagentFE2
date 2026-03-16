@@ -7,7 +7,6 @@ import {
 	Button,
 	CircularProgress,
 	CssBaseline,
-	Paper,
 	TextField,
 	ThemeProvider,
 	Typography,
@@ -163,7 +162,9 @@ export default function App() {
 			const resInit = await postDataFeed(initPayload);
 			const responseMsg = resInit?.data?.message;
 			if (responseMsg) {
-				setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+				setMessages([
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: resInit.data?.chat_ended },
+				]);
 			}
 		} catch (e) {
 			console.warn("Error fetching initial message after reset", e);
@@ -243,7 +244,14 @@ export default function App() {
 				if (!cancelled) {
 					const responseMsg = resInit?.data?.message;
 					if (responseMsg) {
-						setMessages([{ role: "assistant", text: responseMsg, ts: Date.now() }]);
+						setMessages([
+							{
+								role: "assistant",
+								text: responseMsg,
+								ts: Date.now(),
+								isChatEnded: resInit.data?.chat_ended,
+							},
+						]);
 					}
 				}
 
@@ -347,7 +355,10 @@ export default function App() {
 			const res = await postDataFeed(payload);
 			const responseMsg = res?.data?.message;
 			if (responseMsg) {
-				setMessages((prev) => [...prev, { role: "assistant", text: responseMsg, ts: Date.now() }]);
+				setMessages((prev) => [
+					...prev,
+					{ role: "assistant", text: responseMsg, ts: Date.now(), isChatEnded: res.data?.chat_ended },
+				]);
 			}
 			setIsBotTyping(false);
 		} catch (e) {
@@ -358,6 +369,9 @@ export default function App() {
 
 	const headerTitle = dynamicAgentName || initialAgentName || "Assistant";
 
+	const lastMessage = messages[messages.length - 1];
+	const isChatEnded = lastMessage?.isChatEnded === true;
+
 	// --- Rendering ---
 
 	if (isLoading) {
@@ -365,12 +379,12 @@ export default function App() {
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
 				<FullscreenContainer>
-					<Paper
+					{/* <Paper
 						elevation={6}
 						sx={{
 							width: "100%",
 							maxWidth: 420,
-							height: "100vh",
+							height: "540px",
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
@@ -379,7 +393,8 @@ export default function App() {
 						}}
 					>
 						<CircularProgress />
-					</Paper>
+					</Paper> */}
+					<CircularProgress />
 				</FullscreenContainer>
 			</ThemeProvider>
 		);
@@ -421,6 +436,7 @@ export default function App() {
 						<Avatar
 							aria-label="recipe"
 							src={avatarUrl}
+							alt={headerTitle}
 							sx={{
 								display: "inline-flex",
 								justifyContent: "center",
@@ -467,7 +483,10 @@ export default function App() {
 								zIndex: 2,
 								cursor: "pointer",
 								bgcolor: "#fff",
-								color: themeConfig.colors.header.bg,
+								color:
+									themeConfig.id === "yellow"
+										? themeConfig.colors.header.text
+										: themeConfig.colors.header.bg,
 							})}
 						>
 							Reset
@@ -555,7 +574,8 @@ export default function App() {
 									size="small"
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
-									placeholder="Type a message…"
+									placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+									disabled={isChatEnded}
 									sx={{
 										borderRadius: "6px",
 										// boxShadow: "0 1px 4px 1px rgba(0,0,0,0.1)",
@@ -597,7 +617,7 @@ export default function App() {
 								<Button
 									variant="contained"
 									disableElevation
-									disabled={!input.trim() || isBotTyping}
+									disabled={!input.trim() || isBotTyping || isChatEnded}
 									onClick={() => void onSend()}
 									sx={(theme) => ({
 										height: "44px !important",
@@ -644,8 +664,8 @@ export default function App() {
 									// src="/images/bellagent-logo.svg"
 									src={
 										themeConfig.id === "dark"
-											? "/images/bellagent-white-logo.svg"
-											: "/images/bellagent-logo.svg"
+											? "/images/bellagent-white-logo-bold.svg"
+											: "/images/bellagent-logo-bold.svg"
 									}
 									alt="Bellagent Logo"
 									style={{ height: "14px", width: "auto" }}

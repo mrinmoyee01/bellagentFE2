@@ -450,12 +450,12 @@ export default function AddAiAgentDeploymentPage1() {
 								>
 									Powered by{" "}
 									<img
-										src="/images/bellagent-logo.svg"
+										src="/images/bellagent-logo-bold.svg"
 										alt="Logo"
 										className="h-3.5 w-auto dark:hidden"
 									/>
 									<img
-										src="/images/bellagent-white-logo.svg"
+										src="/images/bellagent-white-logo-bold.svg"
 										alt="Logo"
 										className="h-3.5 w-auto hidden dark:inline-flex"
 									/>

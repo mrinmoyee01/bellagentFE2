@@ -23,8 +23,12 @@ import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
 import type { iAiAgent } from "@/types/aiAgentTypes";
 
 const customizeChatSchema = z.object({
-	displayName: z.string().max(50, "Display name cannot exceed 50 characters.").optional(),
-	selectedTheme: z.string(),
+	displayName: z
+		.string()
+		.trim()
+		.min(1, "Display name is required.")
+		.max(50, "Display name cannot exceed 50 characters."),
+	selectedTheme: z.string().min(1, "Theme is required."),
 });
 
 type CustomizeChatFormValues = z.infer<typeof customizeChatSchema>;
@@ -104,16 +108,38 @@ const ExampleChatBubble: React.FC<{
 };
 
 const iconOptions = ["Use default icon", "Upload a JPG or PNG file (max 5MB)"];
-const defaultAvatarUrl = "/images/icons/message-dots-circle-2.svg";
+const defaultAvatarUrl = "https://app-staging.bellagent.ai/images/icons/message-dots-circle-2.svg";
 
 export default function CustomizeChatModal({ open, onClose, onSubmit, previousData, iAiAgent }: Props) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [previewUrl, setPreviewUrl] = useState<string | null>(defaultAvatarUrl);
 	const [iconOption, setIconOption] = useState<string>(iconOptions[0]);
 	const [fileError, setFileError] = useState<string>("");
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
 	const [getUploadUrl] = useGetPresignedS3UrlMutation();
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+	// Ref mirror of isSubmitting so we can read it synchronously inside effects
+	// without stale-closure issues.
+	const isSubmittingRef = useRef(false);
+	useEffect(() => {
+		isSubmittingRef.current = isSubmitting;
+	}, [isSubmitting]);
+
+	// Tracks whether the form has already been populated for the current open
+	// session. This prevents the initialization effect from overwriting the
+	// user's in-progress edits when parent re-renders pass new object references
+	// for `previousData` or `iAiAgent` while the modal is open.
+	const isInitializedRef = useRef(false);
+
+	// Reset the initialization flag each time the modal closes so the next
+	// open always picks up the latest data.
+	useEffect(() => {
+		if (!open) {
+			isInitializedRef.current = false;
+		}
+	}, [open]);
 
 	const {
 		control,
@@ -127,6 +153,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 			displayName: iAiAgent?.name || "",
 			selectedTheme: "purple",
 		},
+		mode: "onChange",
 	});
 
 	const selectedTheme = watch("selectedTheme");
@@ -134,8 +161,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 
 	const current = THEME_OPTIONS.find((t) => t.id === selectedTheme) ?? THEME_OPTIONS[0];
 
-	// Initialize state from previousData
+	// Initialize form state from previousData / iAiAgent.
+	//
+	// Guards:
+	//  1. `isSubmittingRef` – skip the reset while an API request is in-flight
+	//     to prevent the form from visually reverting to stale/initial data.
+	//  2. `isInitializedRef` – skip after the first population so that new
+	//     object references from parent re-renders don't silently overwrite the
+	//     user's in-progress edits.
 	useEffect(() => {
+		// Do not reset form values while the user's submission is in flight.
+		if (isSubmittingRef.current) return;
+
+		// Only populate once per open session; ignore prop-reference changes
+		// that happen while the modal is already showing.
+		if (isInitializedRef.current) return;
+
 		let newTheme = "purple";
 		let newName = iAiAgent?.name || "";
 		let newIcon = defaultAvatarUrl;
@@ -187,6 +228,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		});
 		setPreviewUrl(newIcon);
 		setIconOption(newIconOption);
+
+		// Mark as initialized so subsequent prop-reference changes (e.g. RTK
+		// Query re-renders) don't reset the form while the user is editing.
+		isInitializedRef.current = true;
 	}, [previousData, iAiAgent, reset]);
 
 	const handleChangeFileOption = (e: SelectChangeEvent<string>) => {
@@ -210,6 +255,8 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		});
 		setPreviewUrl(defaultAvatarUrl);
 		setIconOption(iconOptions[0]);
+		setFileError("");
+		setSelectedFile(null);
 		if (fileInputRef.current) fileInputRef.current.value = "";
 	};
 
@@ -218,30 +265,22 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		let finalIconUrl = previewUrl || defaultAvatarUrl;
 
 		try {
-			if (
-				iconOption === iconOptions[1] &&
-				fileInputRef.current &&
-				fileInputRef.current.files &&
-				fileInputRef.current.files.length > 0
-			) {
-				const file = fileInputRef.current.files[0];
-				if (file) {
-					const fileName = file.name;
-					const ext = fileName.split(".").pop();
-					const {
-						data: { presignedUrl, publicUrl },
-					} = await getUploadUrl({
-						filename_frontend: fileName || "",
-						extension: ext,
-					}).unwrap();
+			if (iconOption === iconOptions[1] && selectedFile) {
+				const fileName = selectedFile.name;
+				const ext = fileName.split(".").pop();
+				const {
+					data: { presignedUrl, publicUrl },
+				} = await getUploadUrl({
+					filename_frontend: fileName || "",
+					extension: ext,
+				}).unwrap();
 
-					await fetch(presignedUrl, {
-						method: "PUT",
-						headers: { "Content-Type": file.type },
-						body: file,
-					});
-					finalIconUrl = publicUrl;
-				}
+				await fetch(presignedUrl, {
+					method: "PUT",
+					headers: { "Content-Type": selectedFile.type },
+					body: selectedFile,
+				});
+				finalIconUrl = publicUrl;
 			}
 
 			const configToSave = {
@@ -387,28 +426,30 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 							<div className="mt-4">
 								<input
 									type="file"
-									accept="image/png, image/jpeg"
+									accept="image/png, image/jpeg, image/jpg"
 									ref={fileInputRef}
 									className="hidden"
+									onClick={(e) => {
+										// Reset input wrapper value to ensure identical files trigger onChange
+										(e.target as HTMLInputElement).value = "";
+									}}
 									onChange={(e) => {
 										const file = e.target.files?.[0];
 										if (!file) return;
 
-										const ALLOWED_TYPES = ["image/png", "image/jpeg"];
+										const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/jpg"];
 										const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB as per UI text
 
 										if (!ALLOWED_TYPES.includes(file.type)) {
-											setFileError("Only JPG or PNG files are allowed.");
-											// setIconOption(iconOptions[0]);
-											fileInputRef.current!.value = "";
+											setFileError("Only JPG and PNG files are allowed.");
 											return;
 										}
 										if (file.size > MAX_FILE_SIZE) {
-											setFileError("File size cannot exceed 5mb.");
-											setIconOption(iconOptions[0]);
+											setFileError("File size cannot exceed 5MB.");
 											return;
 										}
 										setFileError("");
+										setSelectedFile(file);
 										setPreviewUrl(URL.createObjectURL(file));
 										setIconOption(iconOptions[1]);
 									}}
@@ -435,7 +476,19 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									className="field w-full"
 								>
 									{iconOptions.map((t) => (
-										<MenuItem key={t} value={t} className="flex gap-0 items-center">
+										<MenuItem
+											key={t}
+											value={t}
+											className="flex gap-0 items-center"
+											onClick={() => {
+												if (t === iconOptions[1] && iconOption === iconOptions[1]) {
+													setFileError("");
+													fileInputRef.current?.click();
+												} else if (t === iconOptions[0] && iconOption === iconOptions[0]) {
+													setFileError("");
+												}
+											}}
+										>
 											{/* <ListItemIcon sx={{ minWidth: 36 }}>
 												<Box
 													sx={{
@@ -453,7 +506,9 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 									))}
 								</Select>
 								{fileError && <span className="field-error">{fileError}</span>}
-								<span className="field-sub-msg">This is the color theme used for chat window.</span>
+								<span className="field-sub-msg">
+									Displayed in the lower-right of page using our embed code
+								</span>
 							</div>
 						</div>
 
@@ -483,7 +538,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 										className="block text-[20px] leading-[24px] font-semibold"
 										style={{ color: current.colors.botMessage.text }}
 									>
-										{displayName || "Prospect Link Qualifier"}
+										{displayName}
 									</span>
 								</div>
 
@@ -565,6 +620,7 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 													borderColor: "#0000003b",
 												}}
 												placeholder="Type a message..."
+												disabled
 											/>
 											<span
 												className="site-btn md"
@@ -592,13 +648,13 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 											Powered by{" "}
 											{current.isDark ? (
 												<img
-													src="/images/bellagent-white-logo.svg"
+													src="/images/bellagent-white-logo-bold.svg"
 													alt="Logo"
 													className="h-3.5 w-auto"
 												/>
 											) : (
 												<img
-													src="/images/bellagent-logo.svg"
+													src="/images/bellagent-logo-bold.svg"
 													alt="Logo"
 													className="h-3.5 w-auto"
 												/>
@@ -644,7 +700,19 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 						>
 							Reset to default
 						</button>
-						<button type="submit" className="site-btn" disabled={isSubmitting || !!errors.displayName}>
+						<button
+							type="submit"
+							className="site-btn"
+							disabled={
+								isSubmitting ||
+								!!errors.displayName ||
+								!!errors.selectedTheme ||
+								!!fileError ||
+								(iconOption === iconOptions[1] &&
+									(previewUrl === defaultAvatarUrl || previewUrl === null)) ||
+								!displayName?.trim()
+							}
+						>
 							{isSubmitting ? <CircularProgress size={20} color="inherit" /> : "Save theme"}
 						</button>
 					</div>

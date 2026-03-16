@@ -118,7 +118,7 @@
 						right: "20px",
 						width: "420px",
 						maxWidth: "calc(100% - 40px)",
-						height: "560px",
+						height: "540px",
 						border: "none",
 						overflow: "hidden",
 						display: "none",
@@ -187,6 +187,11 @@
 					boxShadow: "0 12px 30px rgba(96, 44, 251, 0.35)",
 					transition: "transform 160ms ease, box-shadow 160ms ease",
 					display: "none",
+					alignItems: "center",
+					justifyContent: "center",
+					overflow: "hidden",
+					// Ensures image fits nicely
+					padding: 0,
 				},
 			});
 			button.addEventListener("mouseenter", () => {
@@ -207,10 +212,10 @@
 			window.addEventListener("message", (event) => {
 				if (event.data && event.data.type === "bellagent-chat-ready") {
 					loaderContainer.style.display = "none";
-					button.style.display = "block";
-					if (event.data.config && event.data.config.theme) {
-						const { theme } = event.data.config;
-						if (theme.botMessageBg && theme.botMessageText) {
+					button.style.display = "flex";
+					if (event.data.config) {
+						const { theme, iconUrl } = event.data.config;
+						if (theme && theme.botMessageBg && theme.botMessageText) {
 							button.style.backgroundColor = theme.botMessageBg;
 							button.style.color = theme.botMessageText;
 							const rgb = hexToRgb(theme.botMessageBg);
@@ -218,7 +223,25 @@
 								button.style.boxShadow = `0 12px 30px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
 							}
 						}
-						button.innerHTML = "\u{1F4AC}";
+						if (iconUrl) {
+							button.innerHTML = "";
+							const img = document.createElement("img");
+							img.src = iconUrl;
+							img.alt = "Chat Widget Icon";
+							if (iconUrl.includes("message-dots-circle")) {
+								img.style.width = "48px";
+								img.style.height = "48px";
+								img.style.filter = "brightness(0) invert(1)";
+							} else {
+								img.style.width = "100%";
+								img.style.height = "100%";
+								img.style.objectFit = "cover";
+								img.style.borderRadius = "50%";
+							}
+							button.appendChild(img);
+						} else {
+							button.innerHTML = "\u{1F4AC}";
+						}
 					}
 				}
 			});

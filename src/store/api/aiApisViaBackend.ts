@@ -293,6 +293,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		industryFlowReset: builder.mutation<any, { agent_id: string; flow_nodes_catalog: string }>({
+			query: (body) => ({
+				url: "/ai-api/industry-flow-reset",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		questionsFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ConversationFlowRequest>({
 			query: (body) => ({
 				url: API_AI_API_PATHS.QUESTIONS_FLOW.path,
@@ -348,6 +357,18 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 		industryPilotFlow: builder.mutation<ApiResponse<ConversationFlowResponse>, ProfilePilotIndustryFlowRequest>({
 			query: (body) => ({
 				url: "/ai-api/profile-pilot/industry-flow-profile",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
+		industryPilotFlowReset: builder.mutation<
+			any,
+			Pick<ProfilePilotIndustryFlowRequest, "agentId" | "nodeCatalogKey" | "nodeOrder" | "isActive">
+		>({
+			query: (body) => ({
+				url: "/ai-api/profile-pilot/industry-flow-profile/reset",
 				method: "POST",
 				body,
 				skipSuccessToast: true,
@@ -428,6 +449,15 @@ export const aiApisViaBackend = apiSlice.injectEndpoints({
 			}),
 		}),
 
+		knowledgeFlowV2Reset: builder.mutation<any, { agent_id: string; flow_nodes_catalog: string }>({
+			query: (body) => ({
+				url: "/ai-api/knowledge-flow-v2/reset",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+		}),
+
 		/* ---------- Website Scraping ---------- */
 		upsertWebsite: builder.mutation<ApiResponse<any>, UpsertWebsiteRequest>({
 			query: (body) => ({
@@ -458,8 +488,10 @@ export const {
 	useUnderstandFlowMutation,
 	useQualifiersFlowMutation,
 	useIndustryFlowMutation,
+	useIndustryFlowResetMutation,
 	useIndustryFlowV2Mutation, // V2
 	useIndustryPilotFlowMutation,
+	useIndustryPilotFlowResetMutation,
 	useQuestionsFlowMutation,
 	useOutputFlowMutation,
 	useFinalizeFlowMutation,
@@ -470,6 +502,7 @@ export const {
 	useQualificationsFlowV2Mutation, // V2
 	useKnowledgeFlowMutation,
 	useKnowledgeFlowV2Mutation, // V2
+	useKnowledgeFlowV2ResetMutation,
 	useProfilePilotQualificationsFlowMutation,
 	useUpsertWebsiteMutation,
 	useLazyGetScrapeStatusQuery,

@@ -14,8 +14,16 @@ import remarkGfm from "remark-gfm";
 import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
 import { LinkPreview } from "./LinkPreview";
 import { CloudUpload } from "lucide-react";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
 import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { checkDuplicateFile } from "@/helpers/utils";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;
@@ -30,12 +38,6 @@ const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
 		<DefaultLinkRenderer>{children}</DefaultLinkRenderer>
 	);
 };
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import { z } from "zod";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 const urlSchema = z.object({
 	url: z
@@ -44,7 +46,11 @@ const urlSchema = z.object({
 		.regex(
 			/^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i,
 			"Please enter a valid URL. e.g. example.com or https://example.com"
-		),
+		)
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
+		}),
 });
 const optionalUrlSchema = z.object({
 	url: z
@@ -52,6 +58,10 @@ const optionalUrlSchema = z.object({
 		.trim()
 		.refine((val) => val === "" || /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i.test(val), {
 			message: "Please enter a valid URL. e.g. example.com or https://example.com",
+		})
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
 		}),
 });
 type UrlFormValues = z.infer<typeof urlSchema>;
@@ -59,6 +69,7 @@ type UrlFormValues = z.infer<typeof urlSchema>;
 import {
 	useCheckDocumentStatusQuery,
 	useKnowledgeFlowMutation,
+	useKnowledgeFlowV2ResetMutation,
 	useProcessAgentDocumentsMutation,
 	useUpsertWebsiteMutation,
 	type KnowledgeFlowMessage,
@@ -127,9 +138,26 @@ type UploadItem = {
 const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+/**
+ * File upload configuration
+ * Single source of truth for validation + UI
+ */
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 const MAX_FILES = 5;
-const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx", "csv", "xls", "xlsx"];
+
+const ACCEPTED_MIME_TYPES = [
+	"application/pdf",
+	"application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"text/csv",
+	"application/vnd.ms-excel",
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+];
+
+const ACCEPT_STRING = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(",");
+
+const formatMaxSize = () => `${MAX_FILE_SIZE / (1024 * 1024)}MB`;
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 const formatFileSize = (bytes: number) => {
@@ -139,6 +167,14 @@ const formatFileSize = (bytes: number) => {
 };
 const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: string | null) =>
 	[msg?.trim(), msg2?.trim(), msg3?.trim()].filter(Boolean).join("\n\n");
+
+const sanitizeMessage = (msg: string | null | undefined): string => {
+	if (!msg) return "";
+	if (msg.includes("proactifi.s3") && msg.includes("amazonaws.com")) {
+		return "File has been saved successfully.";
+	}
+	return msg;
+};
 
 const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="chat-list justify-start pl-14">
@@ -195,7 +231,7 @@ const UserMessage = ({ text }: { text: string }) => (
 						a: LocalLinkPreviewRenderer,
 					}}
 				>
-					{text}
+					{sanitizeMessage(text)}
 				</ReactMarkdown>
 			</div>
 		</div>
@@ -285,6 +321,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [processingProgress, setProcessingProgress] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
+	const uploadAbortControllerRef = useRef<AbortController | null>(null);
+	const cancelUploadRef = useRef(false);
+
+	const [resetKnowledgeFlow, { isLoading: isResettingKnowledgeFlow }] = useKnowledgeFlowV2ResetMutation();
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
 	const [defaultMutation] = useKnowledgeFlowMutation();
 	const knowledgeFlow = customMutationFn || defaultMutation;
@@ -295,6 +336,52 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
 	});
+
+	const handleRestartChat = async () => {
+		try {
+			await resetKnowledgeFlow({
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+			}).unwrap();
+
+			setIsRestartModalOpen(false);
+
+			// reset state
+			setConversation([...INITIAL_MESSAGES]);
+			setUserInput("");
+			setIsLoading(false);
+			setIsInitialLoading(false);
+			setLastSystemContext("");
+			setShowUploadUI(false);
+			setShowControllerUI(false);
+			setShowWebsiteUI(false);
+			setShowMeetingUI(false);
+			setShowLeadMessageUI(false);
+			setLeadMeetingValue("url", "");
+			resetWebsite({ url: "" });
+			resetMeeting({ url: "" });
+			resetLeadMeeting({ url: "" });
+			setFallbackQuestions([]);
+			fallbackCacheRef.current = [];
+			setFallbackLocked(false);
+			setContinueChat(0);
+			setFinalResult(null);
+			setErrorText("");
+			setUploads([]);
+			setUploadError("");
+			setUploading(false);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			completionTriggeredRef.current = false;
+			shouldScrollRef.current = false;
+
+			// fetch initial message again
+			void fetchInitialMessage();
+		} catch (err) {
+			toast.error(getErrorMessage(err));
+		}
+	};
 
 	// Keep ref in sync with state
 	useEffect(() => {
@@ -656,8 +743,17 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			return false;
 		}
 		if (isLoading || continueChat === 1 || uploading) return false;
-		const trimmed = reply.trim();
+		let trimmed = reply.trim();
 		if (!trimmed) return false;
+
+		// Intelligently normalize domains without protocol into full URLs
+		const domainRegex = /(^|\s)([\w.-]+\.[a-zA-Z]{2,6}(?:\:\d{1,5})?(?:\/[^\s]*)?)(\s|$)/gi;
+		trimmed = trimmed.replace(domainRegex, (match, prefix, word, suffix) => {
+			if (/^https?:\/\//i.test(word)) {
+				return match;
+			}
+			return `${prefix}https://${word}${suffix}`;
+		});
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
 		setIsLoading(true);
@@ -710,32 +806,39 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// 1. Strict Extension Check
 		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
+			return `Unsupported file type: ${file.name}. Supported formats: ${ACCEPTED_EXTENSIONS.join(", ").toUpperCase()}.`;
 		}
 
 		// 2. MIME Type Check (Block common non-document types like images)
-		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
-		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
-		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
-			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		if (file.type && !ACCEPTED_MIME_TYPES.includes(file.type) && !file.type.startsWith("application/")) {
+			return `Invalid file format: ${file.name}.`;
 		}
-
 		// 3. Size Check
 		if (file.size > MAX_FILE_SIZE) {
-			return `${file.name} exceeds the 5MB size limit.`;
+			return `${file.name} exceeds the ${formatMaxSize()} size limit.`;
 		}
 
 		return null;
 	};
 
 	const processFiles = (list: File[]) => {
+		const existingNames = uploads.map((upload) => upload.name);
+		for (const file of list) {
+			const duplicateError = checkDuplicateFile(file, existingNames);
+			if (duplicateError) {
+				setUploadError(duplicateError);
+				return;
+			}
+			existingNames.push(file.name);
+		}
+
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
 		const total = uploads.length + list.length;
 		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`); //
 			return;
 		}
 
@@ -790,6 +893,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		const completed: string[] = [];
 
 		try {
+			uploadAbortControllerRef.current = new AbortController();
 			for (const item of uploads) {
 				if (item.uploadStatus === "uploaded" && item.url) {
 					completed.push(item.url);
@@ -823,6 +927,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					method: "PUT",
 					headers: { "Content-Type": item.file.type || "application/octet-stream" },
 					body: item.file,
+					signal: uploadAbortControllerRef.current?.signal,
 				});
 
 				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
@@ -850,11 +955,31 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			throw err;
 		} finally {
 			setUploading(false);
+			uploadAbortControllerRef.current = null;
+		}
+	};
+
+	const handleCancelUpload = () => {
+		cancelUploadRef.current = true;
+		// Do NOT cancel the running API request
+		// Only reset UI state so user can start upload again
+		setUploads([]);
+		setUploadError("");
+		setUploading(false);
+		setProcessingProgress(0);
+		setShouldPollDocStatus(false);
+
+		if (fileInputRef.current) {
+			fileInputRef.current.value = "";
 		}
 	};
 
 	const handleUploadAndSend = async () => {
 		if (continueChat === 1) return;
+
+		// reset cancel flag for new upload session
+		cancelUploadRef.current = false;
+
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
@@ -873,6 +998,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setProcessingProgress(0);
 
 			const documents = await uploadPendingFiles();
+
+			// If user cancelled while upload was in progress
+			if (cancelUploadRef.current) return;
 			if (!documents.length) {
 				throw new Error("No files uploaded. Please try again.");
 			}
@@ -888,6 +1016,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setShouldPollDocStatus(true);
 
 			const joinedLinks = documents.join(", ");
+
+			// Prevent success message after cancel
+			if (cancelUploadRef.current) return;
+
 			await sendConversation(joinedLinks);
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
@@ -1139,6 +1271,92 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								if (!isLastMessageInTurn) return null;
 								return (
 									<>
+										{/* UPLOAD UI INJECTED HERE — same bubble as system_msg */}
+										{isLastItem && showUploadUI && (
+											<div className="mt-4">
+												{lastMsg2 && (
+													<div className="mb-2">
+														<ReactMarkdown
+															remarkPlugins={[remarkGfm]}
+															components={{
+																a: LocalLinkPreviewRenderer,
+															}}
+														>
+															{lastMsg2}
+														</ReactMarkdown>
+													</div>
+												)}
+												{renderUploads()}
+
+												{uploading ? (
+													<button
+														type="button"
+														onClick={handleCancelUpload}
+														className="w-full text-center text-red-600 font-medium text-sm hover:underline"
+													>
+														Cancel upload
+													</button>
+												) : (
+													<>
+														{/* UPLOAD DROP ZONE */}
+														<label
+															className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
+															onDragOver={handleDragOver}
+															onDrop={handleDrop}
+														>
+															<input
+																type="file"
+																multiple
+																accept={ACCEPT_STRING}
+																ref={fileInputRef}
+																onChange={handleFileSelection}
+																disabled={uploading || continueChat === 1}
+																className="upload-input"
+															/>
+															<div className="inner-box">
+																<span className="ico">
+																	<CloudUpload size={20} />
+																</span>
+																<span className="tl">
+																	<span>Click to upload</span> or drag and drop
+																</span>
+																<span className="txt-msg">
+																	{ACCEPTED_EXTENSIONS.join(", ").toUpperCase()} (max.{" "}
+																	{formatMaxSize()})
+																</span>
+															</div>
+														</label>
+														{uploadError && (
+															<p className="text-sm text-red-500 mt-2">{uploadError}</p>
+														)}
+														<div className="flex flex-col gap-2 mt-1.5">
+															<button
+																type="button"
+																className="site-btn md w-full"
+																onClick={handleUploadAndSend}
+																disabled={
+																	isLoading ||
+																	uploading ||
+																	!uploads.length ||
+																	continueChat === 1
+																}
+															>
+																{uploading ? "Uploading..." : "Upload File"}
+															</button>
+
+															<button
+																type="button"
+																className="text-btn w-full"
+																onClick={() => sendConversation("skip")}
+																disabled={isLoading || continueChat === 1}
+															>
+																Skip step
+															</button>
+														</div>
+													</>
+												)}
+											</div>
+										)}
 										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
 											<div className="space-y-4 mt-4 text-left">
 												<p>
@@ -1271,10 +1489,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															error={!!websiteErrors.url}
 															helperText={websiteErrors.url?.message}
 															disabled={isLoading || continueChat === 1}
-															className="field md no-border [&_fieldset]:!border-0"
+															className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 														/>
 													</div>
 												</div>
+												{websiteErrors.url && (
+													<span className="field-error !mb-1.5 !-mt-1">
+														{websiteErrors.url.message}
+													</span>
+												)}
 												<button
 													type="submit"
 													className="site-btn white-fill w-full mb-1.5 last:mb-0"
@@ -1381,10 +1604,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
 																disabled={isLoading || continueChat === 1}
-																className="field md no-border [&_fieldset]:!border-0"
+																className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 															/>
 														</div>
 													</div>
+													{meetingErrors.url && (
+														<span className="field-error !mb-1.5 !-mt-1">
+															{meetingErrors.url.message}
+														</span>
+													)}
 													<button
 														type="submit"
 														className="site-btn white-fill w-full mb-1.5 last:mb-0"
@@ -1451,21 +1679,31 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										{/* LEAD MESSAGE UI INJECTED HERE */}
 										{isLastItem && showLeadMessageUI && (
 											<form
-												className="w-full mt-4 space-y-4 text-left"
+												className="w-full mt-4 first:mt-0 space-y-4 text-left"
 												onSubmit={handleLeadMeetingSubmit((data) => {
 													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
 													if (data.url && data.url.trim()) {
-														finalMessage += `Let's connect :\n${data.url}\n\n---\n\n`;
+														// finalMessage += `Book a meeting:${data.url}\n\n---\n\n`;
+														finalMessage += `Book a meeting:${data.url}\n\n\n`;
 													}
 													finalMessage += `**Unqualified lead:**\n${unqualifiedMsg}`;
 
 													sendConversation(finalMessage);
 												})}
 											>
-												<div className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg space-y-3">
+												<p>
+													Below are responses for you may use as-is. Alternatively you may
+													customize the message to match your brand voice, optimize for
+													conversion, etc.
+													<br />
+													<strong>
+														Note: All messages can be edited before or after deployment.
+													</strong>
+												</p>
+												<div className="space-y-3">
 													<div>
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
-															Message for Qualified Lead
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Message sent to a Qualified Lead
 														</label>
 														<TextField
 															fullWidth
@@ -1475,31 +1713,43 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															value={qualifiedMsg}
 															onChange={(e) => setQualifiedMsg(e.target.value)}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md-multiline"
 														/>
 													</div>
-													<div className="pt-2">
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
-															Meeting Link (Optional)
+
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Meeting/Website link sent to Qualified Lead
 														</label>
-														<TextField
-															fullWidth
-															size="small"
-															placeholder="https://calendly.com/your-link"
-															{...registerLeadMeeting("url")}
-															error={!!leadMeetingErrors.url && leadMeetingLink !== ""}
-															helperText={
-																leadMeetingLink !== ""
-																	? leadMeetingErrors.url?.message
-																	: ""
-															}
-															disabled={isLoading || continueChat === 1}
-															className="field"
-														/>
+														<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+															<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+																Insert link
+															</span>
+															<div className="w-full flex-1">
+																<TextField
+																	fullWidth
+																	size="small"
+																	placeholder="https://calendly.com/your-link"
+																	{...registerLeadMeeting("url")}
+																	error={
+																		!!leadMeetingErrors.url &&
+																		leadMeetingLink !== ""
+																	}
+																	helperText={
+																		leadMeetingLink !== ""
+																			? leadMeetingErrors.url?.message
+																			: ""
+																	}
+																	disabled={isLoading || continueChat === 1}
+																	className="field md no-border [&_fieldset]:!border-0"
+																/>
+															</div>
+														</div>
 													</div>
-													<div className="pt-2">
-														<label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1 block">
-															Message for Unqualified Lead
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Message sent to an Unqualified Lead (does not include
+															provided link)
 														</label>
 														<TextField
 															fullWidth
@@ -1509,7 +1759,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															value={unqualifiedMsg}
 															onChange={(e) => setUnqualifiedMsg(e.target.value)}
 															disabled={isLoading || continueChat === 1}
-															className="field"
+															className="field md-multiline"
 														/>
 													</div>
 												</div>
@@ -1546,7 +1796,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														a: LocalLinkPreviewRenderer,
 													}}
 												>
-													{turn.raw_system_msg || turn.system_msg}
+													{sanitizeMessage(turn.raw_system_msg || turn.system_msg)}
 												</ReactMarkdown>
 												{!(isLastItem && showLeadMessageUI) &&
 													renderExtras(!hasMsg2 && !hasMsg3)}
@@ -1566,7 +1816,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_2!}
+												{sanitizeMessage(turn.msg_2)}
 											</ReactMarkdown>
 											{renderExtras(!hasMsg3)}
 										</MessageShell>
@@ -1581,7 +1831,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_3!}
+												{sanitizeMessage(turn.msg_3)}
 											</ReactMarkdown>
 											{renderExtras(true)}
 										</MessageShell>
@@ -1591,99 +1841,6 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								</div>
 							);
 						})}
-
-						{showUploadUI && (
-							<>
-								<div className="chat-list justify-start pl-14">
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className="chat-avatar left-0"
-									/>
-									<span className="nm sm-view">Bellagent</span>
-									<div className="message-area max-w-[760px] w-full">
-										<div className="message-top">
-											<span className="nm ai-nm">Bellagent</span>
-										</div>
-										<div className="message-box ai">
-											{lastMsg2 ? (
-												<div className="mb-2">
-													<ReactMarkdown
-														remarkPlugins={[remarkGfm]}
-														components={{
-															a: LocalLinkPreviewRenderer,
-														}}
-													>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											) : (
-												<p>
-													<strong>
-														Please, add your documents for the knowledge hub below.
-													</strong>{" "}
-													Don’t have the files ready? Add your website and edit and add
-													documents later. You can edit this anytime, before or after
-													deployment.{" "}
-												</p>
-											)}
-
-											{renderUploads()}
-											{/* UPLOAD */}
-
-											<label
-												className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
-												onDragOver={handleDragOver}
-												onDrop={handleDrop}
-											>
-												<input
-													type="file"
-													multiple
-													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-													ref={fileInputRef}
-													onChange={handleFileSelection}
-													disabled={uploading || continueChat === 1}
-													className="upload-input"
-												/>
-
-												<div className="inner-box">
-													<span className="ico">
-														<CloudUpload size={20} />
-													</span>
-													<span className="tl">
-														<span>Click to upload</span> or drag and drop
-													</span>
-													<span className="txt-msg">PDF, CSV, DOC or XL (max. 2MB)</span>
-												</div>
-											</label>
-
-											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
-
-											<div className="flex flex-col gap-2 mt-1.5">
-												<button
-													type="button"
-													className="site-btn md w-full"
-													onClick={handleUploadAndSend}
-													disabled={
-														isLoading || uploading || !uploads.length || continueChat === 1
-													}
-												>
-													{uploading ? "Uploading..." : "Upload & continue"}
-												</button>
-												<button
-													type="button"
-													className="text-btn w-full"
-													onClick={() => sendConversation("skip")}
-													disabled={isLoading || continueChat === 1}
-												>
-													Skip
-												</button>
-											</div>
-										</div>
-									</div>
-								</div>
-							</>
-						)}
 					</div>
 					<div className="m-0" ref={messagesEndRef} />
 
@@ -1708,6 +1865,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							</span>
 							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
 								Complete Instruct Agent Setup
+							</button>
+							<button
+								type="button"
+								className="site-btn border-btn gray v2 w-full mt-2"
+								onClick={() => setIsRestartModalOpen(true)}
+							>
+								Restart Chat
 							</button>
 						</div>
 					) : isInteractiveUiActive ? null : (
@@ -1751,6 +1915,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					</button>
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingKnowledgeFlow}
+			/>
 		</Dialog>
 	);
 };
