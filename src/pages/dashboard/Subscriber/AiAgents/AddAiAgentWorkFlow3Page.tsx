@@ -1544,7 +1544,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ProfilePilotStep1
 					open={dialogStates?.deterministicStep1}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					onNext={async () => {
+						await getAllNodes().unwrap();
+						openOnly(setDialogStates, "deterministicStep2");
+					}}
 					// No onBack for the first step
 					// onBack={() => {}}
 					stepLabels={WORKFLOW_STEPS}
@@ -1585,6 +1588,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}));
 						await getAllNodes().unwrap();
 
+						await getAllNodes().unwrap();
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
 					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
@@ -1626,6 +1630,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
 					flowRunId={flowRunId}
 					onNextStep={async () => {
+						await getAllNodes().unwrap();
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 

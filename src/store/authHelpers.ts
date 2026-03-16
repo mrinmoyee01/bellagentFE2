@@ -74,7 +74,7 @@ export const performLogout = async (
 		}
 
 		// Dispatch custom event for seamless redirect (handled by LogoutListener)
-		window.dispatchEvent(new Event("bellagent:force-logout"));
+		// window.dispatchEvent(new Event("bellagent:force-logout"));
 	} catch (error) {
 		console.error("Error during logout:", error);
 		// Still dispatch logout even if cookie clearing fails

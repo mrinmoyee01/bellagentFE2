@@ -966,7 +966,10 @@ const AddAiAgentWorkFlow4Page = () => {
 				customMutationFn={industryFlowV2}
 				open={dialogStates?.deterministicStep1}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onNext={async () => {
+					await getAllNodes().unwrap();
+					openOnly(setDialogStates, "deterministicStep2");
+				}}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 				previousIndustry={
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
@@ -1011,8 +1014,9 @@ const AddAiAgentWorkFlow4Page = () => {
 				customMutationFn={generateCustomerIcpV2}
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={(icpData) => {
+				onNextStep={async (icpData) => {
 					setQualificationContext((prev) => ({ ...prev, icpData }));
+					await getAllNodes().unwrap();
 					openOnly(setDialogStates, "deterministicStep3");
 				}}
 				onBack={() => openOnly(setDialogStates, "deterministicStep1")}
@@ -1033,7 +1037,10 @@ const AddAiAgentWorkFlow4Page = () => {
 				open={dialogStates?.deterministicStep3}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+				onNextStep={async () => {
+					await getAllNodes().unwrap();
+					openOnly(setDialogStates, "deterministicStep4");
+				}}
 				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}
