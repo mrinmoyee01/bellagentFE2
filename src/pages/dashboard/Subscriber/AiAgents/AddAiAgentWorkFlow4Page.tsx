@@ -8,13 +8,17 @@ import { IntegrationAppClient } from "@integration-app/sdk";
 import { toast } from "react-toastify";
 import { Avatar } from "@mui/material";
 
-import MapCrmModal1 from "./components/MapCrmModal1";
+import MapCrmModal1 from "@/pages/dashboard/Subscriber/AiAgents/components/MapCrmModal1";
 
 // import { useIntegrationApp } from '@integration-app/react';
 
-import { SimpleDagCanvas, type SimpleFlowNode, type SimpleEdge } from "./components/SimpleDagCanvas";
-import { SimpleDropdownNode } from "./components/SimpleDropdownNode";
-import { SimpleTextNode } from "./components/SimpleTextNode";
+import {
+	SimpleDagCanvas,
+	type SimpleFlowNode,
+	type SimpleEdge,
+} from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleDagCanvas";
+import { SimpleDropdownNode } from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleDropdownNode";
+import { SimpleTextNode } from "@/pages/dashboard/Subscriber/AiAgents/components/SimpleTextNode";
 
 import { pagePaths } from "@/configs/pagePaths";
 import { WhatsAppLoginDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/WhatsAppLoginDialog.tsx";
@@ -40,6 +44,7 @@ import {
 	useIndustryFlowV2Mutation,
 	useKnowledgeFlowV2Mutation,
 	useQualificationsFlowV2Mutation,
+	useLazyGetScrapeStatusQuery,
 	type IcpData,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
@@ -51,9 +56,13 @@ import DeterministicStep3, { type QualificationFactor } from "@/components/Deter
 import { DeterministicStep4 } from "@/components/DeterministicStep4";
 import CustomizeChatModal from "@/components/CustomizeChatModal";
 import WelcomeCanvasModal from "@/components/WelcomeCanvasModal";
+import { SelectChatMethodDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/SelectChatMethodDialog";
+import { RequestCustomApiDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/RequestCustomApiDialog";
+import { CustomApiSuccessDialog } from "@/pages/dashboard/Subscriber/AiAgents/components/CustomApiSuccessDialog";
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
 import { useGetTemplateQuery } from "@/store/api/templateApi";
 import DeterministicStep1 from "@/components/DeterministicStep1";
+import { useSelectChatMethod } from "@/pages/dashboard/Subscriber/AiAgents/hooks/useSelectChatMethod";
 
 const selectionType = "Person Profile";
 // const selectionType = "Business Profile";
@@ -98,6 +107,8 @@ const AddAiAgentWorkFlow4Page = () => {
 
 	const [selectedChannel, setSelectedChannel] = useState<string>("");
 	const [channelError, setChannelError] = useState<string | null>(null);
+	const [customApiFormData, setCustomApiFormData] = useState<any>(null); // State for custom API form data
+
 	const [dialogStates, setDialogStates] = useState({
 		// instructAgentForAgenticConversation: false,
 		inputChannel: false,
@@ -113,6 +124,9 @@ const AddAiAgentWorkFlow4Page = () => {
 		deterministicStep4: false,
 		deterministicStep5: false,
 		customizeChatModal: false,
+		selectChatMethod: false,
+		requestCustomApi: false,
+		customApiSuccess: false,
 	});
 	const [nodeStatus, setNodeStatus] = useState({
 		// instructAgentForAgenticConversation: false,
@@ -128,9 +142,12 @@ const AddAiAgentWorkFlow4Page = () => {
 		deterministicStep4: false,
 		deterministicStep5: false,
 		customizeChatModal: false,
+		selectChatMethod: false,
 	});
 	const nodeStatusRef = useRef(nodeStatus);
+	const [getScrapeStatus] = useLazyGetScrapeStatusQuery();
 	const selectedChannelRef = useRef(selectedChannel);
+	const [isCheckingScrapeStatus, setIsCheckingScrapeStatus] = useState(false);
 
 	const fetchToken = useCallback(async (): Promise<string> => {
 		const { token } = await generateToken({ customerId: id! }).unwrap();
@@ -140,9 +157,47 @@ const AddAiAgentWorkFlow4Page = () => {
 
 	const integrationApp = new IntegrationAppClient({ fetchToken });
 
+	// Hook for Select Chat Method logic
+	const {
+		requestCustomApiOpen,
+		setRequestCustomApiOpen,
+		customApiSuccessOpen,
+		setCustomApiSuccessOpen,
+		handleChatMethodSelection,
+		handleCustomApiSubmit,
+		loading,
+	} = useSelectChatMethod({
+		templateId,
+		agentId: id!,
+		integrationApp,
+		allIntegrationChannels,
+		allAgentNodes: allAgentNodes || [],
+		createAgentNode,
+		updateAgentNode,
+		getAllNodes: getAllNodes as any,
+		setNodeStatus: (key) => {
+			if (key === "selectChatMethod") {
+				handleDialogSubmit("selectChatMethod");
+				showSuccessMessage();
+			}
+		},
+		onSuccess: () => {
+			setDialogStates((d) => ({ ...d, selectChatMethod: false }));
+		},
+	});
+
 	const [, setLoading] = useState<boolean>(true);
 
 	const [nodes, setNodes] = useState<SimpleFlowNode[]>([
+		{
+			id: "0",
+			type: "text",
+			data: {
+				label: "Select Chat Method",
+				subLabel: "Choose communication channel.",
+				status: NODE_STATUS.PENDING,
+			},
+		},
 		{
 			id: "1",
 			type: "text",
@@ -161,15 +216,7 @@ const AddAiAgentWorkFlow4Page = () => {
 				status: NODE_STATUS.PENDING,
 			},
 		},
-		{
-			id: "3",
-			type: "text",
-			data: {
-				label: "Customize Chat",
-				subLabel: "Personalize to visual look of your agent.",
-				status: NODE_STATUS.PENDING,
-			},
-		},
+		// Node 3 is conditional and added via useEffect
 		{
 			id: "4",
 			type: "text",
@@ -186,15 +233,19 @@ const AddAiAgentWorkFlow4Page = () => {
 		}, */
 	]);
 
-	const edges: SimpleEdge[] = useMemo(
-		() => [
+	const edges: SimpleEdge[] = useMemo(() => {
+		const baseEdges = [
+			{ id: "e0-1", source: "0", target: "1" },
 			{ id: "e1-2", source: "1", target: "2" },
-			{ id: "e2-3", source: "2", target: "3" },
-			{ id: "e3-4", source: "3", target: "4" },
-			{ id: "e4-5", source: "4", target: "5" },
-		],
-		[]
-	);
+		];
+
+		if (selectedChannel === "embedded_chatbot") {
+			return [...baseEdges, { id: "e2-3", source: "2", target: "3" }, { id: "e3-4", source: "3", target: "4" }];
+		}
+
+		// If not embedded_chatbot, skip node 3 (Customize Chat)
+		return [...baseEdges, { id: "e2-4", source: "2", target: "4" }];
+	}, [selectedChannel]);
 
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
@@ -238,10 +289,8 @@ const AddAiAgentWorkFlow4Page = () => {
 	}, []);
 
 	useEffect(() => {
-		if (!allAgentNodes?.length) return;
-
 		// marking completed modals as completed
-		const completedModalFromApi = allAgentNodes.flatMap((n) => n.config?.nodeData?.completedModal || []);
+		const completedModalFromApi = allAgentNodes?.flatMap((n) => n.config?.nodeData?.completedModal || []) || [];
 		completedModalFromApi.forEach((modalType) => {
 			if (modalType in nodeStatus) {
 				handleDialogSubmit(modalType as keyof typeof nodeStatus);
@@ -250,12 +299,72 @@ const AddAiAgentWorkFlow4Page = () => {
 			if (modalType === "instructAgentForAgenticConversation") {
 				handleDialogSubmit("deterministicStep1");
 			}
+			if (modalType === "selectChatMethod") {
+				handleDialogSubmit("selectChatMethod");
+			}
 		});
 
-		const completedSteps = new Set<number>(allAgentNodes.map((n) => n.config?.nodeData?.completedNodeId));
+		const completedSteps = new Set<number>((allAgentNodes || []).map((n) => n.config?.nodeData?.completedNodeId));
 
-		setNodes((nodes) =>
-			nodes.map((node) => {
+		// Define all possible nodes
+		const allNodes: SimpleFlowNode[] = [
+			{
+				id: "0",
+				type: "text",
+				data: {
+					label: "Select Chat Method",
+					subLabel: "Choose communication channel.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "1",
+				type: "text",
+				data: {
+					label: "Instruct AI agent",
+					subLabel: "Define how your agent responds.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "2",
+				type: "text",
+				data: {
+					label: "Connect Database",
+					subLabel: "Link your customer database or use ours.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "3",
+				type: "text",
+				data: {
+					label: "Customize Chat",
+					subLabel: "Personalize to visual look of your agent.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+			{
+				id: "4",
+				type: "text",
+				data: {
+					label: "Preview & Test",
+					subLabel: "Try your setup before launch.",
+					status: NODE_STATUS.PENDING,
+				},
+			},
+		];
+
+		// Filter nodes based on selectedChannel
+		const visibleNodes = allNodes.filter((node) => {
+			if (node.id === "3") {
+				return selectedChannel === "embedded_chatbot";
+			}
+			return true;
+		});
+
+		setNodes(
+			visibleNodes.map((node) => {
 				const step = Number(node.id);
 				return {
 					...node,
@@ -263,7 +372,7 @@ const AddAiAgentWorkFlow4Page = () => {
 						...node.data,
 						status: completedSteps.has(step)
 							? NODE_STATUS.COMPLETED
-							: step < 5
+							: step < 5 // logic might need adjustment if step 0 is not completed
 								? NODE_STATUS.PENDING
 								: undefined,
 					},
@@ -271,11 +380,22 @@ const AddAiAgentWorkFlow4Page = () => {
 			})
 		);
 
+		if (!allAgentNodes?.length) return;
+
 		allAgentNodes.forEach((apiNode) => {
 			const nd = apiNode.config?.nodeData;
 			if (!nd) return;
 
 			switch (apiNode.nodeCatalog.key) {
+				case "select_channel":
+					if (nd.formData) {
+						setCustomApiFormData(nd.formData);
+					}
+					if (nd.selectedChannel) {
+						setSelectedChannel(nd.selectedChannel);
+					}
+					break;
+
 				case "ai_qualify":
 					if (nd.updatedPrompt) setUpdatedPrompt(nd.updatedPrompt);
 					if (nd.formData) {
@@ -291,18 +411,11 @@ const AddAiAgentWorkFlow4Page = () => {
 					if (nd.formData) setQualifiedData(nd.formData);
 					break;
 
-				case "select_channel":
-					if (nd.selectedChannel) {
-						setSelectedChannel(nd.selectedChannel);
-					}
-
-					break;
-
 				default:
 					break;
 			}
 		});
-	}, [allAgentNodes]);
+	}, [allAgentNodes, selectedChannel]);
 
 	// ---------- Helpers ----------
 	const handleDialogSubmit = (key: keyof typeof nodeStatus) => {
@@ -322,11 +435,20 @@ const AddAiAgentWorkFlow4Page = () => {
 		loadChannels();
 	}, []);
 
-	const openModalForNode = (node: SimpleFlowNode) => {
+	const openModalForNode = async (node: SimpleFlowNode) => {
 		const status = nodeStatusRef.current; // latest status
+		const currentSelectedChannel = selectedChannelRef.current;
 
 		switch (node.id) {
+			case "0":
+				setDialogStates((d) => ({ ...d, selectChatMethod: true }));
+				break;
+
 			case "1":
+				if (!status.selectChatMethod) {
+					toast.warning("Please complete the previous step before proceeding.");
+					return;
+				}
 				setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 				break;
 
@@ -339,6 +461,8 @@ const AddAiAgentWorkFlow4Page = () => {
 				break;
 
 			case "3":
+				// This node is only visible if embedded_chatbot is selected.
+				// Prerequisite: Node 2 (crm) must be completed.
 				if (!status.crm) {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
@@ -347,10 +471,47 @@ const AddAiAgentWorkFlow4Page = () => {
 				break;
 
 			case "4":
-				if (!status.customizeChatModal) {
-					toast.warning("Please complete the previous step before proceeding.");
+				if (isCheckingScrapeStatus) {
 					return;
 				}
+				// Prerequisite depends on whether Node 3 is part of the flow.
+				if (currentSelectedChannel === "embedded_chatbot") {
+					// If customize chat is enabled, it must be completed.
+					if (!status.customizeChatModal) {
+						toast.warning("Please complete the previous step before proceeding.");
+						return;
+					}
+				} else {
+					// If customize chat is skipped, verify Node 2 (crm) completion.
+					if (!status.crm) {
+						toast.warning("Please complete the previous step before proceeding.");
+						return;
+					}
+				}
+				setIsCheckingScrapeStatus(true);
+
+				try {
+					const res = await getScrapeStatus({ agent_id: id! }).unwrap();
+					const processes = res?.data?.processes || {};
+					const processValues = Object.values(processes);
+
+					// If there is any process that is NOT "completed", it's still in progress or failed
+					const isScrapingIncomplete =
+						processValues.length > 0 && processValues.some((p) => p.phase !== "completed");
+
+					if (isScrapingIncomplete) {
+						toast.warning(
+							"Website scraping is still in progress. Please wait until the process is completed before proceeding."
+						);
+						return; // Return here so we don't proceed to navigate
+					}
+				} catch (err) {
+					console.error("Failed to fetch scrape status:", err);
+					// Proceed on error to avoid blocking users who never added a website to scrape
+				} finally {
+					setIsCheckingScrapeStatus(false);
+				}
+
 				navigate(pagePaths.aiAgent.deploy("add", 1, id!), { state: { useV2: true } });
 				break;
 
@@ -398,9 +559,14 @@ const AddAiAgentWorkFlow4Page = () => {
 				))}
 			</div>
 
-			{loadingToken || creatingAgentNode || evaluatingLead ? (
-				<div className="min-h-[400px] flex items-center justify-center">
+			{loadingToken || creatingAgentNode || evaluatingLead || isCheckingScrapeStatus ? (
+				<div className="min-h-[400px] flex flex-col items-center justify-center">
 					<SectionLazyLoader />
+					{isCheckingScrapeStatus && (
+						<p className="mt-4 text-gray-600 dark:text-gray-300 font-medium">
+							Checking website scraping status...
+						</p>
+					)}
 				</div>
 			) : (
 				<div className="canvas-area">
@@ -628,7 +794,7 @@ const AddAiAgentWorkFlow4Page = () => {
 						return;
 					}
 
-					handleDialogSubmit("crm");
+					setDialogStates((d) => ({ ...d, crm: false }));
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
 							console.log("Integration UI closed");
@@ -649,7 +815,7 @@ const AddAiAgentWorkFlow4Page = () => {
 												nodeData: {
 													selectedCRM: active.integration?.key || "",
 													completedModal: ["mapCrmData"],
-													completedNodeId: 2,
+													// completedNodeId: 2,
 													active,
 												},
 											},
@@ -771,7 +937,8 @@ const AddAiAgentWorkFlow4Page = () => {
 							await getAllNodes().unwrap();
 							showSuccessMessage();
 						}
-						handleDialogSubmit("mapCrmData");
+						setNodeStatus((prev) => ({ ...prev, crm: true, mapCrmData: true }));
+						setDialogStates((d) => ({ ...d, mapCrmData: false }));
 					}}
 					selectionType={selectionType}
 					data={leadEvaluation.lead_data}
@@ -798,9 +965,11 @@ const AddAiAgentWorkFlow4Page = () => {
 			<DeterministicStep1
 				customMutationFn={industryFlowV2}
 				open={dialogStates?.deterministicStep1}
-				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-				onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+				onNext={async () => {
+					await getAllNodes().unwrap();
+					openOnly(setDialogStates, "deterministicStep2");
+				}}
 				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
 				previousIndustry={
 					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
@@ -810,12 +979,44 @@ const AddAiAgentWorkFlow4Page = () => {
 				currentStepIndex={0}
 			/>
 
+			<SelectChatMethodDialog
+				open={dialogStates.selectChatMethod}
+				onClose={() => setDialogStates((d) => ({ ...d, selectChatMethod: false }))}
+				initialValue={selectedChannel}
+				onSubmit={(method) => {
+					handleChatMethodSelection(method);
+					if (method === "custom_api") {
+						setDialogStates((d) => ({ ...d, selectChatMethod: false, requestCustomApi: true }));
+					}
+				}}
+				isLoading={loading}
+			/>
+
+			<RequestCustomApiDialog
+				open={requestCustomApiOpen}
+				onClose={() => setRequestCustomApiOpen(false)}
+				initialValues={customApiFormData}
+				onBack={() => {
+					setRequestCustomApiOpen(false);
+					setDialogStates((d) => ({ ...d, selectChatMethod: true }));
+				}}
+				onSubmit={handleCustomApiSubmit}
+				agentId={id!}
+			/>
+
+			<CustomApiSuccessDialog
+				open={customApiSuccessOpen}
+				onClose={() => setCustomApiSuccessOpen(false)}
+				onContinue={() => setCustomApiSuccessOpen(false)}
+			/>
+
 			<DeterministicStep2
 				customMutationFn={generateCustomerIcpV2}
 				open={dialogStates?.deterministicStep2}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={(icpData) => {
+				onNextStep={async (icpData) => {
 					setQualificationContext((prev) => ({ ...prev, icpData }));
+					await getAllNodes().unwrap();
 					openOnly(setDialogStates, "deterministicStep3");
 				}}
 				onBack={() => openOnly(setDialogStates, "deterministicStep1")}
@@ -836,7 +1037,10 @@ const AddAiAgentWorkFlow4Page = () => {
 				open={dialogStates?.deterministicStep3}
 				// open={true}
 				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				onNextStep={() => openOnly(setDialogStates, "deterministicStep4")}
+				onNextStep={async () => {
+					await getAllNodes().unwrap();
+					openOnly(setDialogStates, "deterministicStep4");
+				}}
 				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
 				industry={qualificationContext.industry}
 				subIndustry={qualificationContext.subIndustry}

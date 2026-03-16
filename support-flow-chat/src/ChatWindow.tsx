@@ -51,16 +51,18 @@ const Bubble = ({ message, themeConfig }: { message: ChatMessage; themeConfig: C
 		<Box sx={{ display: "flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
 			<Box
 				sx={{
-					maxWidth: "85%",
-					px: 1.5,
-					py: 1,
-					// Apply theme colors
+					maxWidth: "calc(100% - 56px)",
+					px: 2,
+					py: 1.5,
 					bgcolor: isUser ? colors.userMessage.bg : colors.botMessage.bg,
 					color: isUser ? colors.userMessage.text : colors.botMessage.text,
-					borderRadius: 2,
-					boxShadow: "none",
-					"& p": { m: 0 },
-					"& a": { color: "inherit" },
+					border: "1px solid",
+					borderColor: colors.userMessage.border,
+					borderRadius: isUser ? "8px 0 8px 8px" : "0px 8px 8px 8px",
+					fontSize: "16px",
+					lineHeight: "24px",
+					"& p": { m: 0, fontSize: "16px", lineHeight: "24px" },
+					"& a": { color: "inherit", fontSize: "16px", lineHeight: "24px" },
 				}}
 			>
 				<Typography component="div" variant="body2" sx={{ wordBreak: "break-word" }}>
@@ -95,10 +97,11 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	// However, TS sees it as `string | unknown`. We cast it here because we know our normalization logic ensures it's a string (theme ID) or undefined.
 	const themeConfig = getThemeById((customize?.config.chatBotConfig as string) || undefined);
 
-	const { messages, isSending, sendMessage } = useAgentChatSession({
+	const { messages, isSending, sendMessage, resetSession } = useAgentChatSession({
 		agentId,
 		agentName: heading,
 		initialAssistantText: `You're chatting with ${heading}. Ask anything to get started.`,
+		persistSessionKey: `support_flow_chat_session_${agentId}`,
 	});
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -169,7 +172,6 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 			} finally {
 				if (!cancelled) {
 					setIsLoading(false);
-					window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
 				}
 			}
 		};
@@ -186,13 +188,30 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 			messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
 		}
 		if (!isLoading) {
-			window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+			if (customize?.config?.chatBotConfig) {
+				const effectiveTheme = getThemeById(customize.config.chatBotConfig as string);
+				window.parent.postMessage(
+					{
+						type: "bellagent-chat-ready",
+						config: {
+							iconUrl: avatarUrl,
+							theme: {
+								botMessageBg: effectiveTheme.colors.botMessage.bg,
+								botMessageText: effectiveTheme.colors.botMessage.text,
+							},
+						},
+					},
+					"*"
+				);
+			} else {
+				window.parent.postMessage({ type: "bellagent-chat-ready" }, "*");
+			}
 		}
-	}, [messages, isSending, isLoading]);
+	}, [messages, isSending, isLoading, customize]);
 
 	const lastMessage = messages[messages.length - 1];
-	const isTransferredToHuman = lastMessage?.meta?.transfer_to_human === true;
-	const canSend = inputValue.trim().length > 0 && !isTransferredToHuman;
+	const isChatEnded = lastMessage?.meta?.end_chat === true;
+	const canSend = inputValue.trim().length > 0 && !isChatEnded;
 
 	if (!agentId) {
 		return (
@@ -224,12 +243,13 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					sx={{
 						width: "100%",
 						maxWidth: 420,
-						height: { xs: "90vh", sm: 600 },
+						height: "100vh",
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
 						borderRadius: 4,
 						overflow: "hidden",
+						maxHeight: 540,
 					}}
 				>
 					<CircularProgress />
@@ -245,7 +265,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 				sx={{
 					width: "100%",
 					maxWidth: 420,
-					height: { xs: "90vh", sm: 600 },
+					height: "100vh",
+					maxHeight: "540px",
 					display: "flex",
 					flexDirection: "column",
 					borderRadius: 4,
@@ -264,12 +285,53 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						gap: 2,
 					}}
 				>
-					<Avatar src={avatarUrl} alt={heading} />
-					<div>
+					<Avatar
+						aria-label="recipe"
+						src={avatarUrl}
+						alt={heading}
+						sx={{
+							display: "inline-flex",
+							justifyContent: "center",
+							alignItems: "center",
+							width: 48,
+							height: 48,
+							borderRadius: "100px",
+							bgcolor: themeConfig.id === "dark" ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.2)",
+
+							"& .MuiAvatar-img": {
+								objectFit: "cover",
+								width: "100%",
+								height: "100%",
+								borderRadius: "50%",
+							},
+						}}
+					/>
+					<Box sx={{ flexGrow: 1 }}>
 						<Typography variant="h6" fontWeight={600}>
 							{heading}
 						</Typography>
-					</div>
+					</Box>
+					<Button
+						variant="contained"
+						size="small"
+						onClick={() => resetSession(true)}
+						sx={() => ({
+							height: "24px !important",
+							minWidth: "40px !important",
+							padding: "8px 10px !important",
+							margin: "0 !important",
+							borderRadius: "6px",
+							zIndex: 2,
+							cursor: "pointer",
+							bgcolor: "#fff",
+							color:
+								themeConfig.id === "yellow"
+									? themeConfig.colors.header.text
+									: themeConfig.colors.header.bg,
+						})}
+					>
+						Reset
+					</Button>
 				</Box>
 
 				{/* <Divider /> */}
@@ -329,8 +391,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 						size="small"
 						value={inputValue}
 						onChange={(e) => setInputValue(e.target.value)}
-						placeholder={isTransferredToHuman ? "Transferred to human support" : "Type a message…"}
-						disabled={isTransferredToHuman}
+						placeholder={isChatEnded ? "Chat ended" : "Type a message…"}
+						disabled={isChatEnded}
 						onKeyDown={(e) => {
 							if (e.key === "Enter" && !e.shiftKey) {
 								e.preventDefault();
@@ -350,7 +412,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<Button
 						variant="contained"
 						disableElevation
-						disabled={!canSend || isSending || isTransferredToHuman}
+						disabled={!canSend || isSending || isChatEnded}
 						onClick={() => void handleSend()}
 						sx={{
 							height: 40,
@@ -388,8 +450,8 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 					<img
 						src={
 							themeConfig.id === "dark"
-								? "/images/bellagent-white-logo.svg"
-								: "/images/bellagent-logo.svg"
+								? "/images/bellagent-white-logo-bold.svg"
+								: "/images/bellagent-logo-bold.svg"
 						}
 						alt="Bellagent Logo"
 						style={{ height: "14px", width: "auto" }}

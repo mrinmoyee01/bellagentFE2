@@ -48,13 +48,33 @@ export interface LeadData {
 	label: string;
 }
 
+// export interface ProfileExtractStatusResponse {
+// 	status: string;
+// 	progress: number;
+// 	processed_batches: number;
+// 	total_batches: number;
+// 	aiResponse: any;
+// 	profiles: LeadData[][]; // batches of extracted items
+// }
+
 export interface ProfileExtractStatusResponse {
-	status: string;
+	taskId: string;
+	nodeRunId: string;
+	flowRunId: string;
+
+	status: "in_progress" | "completed" | "failed";
 	progress: number;
-	processed_batches: number;
-	total_batches: number;
 	aiResponse: any;
-	profiles: LeadData[][]; // batches of extracted items
+
+	newOffset: number;
+	hasMore: boolean;
+
+	chunk: {
+		data: LeadData[][];
+		count: number;
+	};
+
+	totalMergedCount: number;
 }
 
 export const masterDataApi = apiSlice.injectEndpoints({
@@ -100,11 +120,15 @@ export const masterDataApi = apiSlice.injectEndpoints({
 
 		checkProfileExtractStatus: builder.mutation<
 			ProfileExtractStatusResponse,
-			{ taskId: string; nodeRunId: string }
+			{ taskId: string; nodeRunId: string; offset?: number }
 		>({
-			query: ({ taskId, nodeRunId }) => ({
-				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}?nodeRunId=${nodeRunId}`,
+			query: ({ taskId, nodeRunId, offset = 0 }) => ({
+				url: `/ai-api/profile-pilot/extract-profiles/status/${taskId}`,
 				method: "GET",
+				params: {
+					nodeRunId,
+					offset,
+				},
 				skipSuccessToast: true,
 			}),
 			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {

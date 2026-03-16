@@ -250,6 +250,10 @@ const AddAiAgentWorkFlow3Page = () => {
 	const [columnMappingData, setColumnMappingData] = useState<ExtractedDataPayload>([]);
 	const [reviewListData, setReviewListData] = useState<any[][]>([]);
 
+	const [tableHeaders, setTableHeaders] = useState<string[]>([]);
+	const [isExtractPolling, setIsExtractPolling] = useState(false);
+	const stopExtractPollingRef = useRef(false);
+
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
 		deterministicStep2: false,
@@ -367,6 +371,13 @@ const AddAiAgentWorkFlow3Page = () => {
 			}
 		}
 	}, [allAgentNodes, reviewListData]);
+
+	useEffect(() => {
+		if (columnMappingData.length > 0) {
+			const newHeaders = extractHeadersFromRows(columnMappingData);
+			setTableHeaders(newHeaders);
+		}
+	}, [columnMappingData]);
 
 	// Nodes definition (kept same as requested)
 	const [nodes, setNodes] = useState<Node[]>([
@@ -672,6 +683,48 @@ const AddAiAgentWorkFlow3Page = () => {
 		); */
 	};
 
+	function extractHeadersFromRows(rows: ExtractedDataPayload): string[] {
+		const headerSet = new Set<string>();
+
+		rows.forEach((row) => {
+			row.forEach((field) => {
+				if (field.label) {
+					headerSet.add(field.label);
+				}
+			});
+		});
+
+		return Array.from(headerSet);
+	}
+
+	function groupFlatChunk(chunk: any[]): ExtractedDataPayload {
+		if (!Array.isArray(chunk) || chunk.length === 0) return [];
+
+		const rows: ExtractedDataPayload = [];
+		let currentRow: ExtractedField[] = [];
+
+		const seenLabels = new Set<string>();
+
+		chunk.forEach((item) => {
+			const label = item.label || item.key;
+
+			// If label already seen → new row
+			if (seenLabels.has(label) && currentRow.length > 0) {
+				rows.push(currentRow);
+				currentRow = [];
+				seenLabels.clear();
+			}
+
+			currentRow.push(item);
+			seenLabels.add(label);
+		});
+
+		if (currentRow.length > 0) {
+			rows.push(currentRow);
+		}
+
+		return rows;
+	}
 	return (
 		<ReactFlowProvider>
 			<div className="agentCreate-steps">
@@ -867,9 +920,13 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
-						// response should contain { s3Url, prompt } per your UploadGoogleSheet change requirement
 						setTaskProgress(0);
-						// setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						stopExtractPollingRef.current = false;
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
+						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, UPLOAD_GOOGLE_SHEET: true }));
 
 						const nodePayload = {
@@ -926,43 +983,80 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// Start loader modal
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (!isCompleted && !stopExtractPollingRef.current) {
 							try {
+								if (stopExtractPollingRef.current) break;
+
 								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || []; // Adjust based on actual API response structure
-								} else if (result.status === "failed") {
-									console.error("Extraction failed");
-									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									// 🔥 Header only first time
+									// if (tableHeaders.length === 0 && groupedRows.length > 0) {
+									// 	setTableHeaders(extractHeadersFromRows(groupedRows));
+									// }
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
+
+								// offset update
+								if (typeof result.newOffset === "number") {
+									offset = result.newOffset;
+								}
+
+								// completion check
+								if (result.status === "completed" && result.progress === 100) {
+									isCompleted = true;
+									break;
+								}
+								if (result.status === "failed") {
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						setIsExtractPolling(false);
 
 						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
 
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
@@ -973,10 +1067,6 @@ const AddAiAgentWorkFlow3Page = () => {
 						if (isCompleted) {
 							// 3️⃣ Fetch latest nodes to get the one we need to update
 							const { data: nodesResponse } = await getAllNodes();
-							// nodesResponse is AgentNode[] based on usage, let's find node 1
-							// Note: getAllNodes return might be wrapped in { data: ... } or array depending on api definition,
-							// but usage line 74 says 'data: allAgentNodes' so unwrap likely returns the data directly or we check.
-							// Assuming unwrap returns the payload. If it's Array:
 							const nodesList = Array.isArray(nodesResponse)
 								? nodesResponse
 								: (nodesResponse as any).data;
@@ -996,6 +1086,7 @@ const AddAiAgentWorkFlow3Page = () => {
 											completedModal: ["instructAgentForAgenticConversation"],
 											completedNodeId: 1,
 										},
+										data: accumulatedProfiles,
 									},
 								};
 
@@ -1004,10 +1095,6 @@ const AddAiAgentWorkFlow3Page = () => {
 								await getAllNodes();
 							}
 						}
-
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
 						setNodes((prev) =>
 							prev.map((n) =>
@@ -1034,6 +1121,11 @@ const AddAiAgentWorkFlow3Page = () => {
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
 						setTaskProgress(0);
+						stopExtractPollingRef.current = false;
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, PASTE_LINK: true }));
 
@@ -1093,43 +1185,80 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// Start loader modal
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList: ExtractedDataPayload = [];
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (!isCompleted && !stopExtractPollingRef.current) {
 							try {
+								if (stopExtractPollingRef.current) break;
+
 								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || [];
-								} else if (result.status === "failed") {
-									console.error("Extraction failed");
-									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									// 🔥 Header only first time
+									// if (tableHeaders.length === 0 && groupedRows.length > 0) {
+									// 	setTableHeaders(extractHeadersFromRows(groupedRows));
+									// }
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
+
+								// offset update
+								if (typeof result.newOffset === "number") {
+									offset = result.newOffset;
+								}
+
+								// completion check
+								if (result.status === "completed" && result.progress === 100) {
+									isCompleted = true;
+									break;
+								}
+								if (result.status === "failed") {
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						setIsExtractPolling(false);
 
 						/* ============================
-						✅ HERE IS THE VALIDATION
-						============================ */
-						if (!profileList || profileList.length === 0) {
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
 
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
@@ -1149,7 +1278,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								// 4️⃣ Update node 1 config with extracted data
 								const updatedConfig = {
 									...node1.config,
-									data: profileList,
+									data: accumulatedProfiles,
 								};
 
 								await updateAgentNode({
@@ -1164,14 +1293,6 @@ const AddAiAgentWorkFlow3Page = () => {
 							}
 						}
 
-						setColumnMappingData(profileList as any[][]);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
-						// setNodes((prev) =>
-						// 	prev.map((n) =>
-						// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-						// 	)
-						// );
 						setNodes((prev) =>
 							prev.map((n) =>
 								n.id === "1"
@@ -1198,6 +1319,11 @@ const AddAiAgentWorkFlow3Page = () => {
 					onClose={() => setModal({})}
 					onSubmit={async (previewLeadDataList: any) => {
 						setTaskProgress(0);
+						stopExtractPollingRef.current = false;
+						// 🔥 IMPORTANT RESET
+						setColumnMappingData([]);
+						columnMappingDataRef.current = [];
+						setTableHeaders([]);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 						setCompletedModals((prev) => ({ ...prev, MANNUAL_ENTRY: true }));
 
@@ -1254,46 +1380,84 @@ const AddAiAgentWorkFlow3Page = () => {
 
 						// Start loader modal
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
+						setIsExtractPolling(true);
 
 						// 2️⃣ Poll API until done
+						let offset = 0;
+						let accumulatedProfiles: ExtractedDataPayload = [];
 						let isCompleted = false;
-						let profileList;
+						let hasSwitchedModal = false;
 
-						while (!isCompleted) {
+						while (!isCompleted && !stopExtractPollingRef.current) {
 							try {
-								const result: any = await checkProfileExtractStatus({
+								if (stopExtractPollingRef.current) break;
+
+								const result = await checkProfileExtractStatus({
 									taskId: finalTaskId,
 									nodeRunId: finalNodeRunId,
+									offset,
 								}).unwrap();
 
-								// Update loader progress
-								if (result.progress !== undefined) {
+								// 🔹 Always update progress while no chunk
+								if (typeof result.progress === "number") {
 									setTaskProgress(result.progress);
 								}
 
-								if (result.progress < 100) {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								const chunkData = result.chunk?.data || [];
+								// ✅ After FIRST TIME chunk coming then modal switch
+								if (chunkData.length > 0) {
+									// 🔥 Only first time switch
+									if (!hasSwitchedModal) {
+										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
+										hasSwitchedModal = true;
+									}
+
+									const groupedRows = groupFlatChunk(chunkData);
+
+									// 🔥 Header only first time
+									// if (tableHeaders.length === 0 && groupedRows.length > 0) {
+									// 	setTableHeaders(extractHeadersFromRows(groupedRows));
+									// }
+
+									accumulatedProfiles = [...accumulatedProfiles, ...groupedRows];
+									// console.log(accumulatedProfiles, "===>accumulatedProfiles")
+
+									setColumnMappingData([...accumulatedProfiles]);
+									columnMappingDataRef.current = accumulatedProfiles;
 								}
 
-								if (result.status === "completed" || (result.progress === 100 && result.profiles)) {
-									isCompleted = true;
-									profileList = result.profiles || [];
-									// console.error("Extraction failed");
-									break;
-								} else {
-									await new Promise((res) => setTimeout(res, 2000));
-									continue;
+								// offset update
+								if (typeof result.newOffset === "number") {
+									offset = result.newOffset;
 								}
+
+								// completion check
+								if (result.status === "completed" && result.progress === 100) {
+									isCompleted = true;
+									break;
+								}
+								if (result.status === "failed") {
+									setIsExtractPolling(false);
+									break;
+								}
+								await new Promise((res) => setTimeout(res, 2000));
 							} catch (err) {
 								console.error("Polling failed", err);
+								setIsExtractPolling(false);
 								break;
 							}
 						}
+						// 🔥 STOP LOADER HERE
+						setIsExtractPolling(false);
 
-						if (!profileList || profileList.length === 0) {
+						/* ============================
+							✅ HERE IS THE VALIDATION
+							============================ */
+						if (!accumulatedProfiles || accumulatedProfiles.length === 0) {
 							setTaskProgress(0);
+
 							setModal({ type: ALL_MODAL_TYPES.NO_DATA_FOUND });
+
 							return;
 						}
 
@@ -1314,17 +1478,13 @@ const AddAiAgentWorkFlow3Page = () => {
 												completedModal: [ALL_MODAL_TYPES.MANNUAL_ENTRY],
 												completedNodeId: 1,
 											},
-											data: profileList,
+											data: accumulatedProfiles,
 										},
 									},
 								}).unwrap();
 								await getAllNodes();
 							}
 						}
-
-						setColumnMappingData(profileList);
-						columnMappingDataRef.current = profileList;
-						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 
 						setNodes((prev) =>
 							prev.map((n) =>
@@ -1350,7 +1510,11 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ColumnMappingModal
 					open={modal.type === ALL_MODAL_TYPES.COLUMN_MAPPING}
 					tableData={columnMappingData}
+					headers={tableHeaders}
+					loading={isExtractPolling}
 					onClose={async () => {
+						stopExtractPollingRef.current = true; // 🔥 STOP POLLING
+						setIsExtractPolling(false);
 						setModal({}); // close modal
 
 						await new Promise((resolve) => {
@@ -1380,7 +1544,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ProfilePilotStep1
 					open={dialogStates?.deterministicStep1}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					onNext={async () => {
+						await getAllNodes().unwrap();
+						openOnly(setDialogStates, "deterministicStep2");
+					}}
 					// No onBack for the first step
 					// onBack={() => {}}
 					stepLabels={WORKFLOW_STEPS}
@@ -1421,6 +1588,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}));
 						await getAllNodes().unwrap();
 
+						await getAllNodes().unwrap();
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
 					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
@@ -1462,6 +1630,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
 					flowRunId={flowRunId}
 					onNextStep={async () => {
+						await getAllNodes().unwrap();
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 

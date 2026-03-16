@@ -6,9 +6,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type FC } from "react";
 // import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
-import { getUserFriendlyName } from "@/helpers/utils";
-
 // import { useParams } from "react-router-dom";
+import { getUserFriendlyName, checkDuplicateFile } from "@/helpers/utils";
 import { IS_DEVELOPMENT } from "@/configs/env";
 import { toast } from "react-toastify";
 
@@ -126,6 +125,19 @@ const CreateKnowledgeBase: FC<ModalProps> = ({
 		if (validationMessage) {
 			setFileError(validationMessage);
 			return;
+		}
+
+		const existingNames = [
+			...existingLinks.map((link) => getUserFriendlyName(link) || link),
+			...queuedFiles.map((f) => f.name),
+		];
+		for (const file of list) {
+			const duplicateError = checkDuplicateFile(file, existingNames);
+			if (duplicateError) {
+				setFileError(duplicateError);
+				return;
+			}
+			existingNames.push(file.name);
 		}
 
 		setFileError(null);

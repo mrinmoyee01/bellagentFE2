@@ -7,6 +7,7 @@ import { setUser } from "@/store/slices/authSlice";
 import type { RootState } from "@/store/store.ts";
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
 import UnifiedDashboardLayout from "@/components/layouts/DashboardLayout/UnifiedDashboardLayout";
+import { performLogout } from "@/store/authHelpers";
 
 export const UnifiedDashboardOutlet = () => {
 	const navigate = useNavigate();
@@ -28,11 +29,10 @@ export const UnifiedDashboardOutlet = () => {
 				const parsedUser = JSON.parse(storedUser);
 				dispatch(setUser({ user: parsedUser, token: storedToken }));
 			} catch {
-				localStorage.removeItem("bellagent_token");
-				localStorage.removeItem("bellagent_user");
+				performLogout(dispatch, navigate);
 			}
 		}
-	}, [token, dispatch]);
+	}, [token, dispatch, navigate]);
 
 	const { data: response, isLoading, error } = useGetMeQuery(undefined, { skip: !token });
 
