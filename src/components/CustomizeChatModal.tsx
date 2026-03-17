@@ -177,6 +177,10 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		// that happen while the modal is already showing.
 		if (isInitializedRef.current) return;
 
+		// If we don't have enough data to initialize properly (e.g., iAiAgent is still loading),
+		// wait for the next render.
+		if (!iAiAgent && !previousData) return;
+
 		let newTheme = "purple";
 		let newName = iAiAgent?.name || "";
 		let newIcon = defaultAvatarUrl;
