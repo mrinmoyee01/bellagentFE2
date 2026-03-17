@@ -324,11 +324,10 @@ const BillingTab = () => {
 																		setOpenRenewal(true);
 																	}}
 																>
-																	{/* <img
+																	<img
 																		src="/images/icons/edit-icon-4.svg"
 																		alt="Configure"
-																	/> */}
-																	edit
+																	/>
 																</button>
 															</Tooltip>
 														</div>
