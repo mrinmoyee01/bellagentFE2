@@ -116,6 +116,8 @@ export default function ProfilepilotStep1({
 	const [resetIndustryPilotFlow, { isLoading: isResettingIndustryPilotFlow }] = useIndustryPilotFlowResetMutation();
 	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
 
+	const isAnyLoading = isSubmitting || isResettingIndustryPilotFlow;
+
 	const hasPendingPrompt = useMemo(
 		() =>
 			conversation.some(
@@ -404,6 +406,7 @@ export default function ProfilepilotStep1({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -531,13 +534,19 @@ export default function ProfilepilotStep1({
 							maxRestarts={null}
 							onConfirm={handleConfirmResults}
 							onRestart={() => setIsRestartModalOpen(true)}
+							disabled={isAnyLoading}
 						/>
 					) : chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
 								Your industry and audience are now set. Let's move on to next step
 							</span>
-							<button type="button" className="site-btn" onClick={onNext}>
+							<button
+								type="button"
+								className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+								onClick={onNext}
+								disabled={isAnyLoading}
+							>
 								Continue to{" "}
 								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
 							</button>
@@ -588,7 +597,12 @@ export default function ProfilepilotStep1({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
+					<button
+						type="button"
+						className={`site-btn border-btn gray v2 ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+						onClick={onClose}
+						disabled={isAnyLoading}
+					>
 						Cancel
 					</button>
 				</div>
