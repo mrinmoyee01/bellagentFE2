@@ -39,11 +39,6 @@ const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Som
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
 
-// const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
-// 	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-// 	return [msg, list].filter(Boolean).join("\n\n");
-// };
-
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
 	const updated = history.map((turn) => ({ ...turn }));
 

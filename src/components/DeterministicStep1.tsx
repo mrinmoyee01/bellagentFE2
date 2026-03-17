@@ -82,11 +82,6 @@ const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Som
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
 
-const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
-	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-	return [msg, list].filter(Boolean).join("\n\n");
-};
-
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
 	const updated = history.map((turn) => ({ ...turn }));
 
@@ -392,19 +387,7 @@ export default function DeterministicStep1({
 		setIsSubmitting(true);
 		setErrorText("");
 
-		const conversationToUpdate = [...conversation];
-		if (subIndustryMeta && subIndustryMeta.turnIndex >= 0) {
-			const turnToUpdate = conversationToUpdate[subIndustryMeta.turnIndex];
-			if (turnToUpdate && turnToUpdate.system_msg) {
-				const combinedMsg = buildSubIndustryMessage(turnToUpdate.system_msg, subIndustryMeta.options);
-				conversationToUpdate[subIndustryMeta.turnIndex] = {
-					...turnToUpdate,
-					system_msg: combinedMsg,
-				};
-			}
-		}
-
-		const updatedConversation = mergeUserResponse(conversationToUpdate, trimmed);
+		const updatedConversation = mergeUserResponse(conversation, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
 		// Lock the radio group in place (keep it visible but disabled, showing the chosen value)
