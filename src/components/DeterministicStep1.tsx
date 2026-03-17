@@ -344,20 +344,15 @@ export default function DeterministicStep1({
 			setConfirmedData(null);
 
 			// Start new session
-			shouldScrollRef.current = true;
+			shouldScrollRef.current = false;
+			setShowInstructionPhase(true);
+			setInstructionLevel("Medium");
 			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
 			setErrorText("");
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
-
-			// Start with the specific prompt mentioned in requirement
-			const customRestartConversation: ConversationFlowTurn[] = [
-				...INITIAL_CONVERSATION,
-				{ system_msg: "Okay, let's try this again... What industry do you want?" },
-			];
-			setConversation(customRestartConversation);
 		} catch {
 			// Global API error handler shows the toast automatically
 		} finally {

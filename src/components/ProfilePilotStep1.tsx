@@ -31,7 +31,6 @@ import WorkflowStepper from "./WorkflowStepper";
 import { ConfirmationCheck } from "./ConfirmationCheck";
 import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
-// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
@@ -303,7 +302,7 @@ export default function ProfilepilotStep1({
 			setShowConfirmation(false);
 			setConfirmedData(null);
 
-			shouldScrollRef.current = true;
+			shouldScrollRef.current = false;
 			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
