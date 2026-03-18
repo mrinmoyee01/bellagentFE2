@@ -1,18 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
 	Pagination,
-	Box,
 	TextField,
 	InputAdornment,
 	FormControl,
-	InputLabel,
+	// InputLabel,
 	Select,
 	MenuItem,
 	Tooltip,
+	TableContainer,
+	Table,
+	TableHead,
+	TableRow,
+	TableCell,
+	TableBody,
+	Chip,
+	PaginationItem,
+	CircularProgress,
+	TableSortLabel,
 } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { Search as SearchIcon } from "lucide-react";
-import { Eye } from "lucide-react";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 
 import DeploySuccessModal from "./components/DeploySuccessModal";
 import { ShareAgentModal } from "./components/ShareAgentModal";
@@ -22,35 +33,38 @@ import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
 import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetAiAgentsQuery, useDeleteAiAgentMutation, useLazyGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { usePermissions, PERMISSION_SLUGS } from "@/hooks/usePermissions";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
 import AgentAvatar from "@/components/ai/AgentAvatar";
 import { useDownloadProfilePilotResultsMutation } from "@/store/api/agentNodeApi";
 import { useDispatch } from "react-redux";
 import { setAgentUsage } from "@/store/slices/authSlice";
+import SectionLazyLoader from "@/components/SectionLazyLoader";
 // import BackButton from "@/components/ui/BackButton";
 
 const AiAgentListPage = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
-	const { hasPermission, getResourcePermissions } = usePermissions();
+
+	const { getResourcePermissions } = usePermissions();
 	const [shareModalOpen, setShareModalOpen] = useState(false);
 	const [shareAgentId, setShareAgentId] = useState<string | null>(null);
 
 	// All hooks must be called before any early returns
 	const [page, setPage] = useState(1);
 	const [search, setSearch] = useState(""); // Added: search term state
-	const [sortBy, setSortBy] = useState("createdAt");
-	const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+	const [sortBy, setSortBy] = useState<string>("");
+	const [sortOrder, setSortOrder] = useState<"" | "ASC" | "DESC">("");
 	const [templateId, setTemplateId] = useState<string>("");
 	const [deletingIds, setDeletingIds] = useState<string[]>([]);
-	const [openMenuId, setOpenMenuId] = useState<string | number | null>(null);
-	const menuRef = useRef<HTMLDivElement>(null);
+
+	// const menuRef = useRef<HTMLDivElement>(null);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [toDelete, setToDelete] = useState<{ id: string; name: string } | null>(null);
 
 	const location = useLocation();
 	const showModal = location.state?.showSuccessModal || false;
+	const dropdownSortFields = ["createdAt", "name", "updatedAt"];
 
 	const [open, setOpen] = useState(showModal);
 
@@ -72,8 +86,9 @@ const AiAgentListPage = () => {
 		setTemplateId(id ?? "");
 	}, [searchParams]);
 
-	const limit = 12;
+	const limit = 10;
 	const { data: templates } = useGetTemplatesQuery();
+	// const frontendSortableFields = ["name", "createdAt"];
 	const {
 		data: paged,
 		isLoading,
@@ -84,11 +99,15 @@ const AiAgentListPage = () => {
 		page,
 		limit,
 		search,
-		sortBy,
-		sortOrder,
+		// sortBy: frontendSortableFields.includes(sortBy) ? sortBy : undefined,
+		// sortOrder: frontendSortableFields.includes(sortBy) && sortOrder ? sortOrder : undefined,
 		templateId: templateId || undefined,
+		// sortBy: frontendSortableFields.includes(sortBy) ? undefined : sortBy,
+		// sortOrder: frontendSortableFields.includes(sortBy) ? undefined : sortOrder,
 	});
-	const agents = paged?.data || [];
+	const agents = useMemo(() => {
+		return paged?.data ?? [];
+	}, [paged]);
 	const totalPages = paged?.pagination?.totalPages || 0;
 
 	useEffect(() => {
@@ -96,6 +115,61 @@ const AiAgentListPage = () => {
 			dispatch(setAgentUsage(paged.pagination.total));
 		}
 	}, [paged, dispatch]);
+	const sortedAgents = useMemo(() => {
+		const frontendSortableFields = [
+			"name",
+			"template",
+			"createdAt",
+			"updatedAt", // Last Run
+			"isPublished",
+		];
+
+		if (!frontendSortableFields.includes(sortBy)) {
+			return agents; // backend sorted
+		}
+
+		const sorted = [...agents];
+
+		sorted.sort((a, b) => {
+			let aValue: any;
+			let bValue: any;
+
+			switch (sortBy) {
+				case "name":
+					aValue = a.name?.toLowerCase() ?? "";
+					bValue = b.name?.toLowerCase() ?? "";
+					break;
+
+				case "template":
+					aValue = a.template?.name?.toLowerCase() ?? "";
+					bValue = b.template?.name?.toLowerCase() ?? "";
+					break;
+
+				case "createdAt":
+					aValue = new Date(a.createdAt ?? 0).getTime();
+					bValue = new Date(b.createdAt ?? 0).getTime();
+					break;
+				case "updatedAt": // Last Run
+					aValue = new Date(a.updatedAt ?? 0).getTime();
+					bValue = new Date(b.updatedAt ?? 0).getTime();
+					break;
+
+				case "isPublished": // Current Status
+					aValue = a.isPublished ? 1 : 0;
+					bValue = b.isPublished ? 1 : 0;
+					break;
+
+				default:
+					return 0;
+			}
+
+			if (aValue < bValue) return sortOrder === "ASC" ? -1 : 1;
+			if (aValue > bValue) return sortOrder === "ASC" ? 1 : -1;
+			return 0;
+		});
+
+		return sorted;
+	}, [agents, sortBy, sortOrder]);
 
 	const [deleteAiAgent] = useDeleteAiAgentMutation();
 	const [getAIAgentById] = useLazyGetAiAgentQuery();
@@ -107,22 +181,9 @@ const AiAgentListPage = () => {
 		ensureAgentAccess,
 	} = useAgentLimitModal();
 
-	// useEffect hook must also be before any early returns
-	useEffect(() => {
-		function onClickOutside(e: MouseEvent) {
-			if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-				setOpenMenuId(null);
-			}
-		}
-		// listen for 'click' instead of 'mousedown'
-		document.addEventListener("click", onClickOutside);
-		return () => document.removeEventListener("click", onClickOutside);
-	}, []);
-
 	const handleOpenShare = (id: string) => {
 		setShareAgentId(id);
 		setShareModalOpen(true);
-		setOpenMenuId(null);
 	};
 
 	// Get AI Agents permissions
@@ -157,10 +218,13 @@ const AiAgentListPage = () => {
 		);
 	}
 
+	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
+		setPage(value);
+	};
+
 	const openConfirm = (id: string, name: string) => {
 		setToDelete({ id, name });
 		setConfirmOpen(true);
-		setOpenMenuId(null);
 	};
 	const closeConfirm = () => {
 		setConfirmOpen(false);
@@ -272,51 +336,68 @@ const AiAgentListPage = () => {
 		});
 	};
 
+	const formatDate = (dateString?: string, withTime = false) => {
+		if (!dateString) return "-";
+
+		const date = new Date(dateString);
+
+		if (withTime) {
+			return date.toLocaleString("en-US", {
+				month: "numeric",
+				day: "numeric",
+				year: "numeric",
+				hour: "numeric",
+				minute: "2-digit",
+				second: "2-digit",
+				hour12: true,
+			});
+		}
+
+		return date.toLocaleDateString("en-US", {
+			month: "numeric",
+			day: "numeric",
+			year: "numeric",
+		});
+	};
+
+	const handleSort = (field: string) => {
+		if (sortBy === field) {
+			setSortOrder((prev) => (prev === "ASC" ? "DESC" : "ASC"));
+		} else {
+			setSortBy(field);
+			setSortOrder("ASC");
+		}
+		// setPage(1);
+	};
+
 	// if (isLoading) return <div className="p-8">Loading agents…</div>;
 	if (isError) return <div className="p-8 text-red-600">Failed to load agents.</div>;
-
-	const SkeletonCard = () => (
-		<div className="flex flex-col w-full sm:w-1/2 xl:w-1/3 p-2 lg:p-4 animate-pulse">
-			<div className="flex flex-col border border-gray-300 dark:border-gray-500 rounded-[10px] p-5.5">
-				<div className="flex items-center mb-4">
-					<div className="w-12 h-12 rounded-full bg-gray-300 dark:bg-gray-700"></div>
-					<div className="ml-4 flex-1 space-y-2">
-						<div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-3/4"></div>
-						<div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-					</div>
-				</div>
-				<div className="h-6 w-1/2 bg-gray-200 dark:bg-gray-700 rounded-full mb-6 min-h-10"></div>
-				<div className="h-0.5 w-full bg-gray-300 dark:bg-gray-700 mb-6"></div>
-				<div className="flex gap-2">
-					<div className="h-10 w-full bg-gray-300 dark:bg-gray-700 rounded-full min-h-11"></div>
-					<div className="h-10 w-full bg-gray-300 dark:bg-gray-700 rounded-full min-h-11"></div>
-				</div>
-			</div>
-		</div>
-	);
+	if (isLoading) {
+		return <SectionLazyLoader />;
+	}
 
 	return (
 		<>
-			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-700 pb-5">
-				<div className="relative">
-					{/* <BackButton /> */}
-					<h2 className="text-gray-900 dark:text-white text-lg font-semibold">My Agents</h2>
+			<div className="flex flex-wrap items-center justify-between gap-4">
+				<div className="agent-create-header-v2 !m-0">
+					<h2>My AI Agents</h2>
 				</div>
 				{aiAgentsPermissions.canManage && (
 					<div className="ml-auto" onClick={handleAddAgent}>
-						<button type="button" className="site-btn md">
-							+ New Agent
+						<button type="button" className="site-btn md2">
+							<img src="/images/icons/plus-icon.svg" alt="Plus" className="filter brightness-0 invert" />{" "}
+							New Agent
 						</button>
 					</div>
 				)}
 			</div>
 
-			<div className="pt-8">
-				<Box className="flex flex-wrap -mx-2 -mt-2 mb-6">
-					<div className="w-full md:w-full lg:w-2/5 p-2">
+			<div className="mt-7">
+				<div className="flex flex-wrap -mx-2 -mt-2 mb-3">
+					<div className="w-full md:w-full lg:w-[30%] p-2">
 						<TextField
 							variant="outlined"
-							placeholder="Search agents"
+							placeholder="Search"
 							value={search}
 							onChange={(e) => {
 								setSearch(e.target.value);
@@ -333,18 +414,19 @@ const AiAgentListPage = () => {
 							}}
 						/>
 					</div>
-					<div className="w-full sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-full sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Frameworks</InputLabel>
+							{/* <InputLabel>Framework</InputLabel> */}
 							<Select
 								value={templateId}
-								label="Frameworks"
+								displayEmpty
+								label=""
 								onChange={(e) => {
 									setTemplateId(e.target.value as string);
 									setPage(1);
 								}}
 							>
-								<MenuItem value="">All Frameworks</MenuItem>
+								<MenuItem value="">Framework</MenuItem>
 								{(templates || []).map((t: any) => (
 									<MenuItem key={t.id} value={t.id}>
 										{t.name}
@@ -353,40 +435,44 @@ const AiAgentListPage = () => {
 							</Select>
 						</FormControl>
 					</div>
-					<div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Sort By</InputLabel>
+							{/* <InputLabel>Sort By</InputLabel> */}
 							<Select
-								value={sortBy}
-								label="Sort By"
+								value={dropdownSortFields.includes(sortBy) ? sortBy : ""}
+								displayEmpty
+								label=""
 								onChange={(e) => {
 									setSortBy(e.target.value as string);
 									setPage(1);
 								}}
 							>
+								<MenuItem value="">Sort By</MenuItem>
 								<MenuItem value="createdAt">Created Date</MenuItem>
 								<MenuItem value="name">Name</MenuItem>
 								<MenuItem value="updatedAt">Updated Date</MenuItem>
 							</Select>
 						</FormControl>
 					</div>
-					<div className="w-1/2 sm:w-1/3 lg:w-1/5 p-2">
+					<div className="w-1/2 sm:w-1/3 lg:w-[23.333333%] p-2">
 						<FormControl size="small" className="w-full">
-							<InputLabel>Order</InputLabel>
+							{/* <InputLabel>Order</InputLabel> */}
 							<Select
 								value={sortOrder}
-								label="Order"
+								displayEmpty
+								label=""
 								onChange={(e) => {
 									setSortOrder(e.target.value as "ASC" | "DESC");
 									setPage(1);
 								}}
 							>
+								<MenuItem value="">Order</MenuItem>
 								<MenuItem value="ASC">Ascending</MenuItem>
 								<MenuItem value="DESC">Descending</MenuItem>
 							</Select>
 						</FormControl>
 					</div>
-				</Box>
+				</div>
 				{/* Empty state when no agents after search/filter */}
 				{!isLoading && !isFetching && agents.length === 0 && (
 					<div className="w-full py-12 flex flex-col items-center justify-center text-center">
@@ -401,7 +487,281 @@ const AiAgentListPage = () => {
 						)}
 					</div>
 				)}
-				<div className="flex flex-wrap -m-2 lg:-m-4">
+
+				{sortedAgents.length > 0 && (
+					<div className="w-full border border-[#E9EAEB] dark:border-gray-600 rounded-[10px]">
+						<TableContainer>
+							<Table className="default v3 round-head">
+								<TableHead>
+									<TableRow>
+										<TableCell
+											sortDirection={
+												sortBy === "name" ? (sortOrder.toLowerCase() as "asc" | "desc") : false
+											}
+											className="min-w-40"
+										>
+											<TableSortLabel
+												active={sortBy === "name"}
+												direction={
+													sortBy === "name"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("name")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": {
+														opacity: 1,
+													},
+													"&.Mui-active .MuiTableSortLabel-icon": {
+														color: "#111827",
+													},
+												}}
+											>
+												Name
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
+												sortBy === "template"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: false
+											}
+											className="min-w-50"
+										>
+											<TableSortLabel
+												active={sortBy === "template"}
+												direction={
+													sortBy === "template"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("template")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Framework
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
+												sortBy === "createdAt"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: false
+											}
+										>
+											<TableSortLabel
+												active={sortBy === "createdAt"}
+												direction={
+													sortBy === "createdAt"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("createdAt")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Created
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
+												sortBy === "updatedAt"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: false
+											}
+										>
+											<TableSortLabel
+												active={sortBy === "updatedAt"}
+												direction={
+													sortBy === "updatedAt"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("updatedAt")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Last Run
+											</TableSortLabel>
+										</TableCell>
+										<TableCell
+											sortDirection={
+												sortBy === "isPublished"
+													? (sortOrder.toLowerCase() as "asc" | "desc")
+													: false
+											}
+										>
+											<TableSortLabel
+												active={sortBy === "isPublished"}
+												direction={
+													sortBy === "isPublished"
+														? (sortOrder.toLowerCase() as "asc" | "desc")
+														: "asc"
+												}
+												onClick={() => handleSort("isPublished")}
+												IconComponent={UnfoldMoreIcon}
+												sx={{
+													"& .MuiTableSortLabel-icon": { opacity: 1 },
+													"&.Mui-active .MuiTableSortLabel-icon": { color: "#111827" },
+												}}
+											>
+												Current Status
+											</TableSortLabel>
+										</TableCell>
+										<TableCell className="w-40">Actions</TableCell>
+									</TableRow>
+								</TableHead>
+								<TableBody>
+									{isLoading || isFetching ? (
+										<TableRow>
+											<TableCell colSpan={6} align="center" style={{ height: "120px" }}>
+												<CircularProgress size={32} />
+											</TableCell>
+										</TableRow>
+									) : (
+										sortedAgents.map((aa) => (
+											<TableRow key={aa.id}>
+												<TableCell className="!align-middle">
+													<div className="flex items-center">
+														<AgentAvatar
+															name={aa.name}
+															profilePic={aa.profilePic}
+															colorCode={aa.colorCode}
+															size={40}
+															className={`min-w-10 border-1 border-[#E9EAEB] dark:border-gray-600 !text-[${aa.colorCode}]`}
+															aria-label={aa.name ? `${aa.name} avatar` : "Agent avatar"}
+														/>
+
+														<span className="text-gray-900 dark:text-white text-xm font-medium whitespace-nowrap pl-3">
+															{aa.name}
+														</span>
+													</div>
+												</TableCell>
+
+												{/* Flow Title */}
+												<TableCell className="!align-middle">{aa?.template?.name} </TableCell>
+
+												{/* Start Date */}
+												<TableCell className="!align-middle">
+													{formatDate(aa.createdAt)}
+												</TableCell>
+
+												{/* Updated Date */}
+												<TableCell className="!align-middle text-nowrap">
+													{formatDate(aa.updatedAt, true)}
+												</TableCell>
+
+												{/* Status Chip */}
+												<TableCell className="!align-middle">
+													<Chip
+														label={aa.isPublished ? "Active" : "Not Active"}
+														size="small"
+														className={`${
+															aa.isPublished ? "light-green" : "light-red"
+														} px-2 py-1 rounded-full text-xs font-semibold`}
+													/>
+												</TableCell>
+
+												{/* Actions */}
+												<TableCell className="!align-middle">
+													<div className="flex items-center gap-1">
+														{aiAgentsPermissions.canManage && (
+															<Tooltip title="Configure">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleEdit(aa.id)}
+																>
+																	<img
+																		src="/images/icons/edit-icon-4.svg"
+																		alt="Configure"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+														<Tooltip title="Activity">
+															<button
+																className="icon-btn-2"
+																onClick={() => handlePreview(aa.id)}
+															>
+																<img src="/images/icons/eye.svg" alt="Activity" />
+															</button>
+														</Tooltip>
+														{aa?.template?.slug === "template-3" && (
+															<Tooltip title="Download">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleDownload(aa.id)}
+																>
+																	<img
+																		src="/images/icons/download-icon.svg"
+																		alt="Download"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+														{aa.isPublished && (
+															<Tooltip title="Share">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => handleOpenShare(aa.id)}
+																>
+																	<img src="/images/icons/share.svg" alt="Share" />
+																</button>
+															</Tooltip>
+														)}
+														{aiAgentsPermissions.canManage && (
+															<Tooltip title="Delete">
+																<button
+																	className="icon-btn-2"
+																	onClick={() => openConfirm(aa.id, aa.name)}
+																	disabled={deletingIds.includes(aa.id)}
+																>
+																	<img
+																		src="/images/icons/delete-icon-4.svg"
+																		alt="Delete"
+																	/>
+																</button>
+															</Tooltip>
+														)}
+													</div>
+												</TableCell>
+											</TableRow>
+										))
+									)}
+								</TableBody>
+							</Table>
+						</TableContainer>
+						{/* {isFetching && (
+							<div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center z-10">
+								<CircularProgress size={32} />
+							</div>
+						)} */}
+						{/* Pagination here */}
+						<Pagination
+							count={totalPages}
+							page={page}
+							onChange={handlePageChange}
+							variant="outlined"
+							shape="rounded"
+							className="pagination-v2"
+							renderItem={(item) => (
+								<PaginationItem slots={{ previous: ArrowBackIcon, next: ArrowForwardIcon }} {...item} />
+							)}
+						/>
+					</div>
+				)}
+
+				{/* <div className="flex flex-wrap -m-2 lg:-m-4 !mt-6">
 					{isLoading || isFetching
 						? Array.from({ length: 6 }).map((_, index) => <SkeletonCard key={index} />)
 						: agents.map((aa) => (
@@ -409,13 +769,7 @@ const AiAgentListPage = () => {
 									<div className="flex flex-col border border-[#b9b9b9] dark:border-gray-500 rounded-[10px] p-3 lg:p-5.5 h-full">
 										<div className="flex gap-2 flex-row items-center">
 											<div className="d-inline-block relative min-w-10.5 w-10.5 h-10.5">
-												{/* <div className="d-block w-full h-full rounded-full border border-1 border-gray-200 overflow-hidden">
-												<img
-													src={aa.profilePic || "/images/dummy/user-2.png"}
-													alt=""
-													className="w-full h-full object-cover object-top object-center"
-												/>
-											</div> */}
+												
 												<AgentAvatar
 													name={aa.name}
 													profilePic={aa.profilePic}
@@ -473,11 +827,7 @@ const AiAgentListPage = () => {
 																	onClick={() => handlePreview(aa.id)}
 																	className="flex w-full items-center text-xs text-gray-600 dark:text-white px-2 py-1.5 cursor-pointer transition duration-300 hover:bg-gray-200 dark:hover:bg-gray-700 first:rounded-t-[10px] last:rounded-b-[10px] outline-none"
 																>
-																	{/* <img
-																		src="/images/icons/preview-icon.svg"
-																		alt=""
-																		className="w-3.5 mr-1.5 dark:filter dark:brightness-0 dark:invert"
-																	/> */}
+																	
 																	<Eye className="w-4 h-4 mr-1.5 -mt-0.5" />
 																	<span>Preview</span>
 																</button>
@@ -499,8 +849,7 @@ const AiAgentListPage = () => {
 																</Tooltip>
 															)}
 															{
-																// (aa?.template?.slug === "template-1-chatbot" ||
-																// aa?.template?.slug === "template-1-chatbot-v2") &&
+																
 																aa.isPublished && (
 																	<Tooltip
 																		title="View sharable link"
@@ -615,10 +964,10 @@ const AiAgentListPage = () => {
 									</div>
 								</div>
 							))}
-				</div>
-				<Box display="flex" justifyContent="center" mt={4}>
+				</div> */}
+				{/* <Box display="flex" justifyContent="center" mt={4}>
 					<Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-				</Box>
+				</Box> */}
 			</div>
 
 			<AgentLimitModal

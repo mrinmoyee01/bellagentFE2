@@ -173,6 +173,36 @@ export const protectedRoutes: RouteObject[] = [
 						),
 					},
 					{
+						path: "admin/role-form",
+						element: (
+							<PermissionMiddleware
+								permissions={[PERMISSION_SLUGS.ROLES.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}
+							>
+								{lazyLoader(
+									() => import("@/pages/dashboard/Admin/RoleFormPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.ADMIN_MANAGEMENT) as any
+								)}
+							</PermissionMiddleware>
+						),
+					},
+
+					{
+						path: "admin/role-form/:id",
+						element: (
+							<PermissionMiddleware
+								permissions={[PERMISSION_SLUGS.ROLES.MANAGE, PERMISSION_SLUGS.SUBSCRIBER_ROLES.MANAGE]}
+							>
+								{lazyLoader(
+									() => import("@/pages/dashboard/Admin/RoleFormPage"),
+									(Comp: React.ComponentType<any>) =>
+										withPageMeta(Comp, PROTECTED_PAGE_META.ADMIN_MANAGEMENT) as any
+								)}
+							</PermissionMiddleware>
+						),
+					},
+
+					{
 						path: "audit-logs",
 						element: (
 							<PermissionMiddleware

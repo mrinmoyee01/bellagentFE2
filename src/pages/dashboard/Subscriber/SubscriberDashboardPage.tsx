@@ -11,9 +11,11 @@ import type { RootState } from "@/store/store";
 import { useGetPlansCatalogQuery, useSelectPlanTemplatesMutation } from "@/store/api/subscriptionApi";
 import TemplateSelectorModal from "@/components/TemplateSelectorModal";
 import { useGetAgentActivityQuery } from "@/store/api/templateApi";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 const SubscriberDashboardPage = () => {
 	const navigate = useNavigate();
+	const { hasPermission } = usePermissions();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 	const { data: plansCatalog, isLoading: plansLoading } = useGetPlansCatalogQuery();
@@ -23,6 +25,10 @@ const SubscriberDashboardPage = () => {
 	const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
 	const [isTemplateSelectionActionRequired, setIsTemplateSelectionActionRequired] = useState(false);
 	const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([]);
+
+	const canManageAgent = hasPermission(PERMISSION_SLUGS.AI_AGENTS.MANAGE);
+	const canViewPlan = hasPermission(PERMISSION_SLUGS.PLANS.VIEW);
+	console.log(canManageAgent, "==", canViewPlan);
 
 	// Activity related
 
@@ -109,7 +115,7 @@ const SubscriberDashboardPage = () => {
 					</p>
 				)}
 
-				{isPreDeploy ? (
+				{isPreDeploy && canManageAgent ? (
 					currentSubscription?.planKey === "starter" ? (
 						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
 							Create Your First Agent
@@ -121,9 +127,11 @@ const SubscriberDashboardPage = () => {
 					) : null
 				) : (
 					<div className="w-full flex flex-wrap justify-center sm:justify-start gap-3">
-						<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
-							Create Another Agent
-						</button>
+						{canManageAgent && (
+							<button onClick={() => navigate("/dashboard/ai-agents/add")} className="site-btn">
+								Create Another Agent
+							</button>
+						)}
 
 						<button
 							onClick={() =>

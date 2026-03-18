@@ -1,16 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody } from "@mui/material";
 import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import {
 	useGetCurrentSubscriptionQuery,
 	useGetBillingTransactionsQuery,
 	useGetSubscriberActiveAddonsQuery,
+	useGetDefaultPaymentCardQuery,
+	useUpdateCardSessionMutation,
+	useConfirmCardUpdateMutation,
 } from "@/store/api/subscriptionApi";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
+import { envConfig } from "@/configs/env";
 
 const BillingTab = () => {
+	const [searchParams] = useSearchParams();
+	const status = searchParams.get("pm_update");
+
 	const { data: currentSubscription } = useGetCurrentSubscriptionQuery();
 	const { data: activeAddons, isLoading: isLoadingAddons } = useGetSubscriberActiveAddonsQuery();
+	const {
+		data: defaultCard,
+		isLoading: isLoadingDefaultCard,
+		refetch: refetchDefaultCard,
+	} = useGetDefaultPaymentCardQuery();
 
 	const {
 		data: billingTransactions,
@@ -19,6 +34,27 @@ const BillingTab = () => {
 	} = useGetBillingTransactionsQuery(undefined, {
 		skip: !currentSubscription,
 	});
+
+	const [updateCardSession, { isLoading: isUpdatingCard }] = useUpdateCardSessionMutation();
+
+	const [confirmCardUpdate] = useConfirmCardUpdateMutation();
+
+	const baseUrl = `${envConfig.CURRENT_URL}/dashboard/profile?tab=billing`;
+
+	const handleEditCard = async () => {
+		try {
+			const res = await updateCardSession({
+				successUrl: `${baseUrl}&pm_update=success`,
+				cancelUrl: `${baseUrl}&pm_update=cancel`,
+			}).unwrap();
+
+			if (res?.url) {
+				window.location.href = res.url;
+			}
+		} catch (error) {
+			console.error("Failed to create update session:", error);
+		}
+	};
 
 	const pageSize = 5;
 	const [page, setPage] = useState(1);
@@ -47,6 +83,73 @@ const BillingTab = () => {
 
 	const subscription = currentSubscription?.subscription;
 	const isTrial = subscription?.status === "trialing";
+
+	const { hasPermission } = usePermissions();
+	const canViewBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.VIEW);
+	const canManageBillingTab = hasPermission(PERMISSION_SLUGS.BILLING.MANAGE);
+
+	useEffect(() => {
+		const fullUrl = window.location.href;
+
+		const sessionMatch = fullUrl.match(/session_id=([^&]+)/);
+		const extractedSessionId = sessionMatch ? sessionMatch[1] : null;
+
+		if (!status) return;
+
+		const handleStripeReturn = async () => {
+			// SUCCESS
+			if (status.includes("success") && extractedSessionId) {
+				try {
+					await confirmCardUpdate({ sessionId: extractedSessionId }).unwrap();
+					await refetchDefaultCard();
+					// toast.success("Payment method updated successfully.");
+				} catch (err) {
+					console.error(err);
+					// toast.error("Failed to confirm card update.");
+				}
+			}
+
+			// CANCEL
+			if (status.includes("cancel")) {
+				toast.info("Payment method update was cancelled.");
+			}
+
+			// Clean URL
+			window.history.replaceState({}, "", "/dashboard/profile?tab=billing");
+		};
+
+		handleStripeReturn();
+	}, [status]);
+
+	if (!canViewBillingTab) {
+		return (
+			<div className="flex items-center justify-center min-h-[400px]">
+				<div className="text-center max-w-md mx-auto p-6">
+					<div className="mb-4">
+						<svg
+							className="w-16 h-16 mx-auto text-gray-400 dark:text-gray-600"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth={1.5}
+								d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+							/>
+						</svg>
+					</div>
+
+					<h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Access Restricted</h2>
+
+					<p className="text-gray-600 dark:text-gray-400">
+						You don't have the necessary permissions to access this page. Please contact your administrator.
+					</p>
+				</div>
+			</div>
+		);
+	}
 
 	// ---------- Build Combined Rows ----------
 	const renewalRows = [] as {
@@ -100,6 +203,19 @@ const BillingTab = () => {
 		currentRenewalPage * renewalPageSize
 	);
 
+	const getCardLogo = (brand?: string) => {
+		if (!brand) return "/images/icons/card-default.svg";
+
+		const map: Record<string, string> = {
+			visa: "/images/icons/visa-logo.svg",
+			mastercard: "/images/icons/mastercard-logo.svg",
+			amex: "/images/icons/amex-logo.svg",
+			discover: "/images/icons/discover-logo.svg",
+		};
+
+		return map[brand.toLowerCase()] || "/images/icons/card-default.svg";
+	};
+
 	return (
 		<div className="space-y-6">
 			{/* Page Title */}
@@ -112,31 +228,54 @@ const BillingTab = () => {
 
 			<div className="mt-6">
 				{/* PAYMENT METHOD SECTION */}
-				{/* <div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
+				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-start w-full lg:w-[280px] xl:pt-3">
 						<label className="field-label lg:!mb-0">Payment Method</label>
 					</div>
 					<div className="flex flex-col w-full lg:flex-1 xl:w-[calc(100%-280px)] lg:pl-6">
 						<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
-							<div className="flex flex-wrap items-center gap-4">
-								<div className="inline-flex flex-col flex-1 gap-0.25 text-gray-600 dark:text-gray-400 text-sm leading-[18px] pl-18 relative min-h-10 mr-auto">
-									<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2 dark:bg-gray-200">
-										<img
-											src="/images/icons/visa-logo.svg"
-											alt=""
-											className="w-auto h-auto max-w-full max-h-full"
-										/>
-									</span>
-									<span className="text-gray-700 dark:text-gray-50 font-medium">
-										Visa ending in 1234
-									</span>
-									<span>Expiry 06/2025</span>
+							{/* 🔄 Loading State */}
+							{isLoadingDefaultCard ? (
+								<div className="text-gray-500">Loading payment method...</div>
+							) : !defaultCard ? (
+								/* ❌ No Card State */
+								<div className="text-gray-500">No default payment method added.</div>
+							) : (
+								/* ✅ Card Present */
+								<div className="flex flex-wrap items-center gap-4">
+									<div className="inline-flex flex-col flex-1 gap-0.25 text-gray-600 dark:text-gray-400 text-sm leading-[18px] pl-18 relative min-h-10 mr-auto">
+										<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2 dark:bg-gray-200">
+											<img
+												src={getCardLogo(defaultCard.brand)}
+												alt={defaultCard.brand}
+												className="w-auto h-auto max-w-full max-h-full"
+											/>
+										</span>
+
+										<span className="text-gray-700 dark:text-gray-50 font-medium capitalize">
+											{defaultCard.brand} ending in {defaultCard.last4}
+										</span>
+
+										<span>
+											Expiry {String(defaultCard.exp_month).padStart(2, "0")}/
+											{defaultCard.exp_year}
+										</span>
+									</div>
+
+									{canManageBillingTab && (
+										<button
+											className="site-btn border-btn gray"
+											onClick={handleEditCard}
+											disabled={isUpdatingCard}
+										>
+											{isUpdatingCard ? "Redirecting..." : "Edit"}
+										</button>
+									)}
 								</div>
-								<button className="site-btn border-btn gray">Edit</button>
-							</div>
+							)}
 						</div>
 					</div>
-				</div> */}
+				</div>
 
 				{/* UPCOMING RENEWALS SECTION */}
 				<div className="flex flex-wrap items-start border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
