@@ -16,7 +16,7 @@ type Props = {
 };
 
 const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDetails }: Props) => {
-	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 100 });
+	const { data: allAgentsPaged, isLoading } = useGetAiAgentsQuery({ page: 1, limit: 100 });
 	const [isProcessing, setIsProcessing] = useState(false);
 
 	const formatDate = (date?: string | null) => {
@@ -76,8 +76,9 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 				{renewalInfo?.isBasePlan && (
 					<div className="configure-text with-border !border-b-0 !pb-8">
 						<ul>
+							{isLoading && <li>Loading agents...</li>}
 							{/* AI Agents */}
-							{allAgentsPaged &&
+							{!isLoading &&
 								(allAgentsPaged?.data?.length ?? 0) > 0 &&
 								allAgentsPaged?.data?.map((agent) => (
 									<li key={agent.id}>
