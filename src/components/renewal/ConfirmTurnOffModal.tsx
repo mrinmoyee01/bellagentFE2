@@ -77,7 +77,8 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 					<div className="configure-text with-border !border-b-0 !pb-8">
 						<ul>
 							{/* AI Agents */}
-							{(allAgentsPaged?.data?.length ?? 0) > 0 &&
+							{allAgentsPaged &&
+								(allAgentsPaged?.data?.length ?? 0) > 0 &&
 								allAgentsPaged?.data?.map((agent) => (
 									<li key={agent.id}>
 										<strong>{agent.name}:</strong> {agent.template.name}
