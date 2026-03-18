@@ -90,6 +90,7 @@ const AddAiAgentInitializationPage = () => {
 	const ALLOWED_TYPES = ["image/png", "image/jpeg"];
 	const [fileError, setFileError] = useState<string>("");
 	const [isLocked, setIsLocked] = useState(false);
+	const [isChanged, setIsChanged] = useState(false);
 
 	const {
 		register,
@@ -126,6 +127,27 @@ const AddAiAgentInitializationPage = () => {
 		const templateQuery = templateId?.trim() ? templateId : undefined;
 		navigate(pagePaths.aiAgent.workflow(mode, step, agentId, templateQuery));
 	};
+
+	useEffect(() => {
+		if (!id || !aiAgentDetail) {
+			setIsChanged(false);
+			return;
+		}
+
+		const originalData = {
+			name: aiAgentDetail.name || "",
+			colorCode: aiAgentDetail.colorCode || "",
+			profilePic: aiAgentDetail.profilePic || "",
+		};
+
+		const currentData = {
+			name: sanitizeFreeText(watch("agentName") || ""),
+			colorCode: selectedColor || "",
+			profilePic: selectedFile ? "new_upload" : previewUrl || "",
+		};
+
+		setIsChanged(JSON.stringify(originalData) !== JSON.stringify(currentData));
+	}, [id, aiAgentDetail, watch("agentName"), selectedColor, selectedFile, previewUrl]);
 
 	const handleOnSubmit = async (data: InitFormValues) => {
 		setIsLocked(true);
@@ -291,7 +313,11 @@ const AddAiAgentInitializationPage = () => {
 					<div className="flex flex-col w-full flex-1 sm:max-w-[calc(100%-240px)]">
 						{/* Agent Name */}
 						<div className="mb-0">
-							<label className="field-label required">Set a display name for your agent.</label>
+							{id ? (
+								<label className="field-label">Add a name for your agent that fits your use case</label>
+							) : (
+								<label className="field-label required">Set a display name for your agent.</label>
+							)}
 							<div className="relative [&_input]:!pr-9 [&_input]:!min-h-[62px]">
 								<CustomInput
 									label={""}
@@ -568,7 +594,9 @@ const AddAiAgentInitializationPage = () => {
 							: isLoading || updatingTemplate || updatingDetail
 								? "Saving…"
 								: id
-									? "Update"
+									? isChanged
+										? "Save & Continue"
+										: "Update"
 									: "Continue to customization"}
 					</button>
 				</div>
