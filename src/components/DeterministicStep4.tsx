@@ -170,7 +170,7 @@ const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: strin
 const sanitizeMessage = (msg: string | null | undefined): string => {
 	if (!msg) return "";
 	if (msg.includes("proactifi.s3") && msg.includes("amazonaws.com")) {
-		return "File has been saved successfully.";
+		return "File(s) has been saved successfully.";
 	}
 	return msg;
 };
@@ -246,7 +246,7 @@ const renderUploadedFiles = (uploads: UploadItem[]) => (
 	</div>
 );
 
-const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }) => (
+const UserMessage = ({ text }: { text: string }) => (
 	<div className="chat-list justify-end">
 		<div className="message-area max-w-[620px] w-full ml-auto">
 			<div className="message-top">
@@ -261,11 +261,7 @@ const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }
 				>
 					{sanitizeMessage(text)}
 				</ReactMarkdown>
-				{text.includes("proactifi.s3") &&
-					text.includes("amazonaws.com") &&
-					uploads &&
-					uploads.length > 0 &&
-					renderUploadedFiles(uploads)}
+				{/* Files now rendered in system message via renderExtras */}
 			</div>
 		</div>
 	</div>
@@ -1386,6 +1382,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								if (!isLastMessageInTurn) return null;
 								return (
 									<>
+										{turn.user_msg &&
+											turn.user_msg.includes("proactifi.s3") &&
+											turn.user_msg.includes("amazonaws.com") &&
+											uploads &&
+											uploads.length > 0 &&
+											renderUploadedFiles(uploads)}
 										{/* UPLOAD UI INJECTED HERE — same bubble as system_msg */}
 										{isLastItem && showUploadUI && (
 											<div className="mt-4">
@@ -1445,16 +1447,16 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															<p className="text-sm text-red-500 mt-2">{uploadError}</p>
 														)}
 														<div className="flex flex-col gap-2 mt-1.5">
-															<button
-																type="button"
-																className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
-																onClick={handleUploadAndSend}
-																disabled={
-																	isBusy || !uploads.length || continueChat === 1
-																}
-															>
-																{uploading ? "Uploading..." : "Upload File"}
-															</button>
+															{uploads.length > 0 && (
+																<button
+																	type="button"
+																	className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
+																	onClick={handleUploadAndSend}
+																	disabled={isBusy || continueChat === 1}
+																>
+																	{uploading ? "Uploading..." : "Upload File"}
+																</button>
+															)}
 
 															<button
 																type="button"
@@ -1949,7 +1951,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										</MessageShell>
 									)}
 
-									{turn.user_msg && <UserMessage text={turn.user_msg} uploads={uploads} />}
+									{turn.user_msg && <UserMessage text={turn.user_msg} />}
 								</div>
 							);
 						})}
