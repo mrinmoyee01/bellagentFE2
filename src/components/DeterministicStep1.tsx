@@ -75,6 +75,8 @@ type IndustryFlow = {
 	} | null;
 	continue_chat: 0 | 1;
 	converstation: ConversationItem[];
+	sub_industries?: string[];
+	sub_industries_conversation_index?: number | null;
 };
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
@@ -196,6 +198,24 @@ export default function DeterministicStep1({
 				setChatComplete(true);
 				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
 				setConversation(data);
+
+				let turnIndex = data.length - 1;
+				const convIdx = previousIndustry?.sub_industries_conversation_index;
+				if (Array.isArray(previousIndustry?.sub_industries) && previousIndustry.sub_industries.length > 0) {
+					if (convIdx != null && typeof convIdx === "number" && !isNaN(convIdx) && convIdx >= 0) {
+						turnIndex = convIdx;
+					}
+					setSubIndustryMeta({
+						options: previousIndustry.sub_industries,
+						turnIndex,
+						msg2: "",
+						locked: !!previousIndustry.final_result?.sub_industry,
+						selectedValue: previousIndustry.final_result?.sub_industry || "",
+					});
+				} else {
+					setSubIndustryMeta(null);
+				}
+
 				onIndustryResolved?.(
 					previousIndustry.final_result?.industry ?? "",
 					previousIndustry.final_result?.sub_industry ?? ""
@@ -267,6 +287,7 @@ export default function DeterministicStep1({
 			msg,
 			msg_2: msg2,
 			sub_industries: subIndustries,
+			sub_industries_conversation_index: apiConvIndex,
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
@@ -287,9 +308,15 @@ export default function DeterministicStep1({
 			} else {
 				nextConversation.push({ system_msg: msg });
 			}
+
+			let turnIndex = nextConversation.length - 1;
+			if (apiConvIndex != null && typeof apiConvIndex === "number" && !isNaN(apiConvIndex) && apiConvIndex >= 0) {
+				turnIndex = apiConvIndex;
+			}
+
 			setSubIndustryMeta({
 				options: subIndustries,
-				turnIndex: nextConversation.length - 1,
+				turnIndex,
 				msg2: msg2 || "",
 				locked: false,
 				selectedValue: "",
