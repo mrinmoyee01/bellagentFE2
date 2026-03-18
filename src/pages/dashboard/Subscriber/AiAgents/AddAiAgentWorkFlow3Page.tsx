@@ -1699,6 +1699,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
 					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
+						setModal({});
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
@@ -1814,6 +1815,7 @@ const AddAiAgentWorkFlow3Page = () => {
 									// completion check
 									if (result.status === "completed") {
 										isCompleted = true;
+										await getAllNodes().unwrap();
 										break;
 									}
 									if (result.status === "failed") {
@@ -1832,7 +1834,6 @@ const AddAiAgentWorkFlow3Page = () => {
 
 							setReviewListData(accumulatedResults);
 							setModal({ type: ALL_MODAL_TYPES.VIEW_RESULTS });
-							await getAllNodes().unwrap();
 
 							// mark node #3 COMPLETE
 							setNodes((prev) =>
