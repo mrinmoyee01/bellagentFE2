@@ -219,7 +219,7 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 
 const renderUploadedFiles = (uploads: UploadItem[]) => (
 	<div className="mt-3 space-y-1.5">
-		{uploads.map((file) => (
+		{uploads.slice(0, MAX_FILES).map((file) => (
 			<div
 				key={file.id}
 				className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
@@ -527,7 +527,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 						};
 					});
 					console.log(mappedUploads);
-					setUploads(mappedUploads);
+					setUploads(mappedUploads.slice(0, MAX_FILES));
 					setShowUploadUI(false);
 				}
 				// setUploads([]);
@@ -557,6 +557,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	useEffect(() => {
 		scrollToBottom();
 	}, [conversation, uploads, errorText, isInitialLoading]);
+
+	// Robust State Guard for Automation Safety
+	useEffect(() => {
+		if (uploads.length > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Trimming extra files.`);
+			setUploads((prev) => prev.slice(0, MAX_FILES));
+		}
+	}, [uploads.length]);
 
 	useEffect(() => {
 		if (!documentStatus || !shouldPollDocStatus) return;
@@ -899,13 +907,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		const getBaseName = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
 
 		setUploads((prev) => {
-			const currentBaseNames = prev.map((u) => getBaseName(u.name));
+			const currentBaseNames = new Set(prev.map((u) => getBaseName(u.name)));
 			const validNewFiles: File[] = [];
 			let errorMessage = "";
 
 			for (const file of list) {
 				const baseName = getBaseName(file.name);
-				if (currentBaseNames.includes(baseName)) {
+				if (currentBaseNames.has(baseName)) {
 					errorMessage = errorMessage || `Duplicate files with the same name are not allowed: ${file.name}`;
 					continue;
 				}
@@ -916,14 +924,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					continue;
 				}
 
-				currentBaseNames.push(baseName);
-				validNewFiles.push(file);
-			}
+				if (prev.length + validNewFiles.length >= MAX_FILES) {
+					errorMessage = errorMessage || `You can upload up to ${MAX_FILES} files. Remove some to continue.`;
+					break; // Strictly stop adding more
+				}
 
-			if (prev.length + validNewFiles.length > MAX_FILES) {
-				errorMessage = errorMessage || `You can upload up to ${MAX_FILES} files. Remove some to continue.`;
-				const allowedCount = Math.max(0, MAX_FILES - prev.length);
-				validNewFiles.splice(allowedCount);
+				currentBaseNames.add(baseName);
+				validNewFiles.push(file);
 			}
 
 			if (errorMessage) {
@@ -1159,7 +1166,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		return (
 			<div className="mt-3 space-y-1.5">
-				{uploads.map((file) => {
+				{uploads.slice(0, MAX_FILES).map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
 						file.uploadStatus === "uploaded"
