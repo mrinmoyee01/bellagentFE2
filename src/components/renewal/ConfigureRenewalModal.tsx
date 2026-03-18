@@ -88,8 +88,10 @@ const ConfigureRenewalModal = ({ open, renewalInfo, defaultCard, onClose, onSave
 			<DialogTitle>
 				<div className="relative pr-10">
 					<div className="configure-text !py-0 !gap-1.5">
-						<h6>Configure Add-On Renewal</h6>
-						<p>Review and update your add-on renewal settings.</p>
+						<h6>Configure {renewalInfo?.isBasePlan ? "Plan" : "Add-on"} Renewal</h6>
+						<p>
+							Review and update your {renewalInfo?.isBasePlan ? "base plan" : "add-on"} renewal settings.
+						</p>
 					</div>
 
 					<IconButton onClick={onClose} className="!absolute -top-2 -right-1">
