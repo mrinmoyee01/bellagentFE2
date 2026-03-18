@@ -165,12 +165,18 @@ const AiAgentRunsCards3: React.FC = () => {
 
 			switch (headerSortBy) {
 				case "started_at":
+					aValue = dayjs(a.started_at).format("YYYY-MM-DD");
+					bValue = dayjs(b.started_at).format("YYYY-MM-DD");
+					break;
 				case "start_time":
 					aValue = new Date(a.started_at).getTime();
 					bValue = new Date(b.started_at).getTime();
 					break;
 
 				case "finished_at":
+					aValue = a.finished_at ? dayjs(a.finished_at).format("YYYY-MM-DD") : "";
+					bValue = b.finished_at ? dayjs(b.finished_at).format("YYYY-MM-DD") : "";
+					break;
 				case "end_time":
 					aValue = a.finished_at ? new Date(a.finished_at).getTime() : 0;
 					bValue = b.finished_at ? new Date(b.finished_at).getTime() : 0;

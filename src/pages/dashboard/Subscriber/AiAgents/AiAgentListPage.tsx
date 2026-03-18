@@ -733,11 +733,11 @@ const AiAgentListPage = () => {
 								</TableBody>
 							</Table>
 						</TableContainer>
-						{isFetching && (
+						{/* {isFetching && (
 							<div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center z-10">
 								<CircularProgress size={32} />
 							</div>
-						)}
+						)} */}
 						{/* Pagination here */}
 						<Pagination
 							count={totalPages}
