@@ -19,6 +19,7 @@ export interface ConversationFlowResponse {
 	msg: string;
 	msg_2?: string;
 	sub_industries?: string[];
+	sub_industries_conversation_index?: number | null;
 	continue_chat?: 0 | 1;
 	chat_end?: 0 | 1;
 	final_result?: any;
