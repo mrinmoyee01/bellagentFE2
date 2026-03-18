@@ -1064,6 +1064,7 @@ button:disabled {
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
 	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
 	/* first:rounded-tl-[10px] last:rounded-tr-[10px] */;
+	/* first:rounded-tl-[10px] last:rounded-tr-[10px] remove for ticket page table*/
 	.MuiTableSortLabel-root {
 		@apply text-gray-500 dark:text-gray-300 [&_svg]:w-3.75 [&_svg]:h-3.75 dark:[&_svg]:filter dark:[&_svg]:brightness-0 dark:[&_svg]:invert;
 	}
