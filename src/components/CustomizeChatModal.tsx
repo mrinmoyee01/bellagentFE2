@@ -244,11 +244,15 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 		if (value === iconOptions[0]) {
 			setIconOption(iconOptions[0]);
 			setPreviewUrl(defaultAvatarUrl);
+			setSelectedFile(null);
+			setFileError("");
 			if (fileInputRef.current) {
 				fileInputRef.current.value = "";
 			}
 		} else {
 			setIconOption(iconOptions[1]);
+			setFileError("");
+			fileInputRef.current?.click();
 		}
 	};
 
@@ -488,8 +492,6 @@ export default function CustomizeChatModal({ open, onClose, onSubmit, previousDa
 												if (t === iconOptions[1] && iconOption === iconOptions[1]) {
 													setFileError("");
 													fileInputRef.current?.click();
-												} else if (t === iconOptions[0] && iconOption === iconOptions[0]) {
-													setFileError("");
 												}
 											}}
 										>
