@@ -806,26 +806,42 @@ button:disabled {
 .MuiSwitch-root.sm-circle {
 	@apply w-6 h-4 p-0;
 }
+.MuiSwitch-root.md-circle {
+	@apply w-9 h-5 p-0;
+}
 .MuiSwitch-root.sm-circle .MuiSwitch-switchBase {
 	@apply px-0.5 py-0.75;
 }
-.MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiSwitch-track {
-	@apply rounded-full;
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase {
+	@apply p-0.5;
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-track,
+.MuiSwitch-root.md-circle .MuiSwitch-track {
+	@apply !rounded-full;
 }
 /* .MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiTouchRipple-root, */
 .MuiSwitch-root.sm-circle .MuiSwitch-switchBase .MuiSwitch-thumb {
 	@apply w-2.5 h-2.5 bg-[#EBEBEB];
 }
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase .MuiSwitch-thumb {
+	@apply w-3.75 h-3.75 bg-white;
+}
 .MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked {
 	@apply transform translate-x-[9px];
 }
-.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase.Mui-checked {
+	@apply transform translate-x-[16px];
+}
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track,
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track {
 	@apply bg-[var(--brand-600)] opacity-100;
 }
-.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled {
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled,
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase.Mui-disabled {
 	@apply opacity-60 dark:opacity-20 cursor-not-allowed;
 }
-.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
+.MuiSwitch-root.sm-circle .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track,
+.MuiSwitch-root.md-circle .MuiSwitch-switchBase.Mui-disabled + .MuiSwitch-track {
 	@apply opacity-40 dark:opacity-30 cursor-not-allowed;
 }
 
@@ -2290,4 +2306,23 @@ label.upload-box {
 }
 .Toastify__close-button--light {
 	@apply dark:text-gray-200 dark:opacity-60;
+}
+
+.configure-text {
+	@apply flex flex-col gap-2.75 py-4;
+	&.with-border {
+		@apply border-t-1 border-b-1 border-t-[#E9EAEB] border-b-[#E9EAEB] dark:border-t-gray-600 dark:border-b-gray-600;
+	}
+	h6 {
+		@apply text-[17px] leading-5 font-semibold m-0;
+	}
+	p {
+		@apply text-sm leading-5 text-gray-700 font-normal m-0;
+	}
+	ul {
+		@apply p-0 flex flex-col gap-1.25 list-disc pl-5;
+		li {
+			@apply text-sm leading-5 text-gray-700 font-normal m-0;
+		}
+	}
 }

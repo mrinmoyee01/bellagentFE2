@@ -434,6 +434,36 @@ interface ConfirmCardUpdateResponse {
 	message: string;
 }
 
+// --------------------For Renewal---------------
+
+export interface SubscriptionDetailsRequest {
+	accountId: string;
+	subscriptionType: "all" | "addons";
+}
+
+export interface AddonDetails {
+	id: string;
+	addonname: string;
+	quantity: number;
+	totalQuantity: number;
+}
+
+export interface SubscriptionDetailsResponse {
+	account: {
+		id: string;
+		stripeSubscriptionId: string;
+		plan: string;
+		amount: number;
+		cadence: string;
+		billingCycleStart: string;
+		billingCycleEnd: string;
+		cancelAtPeriodEnd: boolean;
+		canceledAt: string | null;
+	};
+
+	addOns: AddonDetails | AddonDetails[] | null;
+}
+
 export const subscriptionApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		// ✅ Get current subscription details for subscriber
@@ -648,17 +678,17 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 		}),
 
 		// ✅ Cancel subscription
-		cancelSubscription: builder.mutation<SubscriptionCancelResponse, void>({
-			query: () => ({
-				url: "/subscription/subscriber/me/cancel",
-				method: "POST",
-			}),
-			transformResponse: (response: ApiResponse<SubscriptionCancelResponse>) => {
-				if (!response.success) throw new Error(response.message);
-				return response.data;
-			},
-			invalidatesTags: ["Subscription"],
-		}),
+		// cancelSubscription: builder.mutation<SubscriptionCancelResponse, void>({
+		// 	query: () => ({
+		// 		url: "/subscription/subscriber/me/cancel",
+		// 		method: "POST",
+		// 	}),
+		// 	transformResponse: (response: ApiResponse<SubscriptionCancelResponse>) => {
+		// 		if (!response.success) throw new Error(response.message);
+		// 		return response.data;
+		// 	},
+		// 	invalidatesTags: ["Subscription"],
+		// }),
 
 		// ✅ Change subscription plan (upgrade/downgrade)
 		changePlan: builder.mutation<PlanChangeResponse, PlanChangeRequest>({
@@ -874,6 +904,50 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["Subscription"],
 		}),
+
+		// For Renewal
+
+		getSubscriptionDetails: builder.query<SubscriptionDetailsResponse, SubscriptionDetailsRequest>({
+			query: (body) => ({
+				url: "/subscriber/get-subscription-details",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			providesTags: ["Subscription"],
+			transformResponse: (res: ApiResponse<SubscriptionDetailsResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+		}),
+
+		// Cancel subscription
+		cancelSubscription: builder.mutation<SubscriptionCancelResponse, void>({
+			query: () => ({
+				url: "/subscriber/cancel-subscription",
+				method: "POST",
+				skipSuccessToast: true,
+			}),
+			transformResponse: (response: ApiResponse<SubscriptionCancelResponse>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data;
+			},
+			invalidatesTags: ["Subscription"],
+		}),
+
+		cancelAddons: builder.mutation<CancelAddonsResponse, { addOnIds: string[] }>({
+			query: (body) => ({
+				url: "/subscriber/cancel-addons",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (response: ApiResponse<CancelAddonsResponse>) => {
+				if (!response.success) throw new Error(response.message);
+				return response.data;
+			},
+			invalidatesTags: ["ActiveAddons", "Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -891,7 +965,10 @@ export const {
 	useGetPlanByKeyQuery,
 	useGetCreditsQuery,
 	usePurchaseAddonsMutation,
+
 	useCancelSubscriptionMutation,
+	useCancelAddonsMutation,
+
 	useChangePlanMutation,
 	useRestartPlanMutation,
 	useGetBillingTransactionsQuery,
@@ -907,4 +984,6 @@ export const {
 	useGetDefaultPaymentCardQuery,
 	useUpdateCardSessionMutation,
 	useConfirmCardUpdateMutation,
+
+	useGetSubscriptionDetailsQuery,
 } = subscriptionApi;
