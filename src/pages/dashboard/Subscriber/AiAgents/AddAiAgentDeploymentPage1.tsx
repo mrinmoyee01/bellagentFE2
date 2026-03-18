@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2, MessageSquareOff } from "lucide-react";
+import { Tooltip } from "@mui/material";
 
 import AgentCreatedModal1 from "@/components/AgentCreatedModal1";
 import { useGetAiAgentQuery, usePublishAiAgentMutation, useUpdateAiAgentMutation } from "@/store/api/aiAgentApi";
@@ -56,6 +57,7 @@ export default function AddAiAgentDeploymentPage1() {
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 
 	const isV2Template = agentInfo?.template?.slug === "template-1-chatbot-v2";
+	const isPublished = agentInfo?.isPublished === true;
 
 	const {
 		messages,
@@ -66,6 +68,7 @@ export default function AddAiAgentDeploymentPage1() {
 		agentName: agentInfo?.name || "AI Agent",
 		initialAssistantText: "Hi! Send a quick message to preview your AI Agent's real response.",
 		useV2: isV2Template,
+		enabled: isPublished,
 	});
 
 	useEffect(() => {
@@ -121,7 +124,7 @@ export default function AddAiAgentDeploymentPage1() {
 	// 	return iconUrl;
 	// }, [agentInfo]);
 
-	const disabledInput = messages[messages.length - 1]?.meta?.end_chat === true || isChatSending;
+	const disabledInput = !isPublished || messages[messages.length - 1]?.meta?.end_chat === true || isChatSending;
 
 	const handleChatSend = async () => {
 		const trimmed = chatInput.trim();
@@ -344,61 +347,78 @@ export default function AddAiAgentDeploymentPage1() {
 							</div> */}
 
 							{/* Chat Body */}
-							<div
-								className="flex-1 overflow-y-auto p-4.5 min-h-[300px] max-h-75"
-								// style={{
-								// 	backgroundColor: currentTheme.colors.chatBody.bg,
-								// }}
-							>
-								<div className="ai-chat-container !gap-3">
-									{messages.map((msg) => (
-										<ExampleChatBubble
-											key={msg.id}
-											from={msg.role === "agent" ? "agent" : "customer"}
-											text={msg.content}
-											theme={currentTheme}
-										/>
-									))}
-									{isChatSending && (
-										<div className="chat-list justify-start flex w-full mb-2">
-											<div className="message-area !w-auto">
-												<div
-													className="message-box !border-0 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
-													style={{
-														backgroundColor: currentTheme.colors.botMessage.bg,
-														borderColor: currentTheme.colors.userMessage.border,
-													}}
-												>
-													<div className="typing-indicator flex items-center justify-center gap-1">
-														<span
-															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
-															style={{
-																animationDelay: "0ms",
-																backgroundColor: currentTheme.colors.botMessage.text,
-															}}
-														></span>
-														<span
-															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
-															style={{
-																animationDelay: "150ms",
-																backgroundColor: currentTheme.colors.botMessage.text,
-															}}
-														></span>
-														<span
-															className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
-															style={{
-																animationDelay: "300ms",
-																backgroundColor: currentTheme.colors.botMessage.text,
-															}}
-														></span>
+							{isPublished ? (
+								<div
+									className="flex-1 overflow-y-auto p-4.5 min-h-[300px] max-h-75"
+									// style={{
+									// 	backgroundColor: currentTheme.colors.chatBody.bg,
+									// }}
+								>
+									<div className="ai-chat-container !gap-3">
+										{messages.map((msg) => (
+											<ExampleChatBubble
+												key={msg.id}
+												from={msg.role === "agent" ? "agent" : "customer"}
+												text={msg.content}
+												theme={currentTheme}
+											/>
+										))}
+										{isChatSending && (
+											<div className="chat-list justify-start flex w-full mb-2">
+												<div className="message-area !w-auto">
+													<div
+														className="message-box !border-0 !rounded-[8px] !rounded-tl-[0px] flex justify-center items-center h-10 w-16"
+														style={{
+															backgroundColor: currentTheme.colors.botMessage.bg,
+															borderColor: currentTheme.colors.userMessage.border,
+														}}
+													>
+														<div className="typing-indicator flex items-center justify-center gap-1">
+															<span
+																className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+																style={{
+																	animationDelay: "0ms",
+																	backgroundColor:
+																		currentTheme.colors.botMessage.text,
+																}}
+															></span>
+															<span
+																className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+																style={{
+																	animationDelay: "150ms",
+																	backgroundColor:
+																		currentTheme.colors.botMessage.text,
+																}}
+															></span>
+															<span
+																className="w-1.5 h-1.5 rounded-full bg-white/70 animate-bounce"
+																style={{
+																	animationDelay: "300ms",
+																	backgroundColor:
+																		currentTheme.colors.botMessage.text,
+																}}
+															></span>
+														</div>
 													</div>
 												</div>
 											</div>
-										</div>
-									)}
-									<div ref={messagesEndRef} />
+										)}
+										<div ref={messagesEndRef} />
+									</div>
 								</div>
-							</div>
+							) : (
+								<div className="flex-1 flex flex-col items-center justify-center p-6 text-center min-h-[300px] max-h-75 bg-gray-50/50 dark:bg-gray-900/50">
+									<div className="w-16 h-16 mb-4 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+										<MessageSquareOff className="w-8 h-8 text-gray-400 dark:text-gray-500" />
+									</div>
+									<h4 className="text-[18px] font-semibold text-gray-900 dark:text-white mb-2">
+										Chat unavailable
+									</h4>
+									<p className="text-[14px] text-gray-500 dark:text-gray-400 max-w-[250px] m-0">
+										Publish the agent to enable conversations.
+									</p>
+								</div>
+							)}
 
 							{/* Input Footer */}
 							<div
@@ -406,40 +426,65 @@ export default function AddAiAgentDeploymentPage1() {
 								// style={{ backgroundColor: currentTheme.colors.footer.bg }}
 							>
 								<div className="flex items-center gap-2.5 py-4 px-4.5">
-									<input
-										type="text"
-										value={chatInput}
-										onChange={(e) => setChatInput(e.target.value)}
-										onKeyDown={(e) => {
-											if (e.key === "Enter" && !e.shiftKey) {
-												e.preventDefault();
-												void handleChatSend();
-											}
-										}}
-										disabled={disabledInput}
-										className="field w-full flex-1 border disabled:opacity-50 !border-[#3c3c3c] dark:!border-gray-600"
-										// style={{
-										// 	backgroundColor: currentTheme.colors.input.bg,
-										// 	color: currentTheme.colors.input.text,
-										// 	borderColor: "#0000003b",
-										// }}
-										placeholder={
-											disabledInput && !isChatSending ? "Chat ended" : "Type a message..."
+									<Tooltip
+										title={
+											!isPublished
+												? "Agent is not published yet. Please publish the agent to start chatting."
+												: ""
 										}
-									/>
-									<button
-										onClick={() => void handleChatSend()}
-										disabled={disabledInput || !chatInput.trim()}
-										className="site-btn md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[80px]"
-										style={{
-											backgroundColor: currentTheme.isDark
-												? "#ced0d2"
-												: currentTheme.colors.botMessage.bg,
-											color: currentTheme.isDark ? "#22" : currentTheme.colors.botMessage.text,
-										}}
+										placement="top"
+										disableHoverListener={isPublished}
 									>
-										{isChatSending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send"}
-									</button>
+										<div className="flex-1 min-w-0">
+											<input
+												type="text"
+												value={chatInput}
+												onChange={(e) => setChatInput(e.target.value)}
+												onKeyDown={(e) => {
+													if (e.key === "Enter" && !e.shiftKey) {
+														e.preventDefault();
+														void handleChatSend();
+													}
+												}}
+												disabled={disabledInput}
+												className="field w-full border disabled:opacity-50 disabled:bg-gray-100 dark:disabled:bg-gray-800 disabled:cursor-not-allowed !border-[#3c3c3c] dark:!border-gray-600"
+												placeholder={
+													!isPublished
+														? "Agent not published"
+														: disabledInput && !isChatSending
+															? "Chat ended"
+															: "Type a message..."
+												}
+											/>
+										</div>
+									</Tooltip>
+									<Tooltip
+										title={
+											!isPublished
+												? "Agent is not published yet. Please publish the agent to start chatting."
+												: ""
+										}
+										placement="top"
+										disableHoverListener={isPublished}
+									>
+										<div>
+											<button
+												onClick={() => void handleChatSend()}
+												disabled={disabledInput || !chatInput.trim()}
+												className="site-btn md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[80px]"
+												style={{
+													backgroundColor: currentTheme.isDark
+														? "#ced0d2"
+														: currentTheme.colors.botMessage.bg,
+													color: currentTheme.isDark
+														? "#22"
+														: currentTheme.colors.botMessage.text,
+												}}
+											>
+												{isChatSending ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send"}
+											</button>
+										</div>
+									</Tooltip>
 								</div>
 								<div
 									className={`flex flex-wrap items-center justify-center gap-2 border-t py-2.5 px-4.5 text-xs leading-[16px] border-t-[#f5f5f5] dark:border-t-gray-700`}

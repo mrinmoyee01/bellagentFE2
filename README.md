@@ -116,9 +116,9 @@ Create a `.env` file in the project root. These variables configure runtime beha
 | `VITE_PUBLIC_URL`                      | ✅       | Public base URL (for assets/links)            | `https://app.example.com/`         |
 | `VITE_ENVIRONMENT`                     | ✅       | `development` \| `production`                 | `development`                      |
 | `VITE_DEBUG`                           | ✅       | Enable debug logging (`true`/`false`)         | `false`                            |
-| `VITE_SUPABASE_URL`                    | ⛔️\*    | Supabase project URL (if used)                | `https://xyz.supabase.co`          |
-| `VITE_SUPABASE_ANON_KEY`               | ⛔️\*    | Supabase anon key (if used)                   | `******`                           |
-| `VITE_INTEGRATION_WORKSPACE_JWT_TOKEN` | ⛔️\*    | Token for Integration App workspace (if used) | `******`                           |
+| `VITE_SUPABASE_URL`                    | ⛔️\*     | Supabase project URL (if used)                | `https://xyz.supabase.co`          |
+| `VITE_SUPABASE_ANON_KEY`               | ⛔️\*     | Supabase anon key (if used)                   | `******`                           |
+| `VITE_INTEGRATION_WORKSPACE_JWT_TOKEN` | ⛔️\*     | Token for Integration App workspace (if used) | `******`                           |
 | `VITE_ENCRYPTION_KEY`                  | ✅       | Base64 key used by encryption utilities       | `U29tZVNlY3JldEtleTIzNDU=`         |
 | `VITE_CURRENT_URL`                     | ✅       | Current app URL                               | `https://app-staging.bellagent.ai` |
 

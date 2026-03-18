@@ -44,6 +44,7 @@ export interface UseAgentChatSessionOptions {
 	useV2?: boolean;
 	pageUrl?: string;
 	persistSessionKey?: string;
+	enabled?: boolean;
 }
 
 export const DEFAULT_CHAT_INPUT = "hi";
@@ -72,6 +73,7 @@ export function useAgentChatSession({
 	useV2 = false,
 	pageUrl = typeof window !== "undefined" ? window.location.href : "",
 	persistSessionKey,
+	enabled = true,
 }: UseAgentChatSessionOptions) {
 	const [sessionUserId, setSessionUserId] = useState(() => {
 		if (persistSessionKey && typeof window !== "undefined") {
@@ -118,7 +120,7 @@ export function useAgentChatSession({
 		let cancelled = false;
 		const initChat = async () => {
 			const sid = resetSession();
-			if (!useV2 || !agentId) return;
+			if (!useV2 || !agentId || !enabled) return;
 
 			// V2 Initial message fetching
 			try {

@@ -31,18 +31,12 @@ import WorkflowStepper from "./WorkflowStepper";
 import { ConfirmationCheck } from "./ConfirmationCheck";
 import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
-// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
-
-// const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
-// 	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-// 	return [msg, list].filter(Boolean).join("\n\n");
-// };
 
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
 	const updated = history.map((turn) => ({ ...turn }));
@@ -120,6 +114,8 @@ export default function ProfilepilotStep1({
 	const [industryFlow] = useIndustryPilotFlowMutation();
 	const [resetIndustryPilotFlow, { isLoading: isResettingIndustryPilotFlow }] = useIndustryPilotFlowResetMutation();
 	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
+
+	const isAnyLoading = isSubmitting || isResettingIndustryPilotFlow;
 
 	const hasPendingPrompt = useMemo(
 		() =>
@@ -306,7 +302,7 @@ export default function ProfilepilotStep1({
 			setShowConfirmation(false);
 			setConfirmedData(null);
 
-			shouldScrollRef.current = true;
+			shouldScrollRef.current = false;
 			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
@@ -409,6 +405,7 @@ export default function ProfilepilotStep1({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -536,13 +533,19 @@ export default function ProfilepilotStep1({
 							maxRestarts={null}
 							onConfirm={handleConfirmResults}
 							onRestart={() => setIsRestartModalOpen(true)}
+							disabled={isAnyLoading}
 						/>
 					) : chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
 								Your industry and audience are now set. Let's move on to next step
 							</span>
-							<button type="button" className="site-btn" onClick={onNext}>
+							<button
+								type="button"
+								className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+								onClick={onNext}
+								disabled={isAnyLoading}
+							>
 								Continue to{" "}
 								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
 							</button>
@@ -593,7 +596,12 @@ export default function ProfilepilotStep1({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
+					<button
+						type="button"
+						className={`site-btn border-btn gray v2 ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+						onClick={onClose}
+						disabled={isAnyLoading}
+					>
 						Cancel
 					</button>
 				</div>
