@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogTitle, DialogActions, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useState } from "react";
 
 import type { RenewalRow } from "../mySettings/BillingTab";
 
@@ -16,6 +17,7 @@ type Props = {
 
 const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDetails }: Props) => {
 	const { data: allAgentsPaged } = useGetAiAgentsQuery({ page: 1, limit: 100 });
+	const [isProcessing, setIsProcessing] = useState(false);
 
 	const formatDate = (date?: string | null) => {
 		if (!date) return "N/A";
@@ -25,6 +27,17 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 			month: "long",
 			day: "numeric",
 		});
+	};
+
+	const handleConfirm = async () => {
+		try {
+			setIsProcessing(true);
+			await onConfirm();
+		} catch (err) {
+			console.error(err);
+		} finally {
+			setIsProcessing(false);
+		}
 	};
 
 	return (
@@ -61,7 +74,7 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 
 			<DialogContent className="!pb-0">
 				{renewalInfo?.isBasePlan && (
-					<div className="configure-text with-border !border-b-0">
+					<div className="configure-text with-border !border-b-0 !pb-8">
 						<ul>
 							{/* AI Agents */}
 							{(allAgentsPaged?.data?.length ?? 0) > 0 &&
@@ -90,24 +103,24 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 					</div>
 				)}
 
-				<div className="configure-text">
+				<div className="configure-text !pt-0">
 					<p>
 						Access will end on <strong>{formatDate(renewalDetails?.account.billingCycleEnd)}</strong>.
 					</p>
 				</div>
 
-				<div className="configure-text">
+				<div className="configure-text !pt-1.5">
 					<p>To avoid disruption to your team and workflows, keep auto-renew enabled.</p>
 				</div>
 			</DialogContent>
 
 			<DialogActions className="!py-5">
 				<div className="flex flex-wrap justify-center sm:justify-end gap-3">
-					<button className="site-btn border-btn md gray" onClick={onClose}>
+					<button className="site-btn border-btn md gray" disabled={isProcessing} onClick={onClose}>
 						Keep Auto-Renew On
 					</button>
 
-					<button className="site-btn md" onClick={onConfirm}>
+					<button className="site-btn md" onClick={handleConfirm} disabled={isProcessing}>
 						Confirm Turn Off
 					</button>
 				</div>
