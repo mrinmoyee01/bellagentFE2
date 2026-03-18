@@ -1104,55 +1104,57 @@ const AddAiAgentWorkFlow4Page = () => {
 				}
 			/>
 
-			<CustomizeChatModal
-				iAiAgent={aiAgentDetail}
-				open={dialogStates?.customizeChatModal}
-				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
-				previousData={
-					allAgentNodes?.find(
-						(n) => n?.nodeCatalog?.key === "inbound_lead_qualifier_customize_chat" && n?.nodeOrder === 3
-					)?.config?.nodeData || undefined
-				}
-				onSubmit={async (chatBotConfig) => {
-					const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
-					const CUSTOMIZE_CHAT_NODE_ORDER = 3;
-					// is there an existing node?
-					const existing = (allAgentNodes ?? []).find(
-						(n) =>
-							n?.nodeCatalog?.key === CUSTOMIZE_CHAT_NODE_KEY &&
-							n?.nodeOrder === CUSTOMIZE_CHAT_NODE_ORDER
-					);
-
-					const base = {
-						templateId,
-						agentId: id!,
-						nodeOrder: CUSTOMIZE_CHAT_NODE_ORDER,
-						isActive: true,
-						nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
-						config: {
-							chatBotConfig,
-							nodeData: {
-								chatBotConfig,
-								completedModal: ["customizeChatModal"],
-								completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
-							},
-						},
-					};
-
-					if (existing) {
-						await updateAgentNode({ id: existing.id, changes: base }).unwrap(); // iUpdateAgentNodeRequest
-					} else {
-						await createAgentNode(base).unwrap(); // iCreateAgentNodeRequest
+			{dialogStates?.customizeChatModal && (
+				<CustomizeChatModal
+					iAiAgent={aiAgentDetail}
+					open={dialogStates?.customizeChatModal}
+					onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
+					previousData={
+						allAgentNodes?.find(
+							(n) => n?.nodeCatalog?.key === "inbound_lead_qualifier_customize_chat" && n?.nodeOrder === 3
+						)?.config?.nodeData || undefined
 					}
+					onSubmit={async (chatBotConfig) => {
+						const CUSTOMIZE_CHAT_NODE_KEY = "inbound_lead_qualifier_customize_chat";
+						const CUSTOMIZE_CHAT_NODE_ORDER = 3;
+						// is there an existing node?
+						const existing = (allAgentNodes ?? []).find(
+							(n) =>
+								n?.nodeCatalog?.key === CUSTOMIZE_CHAT_NODE_KEY &&
+								n?.nodeOrder === CUSTOMIZE_CHAT_NODE_ORDER
+						);
 
-					await getAllNodes(); // refresh UI state
-					showSuccessMessage();
-					// close modal & mark status in your local UI
-					setDialogStates((s) => ({ ...s, customizeChatModal: false }));
-					// optionally mark some step as completed in your local UI
-					setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
-				}}
-			/>
+						const base = {
+							templateId,
+							agentId: id!,
+							nodeOrder: CUSTOMIZE_CHAT_NODE_ORDER,
+							isActive: true,
+							nodeCatalogKey: CUSTOMIZE_CHAT_NODE_KEY,
+							config: {
+								chatBotConfig,
+								nodeData: {
+									chatBotConfig,
+									completedModal: ["customizeChatModal"],
+									completedNodeId: CUSTOMIZE_CHAT_NODE_ORDER,
+								},
+							},
+						};
+
+						if (existing) {
+							await updateAgentNode({ id: existing.id, changes: base }).unwrap(); // iUpdateAgentNodeRequest
+						} else {
+							await createAgentNode(base).unwrap(); // iCreateAgentNodeRequest
+						}
+
+						await getAllNodes(); // refresh UI state
+						showSuccessMessage();
+						// close modal & mark status in your local UI
+						setDialogStates((s) => ({ ...s, customizeChatModal: false }));
+						// optionally mark some step as completed in your local UI
+						setNodeStatus((s) => ({ ...s, deterministicStep5: true }));
+					}}
+				/>
+			)}
 		</>
 	);
 };

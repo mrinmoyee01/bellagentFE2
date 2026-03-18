@@ -158,6 +158,8 @@ export default function DeterministicStep1({
 	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
+	const isAnyLoading = isSubmitting || isResettingIndustryFlow;
+
 	// Scroll Ref
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
@@ -342,20 +344,15 @@ export default function DeterministicStep1({
 			setConfirmedData(null);
 
 			// Start new session
-			shouldScrollRef.current = true;
+			shouldScrollRef.current = false;
+			setShowInstructionPhase(true);
+			setInstructionLevel("Medium");
 			setConversation([...INITIAL_CONVERSATION]);
 			setUserInput("");
 			setChatComplete(false);
 			setErrorText("");
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
-
-			// Start with the specific prompt mentioned in requirement
-			const customRestartConversation: ConversationFlowTurn[] = [
-				...INITIAL_CONVERSATION,
-				{ system_msg: "Okay, let's try this again... What industry do you want?" },
-			];
-			setConversation(customRestartConversation);
 		} catch {
 			// Global API error handler shows the toast automatically
 		} finally {
@@ -448,6 +445,7 @@ export default function DeterministicStep1({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -517,9 +515,13 @@ export default function DeterministicStep1({
 										<div className="flex justify-start mt-2">
 											<button
 												type="button"
-												className="site-btn border-btn gray v2 w-full"
+												className={`site-btn border-btn gray v2 w-full ${
+													isAnyLoading || !showInstructionPhase
+														? "opacity-60 cursor-not-allowed"
+														: ""
+												}`}
 												onClick={handleInstructionSave}
-												disabled={!showInstructionPhase}
+												disabled={isAnyLoading || !showInstructionPhase}
 											>
 												{showInstructionPhase ? "Save & Continue" : "Saved"}
 											</button>
@@ -679,6 +681,7 @@ export default function DeterministicStep1({
 									maxRestarts={MAX_RESTARTS}
 									onConfirm={handleConfirmResults}
 									onRestart={() => setIsRestartModalOpen(true)}
+									disabled={isAnyLoading}
 								/>
 							) : chatComplete ? (
 								<div className="flex flex-col gap-4 w-full mt-6">
@@ -686,9 +689,11 @@ export default function DeterministicStep1({
 										Your industry and audience are now set. Let’s move on to next step
 									</span>
 									<button
-										disabled={previousIndustry?.continue_chat === 1}
+										disabled={isAnyLoading || previousIndustry?.continue_chat === 1}
 										type="button"
-										className="site-btn border-btn gray v2"
+										className={`site-btn border-btn gray v2 ${
+											isAnyLoading ? "opacity-60 cursor-not-allowed" : ""
+										}`}
 										onClick={onNext}
 									>
 										Continue to next step
@@ -745,18 +750,37 @@ export default function DeterministicStep1({
 					{/* Back button logic: if in chat phase, maybe we want back to go to instruction? 
 					    For now, onBack goes to previous node in the parent flow. */}
 					{onBack && (
-						<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
+						<button
+							type="button"
+							className={`site-btn border-btn gray v2 ${
+								isAnyLoading ? "opacity-60 cursor-not-allowed" : ""
+							}`}
+							onClick={onBack}
+							disabled={isAnyLoading}
+						>
 							Back
 						</button>
 					)}
 
 					{/* Next button for manual navigation if not using internal continue buttons */}
 					{showInstructionPhase ? (
-						<button type="button" className="site-btn" onClick={handleInstructionSave}>
+						<button
+							type="button"
+							className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+							onClick={handleInstructionSave}
+							disabled={isAnyLoading}
+						>
 							Save & Continue
 						</button>
 					) : (
-						<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
+						<button
+							type="button"
+							className={`site-btn ${
+								isAnyLoading || !chatComplete ? "opacity-60 cursor-not-allowed" : ""
+							}`}
+							onClick={onNext}
+							disabled={isAnyLoading || !chatComplete}
+						>
 							{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
 						</button>
 					)}
