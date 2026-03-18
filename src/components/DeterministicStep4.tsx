@@ -23,7 +23,6 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { checkDuplicateFile } from "@/helpers/utils";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;
@@ -893,45 +892,60 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const processFiles = (list: File[]) => {
-		const existingNames = uploads.map((upload) => upload.name);
-		for (const file of list) {
-			const duplicateError = checkDuplicateFile(file, existingNames);
-			if (duplicateError) {
-				setUploadError(duplicateError);
-				return;
-			}
-			existingNames.push(file.name);
-		}
-
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
-		const total = uploads.length + list.length;
-		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`); //
-			return;
-		}
+		const getBaseName = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
 
-		for (const file of list) {
-			const validation = validateFile(file);
-			if (validation) {
-				setUploadError(validation);
-				return;
+		setUploads((prev) => {
+			const currentBaseNames = prev.map((u) => getBaseName(u.name));
+			const validNewFiles: File[] = [];
+			let errorMessage = "";
+
+			for (const file of list) {
+				const baseName = getBaseName(file.name);
+				if (currentBaseNames.includes(baseName)) {
+					errorMessage = errorMessage || `Duplicate files with the same name are not allowed: ${file.name}`;
+					continue;
+				}
+
+				const validation = validateFile(file);
+				if (validation) {
+					errorMessage = errorMessage || validation;
+					continue;
+				}
+
+				currentBaseNames.push(baseName);
+				validNewFiles.push(file);
 			}
-		}
 
-		setUploadError("");
-		const newItems: UploadItem[] = list.map((file) => ({
-			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-			file,
-			name: file.name,
-			size: file.size,
-			uploadStatus: "pending",
-			processingStatus: "idle",
-			progress: 0,
-		}));
-		setUploads((prev) => [...prev, ...newItems]);
+			if (prev.length + validNewFiles.length > MAX_FILES) {
+				errorMessage = errorMessage || `You can upload up to ${MAX_FILES} files. Remove some to continue.`;
+				const allowedCount = Math.max(0, MAX_FILES - prev.length);
+				validNewFiles.splice(allowedCount);
+			}
+
+			if (errorMessage) {
+				setTimeout(() => setUploadError(errorMessage), 0);
+			} else if (validNewFiles.length > 0) {
+				setTimeout(() => setUploadError(""), 0);
+			}
+
+			if (validNewFiles.length === 0) return prev;
+
+			const newItems: UploadItem[] = validNewFiles.map((file) => ({
+				id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+				file,
+				name: file.name,
+				size: file.size,
+				uploadStatus: "pending",
+				processingStatus: "idle",
+				progress: 0,
+			}));
+
+			return [...prev, ...newItems];
+		});
 	};
 
 	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1074,10 +1088,27 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
 		}
+
+		// ROBUST VALIDATION LAYER
 		if (!uploads.length) {
 			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
 			return;
 		}
+
+		if (uploads.length > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		const getBaseName = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
+		const baseNames = uploads.map((u) => getBaseName(u.name));
+		const uniqueBaseNames = new Set(baseNames);
+
+		if (uniqueBaseNames.size !== uploads.length) {
+			setUploadError("Duplicate files with the same name are not allowed. Please remove duplicates.");
+			return;
+		}
+
 		if (!agentId) {
 			setUploadError("Agent id missing in URL.");
 			return;
