@@ -1011,25 +1011,38 @@ const AddAiAgentWorkFlow3Page = () => {
 						let finalTaskId = "";
 						let finalNodeRunId = "";
 
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-							// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
-							finalTaskId = resp.aiResponse?.task_id;
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
+								// Fix: For PATCH, the aiResponse is inside the nested config, not at top level
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode(nodePayload).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
+								finalTaskId = resp.aiResponse?.task_id;
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
+						} catch (err: any) {
+							console.error("Create/Update node failed:", err);
+
+							// 🧠 stop everything
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
+							setTaskProgress(0);
+
+							setModal({}); // better UX
+
+							return;
 						}
 
 						// If no task id → close modal
@@ -1182,7 +1195,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					onSubmit={async (response) => {
 						setTaskProgress(0);
 						stopExtractPollingRef.current = false;
-						// 🔥 IMPORTANT RESET
+						//  IMPORTANT RESET
 						setColumnMappingData([]);
 						columnMappingDataRef.current = [];
 						setTableHeaders([]);
@@ -1215,28 +1228,41 @@ const AddAiAgentWorkFlow3Page = () => {
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode(nodePayload).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-							finalTaskId = resp.aiResponse?.task_id;
+								finalTaskId = resp.aiResponse?.task_id;
 
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
+						} catch (err: any) {
+							console.error("Create/Update node failed:", err);
+
+							// 🧠 stop everything
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
+							setTaskProgress(0);
+
+							setModal({}); // better UX
+
+							return;
 						}
 
 						// If no task id → close modal
@@ -1272,7 +1298,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								const chunkData = result.chunk?.data || [];
 								// ✅ After FIRST TIME chunk coming then modal switch
 								if (chunkData.length > 0) {
-									// 🔥 Only first time switch
+									//  Only first time switch
 									if (!hasSwitchedModal) {
 										setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 										hasSwitchedModal = true;
@@ -1307,7 +1333,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								break;
 							}
 						}
-						// 🔥 STOP LOADER HERE
+						//  STOP LOADER HERE
 						extractPollingRef.current = false;
 						setIsExtractPolling(false);
 
@@ -1415,28 +1441,41 @@ const AddAiAgentWorkFlow3Page = () => {
 						const existing = allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG1);
 						let finalTaskId = "";
 						let finalNodeRunId = "";
-						if (existing) {
-							const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
+						try {
+							if (existing) {
+								const resp = await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-							finalTaskId =
-								resp.aiResponse?.task_id ||
-								(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
+								finalTaskId =
+									resp.aiResponse?.task_id ||
+									(resp as any).agentNode?.config?.aiExtractProfilesResponse?.task_id;
 
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
-						} else {
-							const resp = await createAgentNode(nodePayload).unwrap();
-							setFlowRunId(resp.flowRunId);
-							localStorage.setItem("template3:flowRunId", resp.flowRunId);
-							setNodeRunId(resp.nodeRunId);
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							} else {
+								const resp = await createAgentNode(nodePayload).unwrap();
+								setFlowRunId(resp.flowRunId);
+								localStorage.setItem("template3:flowRunId", resp.flowRunId);
+								setNodeRunId(resp.nodeRunId);
 
-							finalTaskId = resp.aiResponse?.task_id;
+								finalTaskId = resp.aiResponse?.task_id;
 
-							finalNodeRunId = resp.nodeRunId;
-							setTaskId(finalTaskId);
+								finalNodeRunId = resp.nodeRunId;
+								setTaskId(finalTaskId);
+							}
+						} catch (err: any) {
+							console.error("Create/Update node failed:", err);
+
+							// 🧠 stop everything
+							extractPollingRef.current = false;
+							setIsExtractPolling(false);
+							setTaskProgress(0);
+
+							setModal({}); // better UX
+
+							return;
 						}
 
 						// If no task id → close modal
