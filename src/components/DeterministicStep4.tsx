@@ -218,7 +218,47 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	</div>
 );
 
-const UserMessage = ({ text }: { text: string }) => (
+const renderUploadedFiles = (uploads: UploadItem[]) => (
+	<div className="mt-3 space-y-1.5">
+		{uploads.map((file) => (
+			<div
+				key={file.id}
+				className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+			>
+				<div className="flex items-start gap-3">
+					<img src="/images/icons/pdf-file.svg" alt="File icon" className="w-10 h-auto" />
+					<div className="flex flex-col w-full flex-1 max-w-[calc(100%-52px)]">
+						<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+							<div className="flex flex-col gap-1 w-full">
+								<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
+									{file.url ? (
+										<a
+											href={file.url}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="hover:underline text-[var(--brand-600)]"
+										>
+											{file.name}
+										</a>
+									) : (
+										file.name
+									)}
+								</span>
+								{file.size > 0 && (
+									<span className="text-sm text-gray-600 dark:text-gray-300">
+										File size : {formatFileSize(file.size)}
+									</span>
+								)}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		))}
+	</div>
+);
+
+const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }) => (
 	<div className="chat-list justify-end">
 		<div className="message-area max-w-[620px] w-full ml-auto">
 			<div className="message-top">
@@ -233,6 +273,11 @@ const UserMessage = ({ text }: { text: string }) => (
 				>
 					{sanitizeMessage(text)}
 				</ReactMarkdown>
+				{text.includes("proactifi.s3") &&
+					text.includes("amazonaws.com") &&
+					uploads &&
+					uploads.length > 0 &&
+					renderUploadedFiles(uploads)}
 			</div>
 		</div>
 	</div>
@@ -385,6 +430,37 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		}
 	};
 
+	// get uploaded file info from converstation, if availble in JSON parsable format
+	const getUploadedFiles = (
+		converstations: { user_msg?: string; system_msg: string }[]
+	): {
+		url: string;
+		name: string;
+		size: number;
+	}[] => {
+		const userMsgWithFileInfo = converstations?.find(
+			(converstation) =>
+				converstation?.user_msg &&
+				converstation.user_msg.includes("proactifi.s3") &&
+				converstation.user_msg.includes("amazonaws.com")
+		)?.user_msg;
+
+		let userMsgWithFileInfoObj: {
+			url: string;
+			name: string;
+			size: number;
+		}[] = [];
+
+		try {
+			userMsgWithFileInfoObj = JSON.parse(userMsgWithFileInfo ?? "");
+		} catch (error) {
+			void error;
+			userMsgWithFileInfoObj = [];
+		}
+		return userMsgWithFileInfoObj;
+	};
+	// end get uploaded file info from converstation, if availble in JSON parsable format
+
 	// Keep ref in sync with state
 	useEffect(() => {
 		conversationRef.current = conversation;
@@ -442,16 +518,20 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 				setFinalResult(previousData.final_result ?? null);
 				setContinueChat(previousData.continue_chat === 1 ? 1 : 0);
+
+				const uploadedFiles = getUploadedFiles(previousData.converstation); // get uploaded file info from converstation, if availble in JSON parsable format
+
 				console.log(previousData.final_result.pdf_urls);
 				if (previousData.final_result.pdf_urls.length) {
 					const mappedUploads: UploadItem[] = previousData.final_result.pdf_urls.map((url, index) => {
+						const uploadedFile = uploadedFiles.find((uploadedFile) => uploadedFile.url === url);
 						const name = decodeURIComponent(url.split("/").pop() || `file-${index}.pdf`);
 
 						return {
 							id: url,
 							file: new File([], name),
-							name,
-							size: 0,
+							name: uploadedFile?.name ?? name,
+							size: uploadedFile?.size ?? 0,
 							uploadStatus: "uploaded",
 							processingStatus: "processed",
 							progress: 100,
@@ -889,16 +969,31 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setUploads((prev) => prev.filter((u) => u.id !== id));
 	};
 
-	const uploadPendingFiles = async (): Promise<string[]> => {
+	const uploadPendingFiles = async (): Promise<
+		{
+			url: string;
+			name: string;
+			size: number;
+		}[]
+	> => {
 		if (!uploads.length) return [];
 		setUploading(true);
-		const completed: string[] = [];
+
+		const completed: {
+			url: string;
+			name: string;
+			size: number;
+		}[] = [];
 
 		try {
 			uploadAbortControllerRef.current = new AbortController();
 			for (const item of uploads) {
 				if (item.uploadStatus === "uploaded" && item.url) {
-					completed.push(item.url);
+					completed.push({
+						url: item.url,
+						name: item.name,
+						size: item.size,
+					});
 					continue;
 				}
 
@@ -940,7 +1035,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					)
 				);
 
-				completed.push(publicUrl);
+				completed.push({
+					url: publicUrl,
+					name: item.name,
+					size: item.size,
+				});
 			}
 
 			return Array.from(new Set(completed));
@@ -1009,7 +1108,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 			await processAgentDocuments({
 				agentId,
-				documents,
+				documents: documents.map((document) => document.url),
 			}).unwrap();
 
 			setUploads((prev) =>
@@ -1017,12 +1116,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			);
 			setShouldPollDocStatus(true);
 
-			const joinedLinks = documents.join(", ");
-
 			// Prevent success message after cancel
 			if (cancelUploadRef.current) return;
 
-			await sendConversation(joinedLinks);
+			await sendConversation(JSON.stringify(documents));
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
 		}
@@ -1836,7 +1933,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										</MessageShell>
 									)}
 
-									{turn.user_msg && <UserMessage text={turn.user_msg} />}
+									{turn.user_msg && <UserMessage text={turn.user_msg} uploads={uploads} />}
 								</div>
 							);
 						})}
