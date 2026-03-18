@@ -65,6 +65,8 @@ export default function ProfilepilotStep1({
 	initialMessages,
 	initialFinalResult,
 	initialContinueChat,
+	initialSubIndustries,
+	initialSubIndustriesConversationIndex,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -77,6 +79,8 @@ export default function ProfilepilotStep1({
 	initialMessages?: ConversationFlowTurn[];
 	initialFinalResult?: any;
 	initialContinueChat?: number;
+	initialSubIndustries?: string[];
+	initialSubIndustriesConversationIndex?: number | null;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -143,6 +147,23 @@ export default function ProfilepilotStep1({
 					initialContinueChat === 1 && !!initialFinalResult?.industry && !!initialFinalResult?.sub_industry;
 				setChatComplete(isComplete);
 
+				let turnIndex = initialMessages.length - 1;
+				const convIdx = initialSubIndustriesConversationIndex;
+				if (Array.isArray(initialSubIndustries) && initialSubIndustries.length > 0) {
+					if (convIdx != null && typeof convIdx === "number" && !isNaN(convIdx) && convIdx >= 0) {
+						turnIndex = convIdx;
+					}
+					setSubIndustryMeta({
+						options: initialSubIndustries,
+						turnIndex,
+						msg2: "",
+						locked: !!initialFinalResult?.sub_industry,
+						selectedValue: initialFinalResult?.sub_industry || "",
+					});
+				} else {
+					setSubIndustryMeta(null);
+				}
+
 				if (isComplete && onIndustryResolved) {
 					onIndustryResolved(initialFinalResult.industry, initialFinalResult.sub_industry);
 				}
@@ -202,6 +223,7 @@ export default function ProfilepilotStep1({
 			msg,
 			msg_2: msg2,
 			sub_industries: subIndustries,
+			sub_industries_conversation_index: apiConvIndex,
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
@@ -252,10 +274,14 @@ export default function ProfilepilotStep1({
 
 		// Only UI metadata
 		if (Array.isArray(subIndustries) && subIndustries.length > 0) {
+			let turnIndex = nextConversation.length - 1;
+			if (apiConvIndex != null && typeof apiConvIndex === "number" && !isNaN(apiConvIndex) && apiConvIndex >= 0) {
+				turnIndex = apiConvIndex;
+			}
 			// Fresh set of sub-industries from API — create a new unlocked radio group
 			setSubIndustryMeta({
 				options: subIndustries,
-				turnIndex: nextConversation.length - 1,
+				turnIndex,
 				msg2,
 				locked: false,
 				selectedValue: "",

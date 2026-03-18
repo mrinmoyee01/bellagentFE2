@@ -155,6 +155,8 @@ export interface AgentNodeConfig {
 		messages: any[]; // Refine if message structure is known
 		final_result: string;
 		continue_chat: boolean;
+		sub_industries?: string[];
+		sub_industries_conversation_index?: number | null;
 	};
 	generate_customer_icp_profile?: {
 		final_icp_data: IcpData;
@@ -1572,6 +1574,18 @@ const AddAiAgentWorkFlow3Page = () => {
 							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
 						);
 						return node?.config?.industry_flow_profile?.continue_chat;
+					})()}
+					initialSubIndustries={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.sub_industries;
+					})()}
+					initialSubIndustriesConversationIndex={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.sub_industries_conversation_index;
 					})()}
 				/>
 			)}

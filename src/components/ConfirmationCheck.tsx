@@ -1,3 +1,5 @@
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+
 export interface ConfirmedData {
 	industry: string;
 	sub_industry: string;
@@ -64,9 +66,10 @@ export function ConfirmationCheck({
 					</button>
 				)}
 			</div>
-			{restartCount > 0 && maxRestarts !== null && restartCount < maxRestarts && (
-				<p className="text-xs text-gray-500 mt-2">Restart attempts remaining: {maxRestarts - restartCount}</p>
-			)}
+			<p className="text-xs text-gray-500 mt-4 flex items-center justify-center gap-1.5 italic font-medium">
+				<InfoOutlinedIcon sx={{ fontSize: 14 }} className="text-gray-400" />
+				Note: Maximum of 3 attempts allowed.
+			</p>
 		</div>
 	);
 }
