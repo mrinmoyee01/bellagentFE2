@@ -86,6 +86,25 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
 
+	// ⭐For Auto renewal off
+	useEffect(() => {
+		const handler = () => {
+			const msg = sessionStorage.getItem("billingSuccessMessage");
+
+			if (msg) {
+				setSuccessMessage(msg);
+				setShowSuccessBanner(true);
+				sessionStorage.removeItem("billingBannerClosed");
+			}
+		};
+
+		window.addEventListener("billing-banner-update", handler);
+
+		return () => {
+			window.removeEventListener("billing-banner-update", handler);
+		};
+	}, []);
+
 	useEffect(() => {
 		const params = new URLSearchParams(location.search);
 
@@ -134,6 +153,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
 		sessionStorage.setItem("billingBannerClosed", "true");
+		// ⭐ ADD THIS
+		sessionStorage.removeItem("billingSuccessMessage");
+
 		if (planWelcomeMessage) {
 			sessionStorage.setItem("planWelcomeShown", "true");
 		}
@@ -146,6 +168,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		const timer = setTimeout(() => {
 			setShowSuccessBanner(false);
 			sessionStorage.setItem("billingBannerClosed", "true");
+
+			// ⭐ ADD THIS
+			sessionStorage.removeItem("billingSuccessMessage");
 
 			if (planWelcomeMessage) {
 				sessionStorage.setItem("planWelcomeShown", "true");
