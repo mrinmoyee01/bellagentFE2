@@ -82,7 +82,7 @@ const ConfirmTurnOffModal = ({ open, onClose, onConfirm, renewalInfo, renewalDet
 								(allAgentsPaged?.data?.length ?? 0) > 0 &&
 								allAgentsPaged?.data?.map((agent) => (
 									<li key={agent.id}>
-										<strong>{agent.name}:</strong> {agent.template.name}
+										<strong>{agent?.name ?? "--"}:</strong> {agent?.template?.name ?? "No Template"}
 									</li>
 								))}
 

@@ -507,35 +507,40 @@ const BillingTab = () => {
 
 			{/* =====  DIALOG - 2 ===== */}
 
-			<ConfirmTurnOffModal
-				open={confirmOpen}
-				renewalInfo={selectedRenewalInfo}
-				renewalDetails={renewalDetails}
-				onClose={() => setConfirmOpen(false)}
-				onConfirm={async () => {
-					try {
-						if (selectedRenewalInfo?.isBasePlan) {
-							await cancelSubscription().unwrap();
-						} else if (selectedRenewalInfo?.id) {
-							await cancelAddons({
-								addOnIds: [selectedRenewalInfo.id],
-							}).unwrap();
+			{confirmOpen && renewalDetails && (
+				<ConfirmTurnOffModal
+					open={confirmOpen}
+					renewalInfo={selectedRenewalInfo}
+					renewalDetails={renewalDetails}
+					onClose={() => setConfirmOpen(false)}
+					onConfirm={async () => {
+						try {
+							if (selectedRenewalInfo?.isBasePlan) {
+								await cancelSubscription().unwrap();
+							} else if (selectedRenewalInfo?.id) {
+								await cancelAddons({
+									addOnIds: [selectedRenewalInfo.id],
+								}).unwrap();
+							}
+
+							// ✅ banner message set
+							sessionStorage.setItem(
+								"billingSuccessMessage",
+								"Auto-renew has been successfully turned off."
+							);
+
+							sessionStorage.removeItem("billingBannerClosed");
+
+							// ✅ banner trigger without reload
+							window.dispatchEvent(new Event("billing-banner-update"));
+							setConfirmOpen(false);
+						} catch (error) {
+							// toast.error("Failed to cancel renewal");
+							console.error(error);
 						}
-
-						// ✅ banner message set
-						sessionStorage.setItem("billingSuccessMessage", "Auto-renew has been successfully turned off.");
-
-						sessionStorage.removeItem("billingBannerClosed");
-
-						// ✅ banner trigger without reload
-						window.dispatchEvent(new Event("billing-banner-update"));
-						setConfirmOpen(false);
-					} catch (error) {
-						// toast.error("Failed to cancel renewal");
-						console.error(error);
-					}
-				}}
-			/>
+					}}
+				/>
+			)}
 
 			{/* =====  DIALOG - 3 ===== */}
 			{/* <Dialog
