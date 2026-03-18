@@ -231,18 +231,7 @@ const renderUploadedFiles = (uploads: UploadItem[]) => (
 						<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 							<div className="flex flex-col gap-1 w-full">
 								<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
-									{file.url ? (
-										<a
-											href={file.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="hover:underline text-[var(--brand-600)]"
-										>
-											{file.name}
-										</a>
-									) : (
-										file.name
-									)}
+									{file.name}
 								</span>
 								{file.size > 0 && (
 									<span className="text-sm text-gray-600 dark:text-gray-300">
@@ -1168,18 +1157,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 									<div className="flex flex-wrap items-center relative pr-10 min-h-10">
 										<div className="flex flex-col gap-1 w-full">
 											<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
-												{file.url ? (
-													<a
-														href={file.url}
-														target="_blank"
-														rel="noopener noreferrer"
-														className="hover:underline text-[var(--brand-600)]"
-													>
-														{file.name}
-													</a>
-												) : (
-													file.name
-												)}
+												{file.name}
 											</span>
 											<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
 												<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
