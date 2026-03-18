@@ -844,7 +844,7 @@ button:disabled {
 	&.v2 {
 		@apply before:w-4 before:h-4;
 		&.Mui-checked {
-			@apply before:!bg-transparent before:border-5 before:border-[var(--brand-600)];
+			@apply before:!bg-transparent before:!bg-none before:border-5 before:border-[var(--brand-600)];
 		}
 	}
 }
@@ -1064,18 +1064,23 @@ button:disabled {
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-head {
 	@apply !px-2 !py-3.5 first:!pl-4 last:!pr-5.5 !bg-gray-50 dark:!bg-gray-700 text-gray-500 dark:text-gray-300 text-xs leading-[16px] 
 	/* first:rounded-tl-[10px] last:rounded-tr-[10px] */;
+	/* first:rounded-tl-[10px] last:rounded-tr-[10px] remove for ticket page table*/
 	.MuiTableSortLabel-root {
 		@apply text-gray-500 dark:text-gray-300 [&_svg]:w-3.75 [&_svg]:h-3.75 dark:[&_svg]:filter dark:[&_svg]:brightness-0 dark:[&_svg]:invert;
 	}
 }
 .MuiTable-root.default.v3 .MuiTableRow-root .MuiTableCell-body {
-	@apply !px-2 first:!pl-4 last:!pr-5.5 !bg-transparent text-gray-600 dark:text-gray-300;
+	@apply !px-2 first:!pl-4 last:!pr-4 !bg-transparent text-gray-600 dark:text-gray-300;
 }
 .MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
 	@apply border-b-0;
 }
 .MuiTable-root.default.v3.with-height .MuiTableRow-root .MuiTableCell-body {
 	@apply !h-17.5;
+}
+
+.MuiTable-root.round-head .MuiTableRow-root .MuiTableCell-head {
+	@apply first:rounded-tl-[10px] last:rounded-tr-[10px];
 }
 
 /* .MuiTable-root.default.v3 .MuiTableBody-root .MuiTableRow-root:last-child .MuiTableCell-body {
@@ -1172,6 +1177,9 @@ table.sm-view {
 	animation: spin 5s linear infinite;
 }
 
+.MuiChip-root {
+	@apply font-medium;
+}
 .MuiChip-root.MuiChip-filled:not(.MuiChip-colorSuccess) {
 	@apply dark:bg-gray-700;
 }
@@ -1194,9 +1202,15 @@ table.sm-view {
 	}
 }
 .MuiChip-root.MuiChip-filled.light-green {
-	@apply bg-[#E4FFE3] dark:bg-[#315030];
+	@apply bg-[var(--success-50)] dark:bg-[var(--success-500)]/5 border-1 border-[var(--success-200)] dark:border-[var(--success-500)]/50;
 	.MuiChip-label {
-		@apply text-[#067200] dark:text-[#35be2d];
+		@apply text-[var(--success-700)] dark:text-[var(--success-500)];
+	}
+}
+.MuiChip-root.MuiChip-filled.light-red {
+	@apply bg-[var(--error-50)] dark:bg-[var(--error-500)]/5 border-1 border-[var(--error-200)] dark:border-[var(--error-500)]/50;
+	.MuiChip-label {
+		@apply text-[var(--error-700)] dark:text-[var(--error-500)];
 	}
 }
 .MuiChip-root.MuiChip-outlinedSuccess {
@@ -1598,10 +1612,10 @@ button {
 		@apply [&_img]:filter [&_img]:grayscale [&_img]:opacity-80;
 	}
 }
-.text-btn {
-	@apply inline-flex items-center justify-center px-4 py-2 gap-1.5 !bg-transparent text-gray-600 dark:text-gray-100 text-sm leading-1.5 font-semibold rounded-lg min-h-10 cursor-pointer transition-all duration-400 hover:text-[var(--brand-600)] dark:hover:text-[var(--brand-500)];
-	&.md {
-		@apply min-h-11;
+.icon-btn-2 {
+	@apply inline-flex justify-center items-center w-7 h-7 rounded-sm p-0 transition-all duration-300 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 hover:[&_img]:opacity-100;
+	img {
+		@apply h-4 w-auto opacity-75 transition-all duration-300 dark:filter dark:brightness-0 dark:invert dark:opacity-50;
 	}
 }
 /* BUTTON STYLE END */

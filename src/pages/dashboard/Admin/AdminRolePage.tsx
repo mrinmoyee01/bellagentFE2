@@ -35,7 +35,9 @@ const RolePage = () => {
 	const [menuRole, setMenuRole] = useState<any | null>(null);
 	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
-	const { data: roles = [], isLoading, refetch } = useGetRolesQuery();
+	const { data: rolesData, isLoading, refetch } = useGetRolesQuery();
+	const roles = rolesData?.roles ?? [];
+
 	const { data: permissions = [] } = useGetPermissionsQuery();
 	const [createRole, { isLoading: isCreating }] = useCreateRoleMutation();
 	const [updateRole, { isLoading: isUpdating }] = useUpdateRoleMutation();

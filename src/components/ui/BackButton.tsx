@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 
 type Props = {
 	className?: string;
@@ -19,7 +18,12 @@ export default function BackButton({ className = "", label = "Back" }: Props) {
 			].join(" ")}
 			aria-label={label}
 		>
-			<ArrowLeft className="w-auto h-6 mr-0.5" />
+			<img
+				src="/images/icons/arrow-left.svg"
+				alt="Arrow Left"
+				className="w-4 h-auto dark:filter dark:brightness-0 dark:invert"
+			/>
+			{/* <ArrowLeft className="w-auto h-4 mr-0.5" /> */}
 			{/* <span className="text-sm font-medium">{label}</span> */}
 		</button>
 		// </div>

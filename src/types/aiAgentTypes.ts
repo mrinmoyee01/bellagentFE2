@@ -72,12 +72,13 @@ export interface iFlowRun {
 	template: iTemplates;
 	// agent: iAgent;
 	status: "success" | "failed" | "running" | "pending";
-	startedAt: string;
-	finishedAt: string;
+	started_at: string;
+	finished_at: string;
 	createdAt: string;
 	created_at: string;
-	updatedAt: string;
+	updated_at: string;
 	nodeRuns: iNodeRun[];
+	percentage: string;
 }
 
 export interface iFlowRunsResponse {
