@@ -156,6 +156,8 @@ export function ProfilepilotStep2({
 	subIndustry?: string;
 	flowRunId: string;
 	initialIcpData?: IcpData; // Received from parent
+	isLoading?: boolean;
+	isDisabled?: boolean;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -174,6 +176,9 @@ export function ProfilepilotStep2({
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
 	const [isLoading, setIsLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+	const { isLoading: externalLoading = false, isDisabled = false } = arguments[0];
+	const isAnyLoading = isLoading || isSaving || externalLoading;
+	const isAnyDisabled = isDisabled || isAnyLoading;
 
 	const initialDataRef = useRef<string | null>(null);
 
@@ -343,6 +348,7 @@ export function ProfilepilotStep2({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyDisabled}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -361,7 +367,7 @@ export function ProfilepilotStep2({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container space-y-4">
-						{isLoading ? (
+						{isLoading || externalLoading ? (
 							<div className="flex justify-center py-8 w-full">
 								<CircularProgress size={32} />
 							</div>
@@ -405,7 +411,7 @@ export function ProfilepilotStep2({
 														}
 														placeholder={placeholder}
 														error={errors[key]}
-														disabled={isSaving}
+														disabled={isAnyDisabled}
 													/>
 												))}
 											</div>
@@ -420,7 +426,7 @@ export function ProfilepilotStep2({
 												type="button"
 												className="site-btn w-full mt-4"
 												onClick={handleSave}
-												disabled={isSaving}
+												disabled={isAnyDisabled}
 											>
 												{isSaving
 													? "Saving..."
@@ -440,12 +446,17 @@ export function ProfilepilotStep2({
 							type="button"
 							className="site-btn border-btn gray v2"
 							onClick={onBack}
-							disabled={isSaving}
+							disabled={isAnyDisabled}
 						>
 							Back
 						</button>
 					)}
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose} disabled={isSaving}>
+					<button
+						type="button"
+						className="site-btn border-btn gray v2"
+						onClick={onClose}
+						disabled={isAnyDisabled}
+					>
 						Cancel
 					</button>
 				</div>

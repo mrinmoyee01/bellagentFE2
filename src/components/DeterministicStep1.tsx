@@ -109,6 +109,8 @@ export default function DeterministicStep1({
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 0,
+	isLoading = false,
+	isDisabled = false,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -119,6 +121,8 @@ export default function DeterministicStep1({
 	customMutationFn?: any;
 	stepLabels?: string[];
 	currentStepIndex?: number;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -160,7 +164,8 @@ export default function DeterministicStep1({
 	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
-	const isAnyLoading = isSubmitting || isResettingIndustryFlow;
+	const isAnyLoading = isSubmitting || isResettingIndustryFlow || isLoading;
+	const isAnyDisabled = isDisabled || isAnyLoading;
 
 	// Scroll Ref
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -531,7 +536,7 @@ export default function DeterministicStep1({
 												className="field"
 												value={instructionLevel}
 												onChange={(e) => setInstructionLevel(e.target.value)}
-												disabled={!showInstructionPhase}
+												disabled={!showInstructionPhase || isAnyDisabled}
 											>
 												<MenuItem value="">Select</MenuItem>
 												<MenuItem value="Low">Low</MenuItem>
@@ -543,13 +548,16 @@ export default function DeterministicStep1({
 											<button
 												type="button"
 												className={`site-btn border-btn gray v2 w-full ${
-													isAnyLoading || !showInstructionPhase
+													isAnyDisabled || !showInstructionPhase
 														? "opacity-60 cursor-not-allowed"
 														: ""
 												}`}
 												onClick={handleInstructionSave}
-												disabled={isAnyLoading || !showInstructionPhase}
+												disabled={isAnyDisabled || !showInstructionPhase}
 											>
+												{isLoading ? (
+													<span className="w-4 h-4 border-[3px] border-gray-400 border-t-transparent rounded-full animate-spin mr-2" />
+												) : null}
 												{showInstructionPhase ? "Save & Continue" : "Saved"}
 											</button>
 										</div>
@@ -716,13 +724,16 @@ export default function DeterministicStep1({
 										Your industry and audience are now set. Let’s move on to next step
 									</span>
 									<button
-										disabled={isAnyLoading || previousIndustry?.continue_chat === 1}
+										disabled={isAnyDisabled || previousIndustry?.continue_chat === 1}
 										type="button"
 										className={`site-btn border-btn gray v2 ${
-											isAnyLoading ? "opacity-60 cursor-not-allowed" : ""
+											isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""
 										}`}
 										onClick={onNext}
 									>
+										{isLoading && (
+											<span className="w-4 h-4 border-[3px] border-gray-400 border-t-transparent rounded-full animate-spin mr-2" />
+										)}
 										Continue to next step
 									</button>
 								</div>
@@ -739,7 +750,7 @@ export default function DeterministicStep1({
 													void submitConversation();
 												}
 											}}
-											disabled={isSubmitting || !hasPendingPrompt}
+											disabled={isAnyDisabled || !hasPendingPrompt}
 											fullWidth
 											multiline
 											minRows={3}
@@ -748,17 +759,17 @@ export default function DeterministicStep1({
 										/>
 										<button
 											type="submit"
-											disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+											disabled={isAnyDisabled || !userInput.trim() || !hasPendingPrompt}
 											className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-												isSubmitting || !userInput.trim() || !hasPendingPrompt
+												isAnyDisabled || !userInput.trim() || !hasPendingPrompt
 													? "opacity-60 cursor-not-allowed"
 													: ""
 											}`}
 										>
-											{isSubmitting && (
+											{isAnyLoading && (
 												<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
 											)}
-											<span>{isSubmitting ? "Loading..." : "Continue"}</span>
+											<span>{isAnyLoading ? "Loading..." : "Continue"}</span>
 										</button>
 									</div>
 

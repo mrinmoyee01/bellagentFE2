@@ -1,5 +1,14 @@
 // import CloseIcon from "@mui/icons-material/Close";
-import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -48,6 +57,8 @@ type DeterministicStep3Props = {
 	stepLabels?: string[];
 	currentStepIndex?: number;
 	skipFinalSubmission?: boolean;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 };
 
 export type QualificationFactor = {
@@ -178,6 +189,8 @@ export default function DeterministicStep3({
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 2,
 	skipFinalSubmission,
+	isLoading = false,
+	isDisabled = false,
 }: DeterministicStep3Props & { customMutationFn?: any }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -190,6 +203,9 @@ export default function DeterministicStep3({
 	const [isSavingFactors, setIsSavingFactors] = useState(false);
 	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
 	const [factorsLocked, setFactorsLocked] = useState(false);
+
+	const isAnyLoading = isLoading || isInitialLoading || isSavingFactors || isProcessingChoice;
+	const isAnyDisabled = isDisabled || isSavingFactors || isProcessingChoice;
 	// Move isView definition up so it's accessible in renderChoices
 	const isView = Boolean(previousData?.continue_chat);
 
@@ -756,7 +772,7 @@ export default function DeterministicStep3({
 												select
 												size="small"
 												fullWidth
-												disabled={factorsLocked || isInitialLoading || isSavingFactors}
+												disabled={factorsLocked || isAnyDisabled}
 												{...registerFactors(`factors.${index}.influence` as const)}
 												defaultValue={field.influence}
 												error={Boolean(factorErrors.factors?.[index]?.influence)}
@@ -796,9 +812,12 @@ export default function DeterministicStep3({
 										type="button"
 										className="site-btn border-btn gray"
 										onClick={handleRegenerateFactors}
-										disabled={isInitialLoading}
+										disabled={isAnyDisabled}
 									>
-										Regenerate
+										{isAnyLoading && (
+											<span className="w-4 h-4 border-[3px] border-gray-400 border-t-transparent rounded-full animate-spin mr-2" />
+										)}
+										Adjust & Regenerate
 									</button>
 								)}
 
@@ -806,11 +825,14 @@ export default function DeterministicStep3({
 
 								<button
 									type="button"
-									className="site-btn border-btn gray v2"
-									onClick={() => void handleSubmitFactors(handleSaveFactors)()}
-									disabled={isInitialLoading || isSavingFactors}
+									className="site-btn"
+									onClick={handleSubmitFactors(handleSaveFactors)}
+									disabled={isAnyDisabled}
 								>
-									{isSavingFactors ? "Saving..." : "Save & Continue"}
+									{isSavingFactors && (
+										<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin mr-2" />
+									)}
+									Save Qualification Factors
 								</button>
 							</div>
 						)}
@@ -954,7 +976,7 @@ export default function DeterministicStep3({
 						<div className="flex flex-wrap justify-end gap-2 mt-4">
 							<button
 								type="button"
-								className="site-btn border-btn gray v2 w-full"
+								className="site-btn border-btn gray v2"
 								disabled={isProcessingChoice || isView}
 								onClick={() => void submitFinal()}
 							>
@@ -1105,6 +1127,7 @@ export default function DeterministicStep3({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyDisabled || isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -1125,60 +1148,66 @@ export default function DeterministicStep3({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						<div className="flex flex-col w-full gap-6" ref={chatContainerRef}>
-							{isInitialLoading && (
-								<div className="chat-list justify-start pl-14">
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className="chat-avatar left-0"
-									/>
-									<span className="nm sm-view">Bellagent</span>
-									<div className="message-area">
-										<div className="message-top">
-											<span className="nm ai-nm">Bellagent</span>
-										</div>
-										<div className="message-box ai">
-											<p>
-												Next, we’ll generate qualification factors so that precise scores are
-												generated for individual leads using your ideal customer profile as a
-												baseline.
-											</p>
-											<div className="flex items-start mt-4">
-												<span className="inline-flex justify-center items-center w-13.5">
-													<span className="w-[29px] h-[22px] relative">
-														<img
-															src="/images/icons/logo-part-left.svg"
-															alt="Bellagent"
-															className="w-full h-full absolute top-0 left-0 z-0 animate-loop-opacity"
-														/>
-														<img
-															src="/images/icons/logo-part-right.svg"
-															alt="Bellagent"
-															className="w-full h-full absolute top-0 left-0 z-1 animate-loop-opacity2"
-														/>
+						{isAnyLoading && timeline.length === 0 ? (
+							<div className="flex justify-center py-8 w-full">
+								<CircularProgress size={32} />
+							</div>
+						) : (
+							<div className="flex flex-col w-full gap-6" ref={chatContainerRef}>
+								{isInitialLoading && (
+									<div className="chat-list justify-start pl-14">
+										<Avatar
+											src="/images/bellagent-logo-icon2.svg"
+											sx={{ width: 40, height: 40 }}
+											className="chat-avatar left-0"
+										/>
+										<span className="nm sm-view">Bellagent</span>
+										<div className="message-area">
+											<div className="message-top">
+												<span className="nm ai-nm">Bellagent</span>
+											</div>
+											<div className="message-box ai">
+												<p>
+													Next, we’ll generate qualification factors so that precise scores
+													are generated for individual leads using your ideal customer profile
+													as a baseline.
+												</p>
+												<div className="flex items-start mt-4">
+													<span className="inline-flex justify-center items-center w-13.5">
+														<span className="w-[29px] h-[22px] relative">
+															<img
+																src="/images/icons/logo-part-left.svg"
+																alt="Bellagent"
+																className="w-full h-full absolute top-0 left-0 z-0 animate-loop-opacity"
+															/>
+															<img
+																src="/images/icons/logo-part-right.svg"
+																alt="Bellagent"
+																className="w-full h-full absolute top-0 left-0 z-1 animate-loop-opacity2"
+															/>
+														</span>
 													</span>
-												</span>
-												<span className="text-brand-700 dark:text-[var(--brand-400)] text-xs leading-[16px] italic">
-													Analyzing your responses to generate qualification factors unique to
-													your business…
-												</span>
+													<span className="text-brand-700 dark:text-[var(--brand-400)] text-xs leading-[16px] italic">
+														Analyzing your responses to generate qualification factors
+														unique to your business…
+													</span>
+												</div>
 											</div>
 										</div>
 									</div>
-								</div>
-							)}
+								)}
 
-							{!isInitialLoading &&
-								timeline.map((entry, key) => {
-									if (entry.type === "message") return renderMessage(entry);
-									if (entry.type === "factors") return renderFactorsTable();
-									if (entry.type === "comparison")
-										return renderComparisonTables(entry.side ?? "ai", key);
-									if (entry.type === "choices") return renderChoices(key);
-									return null;
-								})}
-						</div>
+								{!isInitialLoading &&
+									timeline.map((entry, key) => {
+										if (entry.type === "message") return renderMessage(entry);
+										if (entry.type === "factors") return renderFactorsTable();
+										if (entry.type === "comparison")
+											return renderComparisonTables(entry.side ?? "ai", key);
+										if (entry.type === "choices") return renderChoices(key);
+										return null;
+									})}
+							</div>
+						)}
 					</div>
 					<div ref={messagesEndRef} />
 				</div>
@@ -1186,17 +1215,16 @@ export default function DeterministicStep3({
 					<div className="flex flex-wrap justify-end gap-4 mt-4">
 						<button
 							type="button"
-							className="site-btn border-btn gray"
+							className="site-btn border-btn gray v2"
 							onClick={onBack}
-							disabled={isProcessingChoice}
+							disabled={isAnyDisabled}
 						>
 							Back
 						</button>
 						<button
 							type="button"
 							className="site-btn"
-							disabled={isProcessingChoice}
-							aria-disabled={!canProceed}
+							disabled={isAnyDisabled || (!canProceed && !isView)}
 							onClick={() => {
 								if (isView) {
 									onNextStep();
