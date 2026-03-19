@@ -962,22 +962,26 @@ const AddAiAgentWorkFlow4Page = () => {
 				currentStepIndex={0}
 			/> */}
 
-			<DeterministicStep1
-				customMutationFn={industryFlowV2}
-				open={dialogStates?.deterministicStep1}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-				onNext={async () => {
-					await getAllNodes().unwrap();
-					openOnly(setDialogStates, "deterministicStep2");
-				}}
-				onIndustryResolved={(ind, subInd) => setQualificationContext({ industry: ind, subIndustry: subInd })}
-				previousIndustry={
-					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-						?.industry_flow ?? undefined
-				}
-				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={0}
-			/>
+			{dialogStates?.deterministicStep1 && (
+				<DeterministicStep1
+					customMutationFn={industryFlowV2}
+					open={dialogStates?.deterministicStep1}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
+					onNext={async () => {
+						await getAllNodes().unwrap();
+						openOnly(setDialogStates, "deterministicStep2");
+					}}
+					onIndustryResolved={(ind, subInd) =>
+						setQualificationContext({ industry: ind, subIndustry: subInd })
+					}
+					previousIndustry={
+						allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")
+							?.config?.industry_flow ?? undefined
+					}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={0}
+				/>
+			)}
 
 			<SelectChatMethodDialog
 				open={dialogStates.selectChatMethod}
@@ -1010,99 +1014,105 @@ const AddAiAgentWorkFlow4Page = () => {
 				onContinue={() => setCustomApiSuccessOpen(false)}
 			/>
 
-			<DeterministicStep2
-				customMutationFn={generateCustomerIcpV2}
-				open={dialogStates?.deterministicStep2}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
-				onNextStep={async (icpData) => {
-					setQualificationContext((prev) => ({ ...prev, icpData }));
-					await getAllNodes().unwrap();
-					openOnly(setDialogStates, "deterministicStep3");
-				}}
-				onBack={() => openOnly(setDialogStates, "deterministicStep1")}
-				industry={qualificationContext.industry}
-				subIndustry={qualificationContext.subIndustry}
-				previousData={
-					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-						?.generate_customer_icp?.final_icp_data ?? undefined
-				}
-				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={1}
-			/>
-
-			<DeterministicStep3
-				skipFinalSubmission={true}
-				hideAdjustRegenerate={true}
-				customMutationFn={qualificationsFlowV2}
-				open={dialogStates?.deterministicStep3}
-				// open={true}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
-				onNextStep={async () => {
-					await getAllNodes().unwrap();
-					openOnly(setDialogStates, "deterministicStep4");
-				}}
-				onBack={() => openOnly(setDialogStates, "deterministicStep2")}
-				industry={qualificationContext.industry}
-				subIndustry={qualificationContext.subIndustry}
-				icpData={qualificationContext.icpData}
-				onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
-				previousData={
-					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-						?.qualifications_flow ?? undefined
-				}
-				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={2}
-			/>
-
-			<DeterministicStep4
-				customMutationFn={knowledgeFlowV2}
-				// open={true}
-				// open={dialogStates?.deterministicStep5}
-				open={dialogStates?.deterministicStep4}
-				// onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
-				onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
-				onBack={() => openOnly(setDialogStates, "deterministicStep3")}
-				industry={qualificationContext.industry}
-				subIndustry={qualificationContext.subIndustry}
-				stepLabels={WORKFLOW_STEPS}
-				currentStepIndex={3}
-				onNextStep={async () => {
-					const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
-					// setDialogStates((d) => ({ ...d, deterministicStep5: false }));
-					setDialogStates((d) => ({ ...d, deterministicStep4: false }));
-					const refetched = await getAllNodes().unwrap();
-					showSuccessMessage();
-					const node1 = refetched?.find((n) => n.nodeOrder == 1);
-					if (node1?.config?.knowledge_flow?.continue_chat) {
-						const nodePayload = {
-							templateId,
-							agentId: id!,
-							nodeOrder: 1,
-							isActive: true,
-							nodeCatalogKey: FLOW_CATALOG_KEY,
-							config: {
-								...node1?.config,
-								nodeData: {
-									completedModal: ["instructAgentForAgenticConversation"],
-									completedNodeId: 1,
-								},
-							},
-						};
-						const existing = refetched?.find((n) => n.nodeCatalog.key === FLOW_CATALOG_KEY);
-						if (existing) {
-							await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
-						} else {
-							await createAgentNode(nodePayload).unwrap();
-						}
+			{dialogStates?.deterministicStep2 && (
+				<DeterministicStep2
+					customMutationFn={generateCustomerIcpV2}
+					open={dialogStates?.deterministicStep2}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
+					onNextStep={async (icpData) => {
+						setQualificationContext((prev) => ({ ...prev, icpData }));
 						await getAllNodes().unwrap();
-						showSuccessMessage();
+						openOnly(setDialogStates, "deterministicStep3");
+					}}
+					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
+					industry={qualificationContext.industry}
+					subIndustry={qualificationContext.subIndustry}
+					previousData={
+						allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")
+							?.config?.generate_customer_icp?.final_icp_data ?? undefined
 					}
-				}}
-				previousData={
-					allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")?.config
-						?.knowledge_flow ?? undefined
-				}
-			/>
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={1}
+				/>
+			)}
+
+			{dialogStates?.deterministicStep3 && (
+				<DeterministicStep3
+					skipFinalSubmission={true}
+					hideAdjustRegenerate={true}
+					customMutationFn={qualificationsFlowV2}
+					open={dialogStates?.deterministicStep3}
+					// open={true}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep3: false }))}
+					onNextStep={async () => {
+						await getAllNodes().unwrap();
+						openOnly(setDialogStates, "deterministicStep4");
+					}}
+					onBack={() => openOnly(setDialogStates, "deterministicStep2")}
+					industry={qualificationContext.industry}
+					subIndustry={qualificationContext.subIndustry}
+					icpData={qualificationContext.icpData}
+					onFactorsResolved={(factors) => setQualificationContext((prev) => ({ ...prev, factors }))}
+					previousData={
+						allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")
+							?.config?.qualifications_flow ?? undefined
+					}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={2}
+				/>
+			)}
+
+			{dialogStates?.deterministicStep4 && (
+				<DeterministicStep4
+					customMutationFn={knowledgeFlowV2}
+					// open={true}
+					// open={dialogStates?.deterministicStep5}
+					open={dialogStates?.deterministicStep4}
+					// onClose={() => setDialogStates((d) => ({ ...d, deterministicStep5: false }))}
+					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep4: false }))}
+					onBack={() => openOnly(setDialogStates, "deterministicStep3")}
+					industry={qualificationContext.industry}
+					subIndustry={qualificationContext.subIndustry}
+					stepLabels={WORKFLOW_STEPS}
+					currentStepIndex={3}
+					onNextStep={async () => {
+						const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
+						// setDialogStates((d) => ({ ...d, deterministicStep5: false }));
+						setDialogStates((d) => ({ ...d, deterministicStep4: false }));
+						const refetched = await getAllNodes().unwrap();
+						showSuccessMessage();
+						const node1 = refetched?.find((n) => n.nodeOrder == 1);
+						if (node1?.config?.knowledge_flow?.continue_chat) {
+							const nodePayload = {
+								templateId,
+								agentId: id!,
+								nodeOrder: 1,
+								isActive: true,
+								nodeCatalogKey: FLOW_CATALOG_KEY,
+								config: {
+									...node1?.config,
+									nodeData: {
+										completedModal: ["instructAgentForAgenticConversation"],
+										completedNodeId: 1,
+									},
+								},
+							};
+							const existing = refetched?.find((n) => n.nodeCatalog.key === FLOW_CATALOG_KEY);
+							if (existing) {
+								await updateAgentNode({ id: existing.id, changes: nodePayload }).unwrap();
+							} else {
+								await createAgentNode(nodePayload).unwrap();
+							}
+							await getAllNodes().unwrap();
+							showSuccessMessage();
+						}
+					}}
+					previousData={
+						allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")
+							?.config?.knowledge_flow ?? undefined
+					}
+				/>
+			)}
 
 			{dialogStates?.customizeChatModal && (
 				<CustomizeChatModal
