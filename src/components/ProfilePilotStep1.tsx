@@ -108,6 +108,7 @@ export default function ProfilepilotStep1({
 	// -- Confirmation & Restart State --
 	const [showConfirmation, setShowConfirmation] = useState(false);
 	const [restartCount, setRestartCount] = useState(0); // informational — backend enforces the actual limit
+	const MAX_RESTARTS = 3;
 	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
@@ -556,7 +557,7 @@ export default function ProfilepilotStep1({
 						<ConfirmationCheck
 							confirmedData={confirmedData}
 							restartCount={restartCount}
-							maxRestarts={null}
+							maxRestarts={MAX_RESTARTS}
 							onConfirm={handleConfirmResults}
 							onRestart={() => setIsRestartModalOpen(true)}
 							disabled={isAnyLoading}

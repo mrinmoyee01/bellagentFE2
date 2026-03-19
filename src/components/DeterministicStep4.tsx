@@ -23,7 +23,6 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { checkDuplicateFile } from "@/helpers/utils";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;
@@ -171,7 +170,7 @@ const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: strin
 const sanitizeMessage = (msg: string | null | undefined): string => {
 	if (!msg) return "";
 	if (msg.includes("proactifi.s3") && msg.includes("amazonaws.com")) {
-		return "File has been saved successfully.";
+		return "File(s) has been saved successfully.";
 	}
 	return msg;
 };
@@ -220,7 +219,7 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 
 const renderUploadedFiles = (uploads: UploadItem[]) => (
 	<div className="mt-3 space-y-1.5">
-		{uploads.map((file) => (
+		{uploads.slice(0, MAX_FILES).map((file) => (
 			<div
 				key={file.id}
 				className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
@@ -247,7 +246,7 @@ const renderUploadedFiles = (uploads: UploadItem[]) => (
 	</div>
 );
 
-const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }) => (
+const UserMessage = ({ text }: { text: string }) => (
 	<div className="chat-list justify-end">
 		<div className="message-area max-w-[620px] w-full ml-auto">
 			<div className="message-top">
@@ -262,11 +261,7 @@ const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }
 				>
 					{sanitizeMessage(text)}
 				</ReactMarkdown>
-				{text.includes("proactifi.s3") &&
-					text.includes("amazonaws.com") &&
-					uploads &&
-					uploads.length > 0 &&
-					renderUploadedFiles(uploads)}
+				{/* Files now rendered in system message via renderExtras */}
 			</div>
 		</div>
 	</div>
@@ -528,7 +523,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 						};
 					});
 					console.log(mappedUploads);
-					setUploads(mappedUploads);
+					setUploads(mappedUploads.slice(0, MAX_FILES));
 					setShowUploadUI(false);
 				}
 				// setUploads([]);
@@ -558,6 +553,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	useEffect(() => {
 		scrollToBottom();
 	}, [conversation, uploads, errorText, isInitialLoading]);
+
+	// Robust State Guard for Automation Safety
+	useEffect(() => {
+		if (uploads.length > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Trimming extra files.`);
+			setUploads((prev) => prev.slice(0, MAX_FILES));
+		}
+	}, [uploads.length]);
 
 	useEffect(() => {
 		if (!documentStatus || !shouldPollDocStatus) return;
@@ -893,45 +896,59 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const processFiles = (list: File[]) => {
-		const existingNames = uploads.map((upload) => upload.name);
-		for (const file of list) {
-			const duplicateError = checkDuplicateFile(file, existingNames);
-			if (duplicateError) {
-				setUploadError(duplicateError);
-				return;
-			}
-			existingNames.push(file.name);
-		}
-
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
-		const total = uploads.length + list.length;
-		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`); //
-			return;
-		}
+		const getBaseName = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
 
-		for (const file of list) {
-			const validation = validateFile(file);
-			if (validation) {
-				setUploadError(validation);
-				return;
+		setUploads((prev) => {
+			const currentBaseNames = new Set(prev.map((u) => getBaseName(u.name)));
+			const validNewFiles: File[] = [];
+			let errorMessage = "";
+
+			for (const file of list) {
+				const baseName = getBaseName(file.name);
+				if (currentBaseNames.has(baseName)) {
+					errorMessage = errorMessage || `Duplicate files with the same name are not allowed: ${file.name}`;
+					continue;
+				}
+
+				const validation = validateFile(file);
+				if (validation) {
+					errorMessage = errorMessage || validation;
+					continue;
+				}
+
+				if (prev.length + validNewFiles.length >= MAX_FILES) {
+					errorMessage = errorMessage || `You can upload up to ${MAX_FILES} files. Remove some to continue.`;
+					break; // Strictly stop adding more
+				}
+
+				currentBaseNames.add(baseName);
+				validNewFiles.push(file);
 			}
-		}
 
-		setUploadError("");
-		const newItems: UploadItem[] = list.map((file) => ({
-			id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-			file,
-			name: file.name,
-			size: file.size,
-			uploadStatus: "pending",
-			processingStatus: "idle",
-			progress: 0,
-		}));
-		setUploads((prev) => [...prev, ...newItems]);
+			if (errorMessage) {
+				setTimeout(() => setUploadError(errorMessage), 0);
+			} else if (validNewFiles.length > 0) {
+				setTimeout(() => setUploadError(""), 0);
+			}
+
+			if (validNewFiles.length === 0) return prev;
+
+			const newItems: UploadItem[] = validNewFiles.map((file) => ({
+				id: `${file.name}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+				file,
+				name: file.name,
+				size: file.size,
+				uploadStatus: "pending",
+				processingStatus: "idle",
+				progress: 0,
+			}));
+
+			return [...prev, ...newItems];
+		});
 	};
 
 	const handleFileSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1074,10 +1091,27 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
 		}
+
+		// ROBUST VALIDATION LAYER
 		if (!uploads.length) {
 			setUploadError("Please add at least one file (PDF, DOC, DOCX).");
 			return;
 		}
+
+		if (uploads.length > MAX_FILES) {
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			return;
+		}
+
+		const getBaseName = (name: string) => name.replace(/\.[^.]+$/, "").toLowerCase();
+		const baseNames = uploads.map((u) => getBaseName(u.name));
+		const uniqueBaseNames = new Set(baseNames);
+
+		if (uniqueBaseNames.size !== uploads.length) {
+			setUploadError("Duplicate files with the same name are not allowed. Please remove duplicates.");
+			return;
+		}
+
 		if (!agentId) {
 			setUploadError("Agent id missing in URL.");
 			return;
@@ -1128,7 +1162,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		return (
 			<div className="mt-3 space-y-1.5">
-				{uploads.map((file) => {
+				{uploads.slice(0, MAX_FILES).map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
 						file.uploadStatus === "uploaded"
@@ -1348,6 +1382,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								if (!isLastMessageInTurn) return null;
 								return (
 									<>
+										{turn.user_msg &&
+											turn.user_msg.includes("proactifi.s3") &&
+											turn.user_msg.includes("amazonaws.com") &&
+											uploads &&
+											uploads.length > 0 &&
+											renderUploadedFiles(uploads)}
 										{/* UPLOAD UI INJECTED HERE — same bubble as system_msg */}
 										{isLastItem && showUploadUI && (
 											<div className="mt-4">
@@ -1407,16 +1447,16 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															<p className="text-sm text-red-500 mt-2">{uploadError}</p>
 														)}
 														<div className="flex flex-col gap-2 mt-1.5">
-															<button
-																type="button"
-																className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
-																onClick={handleUploadAndSend}
-																disabled={
-																	isBusy || !uploads.length || continueChat === 1
-																}
-															>
-																{uploading ? "Uploading..." : "Upload File"}
-															</button>
+															{uploads.length > 0 && (
+																<button
+																	type="button"
+																	className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
+																	onClick={handleUploadAndSend}
+																	disabled={isBusy || continueChat === 1}
+																>
+																	{uploading ? "Uploading..." : "Upload File"}
+																</button>
+															)}
 
 															<button
 																type="button"
@@ -1911,7 +1951,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 										</MessageShell>
 									)}
 
-									{turn.user_msg && <UserMessage text={turn.user_msg} uploads={uploads} />}
+									{turn.user_msg && <UserMessage text={turn.user_msg} />}
 								</div>
 							);
 						})}
