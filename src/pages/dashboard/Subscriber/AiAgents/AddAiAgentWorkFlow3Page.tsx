@@ -1129,44 +1129,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						if (isCompleted) {
-							// 3️⃣ Fetch latest nodes to get the one we need to update
-							const { data: nodesResponse } = await getAllNodes();
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								// const restConfig = { ...(node1.config || {}) };
-
-								// // ✅ Remove unwanted heavy runtime fields
-								// delete restConfig.extractProfilesStatus;
-								// delete restConfig.mergedFlat;
-
-								// const updatedConfig = {
-								// 	...restConfig,
-								// 	// data: columnMappingDataRef.current, // final extracted data
-								// 	nodeData: {
-								// 		...restConfig.nodeData,
-								// 		completedNodeId: 1,
-								// 		completedModal: [
-								// 			ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET,
-								// 			ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
-								// 		],
-								// 	},
-								// };
-
-								// await updateAgentNode({
-								// 	id: node1.id,
-								// 	changes: {
-								// 		config: updatedConfig,
-								// 	},
-								// }).unwrap();
-
-								// 5️⃣ Fetch nodes again to refresh UI/state
-								await getAllNodes();
-							}
+							await getAllNodes();
 
 							setNodes((prev) =>
 								prev.map((n) =>
@@ -1349,40 +1312,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						if (isCompleted) {
-							// 3️⃣ Fetch latest nodes to get the one we need to update
-							const { data: nodesResponse } = await getAllNodes();
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								// const restConfig = { ...(node1.config || {}) };
-								// // ✅ Remove unwanted heavy runtime fields
-								// delete restConfig.extractProfilesStatus;
-								// delete restConfig.mergedFlat;
-								// const updatedConfig = {
-								// 	...restConfig,
-								// 	// data: columnMappingDataRef.current, // final extracted data
-								// 	nodeData: {
-								// 		...restConfig.nodeData,
-								// 		completedNodeId: 1,
-								// 		completedModal: [
-								// 			ALL_MODAL_TYPES.PASTE_LINK,
-								// 			ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
-								// 		],
-								// 	},
-								// };
-								// await updateAgentNode({
-								// 	id: node1.id,
-								// 	changes: {
-								// 		config: updatedConfig,
-								// 	},
-								// }).unwrap();
-								// // 5️⃣ Fetch nodes again to refresh UI/state
-								await getAllNodes();
-							}
+							await getAllNodes();
 
 							setNodes((prev) =>
 								prev.map((n) =>
@@ -1562,45 +1492,7 @@ const AddAiAgentWorkFlow3Page = () => {
 						}
 
 						if (isCompleted) {
-							// 3️⃣ Fetch latest nodes to get the one we need to update
-							const { data: nodesResponse } = await getAllNodes();
-							const nodesList = Array.isArray(nodesResponse)
-								? nodesResponse
-								: (nodesResponse as any).data;
-
-							const node1 = nodesList?.find((n: any) => n.nodeOrder === 1);
-
-							if (node1) {
-								// const restConfig = { ...(node1.config || {}) };
-
-								// ✅ Remove unwanted heavy runtime fields
-								// delete restConfig.extractProfilesStatus;
-								// delete restConfig.mergedFlat;
-
-								// const updatedConfig = {
-								// 	...restConfig,
-								// 	// data: columnMappingDataRef.current, // final extracted data
-								// 	nodeData: {
-								// 		...restConfig.nodeData,
-								// 		completedNodeId: 1,
-								// 		completedModal: [
-								// 			ALL_MODAL_TYPES.MANNUAL_ENTRY,
-								// 			ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION,
-								// 		],
-								// 	},
-								// };
-
-								// await updateAgentNode({
-								// 	id: node1.id,
-								// 	changes: {
-								// 		config: updatedConfig,
-								// 	},
-								// }).unwrap();
-
-								// 5️⃣ Fetch nodes again to refresh UI/state
-								await getAllNodes();
-							}
-
+							await getAllNodes();
 							setNodes((prev) =>
 								prev.map((n) =>
 									n.id === "1"

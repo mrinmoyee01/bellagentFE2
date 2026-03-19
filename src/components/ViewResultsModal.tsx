@@ -160,7 +160,11 @@ export default function ViewResultsModal({
 
 				{/* FOOTER ACTIONS */}
 				<div className="flex flex-wrap justify-between items-center mt-6 px-2 gap-4">
-					<button className="site-btn sm:w-[220px]" onClick={onClose}>
+					<button
+						className={`site-btn sm:w-[220px] ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
+						onClick={onClose}
+						disabled={loading}
+					>
 						Save and Complete
 					</button>
 
