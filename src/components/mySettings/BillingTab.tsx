@@ -210,6 +210,9 @@ const BillingTab = () => {
 		return map[brand.toLowerCase()] || "/images/icons/card-default.svg";
 	};
 
+	const isValidCard =
+		defaultCard && defaultCard.last4 && defaultCard.brand && defaultCard.exp_month && defaultCard.exp_year;
+
 	return (
 		<>
 			<div className="space-y-6">
@@ -229,15 +232,13 @@ const BillingTab = () => {
 						</div>
 						<div className="flex flex-col w-full lg:flex-1 xl:w-[calc(100%-280px)] lg:pl-6">
 							<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] py-3 px-3 text-gray-700 text-sm leading-[18px] w-full">
-								{/* 🔄 Loading State */}
-								{isLoadingDefaultCard ? (
-									<div className="text-gray-500">Loading payment method...</div>
-								) : !defaultCard ? (
-									/* ❌ No Card State */
-									<div className="text-gray-500">No default payment method added.</div>
-								) : (
-									/* ✅ Card Present */
-									<div className="flex flex-wrap items-center gap-4">
+								<div className="flex flex-wrap items-center gap-4">
+									{/* LEFT SIDE */}
+									{isLoadingDefaultCard ? (
+										<div className="text-gray-500">Loading payment method...</div>
+									) : !isValidCard ? (
+										<div className="text-gray-500">No default payment method added.</div>
+									) : (
 										<div className="inline-flex flex-col flex-1 gap-0.25 text-gray-600 dark:text-gray-400 text-sm leading-[18px] pl-18 relative min-h-10 mr-auto">
 											<span className="border border-[#E9EAEB] dark:border-gray-600 rounded-[6px] inline-flex justify-center items-center p-1 w-[58px] h-10 absolute top-1/2 left-0 transform -translate-y-1/2 dark:bg-gray-200">
 												<img
@@ -256,16 +257,16 @@ const BillingTab = () => {
 												{defaultCard.exp_year}
 											</span>
 										</div>
+									)}
 
-										<button
-											className="site-btn border-btn gray"
-											onClick={handleEditCard}
-											disabled={isUpdatingCard}
-										>
-											{isUpdatingCard ? "Redirecting..." : "Edit"}
-										</button>
-									</div>
-								)}
+									<button
+										className="site-btn border-btn gray"
+										onClick={handleEditCard}
+										disabled={isUpdatingCard}
+									>
+										{isUpdatingCard ? "Redirecting..." : "Edit"}
+									</button>
+								</div>
 							</div>
 						</div>
 					</div>
