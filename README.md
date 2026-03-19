@@ -2,6 +2,7 @@
 
 A modern, production-ready single page application for the Bellagent platform.  
 It uses **Vite 6**, **React 19**, **TypeScript 5**, **Tailwind CSS 4**, **Material UI 7**, **Redux Toolkit + RTK Query**, **React Router v7**, and **Supabase** for auth/utility integrations.
+
 ---
 
 ## Table of Contents
@@ -53,6 +54,7 @@ It uses **Vite 6**, **React 19**, **TypeScript 5**, **Tailwind CSS 4**, **Materi
 > Versions are pinned in `package.json` for deterministic builds.
 
 ---
+
 ## Project Structure
 
 ```
@@ -79,7 +81,7 @@ src/
 - `src/configs/env.ts` — runtime configuration via `VITE_*` variables
 - `vite.config.ts` — Vite plugins, alias `@ → ./src`, build tuning
 
-----
+---
 
 ## Getting Started
 

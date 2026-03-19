@@ -97,6 +97,7 @@ export interface iUserProfile {
 export interface iLoginRequest {
 	email: string;
 	password: string;
+	overrideSession?: boolean;
 }
 
 export interface iRegisterRequest {

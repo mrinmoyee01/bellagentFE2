@@ -74,6 +74,13 @@ const AuthVerifyEmailPage = () => {
 			localStorage.setItem("bellagent_token", session.access_token);
 			localStorage.setItem("bellagent_user", JSON.stringify(appUser));
 
+			if (session.refresh_token) {
+				localStorage.setItem("bellagent_refresh_token", session.refresh_token);
+			}
+
+			// ❗ Critical Fix: Erase any old session version left by previous accounts
+			localStorage.removeItem("bellagent_session_version");
+
 			// Redirect based on role with stored intentId parameters
 			if (roleFromMeta === USER_ROLES.ADMIN) {
 				const adminUrl = buildUrlWithStoredParams(pagePaths.dashboard.admin);

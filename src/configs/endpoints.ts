@@ -141,6 +141,7 @@ export const API_AI_AGENT_PATHS = {
 	SOFT_DELETE_BULK: { path: "/template-engine/agents/soft-delete", method: "PATCH" },
 
 	GET_LOG: (id: string) => ({ path: `/flow-runs/agent/${id}`, method: "GET" }),
+	AGENT_QUESTIONNAIRE: { path: "/template-engine/agent-questionnaire-requests", method: "POST" },
 } as const;
 
 export const FILE_UPLOAD_PATH = {

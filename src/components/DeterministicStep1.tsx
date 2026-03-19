@@ -20,7 +20,15 @@ import { useParams } from "react-router-dom";
 
 import WorkflowStepper from "./WorkflowStepper";
 
-import { useIndustryFlowMutation, type ConversationFlowTurn } from "@/store/api/aiApisViaBackend";
+import {
+	useIndustryFlowMutation,
+	useIndustryFlowResetMutation,
+	type ConversationFlowTurn,
+} from "@/store/api/aiApisViaBackend";
+import { useLazyGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
+
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
+import { ConfirmationCheck } from "./ConfirmationCheck";
 
 const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 
@@ -42,7 +50,7 @@ To get started, choose how much judgment and flexibility your agent should apply
 
 **We recommend setting this to High for most teams. This controls how adaptive your agent is, not whether it follows your rules, and you can change it at any time.**
 
-**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads..
+**Set as High** - The agent can take assertive actions to maximize conversations of highly qualified leads.
 
 **Set as Medium**  - The agent balances performance with situational judgment, taking a conservative approach when needed to remain compliant.
 
@@ -67,17 +75,14 @@ type IndustryFlow = {
 	} | null;
 	continue_chat: 0 | 1;
 	converstation: ConversationItem[];
+	sub_industries?: string[];
+	sub_industries_conversation_index?: number | null;
 };
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
-
-const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
-	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-	return [msg, list].filter(Boolean).join("\n\n");
-};
 
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
 	const updated = history.map((turn) => ({ ...turn }));
@@ -137,11 +142,25 @@ export default function DeterministicStep1({
 		options: string[];
 		turnIndex: number;
 		msg2?: string;
+		locked: boolean;
+		selectedValue: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
 
+	// -- New Confirmation & Restart State --
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [restartCount, setRestartCount] = useState(0);
+	const MAX_RESTARTS = 3;
+	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+
 	const [defaultMutation] = useIndustryFlowMutation();
 	const industryFlow = customMutationFn || defaultMutation;
+
+	const [resetIndustryFlow, { isLoading: isResettingIndustryFlow }] = useIndustryFlowResetMutation();
+	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
+
+	const isAnyLoading = isSubmitting || isResettingIndustryFlow;
 
 	// Scroll Ref
 	const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -179,6 +198,24 @@ export default function DeterministicStep1({
 				setChatComplete(true);
 				let data = convertConversationToMessages(previousIndustry?.converstation ?? []);
 				setConversation(data);
+
+				let turnIndex = data.length - 1;
+				const convIdx = previousIndustry?.sub_industries_conversation_index;
+				if (Array.isArray(previousIndustry?.sub_industries) && previousIndustry.sub_industries.length > 0) {
+					if (convIdx != null && typeof convIdx === "number" && !isNaN(convIdx) && convIdx >= 0) {
+						turnIndex = convIdx;
+					}
+					setSubIndustryMeta({
+						options: previousIndustry.sub_industries,
+						turnIndex,
+						msg2: "",
+						locked: !!previousIndustry.final_result?.sub_industry,
+						selectedValue: previousIndustry.final_result?.sub_industry || "",
+					});
+				} else {
+					setSubIndustryMeta(null);
+				}
+
 				onIndustryResolved?.(
 					previousIndustry.final_result?.industry ?? "",
 					previousIndustry.final_result?.sub_industry ?? ""
@@ -193,6 +230,8 @@ export default function DeterministicStep1({
 				setUserInput("");
 				setErrorText("");
 				setChatComplete(false);
+				setShowConfirmation(false);
+				setConfirmedData(null);
 				setSubIndustryMeta(null);
 				setSelectedSubIndustry("");
 				// Do NOT fetch initial message yet
@@ -248,6 +287,7 @@ export default function DeterministicStep1({
 			msg,
 			msg_2: msg2,
 			sub_industries: subIndustries,
+			sub_industries_conversation_index: apiConvIndex,
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
@@ -259,6 +299,7 @@ export default function DeterministicStep1({
 			: [...fallbackConversation];
 
 		if (Array.isArray(subIndustries) && subIndustries.length > 0 && msg) {
+			// Fresh set of sub-industries from the API — create a new unlocked radio group
 			setSelectedSubIndustry("");
 			if (nextConversation.length) {
 				const lastIdx = nextConversation.length - 1;
@@ -267,20 +308,30 @@ export default function DeterministicStep1({
 			} else {
 				nextConversation.push({ system_msg: msg });
 			}
+
+			let turnIndex = nextConversation.length - 1;
+			if (apiConvIndex != null && typeof apiConvIndex === "number" && !isNaN(apiConvIndex) && apiConvIndex >= 0) {
+				turnIndex = apiConvIndex;
+			}
+
 			setSubIndustryMeta({
 				options: subIndustries,
-				turnIndex: nextConversation.length - 1,
+				turnIndex,
 				msg2: msg2 || "",
+				locked: false,
+				selectedValue: "",
 			});
 		} else if (msg) {
 			setSelectedSubIndustry("");
-			setSubIndustryMeta(null);
+			// Only clear an UNLOCKED meta — a locked (submitted) radio group must stay visible
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 			if (!nextConversation.length || nextConversation[nextConversation.length - 1]?.system_msg !== msg) {
 				nextConversation.push({ system_msg: msg });
 			}
 		} else {
-			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
+			// Only clear an UNLOCKED meta
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 		}
 
 		if (!msg && !(Array.isArray(subIndustries) && subIndustries.length) && !updatedConversation) {
@@ -288,10 +339,60 @@ export default function DeterministicStep1({
 		}
 
 		setConversation(nextConversation);
-		setChatComplete(hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } }));
+		const isEnded = hasChatCompleted({ data: { continue_chat: continueChat, chat_end: chatEnd } });
 
-		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		if (isEnded) {
+			setShowConfirmation(true);
+			setConfirmedData({
+				industry: finalResult?.industry || "",
+				sub_industry: finalResult?.sub_industry || "",
+			});
+		} else {
+			setShowConfirmation(false);
+		}
+
+		setChatComplete(isEnded);
+	};
+
+	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsSubmitting(true);
+		try {
+			await resetIndustryFlow({
+				agent_id: agentId,
+				flow_nodes_catalog: "inbound_lead_qualifier_ai_instruction",
+			}).unwrap();
+
+			// Reload nodes quietly like the other components do or just directly refetch
+			await getAllNodesForAgent(agentId, false).unwrap();
+
+			setRestartCount((prev) => prev + 1); // informational only — backend enforces the actual limit
+			setShowConfirmation(false);
+			setConfirmedData(null);
+
+			// Start new session
+			shouldScrollRef.current = false;
+			setShowInstructionPhase(true);
+			setInstructionLevel("Medium");
+			setConversation([...INITIAL_CONVERSATION]);
+			setUserInput("");
+			setChatComplete(false);
+			setErrorText("");
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
+		} catch {
+			// Global API error handler shows the toast automatically
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
+
+	const handleConfirmResults = () => {
+		if (confirmedData?.industry && confirmedData?.sub_industry) {
+			onIndustryResolved?.(confirmedData.industry, confirmedData.sub_industry);
+			setShowConfirmation(false);
+			// Chat is complete, moving next is enabled
+			onNext();
 		}
 	};
 
@@ -305,26 +406,17 @@ export default function DeterministicStep1({
 		}
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		// Snapshot current meta for error recovery
+		const previousSubIndustryMeta = subIndustryMeta;
 		setIsSubmitting(true);
 		setErrorText("");
 
-		const conversationToUpdate = [...conversation];
-		if (subIndustryMeta && subIndustryMeta.turnIndex >= 0) {
-			const turnToUpdate = conversationToUpdate[subIndustryMeta.turnIndex];
-			if (turnToUpdate && turnToUpdate.system_msg) {
-				const combinedMsg = buildSubIndustryMessage(turnToUpdate.system_msg, subIndustryMeta.options);
-				conversationToUpdate[subIndustryMeta.turnIndex] = {
-					...turnToUpdate,
-					system_msg: combinedMsg,
-				};
-			}
-		}
-
-		const updatedConversation = mergeUserResponse(conversationToUpdate, trimmed);
+		const updatedConversation = mergeUserResponse(conversation, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
+		// Lock the radio group in place (keep it visible but disabled, showing the chosen value)
+		setSubIndustryMeta((prev) => (prev ? { ...prev, locked: true, selectedValue: trimmed } : null));
 		setSelectedSubIndustry("");
-		setSubIndustryMeta(null);
 
 		try {
 			const payload = {
@@ -336,10 +428,12 @@ export default function DeterministicStep1({
 			const res = await industryFlow(payload).unwrap();
 			applyResponse(res, updatedConversation);
 		} catch (err) {
+			// Restore everything so the user can retry
 			setErrorText(getErrorMessage(err));
 			setConversation(previousConversation);
 			setUserInput(trimmed);
 			setSelectedSubIndustry(trimmed);
+			setSubIndustryMeta(previousSubIndustryMeta);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -378,6 +472,7 @@ export default function DeterministicStep1({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -447,9 +542,13 @@ export default function DeterministicStep1({
 										<div className="flex justify-start mt-2">
 											<button
 												type="button"
-												className="site-btn border-btn gray v2 w-full"
+												className={`site-btn border-btn gray v2 w-full ${
+													isAnyLoading || !showInstructionPhase
+														? "opacity-60 cursor-not-allowed"
+														: ""
+												}`}
 												onClick={handleInstructionSave}
-												disabled={!showInstructionPhase}
+												disabled={isAnyLoading || !showInstructionPhase}
 											>
 												{showInstructionPhase ? "Save & Continue" : "Saved"}
 											</button>
@@ -522,8 +621,13 @@ export default function DeterministicStep1({
 															<div className="mt-4 flex flex-col gap-3">
 																<FormControl component="fieldset">
 																	<RadioGroup
-																		value={selectedSubIndustry}
+																		value={
+																			subIndustryMeta.locked
+																				? subIndustryMeta.selectedValue
+																				: selectedSubIndustry
+																		}
 																		onChange={(e) => {
+																			if (subIndustryMeta.locked) return;
 																			setSelectedSubIndustry(e.target.value);
 																			setUserInput(e.target.value);
 																			setErrorText("");
@@ -533,7 +637,14 @@ export default function DeterministicStep1({
 																			<FormControlLabel
 																				key={option}
 																				value={option}
-																				control={<Radio color="primary" />}
+																				control={
+																					<Radio
+																						color="primary"
+																						disabled={
+																							subIndustryMeta.locked
+																						}
+																					/>
+																				}
 																				label={option}
 																				className="bg-radio"
 																			/>
@@ -590,15 +701,26 @@ export default function DeterministicStep1({
 								</div>
 							)}
 
-							{chatComplete ? (
-								<div className="flex flex-col gap-4 w-full">
+							{showConfirmation ? (
+								<ConfirmationCheck
+									confirmedData={confirmedData}
+									restartCount={restartCount}
+									maxRestarts={MAX_RESTARTS}
+									onConfirm={handleConfirmResults}
+									onRestart={() => setIsRestartModalOpen(true)}
+									disabled={isAnyLoading}
+								/>
+							) : chatComplete ? (
+								<div className="flex flex-col gap-4 w-full mt-6">
 									<span className="step-success">
 										Your industry and audience are now set. Let’s move on to next step
 									</span>
 									<button
-										disabled={previousIndustry?.continue_chat === 1}
+										disabled={isAnyLoading || previousIndustry?.continue_chat === 1}
 										type="button"
-										className="site-btn border-btn gray v2"
+										className={`site-btn border-btn gray v2 ${
+											isAnyLoading ? "opacity-60 cursor-not-allowed" : ""
+										}`}
 										onClick={onNext}
 									>
 										Continue to next step
@@ -655,23 +777,49 @@ export default function DeterministicStep1({
 					{/* Back button logic: if in chat phase, maybe we want back to go to instruction? 
 					    For now, onBack goes to previous node in the parent flow. */}
 					{onBack && (
-						<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
+						<button
+							type="button"
+							className={`site-btn border-btn gray v2 ${
+								isAnyLoading ? "opacity-60 cursor-not-allowed" : ""
+							}`}
+							onClick={onBack}
+							disabled={isAnyLoading}
+						>
 							Back
 						</button>
 					)}
 
 					{/* Next button for manual navigation if not using internal continue buttons */}
 					{showInstructionPhase ? (
-						<button type="button" className="site-btn" onClick={handleInstructionSave}>
+						<button
+							type="button"
+							className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+							onClick={handleInstructionSave}
+							disabled={isAnyLoading}
+						>
 							Save & Continue
 						</button>
 					) : (
-						<button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
+						<button
+							type="button"
+							className={`site-btn ${
+								isAnyLoading || !chatComplete ? "opacity-60 cursor-not-allowed" : ""
+							}`}
+							onClick={onNext}
+							disabled={isAnyLoading || !chatComplete}
+						>
 							{previousIndustry?.continue_chat === 1 ? "Next" : "Save and continue"}
 						</button>
 					)}
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingIndustryFlow}
+			/>
 		</Dialog>
 	);
 }

@@ -7,6 +7,7 @@ import ChangePasswordModal from "../profile/ChangePasswordModal";
 import { useUpdateProfileMutation } from "@/store/api/authApi";
 import type { iUser } from "@/types/authTypes";
 import { useTheme } from "@/hooks/useTheme";
+import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 interface AccountTabProps {
 	user: iUser;
@@ -17,7 +18,10 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 	const [editMode, setEditMode] = useState(false);
 
 	const { theme: appTheme, setTheme: setAppTheme } = useTheme();
-	// const [theme, setTheme] = useState(appTheme);
+	const { hasPermission } = usePermissions();
+
+	// const canViewAccount = hasPermission(PERMISSION_SLUGS.PROFILE.VIEW);
+	const canManageAccount = hasPermission(PERMISSION_SLUGS.PROFILE.MANAGE);
 
 	const [firstName, setFirstName] = useState("");
 	const [lastName, setLastName] = useState("");
@@ -100,13 +104,13 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				</div>
 
 				<div className="ml-auto inline-flex items-center gap-2">
-					{!editMode && (
+					{canManageAccount && !editMode && (
 						<button className="site-btn border-btn gray v2" onClick={() => setEditMode(true)}>
 							Edit
 						</button>
 					)}
 
-					{editMode && (
+					{canManageAccount && editMode && (
 						<>
 							<button className="site-btn border-btn gray v2" onClick={handleCancel}>
 								Cancel
@@ -123,14 +127,14 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				{/* -------- Name -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-						<label className="field-label sm:!mb-0">Name</label>
+						<label className="field-label md:mb-0">Name</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
 						<label className="relative w-full flex-1">
 							<TextField
 								placeholder="First Name"
 								value={firstName}
-								disabled={!editMode}
+								disabled={!canManageAccount || !editMode}
 								onChange={(e) => setFirstName(e.target.value)}
 								fullWidth
 								size="small"
@@ -142,7 +146,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 							<TextField
 								placeholder="Last Name"
 								value={lastName}
-								disabled={!editMode}
+								disabled={!canManageAccount || !editMode}
 								onChange={(e) => setLastName(e.target.value)}
 								fullWidth
 								size="small"
@@ -155,7 +159,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				{/* -------- Email -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-						<label className="field-label sm:!mb-0">Email address</label>
+						<label className="field-label md:mb-0">Email address</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
 						<label className="relative w-full flex-1">
@@ -176,10 +180,14 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				{user?.authProviderType === "password" && (
 					<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 						<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-							<label className="field-label sm:!mb-0">Change Password</label>
+							<label className="field-label md:mb-0">Change Password</label>
 						</div>
 						<div className="flex gap-5 w-full sm:w-[512px]">
-							<button className="site-btn border-btn gray v2" onClick={handleChangePassword}>
+							<button
+								className="site-btn border-btn gray v2"
+								disabled={!canManageAccount}
+								onClick={handleChangePassword}
+							>
 								Change password
 							</button>
 						</div>
@@ -189,7 +197,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				{/* -------- Appearance -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-						<label className="field-label sm:!mb-0">Appearance</label>
+						<label className="field-label md:mb-0">Appearance</label>
 						{/* <span className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
 							Set your preferred Bellagent Studio theme
 						</span> */}
@@ -201,7 +209,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 							size="small"
 							fullWidth
 							value={appearanceValue}
-							// disabled={!editMode}
+							disabled={!canManageAccount}
 							onChange={(e) => {
 								const selected = e.target.value as "light" | "dark";
 								setAppTheme(selected === "dark" ? "dark" : "light");
@@ -217,7 +225,7 @@ const AccountTab: React.FC<AccountTabProps> = ({ user }) => {
 				{/* -------- Role -------- */}
 				<div className="flex flex-wrap border-t border-t-[#E9EAEB] dark:border-t-gray-600 py-6">
 					<div className="flex flex-col justify-center w-full sm:w-[280px] sm:pr-4">
-						<label className="field-label sm:!mb-0">Role</label>
+						<label className="field-label md:mb-0">Role</label>
 					</div>
 					<div className="flex gap-5 w-full sm:w-[512px]">
 						<TextField value="Admin" disabled fullWidth size="small" className="field" />

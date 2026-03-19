@@ -4,14 +4,14 @@ import type { FetchArgs, BaseQueryApi, FetchBaseQueryError } from "@reduxjs/tool
 import { toast } from "react-toastify";
 import { jwtDecode } from "jwt-decode";
 
-import { logout, setUser } from "./authSlice";
+import { setUser } from "./authSlice";
 
 import { ensureCorrelationHeaders, extractCorrelationFromMeta } from "@/utils/correlation";
 import { envConfig } from "@/configs/env";
+import { performLogout } from "@/store/authHelpers";
 
 // import { type RootState } from "@/store/store";   // commented to avoid circular dependency
 
-import { cookieStorage } from "@/store/cookieStorage.ts";
 import { ensureIdempotencyHeader, generateIdempotencyKey } from "@/utils/idempotency";
 
 export type FetchArgsWithSkipToast = FetchArgs & {
@@ -27,7 +27,6 @@ export type FetchArgsWithSkipToast = FetchArgs & {
 
 interface FactoryOptions {
 	baseUrl: string;
-	logUserOutOn401?: boolean;
 }
 
 interface DecodedToken {
@@ -121,33 +120,6 @@ async function refreshTokens(baseUrl: string, api: BaseQueryApi) {
 }
 
 /**
- * Helper to force logout the user.
- * Clears all storage and dispatches logout action.
- */
-async function forceLogout(api: BaseQueryApi) {
-	if ((window as any)._loggingOut) return;
-	(window as any)._loggingOut = true;
-
-	try {
-		// Clear all possible auth storage
-		await cookieStorage.removeItem("auth");
-		localStorage.removeItem("bellagent_token");
-		localStorage.removeItem("bellagent_user");
-		localStorage.removeItem("bellagent_refresh_token");
-		localStorage.removeItem("bellagent_session_version");
-		localStorage.removeItem("persist:auth");
-		localStorage.removeItem("persist:root");
-		sessionStorage.clear();
-		api.dispatch(logout());
-
-		// Dispatch custom event for seamless redirect (handled by LogoutListener)
-		window.dispatchEvent(new Event("bellagent:force-logout"));
-	} catch {
-		window.location.replace("/auth/login");
-	}
-}
-
-/**
  * RTK Query baseQuery with:
  * - Authorization header from redux/localStorage
  * - Auto refresh + retry on 401 / TOKEN_EXPIRED
@@ -156,7 +128,7 @@ async function forceLogout(api: BaseQueryApi) {
  * - Optional logout/invalidate on generic 401s
  * - Trial/profile validations for subscription operations
  */
-export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: FactoryOptions) {
+export function createBaseQueryWithToast({ baseUrl }: FactoryOptions) {
 	const rawBase = fetchBaseQuery({
 		baseUrl,
 		prepareHeaders: (headers, { getState }) => {
@@ -269,9 +241,14 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			const fallbackCorrelation = (err as any)?.meta?.response?.headers?.get?.("x-correlation-id") || undefined;
 			const cid = correlationId || fallbackCorrelation;
 
-			// Only try refresh if we actually have a refresh token and we are NOT in the middle of logout
+			const isSessionRevoked =
+				status === 401 && (code === "SESSION_REVOKED" || (err as any)?.data?.error === "SESSION_REVOKED");
+
+			// Only try refresh if we actually have a refresh token and we are NOT in the middle of logout,
+			// AND the error is not explicitly a SESSION_REVOKED error (which means the session is permanently dead).
 			if (
 				(status === 401 || code === "TOKEN_EXPIRED") &&
+				!isSessionRevoked &&
 				!(window as any)._loggingOut &&
 				!!localStorage.getItem("bellagent_refresh_token")
 			) {
@@ -283,7 +260,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 					}
 				} catch {
 					// If refresh fails, the session is dead.
-					await forceLogout(api);
+					await performLogout(api.dispatch as any);
 					return res; // Stop further processing after logout
 				}
 			}
@@ -292,7 +269,7 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 			if ("error" in res) {
 				const finalErr = res.error as FetchBaseQueryError & { data?: any };
 				const finalStatus = (finalErr as any)?.status;
-				const url = typeof realArgs === "string" ? realArgs : (realArgs as any)?.url;
+				const finalCode = (finalErr as any)?.data?.status;
 				const message =
 					finalErr.data && typeof finalErr.data === "object" && "message" in finalErr.data
 						? (finalErr.data as any).message
@@ -300,23 +277,23 @@ export function createBaseQueryWithToast({ baseUrl, logUserOutOn401 = true }: Fa
 							? (finalErr as any).error
 							: "An unexpected error occurred";
 
-				// Any error on /auth/me => hard logout
-				// FIX: Only hard logout if it is explicitly a 401. CORS errors (status=0 or undefined) should NOT log out.
-				if (
-					url &&
-					(url.includes("/auth/me") || url.endsWith("/me")) &&
+				const isFinalSessionRevoked =
 					finalStatus === 401 &&
+					(finalCode === "SESSION_REVOKED" || (finalErr as any)?.data?.error === "SESSION_REVOKED");
+
+				// Global 401 logout check
+				// FIX: Only hard logout if it is explicitly a 401. CORS errors (status=0 or undefined) should NOT log out.
+				// We also now trigger this ONLY IF we couldn't refresh the token (i.e. we are still getting a 401 AFTER retry, or retry wasn't attempted)
+				// OR if the error is explicitly a SESSION_REVOKED error.
+				if (
+					(finalStatus === 401 || isFinalSessionRevoked) &&
 					!window.location.pathname.includes("/auth/login")
 				) {
 					if ((window as any)._loggingOut) {
 						if (message && !skipErrToast) toast.error(message);
 						return res;
 					}
-					await forceLogout(api);
-				}
-				// For other APIs - ALL 401 errors now trigger global logout if configured
-				else if (logUserOutOn401 && finalStatus === 401) {
-					await forceLogout(api);
+					await performLogout(api.dispatch as any);
 				}
 
 				// Check if error is an AbortError/Cancellation

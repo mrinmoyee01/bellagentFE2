@@ -93,7 +93,7 @@ const AdminSettingPage = () => {
 							</label>
 							<input
 								type="email"
-								defaultValue="support@bellagent.com"
+								defaultValue="support@bellagent.ai"
 								className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800"
 								disabled={!settingsPermissions.canManage}
 							/>

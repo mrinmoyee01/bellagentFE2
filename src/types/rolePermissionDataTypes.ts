@@ -2,10 +2,11 @@ export interface iRoles {
 	id: string;
 	name: string;
 	description: string | null;
-	permissions?: any;
+	permissions?: iPermissions[];
 	createdAt: string;
 	updatedAt: string;
 	is_mutable?: boolean;
+	slug?: string;
 }
 
 export interface iCreateRoleRequest {

@@ -6,8 +6,8 @@ import { envConfig } from "@/configs/env";
 
 export const apiSlice = createApi({
 	reducerPath: "api",
-	// More conservative: only logout on auth-related 401 errors
-	baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL, logUserOutOn401: true }),
+	// Global 401 logout is enabled by default
+	baseQuery: createBaseQueryWithToast({ baseUrl: envConfig.API_BASE_URL }),
 	tagTypes: [
 		"Auth",
 		"JobCategory",
@@ -34,6 +34,7 @@ export const apiSlice = createApi({
 		"AuditLog",
 		"Blog",
 		"FAQ",
+		"Coupon",
 		"Notifications",
 		"Subscription",
 		"PlansCatalog",

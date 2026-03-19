@@ -19,26 +19,24 @@ import { useParams } from "react-router-dom";
 
 import {
 	useIndustryPilotFlowMutation,
+	useIndustryPilotFlowResetMutation,
 	type ConversationFlowResponse,
 	type ConversationFlowTurn,
 } from "@/store/api/aiApisViaBackend";
+import { useLazyGetAllNodesForAgentQuery } from "@/store/api/agentNodeApi";
 import TypingIndicator from "./TypingIndicator";
 import type { ApiResponse } from "@/types";
 
 import WorkflowStepper from "./WorkflowStepper";
+import { ConfirmationCheck } from "./ConfirmationCheck";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
 
-// const STEP_LABELS = ["1. Industry", "2. Customer", "3. Scoring"]; // REMOVED
 const INITIAL_CONVERSATION: ConversationFlowTurn[] = [{ system_msg: "Start the setup flow", user_msg: "" }];
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 
 const hasChatCompleted = (res: any) =>
 	res?.data?.chat_end === 1 || res?.data?.continue_chat === 1 || res?.chat_end === 1;
-
-// const buildSubIndustryMessage = (msg: string, subIndustries: string[]) => {
-// 	const list = subIndustries.map((opt) => `- ${opt}`).join("\n");
-// 	return [msg, list].filter(Boolean).join("\n\n");
-// };
 
 const mergeUserResponse = (history: ConversationFlowTurn[], response: string) => {
 	const updated = history.map((turn) => ({ ...turn }));
@@ -67,6 +65,8 @@ export default function ProfilepilotStep1({
 	initialMessages,
 	initialFinalResult,
 	initialContinueChat,
+	initialSubIndustries,
+	initialSubIndustriesConversationIndex,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -79,6 +79,8 @@ export default function ProfilepilotStep1({
 	initialMessages?: ConversationFlowTurn[];
 	initialFinalResult?: any;
 	initialContinueChat?: number;
+	initialSubIndustries?: string[];
+	initialSubIndustriesConversationIndex?: number | null;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -98,13 +100,26 @@ export default function ProfilepilotStep1({
 		options: string[];
 		turnIndex: number;
 		msg2?: string;
+		locked: boolean;
+		selectedValue: string;
 	} | null>(null);
 	const [selectedSubIndustry, setSelectedSubIndustry] = useState("");
+
+	// -- Confirmation & Restart State --
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [restartCount, setRestartCount] = useState(0); // informational — backend enforces the actual limit
+	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
+
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
 	const shouldScrollRef = useRef(false);
 
 	const [industryFlow] = useIndustryPilotFlowMutation();
+	const [resetIndustryPilotFlow, { isLoading: isResettingIndustryPilotFlow }] = useIndustryPilotFlowResetMutation();
+	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
+
+	const isAnyLoading = isSubmitting || isResettingIndustryPilotFlow;
 
 	const hasPendingPrompt = useMemo(
 		() =>
@@ -132,6 +147,23 @@ export default function ProfilepilotStep1({
 					initialContinueChat === 1 && !!initialFinalResult?.industry && !!initialFinalResult?.sub_industry;
 				setChatComplete(isComplete);
 
+				let turnIndex = initialMessages.length - 1;
+				const convIdx = initialSubIndustriesConversationIndex;
+				if (Array.isArray(initialSubIndustries) && initialSubIndustries.length > 0) {
+					if (convIdx != null && typeof convIdx === "number" && !isNaN(convIdx) && convIdx >= 0) {
+						turnIndex = convIdx;
+					}
+					setSubIndustryMeta({
+						options: initialSubIndustries,
+						turnIndex,
+						msg2: "",
+						locked: !!initialFinalResult?.sub_industry,
+						selectedValue: initialFinalResult?.sub_industry || "",
+					});
+				} else {
+					setSubIndustryMeta(null);
+				}
+
 				if (isComplete && onIndustryResolved) {
 					onIndustryResolved(initialFinalResult.industry, initialFinalResult.sub_industry);
 				}
@@ -146,6 +178,8 @@ export default function ProfilepilotStep1({
 
 			setUserInput("");
 			setErrorText("");
+			setShowConfirmation(false);
+			setConfirmedData(null);
 			setSubIndustryMeta(null);
 			setSelectedSubIndustry("");
 		}
@@ -189,6 +223,7 @@ export default function ProfilepilotStep1({
 			msg,
 			msg_2: msg2,
 			sub_industries: subIndustries,
+			sub_industries_conversation_index: apiConvIndex,
 			continue_chat: continueChat,
 			chat_end: chatEnd,
 			final_result: finalResult,
@@ -239,25 +274,81 @@ export default function ProfilepilotStep1({
 
 		// Only UI metadata
 		if (Array.isArray(subIndustries) && subIndustries.length > 0) {
+			let turnIndex = nextConversation.length - 1;
+			if (apiConvIndex != null && typeof apiConvIndex === "number" && !isNaN(apiConvIndex) && apiConvIndex >= 0) {
+				turnIndex = apiConvIndex;
+			}
+			// Fresh set of sub-industries from API — create a new unlocked radio group
 			setSubIndustryMeta({
 				options: subIndustries,
-				turnIndex: nextConversation.length - 1,
+				turnIndex,
 				msg2,
+				locked: false,
+				selectedValue: "",
 			});
+			setSelectedSubIndustry("");
 		} else {
-			setSubIndustryMeta(null);
+			// Only clear an UNLOCKED meta — a locked (submitted) radio group must stay visible
+			setSubIndustryMeta((prev) => (prev?.locked ? prev : null));
 		}
 
 		setConversation(nextConversation);
 
-		setChatComplete(
-			hasChatCompleted({
-				data: { continue_chat: continueChat, chat_end: chatEnd },
-			})
-		);
+		const isEnded = hasChatCompleted({
+			data: { continue_chat: continueChat, chat_end: chatEnd },
+		});
 
-		if (continueChat === 1 && finalResult?.industry && finalResult?.sub_industry) {
-			onIndustryResolved?.(finalResult.industry, finalResult.sub_industry);
+		if (isEnded) {
+			setShowConfirmation(true);
+			setConfirmedData({
+				industry: finalResult?.industry || "",
+				sub_industry: finalResult?.sub_industry || "",
+			});
+		} else {
+			setShowConfirmation(false);
+		}
+
+		setChatComplete(isEnded);
+	};
+
+	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsSubmitting(true);
+		try {
+			await resetIndustryPilotFlow({
+				agentId,
+				nodeCatalogKey: "template_3_chat_with_ai",
+				nodeOrder: 2,
+				isActive: true,
+			}).unwrap();
+
+			await getAllNodesForAgent(agentId, false).unwrap();
+
+			setRestartCount((prev) => prev + 1); // informational only
+			setShowConfirmation(false);
+			setConfirmedData(null);
+
+			shouldScrollRef.current = false;
+			setConversation([...INITIAL_CONVERSATION]);
+			setUserInput("");
+			setChatComplete(false);
+			setErrorText("");
+			setSubIndustryMeta(null);
+			setSelectedSubIndustry("");
+
+			void fetchInitialMessage();
+		} catch {
+			// Global API error handler shows the toast automatically
+		} finally {
+			setIsSubmitting(false);
+		}
+	};
+
+	const handleConfirmResults = () => {
+		if (confirmedData?.industry && confirmedData?.sub_industry) {
+			onIndustryResolved?.(confirmedData.industry, confirmedData.sub_industry);
+			setShowConfirmation(false);
+			onNext();
 		}
 	};
 
@@ -271,14 +362,17 @@ export default function ProfilepilotStep1({
 		}
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
+		// Snapshot current meta for error recovery
+		const previousSubIndustryMeta = subIndustryMeta;
 		setIsSubmitting(true);
 		setErrorText("");
 
 		const updatedConversation = mergeUserResponse(conversation, trimmed);
 		setConversation(updatedConversation);
 		setUserInput("");
+		// Lock the radio group in place (keep it visible but disabled, showing chosen value)
+		setSubIndustryMeta((prev) => (prev ? { ...prev, locked: true, selectedValue: trimmed } : null));
 		setSelectedSubIndustry("");
-		setSubIndustryMeta(null);
 
 		try {
 			const payload = {
@@ -295,10 +389,12 @@ export default function ProfilepilotStep1({
 			const res = await industryFlow(payload).unwrap();
 			applyResponse(res, updatedConversation);
 		} catch (err) {
+			// Restore everything so the user can retry
 			setErrorText(getErrorMessage(err));
 			setConversation(previousConversation);
 			setUserInput(trimmed);
 			setSelectedSubIndustry(trimmed);
+			setSubIndustryMeta(previousSubIndustryMeta);
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -335,6 +431,7 @@ export default function ProfilepilotStep1({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -389,8 +486,13 @@ export default function ProfilepilotStep1({
 														<div className="mt-4 flex flex-col gap-3">
 															<FormControl component="fieldset">
 																<RadioGroup
-																	value={selectedSubIndustry}
+																	value={
+																		subIndustryMeta.locked
+																			? subIndustryMeta.selectedValue
+																			: selectedSubIndustry
+																	}
 																	onChange={(e) => {
+																		if (subIndustryMeta.locked) return;
 																		setSelectedSubIndustry(e.target.value);
 																		setUserInput(e.target.value);
 																		setErrorText("");
@@ -400,7 +502,12 @@ export default function ProfilepilotStep1({
 																		<FormControlLabel
 																			key={option}
 																			value={option}
-																			control={<Radio color="primary" />}
+																			control={
+																				<Radio
+																					color="primary"
+																					disabled={subIndustryMeta.locked}
+																				/>
+																			}
 																			label={option}
 																			className="bg-radio"
 																		/>
@@ -445,12 +552,26 @@ export default function ProfilepilotStep1({
 					{isSubmitting && <TypingIndicator />}
 					<div ref={messagesEndRef} />
 
-					{chatComplete ? (
+					{showConfirmation ? (
+						<ConfirmationCheck
+							confirmedData={confirmedData}
+							restartCount={restartCount}
+							maxRestarts={null}
+							onConfirm={handleConfirmResults}
+							onRestart={() => setIsRestartModalOpen(true)}
+							disabled={isAnyLoading}
+						/>
+					) : chatComplete ? (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
-								Your industry and audience are now set. Let’s move on to next step
+								Your industry and audience are now set. Let's move on to next step
 							</span>
-							<button type="button" className="site-btn" onClick={onNext}>
+							<button
+								type="button"
+								className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+								onClick={onNext}
+								disabled={isAnyLoading}
+							>
 								Continue to{" "}
 								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
 							</button>
@@ -501,14 +622,23 @@ export default function ProfilepilotStep1({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onClose}>
+					<button
+						type="button"
+						className={`site-btn border-btn gray v2 ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+						onClick={onClose}
+						disabled={isAnyLoading}
+					>
 						Cancel
 					</button>
-					{/* <button type="button" className="site-btn" onClick={onNext} disabled={!chatComplete}>
-						Save and continue
-					</button> */}
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingIndustryPilotFlow}
+			/>
 		</Dialog>
 	);
 }

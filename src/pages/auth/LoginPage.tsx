@@ -5,8 +5,11 @@ import { useDispatch } from "react-redux";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
+import { toast } from "react-toastify";
+
 import { ThemeSwitcher2 } from "@/components/ThemeSwitcher2.tsx";
-import { CustomInput } from "@/components";
+import { CustomInput, SessionOverrideModal } from "@/components";
+import PageLoader from "@/components/PageLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { setUser } from "@/store/slices/authSlice";
 // import { USER_ROLES } from "@/helpers/constants";
@@ -42,6 +45,12 @@ const LoginPage = () => {
 		title: string;
 		description: string;
 	} | null>(null);
+	const [isGoogleLoggingIn, setIsGoogleLoggingIn] = React.useState(false);
+
+	const [showOverrideModal, setShowOverrideModal] = React.useState(false);
+	const [pendingOverrideFlow, setPendingOverrideFlow] = React.useState<"email" | "google" | null>(null);
+	const [pendingEmailData, setPendingEmailData] = React.useState<typeLoginFormInputs | null>(null);
+	const [isOverrideLoading, setIsOverrideLoading] = React.useState(false);
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
@@ -141,10 +150,25 @@ const LoginPage = () => {
 			console.error("Login failed:", err);
 
 			const fbqError = err as FetchBaseQueryError & {
-				data?: { message?: string };
+				data?: { message?: string; status?: string; error?: string };
 			};
 
 			const errorStatus = fbqError.status;
+
+			if (
+				errorStatus === 409 &&
+				(fbqError.data?.status === "SESSION_ALREADY_ACTIVE" ||
+					fbqError.data?.error === "SESSION_ALREADY_ACTIVE")
+			) {
+				setPendingOverrideFlow("email");
+				setPendingEmailData(data);
+				setShowOverrideModal(true);
+				return;
+			}
+
+			if (fbqError.data?.message && errorStatus !== 401) {
+				toast.error(fbqError.data.message);
+			}
 
 			console.log(fbqError.data?.message, "=111");
 
@@ -186,18 +210,25 @@ const LoginPage = () => {
 			if (oauthSyncAttempted.current) return;
 			oauthSyncAttempted.current = true;
 
+			// Set loading state
+			setIsGoogleLoggingIn(true);
+
 			// Get session from Supabase (it parses the hash)
 			const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
 
 			if (sessionError || !sessionData.session) {
 				console.error("Failed to get session from URL:", sessionError);
+				setIsGoogleLoggingIn(false);
 				return;
 			}
 
 			const { session } = sessionData;
 			const { access_token, refresh_token, user: supUser } = session;
 
-			if (!supUser) return;
+			if (!supUser) {
+				setIsGoogleLoggingIn(false);
+				return;
+			}
 
 			// Temporarily store token so oauthSync can use it in Authorization header
 			localStorage.setItem("bellagent_token", access_token);
@@ -238,14 +269,98 @@ const LoginPage = () => {
 				}
 			} catch (err) {
 				console.error("OAuth Sync failed:", err);
+				const fbqError = err as FetchBaseQueryError & {
+					data?: { message?: string; status?: string; error?: string };
+				};
+
+				if (
+					fbqError.status === 409 &&
+					(fbqError.data?.status === "SESSION_ALREADY_ACTIVE" ||
+						fbqError.data?.error === "SESSION_ALREADY_ACTIVE")
+				) {
+					setPendingOverrideFlow("google");
+					setShowOverrideModal(true);
+					setIsGoogleLoggingIn(false);
+					return;
+				}
+
+				if (fbqError.data?.message) {
+					toast.error(fbqError.data.message);
+				}
+
 				// Clean up if sync fails
 				localStorage.removeItem("bellagent_token");
 				setSuccessMsg(false);
+			} finally {
+				setIsGoogleLoggingIn(false);
 			}
 		};
 
 		handleOAuthCallback();
 	}, [dispatch, oauthSync, navigate, handleNavigate]); // Check dependencies
+
+	const handleConfirmOverride = async () => {
+		setIsOverrideLoading(true);
+		try {
+			let result;
+			if (pendingOverrideFlow === "email" && pendingEmailData) {
+				result = await login({ ...pendingEmailData, overrideSession: true }).unwrap();
+			} else if (pendingOverrideFlow === "google") {
+				result = await oauthSync({ overrideSession: true }).unwrap();
+			}
+
+			if (result?.user) {
+				const { user, accessToken: syncAccessToken, refreshToken: syncRefreshToken } = result;
+
+				// For OAuth sync, the backend might return empty strings relying on our locally cached supabase tokens
+				const finalAccessToken = syncAccessToken || localStorage.getItem("bellagent_token") || "";
+				const finalRefreshToken = syncRefreshToken || localStorage.getItem("bellagent_refresh_token") || "";
+
+				dispatch(setUser({ user, token: finalAccessToken }));
+
+				localStorage.setItem("bellagent_token", finalAccessToken);
+				localStorage.setItem("bellagent_user", JSON.stringify(user));
+
+				if (user.sessionVersion) {
+					localStorage.setItem("bellagent_session_version", String(user.sessionVersion));
+				}
+
+				if (finalRefreshToken) {
+					localStorage.setItem("bellagent_refresh_token", finalRefreshToken);
+				}
+
+				setShowOverrideModal(false);
+
+				if (pendingOverrideFlow === "google") {
+					window.history.replaceState(null, "", window.location.pathname);
+				}
+				handleNavigate(user);
+			}
+		} catch (err) {
+			console.error("Override failed:", err);
+			const fbqError = err as FetchBaseQueryError & { data?: { message?: string } };
+			if (fbqError.data?.message) {
+				toast.error(fbqError.data.message);
+			}
+			setShowOverrideModal(false);
+			if (pendingOverrideFlow === "google") {
+				localStorage.removeItem("bellagent_token");
+			}
+		} finally {
+			setIsOverrideLoading(false);
+			setPendingOverrideFlow(null);
+			setPendingEmailData(null);
+		}
+	};
+
+	const handleCancelOverride = () => {
+		setShowOverrideModal(false);
+		setPendingOverrideFlow(null);
+		setPendingEmailData(null);
+		if (pendingOverrideFlow === "google") {
+			localStorage.removeItem("bellagent_token");
+		}
+	};
 
 	const handleResend = async () => {
 		const email = getValues("email"); // ✨ user typed email
@@ -259,10 +374,25 @@ const LoginPage = () => {
 		}
 	};
 
+	if (isGoogleLoggingIn) {
+		return (
+			<PageLoader
+				title="Verifying Google Login..."
+				description="Please wait while we secure your session and prepare your workspace."
+			/>
+		);
+	}
+
 	return (
 		<>
 			<div className="min-h-screen flex flex-col items-center justify-center p-4 pt-15 bg-[url('/images/log-bg.svg')] dark:bg-[url('/images/dark-log-bg.svg')] bg-no-repeat bg-top bg-cente">
 				<ThemeSwitcher2 className="fixed top-2 md:top-4 right-2 md:right-4" />
+				<SessionOverrideModal
+					open={showOverrideModal}
+					loading={isOverrideLoading}
+					onConfirm={handleConfirmOverride}
+					onCancel={handleCancelOverride}
+				/>
 				<div className="w-full max-w-90 space-y-8">
 					<div className="text-center">
 						<a className="inline-flex items-center space-x-2" href="/">

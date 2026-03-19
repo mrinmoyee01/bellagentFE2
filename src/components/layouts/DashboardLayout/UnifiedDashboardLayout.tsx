@@ -86,6 +86,25 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 
 	// ✅ THIS useEffect SHOULD BE PLACED RIGHT HERE
 
+	// ⭐For Auto renewal off
+	useEffect(() => {
+		const handler = () => {
+			const msg = sessionStorage.getItem("billingSuccessMessage");
+
+			if (msg) {
+				setSuccessMessage(msg);
+				setShowSuccessBanner(true);
+				sessionStorage.removeItem("billingBannerClosed");
+			}
+		};
+
+		window.addEventListener("billing-banner-update", handler);
+
+		return () => {
+			window.removeEventListener("billing-banner-update", handler);
+		};
+	}, []);
+
 	useEffect(() => {
 		const params = new URLSearchParams(location.search);
 
@@ -134,6 +153,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 	const closeBanner = () => {
 		setShowSuccessBanner(false);
 		sessionStorage.setItem("billingBannerClosed", "true");
+		// ⭐ ADD THIS
+		sessionStorage.removeItem("billingSuccessMessage");
+
 		if (planWelcomeMessage) {
 			sessionStorage.setItem("planWelcomeShown", "true");
 		}
@@ -146,6 +168,9 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 		const timer = setTimeout(() => {
 			setShowSuccessBanner(false);
 			sessionStorage.setItem("billingBannerClosed", "true");
+
+			// ⭐ ADD THIS
+			sessionStorage.removeItem("billingSuccessMessage");
 
 			if (planWelcomeMessage) {
 				sessionStorage.setItem("planWelcomeShown", "true");
@@ -702,32 +727,32 @@ const UnifiedDashboardLayout = ({ children, showLogout = true }: UnifiedDashboar
 								{bottomMenuItems.length > 0 && (
 									<div className="space-y-0.5 mt-4">
 										{bottomMenuItems.map(({ text, icon, to }) => {
-											const isExternal = text === "Contact Sales";
+											// const isExternal = text === "Contact Sales";
 
-											if (isExternal) {
-												return (
-													<a
-														key={text}
-														href={to}
-														target="_blank"
-														rel="noopener noreferrer"
-														className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
-															isActive ? "md:justify-center" : "px-2.5 lg:px-3"
-														} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
-													>
-														{icon}
-														<span
-															className={`transition-all duration-800 ${
-																isActive
-																	? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
-																	: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
-															}`}
-														>
-															{text}
-														</span>
-													</a>
-												);
-											}
+											// if (isExternal) {
+											// 	return (
+											// 		<a
+											// 			key={text}
+											// 			href={to}
+											// 			target="_blank"
+											// 			rel="noopener noreferrer"
+											// 			className={`flex w-full items-center text-left py-2 h-10 rounded-[6px] text-sm font-medium transition-all duration-300 cursor-pointer outline-none overflow-hidden relative [&_svg]:text-[#A4A7AE] dark:[&_svg]:text-gray-400 ${
+											// 				isActive ? "md:justify-center" : "px-2.5 lg:px-3"
+											// 			} text-gray-800 dark:text-white hover:bg-gray-50 hover:dark:bg-gray-800`}
+											// 		>
+											// 			{icon}
+											// 			<span
+											// 				className={`transition-all duration-800 ${
+											// 					isActive
+											// 						? "md:w-0 md:overflow-hidden pl-2 md:pl-0"
+											// 						: "pl-2.5 lg:pl-3 pr-8 lg:pr-8.5"
+											// 				}`}
+											// 			>
+											// 				{text}
+											// 			</span>
+											// 		</a>
+											// 	);
+											// }
 
 											// 🔹 Internal navigation
 											return (

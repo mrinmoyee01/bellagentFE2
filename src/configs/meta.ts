@@ -78,6 +78,10 @@ const PROTECTED_PAGE_META = {
 		title: "Blog",
 		description: "Read our latest blog posts and updates.",
 	},
+	COUPON: {
+		title: "Coupon",
+		description: "Manage your coupon system.",
+	},
 	FAQ: {
 		title: "FAQ",
 		description: "Frequently asked questions and answers.",
@@ -93,6 +97,10 @@ const PROTECTED_PAGE_META = {
 	PLAN_MANAGEMENT: {
 		title: "Plan Management",
 		description: "Manage subscription plans and pricing.",
+	},
+	CONTACT_SALES: {
+		title: "Contact Sales",
+		description: "Contact Sales.",
 	},
 };
 

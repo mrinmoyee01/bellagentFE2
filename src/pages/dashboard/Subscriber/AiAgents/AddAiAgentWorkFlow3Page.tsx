@@ -159,6 +159,8 @@ export interface AgentNodeConfig {
 		messages: any[]; // Refine if message structure is known
 		final_result: string;
 		continue_chat: boolean;
+		sub_industries?: string[];
+		sub_industries_conversation_index?: number | null;
 	};
 	generate_customer_icp_profile?: {
 		final_icp_data: IcpData;
@@ -224,7 +226,9 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]?: boolean }>({});
 
-	const [flowRunId, setFlowRunId] = useState("");
+	const [flowRunId, setFlowRunId] = useState<string>(() => {
+		return localStorage.getItem("template3:flowRunId") || "";
+	});
 	const [nodeRunId, setNodeRunId] = useState("");
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -1549,7 +1553,10 @@ const AddAiAgentWorkFlow3Page = () => {
 				<ProfilePilotStep1
 					open={dialogStates?.deterministicStep1}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep1: false }))}
-					onNext={() => openOnly(setDialogStates, "deterministicStep2")}
+					onNext={async () => {
+						await getAllNodes().unwrap();
+						openOnly(setDialogStates, "deterministicStep2");
+					}}
 					// No onBack for the first step
 					// onBack={() => {}}
 					stepLabels={WORKFLOW_STEPS}
@@ -1575,6 +1582,18 @@ const AddAiAgentWorkFlow3Page = () => {
 						);
 						return node?.config?.industry_flow_profile?.continue_chat;
 					})()}
+					initialSubIndustries={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.sub_industries;
+					})()}
+					initialSubIndustriesConversationIndex={(() => {
+						const node = allAgentNodes?.find(
+							(n) => n.nodeCatalog.key === NODE_CATELOG2 || n.config?.industry_flow_profile
+						);
+						return node?.config?.industry_flow_profile?.sub_industries_conversation_index;
+					})()}
 				/>
 			)}
 
@@ -1583,12 +1602,14 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={dialogStates?.deterministicStep2}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 					// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
-					onNextStep={(finalIcpData) => {
+					onNextStep={async (finalIcpData) => {
 						setQualificationContext((prev) => ({
 							...prev,
 							icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
 						}));
+						await getAllNodes().unwrap();
 
+						await getAllNodes().unwrap();
 						openOnly(setDialogStates, "deterministicStep3");
 					}}
 					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
@@ -1631,6 +1652,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
 						setModal({});
+						await getAllNodes().unwrap();
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 

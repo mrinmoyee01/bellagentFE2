@@ -11,15 +11,67 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { LinkRenderer } from "./LinkRenderer";
+import { LinkRenderer as DefaultLinkRenderer } from "./LinkRenderer";
+import { LinkPreview } from "./LinkPreview";
+import { CloudUpload } from "lucide-react";
+import { RestartChatConfirmationModal } from "./RestartChatConfirmationModal";
+
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { checkDuplicateFile } from "@/helpers/utils";
+
+interface LocalLinkPreviewRendererProps {
+	href?: string;
+	children?: ReactNode;
+}
+
+const LocalLinkPreviewRenderer = (props: LocalLinkPreviewRendererProps) => {
+	const { href, children } = props;
+	return href ? (
+		<LinkPreview url={href} fallbackNode={<DefaultLinkRenderer href={href}>{children}</DefaultLinkRenderer>} />
+	) : (
+		<DefaultLinkRenderer>{children}</DefaultLinkRenderer>
+	);
+};
+
+const urlSchema = z.object({
+	url: z
+		.string()
+		.trim()
+		.regex(
+			/^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i,
+			"Please enter a valid URL. e.g. example.com or https://example.com"
+		)
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
+		}),
+});
+const optionalUrlSchema = z.object({
+	url: z
+		.string()
+		.trim()
+		.refine((val) => val === "" || /^(https?:\/\/)?([\w.-]+\.)+[a-zA-Z]{2,6}(:\d{1,5})?(\/.*)?$/i.test(val), {
+			message: "Please enter a valid URL. e.g. example.com or https://example.com",
+		})
+		.transform((val) => {
+			if (val && !/^https?:\/\//i.test(val)) return `https://${val}`;
+			return val;
+		}),
+});
+type UrlFormValues = z.infer<typeof urlSchema>;
 
 import {
 	useCheckDocumentStatusQuery,
 	useKnowledgeFlowMutation,
+	useKnowledgeFlowV2ResetMutation,
 	useProcessAgentDocumentsMutation,
+	useUpsertWebsiteMutation,
 	type KnowledgeFlowMessage,
 } from "@/store/api/aiApisViaBackend";
 import { useGetPresignedS3UrlMutation } from "@/store/api/masterDataApi";
@@ -29,6 +81,7 @@ type DeterministConversationModalProps = {
 	open: boolean;
 	onClose: () => void;
 	onNextStep?: (finalResult?: any) => void;
+	onWebsiteScrapeStarted?: (jobId: string) => void;
 	onBack?: () => void;
 	onSaveForLater?: () => void;
 	industry?: string;
@@ -85,9 +138,26 @@ type UploadItem = {
 const DEFAULT_STEP_LABELS = ["1. Instruct", "2. Customer", "3. Qualifications", "4. Knowledge"];
 const FLOW_CATALOG_KEY = "inbound_lead_qualifier_ai_instruction";
 const INITIAL_MESSAGES: KnowledgeTurn[] = [{ system_msg: "", user_msg: "" }];
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+/**
+ * File upload configuration
+ * Single source of truth for validation + UI
+ */
+const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 const MAX_FILES = 5;
-const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx"];
+const ACCEPTED_EXTENSIONS = ["pdf", "doc", "docx", "csv", "xls", "xlsx"];
+
+const ACCEPTED_MIME_TYPES = [
+	"application/pdf",
+	"application/msword",
+	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	"text/csv",
+	"application/vnd.ms-excel",
+	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+];
+
+const ACCEPT_STRING = ACCEPTED_EXTENSIONS.map((e) => `.${e}`).join(",");
+
+const formatMaxSize = () => `${MAX_FILE_SIZE / (1024 * 1024)}MB`;
 
 const getErrorMessage = (err: any) => err?.data?.message || err?.message || "Something went wrong. Please try again.";
 const formatFileSize = (bytes: number) => {
@@ -98,6 +168,14 @@ const formatFileSize = (bytes: number) => {
 const combineMessages = (msg?: string | null, msg2?: string | null, msg3?: string | null) =>
 	[msg?.trim(), msg2?.trim(), msg3?.trim()].filter(Boolean).join("\n\n");
 
+const sanitizeMessage = (msg: string | null | undefined): string => {
+	if (!msg) return "";
+	if (msg.includes("proactifi.s3") && msg.includes("amazonaws.com")) {
+		return "File has been saved successfully.";
+	}
+	return msg;
+};
+
 const MessageShell = ({ children }: { children: React.ReactNode }) => (
 	<div className="chat-list justify-start pl-14">
 		<Avatar src="/images/bellagent-logo-icon2.svg" sx={{ width: 40, height: 40 }} className="chat-avatar left-0" />
@@ -106,12 +184,70 @@ const MessageShell = ({ children }: { children: React.ReactNode }) => (
 			<div className="message-top">
 				<span className="nm ai-nm">Bellagent</span>
 			</div>
-			<div className="message-box ai">{children}</div>
+			<div className="message-box ai">
+				{children}
+				{/* <div className="flex flex-col mt-4">
+					<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+						Please paste your link below to continue.
+					</span>
+					<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+						<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+							Insert link
+						</span>
+						<div className="w-full flex-1">
+							<TextField
+								placeholder="Add website URL link here"
+								value={
+									"https://www.figma.com/design/98pKq1W3axli9NHpJTPsgE/Untitled?node-id=4023-16&t=qpfLjzKu6oEyNs5s-0"
+								}
+								fullWidth
+								size="small"
+								className="field md no-border"
+							/>
+						</div>
+					</div>
+					<button className="site-btn white-fill w-full mb-1.5 last:mb-0" disabled>
+						Save &amp; Continue
+					</button>
+					<div className="flex flex-wrap justify-center">
+						<button className="text-btn">Skip step</button>
+					</div>
+				</div> */}
+			</div>
 		</div>
 	</div>
 );
 
-const UserMessage = ({ text }: { text: string }) => (
+const renderUploadedFiles = (uploads: UploadItem[]) => (
+	<div className="mt-3 space-y-1.5">
+		{uploads.map((file) => (
+			<div
+				key={file.id}
+				className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+			>
+				<div className="flex items-start gap-3">
+					<img src="/images/icons/pdf-file.svg" alt="File icon" className="w-10 h-auto" />
+					<div className="flex flex-col w-full flex-1 max-w-[calc(100%-52px)]">
+						<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+							<div className="flex flex-col gap-1 w-full">
+								<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
+									{file.name}
+								</span>
+								{file.size > 0 && (
+									<span className="text-sm text-gray-600 dark:text-gray-300">
+										File size : {formatFileSize(file.size)}
+									</span>
+								)}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		))}
+	</div>
+);
+
+const UserMessage = ({ text, uploads }: { text: string; uploads?: UploadItem[] }) => (
 	<div className="chat-list justify-end">
 		<div className="message-area max-w-[620px] w-full ml-auto">
 			<div className="message-top">
@@ -121,11 +257,16 @@ const UserMessage = ({ text }: { text: string }) => (
 				<ReactMarkdown
 					remarkPlugins={[remarkGfm]}
 					components={{
-						a: LinkRenderer,
+						a: LocalLinkPreviewRenderer,
 					}}
 				>
-					{text}
+					{sanitizeMessage(text)}
 				</ReactMarkdown>
+				{text.includes("proactifi.s3") &&
+					text.includes("amazonaws.com") &&
+					uploads &&
+					uploads.length > 0 &&
+					renderUploadedFiles(uploads)}
 			</div>
 		</div>
 	</div>
@@ -158,6 +299,48 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [lastSystemContext, setLastSystemContext] = useState("");
 	const [showUploadUI, setShowUploadUI] = useState(false);
 	const [showControllerUI, setShowControllerUI] = useState(false);
+	const [showWebsiteUI, setShowWebsiteUI] = useState(false);
+	const [showMeetingUI, setShowMeetingUI] = useState(false);
+	const [showLeadMessageUI, setShowLeadMessageUI] = useState(false);
+	const {
+		register: registerWebsite,
+		handleSubmit: handleWebsiteSubmit,
+		formState: { errors: websiteErrors },
+		reset: resetWebsite,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(urlSchema),
+		defaultValues: { url: "" },
+	});
+
+	const {
+		register: registerLeadMeeting,
+		handleSubmit: handleLeadMeetingSubmit,
+		formState: { errors: leadMeetingErrors },
+		reset: resetLeadMeeting,
+		setValue: setLeadMeetingValue,
+		watch: watchLeadMeeting,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(optionalUrlSchema),
+		defaultValues: { url: "" },
+	});
+	const leadMeetingLink = watchLeadMeeting("url");
+
+	const {
+		register: registerMeeting,
+		handleSubmit: handleMeetingSubmit,
+		formState: { errors: meetingErrors },
+		reset: resetMeeting,
+	} = useForm<UrlFormValues>({
+		resolver: zodResolver(urlSchema),
+		defaultValues: { url: "" },
+	});
+	const [qualifiedMsg, setQualifiedMsg] = useState(
+		"Thank you for your interest. Based on your responses, there appears to be a strong potential fit. The next step is to schedule a meeting using the link below at a time that works best for you. We look forward to continuing the conversation and learning more about your goals."
+	);
+	const [unqualifiedMsg, setUnqualifiedMsg] = useState(
+		"Thank you for taking the time to share your information. Based on your responses, it does not appear that our service is the right fit at this time. Out of respect for both of our time, a meeting will not be necessary. Please feel free to reach out in the future if circumstances change and there is better alignment."
+	);
+
 	const [fallbackQuestions, setFallbackQuestions] = useState<FallbackQuestion[]>([]);
 	const fallbackCacheRef = useRef<FallbackQuestion[]>([]);
 	const [fallbackLocked, setFallbackLocked] = useState(false);
@@ -172,15 +355,100 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const [processingProgress, setProcessingProgress] = useState(0);
 	const fileInputRef = useRef<HTMLInputElement | null>(null);
 	const completionTriggeredRef = useRef(false);
+	const uploadAbortControllerRef = useRef<AbortController | null>(null);
+	const cancelUploadRef = useRef(false);
+
+	const [resetKnowledgeFlow, { isLoading: isResettingKnowledgeFlow }] = useKnowledgeFlowV2ResetMutation();
+	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
 
 	const [defaultMutation] = useKnowledgeFlowMutation();
 	const knowledgeFlow = customMutationFn || defaultMutation;
 	const [getPresignedUrl] = useGetPresignedS3UrlMutation();
 	const [processAgentDocuments] = useProcessAgentDocumentsMutation();
+	const [upsertWebsite, { isLoading: isUpsertingWebsite }] = useUpsertWebsiteMutation();
 	const { data: documentStatus, error: documentStatusError } = useCheckDocumentStatusQuery(agentId, {
 		skip: !agentId || !open || !shouldPollDocStatus,
 		pollingInterval: 3500,
 	});
+
+	const isBusy = isLoading || uploading || shouldPollDocStatus || isUpsertingWebsite || isResettingKnowledgeFlow;
+
+	const handleRestartChat = async () => {
+		setIsRestartModalOpen(false);
+		setIsLoading(true);
+		try {
+			await resetKnowledgeFlow({
+				agent_id: agentId,
+				flow_nodes_catalog: FLOW_CATALOG_KEY,
+			}).unwrap();
+
+			// reset state
+			setConversation([...INITIAL_MESSAGES]);
+			setUserInput("");
+			setLastSystemContext("");
+			setShowUploadUI(false);
+			setShowControllerUI(false);
+			setShowWebsiteUI(false);
+			setShowMeetingUI(false);
+			setShowLeadMessageUI(false);
+			setLeadMeetingValue("url", "");
+			resetWebsite({ url: "" });
+			resetMeeting({ url: "" });
+			resetLeadMeeting({ url: "" });
+			setFallbackQuestions([]);
+			fallbackCacheRef.current = [];
+			setFallbackLocked(false);
+			setContinueChat(0);
+			setFinalResult(null);
+			setErrorText("");
+			setUploads([]);
+			setUploadError("");
+			setUploading(false);
+			setShouldPollDocStatus(false);
+			setProcessingProgress(0);
+			if (fileInputRef.current) fileInputRef.current.value = "";
+			completionTriggeredRef.current = false;
+			shouldScrollRef.current = false;
+
+			// fetch initial message again
+			void fetchInitialMessage();
+		} catch (err) {
+			toast.error(getErrorMessage(err));
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	// get uploaded file info from converstation, if availble in JSON parsable format
+	const getUploadedFiles = (
+		converstations: { user_msg?: string; system_msg: string }[]
+	): {
+		url: string;
+		name: string;
+		size: number;
+	}[] => {
+		const userMsgWithFileInfo = converstations?.find(
+			(converstation) =>
+				converstation?.user_msg &&
+				converstation.user_msg.includes("proactifi.s3") &&
+				converstation.user_msg.includes("amazonaws.com")
+		)?.user_msg;
+
+		let userMsgWithFileInfoObj: {
+			url: string;
+			name: string;
+			size: number;
+		}[] = [];
+
+		try {
+			userMsgWithFileInfoObj = JSON.parse(userMsgWithFileInfo ?? "");
+		} catch (error) {
+			void error;
+			userMsgWithFileInfoObj = [];
+		}
+		return userMsgWithFileInfoObj;
+	};
+	// end get uploaded file info from converstation, if availble in JSON parsable format
 
 	// Keep ref in sync with state
 	useEffect(() => {
@@ -196,6 +464,13 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setLastSystemContext("");
 			setShowUploadUI(false);
 			setShowControllerUI(false);
+			setShowWebsiteUI(false);
+			setShowMeetingUI(false);
+			setShowLeadMessageUI(false);
+			setLeadMeetingValue("url", "");
+			resetWebsite({ url: "" });
+			resetMeeting({ url: "" });
+			resetLeadMeeting({ url: "" });
 			setFallbackQuestions([]);
 			fallbackCacheRef.current = [];
 			setFallbackLocked(false);
@@ -232,16 +507,20 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 				setFinalResult(previousData.final_result ?? null);
 				setContinueChat(previousData.continue_chat === 1 ? 1 : 0);
+
+				const uploadedFiles = getUploadedFiles(previousData.converstation); // get uploaded file info from converstation, if availble in JSON parsable format
+
 				console.log(previousData.final_result.pdf_urls);
 				if (previousData.final_result.pdf_urls.length) {
 					const mappedUploads: UploadItem[] = previousData.final_result.pdf_urls.map((url, index) => {
+						const uploadedFile = uploadedFiles.find((uploadedFile) => uploadedFile.url === url);
 						const name = decodeURIComponent(url.split("/").pop() || `file-${index}.pdf`);
 
 						return {
 							id: url,
 							file: new File([], name),
-							name,
-							size: 0,
+							name: uploadedFile?.name ?? name,
+							size: uploadedFile?.size ?? 0,
 							uploadStatus: "uploaded",
 							processingStatus: "processed",
 							progress: 100,
@@ -393,7 +672,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// 1. Determine which questions to attach to THIS turn (Display Logic)
 		let questionsToDisplay: FallbackQuestion[] = [];
-		if (Array.isArray(aiResponse.fallback_questions) && aiResponse.fallback_questions.length > 0) {
+		if (
+			Boolean(aiResponse.show_fallback_ui) &&
+			Array.isArray(aiResponse.fallback_questions) &&
+			aiResponse.fallback_questions.length > 0
+		) {
 			questionsToDisplay = aiResponse.fallback_questions;
 		}
 
@@ -421,9 +704,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// Issue 2 Fix: Do not combine messages. Keep them separate.
 		// const combinedMsg = combineMessages(aiResponse.msg, aiResponse.msg_2);
+		const isLeadMsgUI = Boolean(aiResponse.show_lead_message_ui);
 		const newMsg1 = aiResponse.msg;
-		const newMsg2 = aiResponse.msg_2;
-		const newMsg3 = aiResponse.msg_3;
+		const newMsg2 = isLeadMsgUI ? null : aiResponse.msg_2;
+		const newMsg3 = isLeadMsgUI ? null : aiResponse.msg_3;
 		const hasNewMessage = newMsg1 || newMsg2 || newMsg3;
 
 		if (hasNewMessage) {
@@ -477,6 +761,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setConversation(mergedFromPrevious);
 		setShowUploadUI(Boolean(aiResponse.show_upload_ui));
 		setShowControllerUI(Boolean(aiResponse.show_controller_ui));
+		setShowWebsiteUI(Boolean(aiResponse.show_website_ui));
+		setShowMeetingUI(Boolean(aiResponse.show_meeting_ui));
+		setShowLeadMessageUI(Boolean(aiResponse.show_lead_message_ui));
 		setFallbackQuestions(questionsForCache);
 		const continueValue = aiResponse.continue_chat === 1 ? 1 : 0;
 		setContinueChat(continueValue);
@@ -526,9 +813,18 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return false;
 		}
-		if (isLoading || continueChat === 1 || uploading) return false;
-		const trimmed = reply.trim();
+		if (isBusy || continueChat === 1) return false;
+		let trimmed = reply.trim();
 		if (!trimmed) return false;
+
+		// Intelligently normalize domains without protocol into full URLs
+		const domainRegex = /(^|\s)([\w.-]+\.[a-zA-Z]{2,6}(?:\:\d{1,5})?(?:\/[^\s]*)?)(\s|$)/gi;
+		trimmed = trimmed.replace(domainRegex, (match, prefix, word, suffix) => {
+			if (/^https?:\/\//i.test(word)) {
+				return match;
+			}
+			return `${prefix}https://${word}${suffix}`;
+		});
 
 		const previousConversation = conversation.map((turn) => ({ ...turn }));
 		setIsLoading(true);
@@ -581,32 +877,39 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 		// 1. Strict Extension Check
 		if (!ext || !ACCEPTED_EXTENSIONS.includes(ext)) {
-			return `Unsupported file type: ${file.name}. Please upload PDF, DOC, or DOCX.`;
+			return `Unsupported file type: ${file.name}. Supported formats: ${ACCEPTED_EXTENSIONS.join(", ").toUpperCase()}.`;
 		}
 
 		// 2. MIME Type Check (Block common non-document types like images)
-		// We allow standard document mimes. If browser sends something generic, we rely on extension + backend validation.
-		// Explicitly block images to prevent "rename jpg to pdf" tricks if browser detects mime correctly.
-		if (file.type.startsWith("image/") || file.type.startsWith("video/") || file.type.startsWith("audio/")) {
-			return `Invalid file format: ${file.name}. Images and media files are not allowed.`;
+		if (file.type && !ACCEPTED_MIME_TYPES.includes(file.type) && !file.type.startsWith("application/")) {
+			return `Invalid file format: ${file.name}.`;
 		}
-
 		// 3. Size Check
 		if (file.size > MAX_FILE_SIZE) {
-			return `${file.name} exceeds the 5MB size limit.`;
+			return `${file.name} exceeds the ${formatMaxSize()} size limit.`;
 		}
 
 		return null;
 	};
 
 	const processFiles = (list: File[]) => {
+		const existingNames = uploads.map((upload) => upload.name);
+		for (const file of list) {
+			const duplicateError = checkDuplicateFile(file, existingNames);
+			if (duplicateError) {
+				setUploadError(duplicateError);
+				return;
+			}
+			existingNames.push(file.name);
+		}
+
 		shouldScrollRef.current = true; // User interaction -> scroll enabled
 		if (fileInputRef.current) fileInputRef.current.value = "";
 		if (!list.length) return;
 
 		const total = uploads.length + list.length;
 		if (total > MAX_FILES) {
-			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`);
+			setUploadError(`You can upload up to ${MAX_FILES} files. Remove some to continue.`); //
 			return;
 		}
 
@@ -655,15 +958,31 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		setUploads((prev) => prev.filter((u) => u.id !== id));
 	};
 
-	const uploadPendingFiles = async (): Promise<string[]> => {
+	const uploadPendingFiles = async (): Promise<
+		{
+			url: string;
+			name: string;
+			size: number;
+		}[]
+	> => {
 		if (!uploads.length) return [];
 		setUploading(true);
-		const completed: string[] = [];
+
+		const completed: {
+			url: string;
+			name: string;
+			size: number;
+		}[] = [];
 
 		try {
+			uploadAbortControllerRef.current = new AbortController();
 			for (const item of uploads) {
 				if (item.uploadStatus === "uploaded" && item.url) {
-					completed.push(item.url);
+					completed.push({
+						url: item.url,
+						name: item.name,
+						size: item.size,
+					});
 					continue;
 				}
 
@@ -694,6 +1013,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					method: "PUT",
 					headers: { "Content-Type": item.file.type || "application/octet-stream" },
 					body: item.file,
+					signal: uploadAbortControllerRef.current?.signal,
 				});
 
 				if (!uploadRes.ok) throw new Error(`Upload failed for ${item.name}`);
@@ -704,7 +1024,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					)
 				);
 
-				completed.push(publicUrl);
+				completed.push({
+					url: publicUrl,
+					name: item.name,
+					size: item.size,
+				});
 			}
 
 			return Array.from(new Set(completed));
@@ -721,11 +1045,31 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			throw err;
 		} finally {
 			setUploading(false);
+			uploadAbortControllerRef.current = null;
+		}
+	};
+
+	const handleCancelUpload = () => {
+		cancelUploadRef.current = true;
+		// Do NOT cancel the running API request
+		// Only reset UI state so user can start upload again
+		setUploads([]);
+		setUploadError("");
+		setUploading(false);
+		setProcessingProgress(0);
+		setShouldPollDocStatus(false);
+
+		if (fileInputRef.current) {
+			fileInputRef.current.value = "";
 		}
 	};
 
 	const handleUploadAndSend = async () => {
 		if (continueChat === 1) return;
+
+		// reset cancel flag for new upload session
+		cancelUploadRef.current = false;
+
 		if (missingContext) {
 			toast.error("Missing setup details. Please complete the previous steps.");
 			return;
@@ -744,13 +1088,16 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			setProcessingProgress(0);
 
 			const documents = await uploadPendingFiles();
+
+			// If user cancelled while upload was in progress
+			if (cancelUploadRef.current) return;
 			if (!documents.length) {
 				throw new Error("No files uploaded. Please try again.");
 			}
 
 			await processAgentDocuments({
 				agentId,
-				documents,
+				documents: documents.map((document) => document.url),
 			}).unwrap();
 
 			setUploads((prev) =>
@@ -758,8 +1105,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 			);
 			setShouldPollDocStatus(true);
 
-			const joinedLinks = documents.join(", ");
-			await sendConversation(joinedLinks);
+			// Prevent success message after cancel
+			if (cancelUploadRef.current) return;
+
+			await sendConversation(JSON.stringify(documents));
 		} catch (err) {
 			setErrorText(getErrorMessage(err));
 		}
@@ -778,7 +1127,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				: "";
 
 		return (
-			<div className="mt-3 space-y-3">
+			<div className="mt-3 space-y-1.5">
 				{uploads.map((file) => {
 					const progress = file.uploadStatus === "uploaded" ? 100 : file.progress || 0;
 					const statusText =
@@ -787,7 +1136,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							: file.uploadStatus === "uploading"
 								? "Uploading…"
 								: file.uploadStatus === "pending"
-									? "Pending upload"
+									? "Ready to upload"
 									: "Upload failed";
 
 					const progressColor =
@@ -800,81 +1149,81 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 					return (
 						<div
 							key={file.id}
-							className="message-box border !border-gray-400 dark:!border-[var(--gray-700)] bg-white dark:bg-gray-900 !p-3 !pt-1.5"
+							className="message-box border !border-[#E9EAEB] dark:!border-gray-600 bg-white dark:bg-gray-900 !p-3 !pt-1.5"
 						>
-							<div className="flex flex-wrap items-center relative pr-10 min-h-10">
-								<div className="flex flex-col gap-1 w-full">
-									<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-semibold !truncate">
-										{file.url ? (
-											<a
-												href={file.url}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="hover:underline text-[var(--brand-600)]"
-											>
+							<div className="flex items-start gap-3">
+								<img src="/images/icons/pdf-file.svg" alt="File icon" className="w-10 h-auto" />
+								<div className="flex flex-col w-full flex-1 max-w-[calc(100%-52px)]">
+									<div className="flex flex-wrap items-center relative pr-10 min-h-10">
+										<div className="flex flex-col gap-1 w-full">
+											<span className="text-gray-700 dark:text-white text-sm leading-[20px] font-medium !truncate">
 												{file.name}
-											</a>
-										) : (
-											file.name
+											</span>
+											<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm leading-[16px] text-gray-600 dark:text-gray-300">
+												<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
+													File size : {formatFileSize(file.size)}
+												</span>
+												<span
+													className={`inline-flex items-center font-medium gap-1 ${
+														file.uploadStatus === "pending"
+															? ""
+															: file.uploadStatus === "error"
+																? "text-[var(--error-600)]"
+																: "text-[var(--success-600)]"
+													}`}
+												>
+													{file.uploadStatus === "uploaded" && (
+														<img
+															src="/images/icons/check-circle.svg"
+															alt="loading"
+															className="inline-block w-4 h-4"
+														/>
+													)}
+													{file.uploadStatus === "pending" && (
+														<CloudUpload
+															size={16}
+															className="text-gray-400 dark:text-gray-500"
+														/>
+													)}
+													{statusText}
+												</span>
+											</span>
+										</div>
+										{!isBusy && file.uploadStatus !== "uploading" && (
+											<button
+												type="button"
+												onClick={() => removeUpload(file.id)}
+												className="icon-btn absolute -top-1 -right-1"
+												aria-label="Remove file"
+											>
+												<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
+											</button>
 										)}
-									</span>
-									<span className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] leading-[14px] text-gray-600 dark:text-gray-300">
-										<span className="pr-2.5 mr-1.5 relative before:absolute before:top-1/2 before:right-0 before:-translate-y-1/2 before:h-3 before:w-0.5 before:border-r-1 before:border-r-gray-300">
-											File size : {formatFileSize(file.size)}
+									</div>
+									<div className="w-full mt-0.75 relative pr-11 pt-1.5">
+										<div className="w-full h-2 bg-gray-300 dark:bg-gray-700 rounded-full overflow-hidden">
+											<div
+												className={`${progressColor} h-full rounded-full transition-all duration-300`}
+												style={{ width: `${progress}%` }}
+											/>
+										</div>
+										<span className="absolute top-0 right-0 w-11 text-gray-700 dark:text-gray-200 text-sm leading-[16px] font-medium text-right">
+											{`${progress}%`}
 										</span>
-										<span
-											className={`inline-flex items-center font-medium ${
-												file.uploadStatus === "pending"
-													? "text-[var(--brand-600)] dark:text-[var(--brand-500)]"
-													: file.uploadStatus === "error"
-														? "text-[var(--error-600)]"
-														: "text-[var(--success-600)]"
-											}`}
-										>
-											{file.uploadStatus === "uploaded" && (
-												<img
-													src="/images/icons/check-circle.svg"
-													alt="loading"
-													className="inline-block w-4 h-4 mr-1"
-												/>
-											)}
-											{statusText}
-										</span>
-									</span>
+									</div>
+									{processingLabel && file.processingStatus === "processing" && (
+										<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
+									)}
+									{file.processingStatus === "processed" && (
+										<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
+									)}
+									{(file.error || file.processingError) && (
+										<p className="text-xs text-[var(--error-600)] mt-2">
+											{file.error || file.processingError}
+										</p>
+									)}
 								</div>
-								{!isLoading && !uploading && file.uploadStatus !== "uploading" && (
-									<button
-										type="button"
-										onClick={() => removeUpload(file.id)}
-										className="icon-btn absolute -top-1 -right-1"
-										aria-label="Remove file"
-									>
-										<img src="/images/icons/delete-icon-3.svg" alt="" className="default" />
-									</button>
-								)}
 							</div>
-							<div className="w-full mt-0.75 relative pr-10 pt-1.5">
-								<div className="w-full h-1.25 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-									<div
-										className={`${progressColor} h-full rounded-full transition-all duration-300`}
-										style={{ width: `${progress}%` }}
-									/>
-								</div>
-								<span className="absolute top-0 right-0 w-14 text-gray-700 dark:text-gray-200 text-[12px] leading-[14px] font-semibold text-right">
-									{`${progress}%`}
-								</span>
-							</div>
-							{processingLabel && file.processingStatus === "processing" && (
-								<p className="text-xs text-gray-700 mt-2">{processingLabel}</p>
-							)}
-							{file.processingStatus === "processed" && (
-								<p className="text-xs text-emerald-600 mt-2">Processed successfully</p>
-							)}
-							{(file.error || file.processingError) && (
-								<p className="text-xs text-[var(--error-600)] mt-2">
-									{file.error || file.processingError}
-								</p>
-							)}
 						</div>
 					);
 				})}
@@ -906,7 +1255,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	};
 
 	const handleSaveFallbackQuestions = async () => {
-		if (!fallbackQuestions.length || fallbackLocked) return;
+		if (!fallbackQuestions.length || fallbackLocked || isBusy) return;
 		await sendConversation("save & continue", { includeFallback: true });
 	};
 
@@ -920,7 +1269,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	const visibleConversationItems = conversation
 		.map((turn, index) => ({ turn, index }))
 		.filter(({ turn }) => (turn.system_msg && turn.system_msg.trim()) || (turn.user_msg && turn.user_msg.trim()));
-	const canSend = !isLoading && !uploading && continueChat === 0;
+	const canSend = !isBusy && continueChat === 0;
+
+	const isInteractiveUiActive =
+		showWebsiteUI ||
+		showMeetingUI ||
+		showUploadUI ||
+		showControllerUI ||
+		showLeadMessageUI ||
+		(!fallbackLocked && fallbackQuestions.length > 0);
 
 	return (
 		<Dialog
@@ -991,6 +1348,89 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								if (!isLastMessageInTurn) return null;
 								return (
 									<>
+										{/* UPLOAD UI INJECTED HERE — same bubble as system_msg */}
+										{isLastItem && showUploadUI && (
+											<div className="mt-4">
+												{lastMsg2 && (
+													<div className="mb-2">
+														<ReactMarkdown
+															remarkPlugins={[remarkGfm]}
+															components={{
+																a: LocalLinkPreviewRenderer,
+															}}
+														>
+															{lastMsg2}
+														</ReactMarkdown>
+													</div>
+												)}
+												{renderUploads()}
+
+												{uploading ? (
+													<button
+														type="button"
+														onClick={handleCancelUpload}
+														className="w-full text-center text-red-600 font-medium text-sm hover:underline"
+													>
+														Cancel upload
+													</button>
+												) : (
+													<>
+														{/* UPLOAD DROP ZONE */}
+														<label
+															className="upload-box v3 mt-1.5 first:mt-0 cursor-pointer"
+															onDragOver={handleDragOver}
+															onDrop={handleDrop}
+														>
+															<input
+																type="file"
+																multiple
+																accept={ACCEPT_STRING}
+																ref={fileInputRef}
+																onChange={handleFileSelection}
+																disabled={isBusy || continueChat === 1}
+																className="upload-input"
+															/>
+															<div className="inner-box">
+																<span className="ico">
+																	<CloudUpload size={20} />
+																</span>
+																<span className="tl">
+																	<span>Click to upload</span> or drag and drop
+																</span>
+																<span className="txt-msg">
+																	{ACCEPTED_EXTENSIONS.join(", ").toUpperCase()} (max.{" "}
+																	{formatMaxSize()})
+																</span>
+															</div>
+														</label>
+														{uploadError && (
+															<p className="text-sm text-red-500 mt-2">{uploadError}</p>
+														)}
+														<div className="flex flex-col gap-2 mt-1.5">
+															<button
+																type="button"
+																className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
+																onClick={handleUploadAndSend}
+																disabled={
+																	isBusy || !uploads.length || continueChat === 1
+																}
+															>
+																{uploading ? "Uploading..." : "Upload File"}
+															</button>
+
+															<button
+																type="button"
+																className={`text-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+																onClick={() => sendConversation("skip")}
+																disabled={isBusy || continueChat === 1}
+															>
+																Skip step
+															</button>
+														</div>
+													</>
+												)}
+											</div>
+										)}
 										{turn.fallback_questions_data && turn.fallback_questions_data.length > 0 && (
 											<div className="space-y-4 mt-4 text-left">
 												<p>
@@ -1027,7 +1467,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																		}
 																		className="field"
 																		placeholder="Category Label (e.g., Budget)"
-																		disabled={continueChat === 1}
+																		disabled={isBusy || continueChat === 1}
 																	/>
 																	<textarea
 																		value={question.question}
@@ -1042,7 +1482,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																		className="field !h-[96px]"
 																		placeholder="Draft the question..."
 																		rows={2}
-																		disabled={continueChat === 1}
+																		disabled={isBusy || continueChat === 1}
 																	/>
 																</>
 															)}
@@ -1053,9 +1493,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													<div className="flex justify-start mt-2">
 														<button
 															type="button"
-															className="site-btn w-full"
+															className={`site-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
 															onClick={handleSaveFallbackQuestions}
-															disabled={continueChat === 1 || isLoading}
+															disabled={continueChat === 1 || isBusy}
 														>
 															Save & Continue
 														</button>
@@ -1075,7 +1515,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															void sendConversation(e.target.value);
 														}
 													}}
-													disabled={isLoading || continueChat === 1}
+													disabled={isBusy || continueChat === 1}
 													defaultValue="Select"
 													value="Select"
 													className="field"
@@ -1088,6 +1528,332 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												</TextField>
 											</div>
 										)}
+
+										{/* WEBSITE UI INJECTED HERE */}
+										{isLastItem && showWebsiteUI && (
+											<form
+												className="flex flex-col mt-4"
+												onSubmit={handleWebsiteSubmit(async (data) => {
+													try {
+														await upsertWebsite({
+															agent_id: agentId,
+															url: data.url,
+														}).unwrap();
+													} catch (err) {
+														console.error("Failed to start website scrape:", err);
+														// Optionally show a toast, but usually we just proceed quietly
+														// toast.error("Failed to initialize website scraping.");
+													}
+													sendConversation(data.url);
+												})}
+											>
+												{/* <span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+													Please paste your website link below to continue.
+												</span> */}
+												<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+													<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+														Insert link
+													</span>
+													<div className="w-full flex-1">
+														<TextField
+															fullWidth
+															size="small"
+															placeholder="https://example.com"
+															{...registerWebsite("url")}
+															error={!!websiteErrors.url}
+															helperText={websiteErrors.url?.message}
+															disabled={isBusy || continueChat === 1}
+															className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
+														/>
+													</div>
+												</div>
+												{websiteErrors.url && (
+													<span className="field-error !mb-1.5 !-mt-1">
+														{websiteErrors.url.message}
+													</span>
+												)}
+												<button
+													type="submit"
+													className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+													disabled={isBusy || continueChat === 1}
+												>
+													{isUpsertingWebsite ? (
+														<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+													) : null}
+													Save & Continue
+												</button>
+
+												<div className="flex flex-wrap justify-center">
+													<button
+														type="button"
+														className={`text-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+														onClick={() => {
+															resetWebsite();
+															sendConversation("skip");
+														}}
+														disabled={isBusy || continueChat === 1}
+													>
+														Skip step
+													</button>
+												</div>
+											</form>
+											// <form
+											// 	className="w-full mt-4 space-y-3"
+											// 	onSubmit={handleWebsiteSubmit(async (data) => {
+											// 		try {
+											// 			const res = await upsertWebsite({
+											// 				agent_id: agentId,
+											// 				url: data.url,
+											// 			}).unwrap();
+											// 			if (res?.data?.jobId) {
+											// 				onWebsiteScrapeStarted?.(res.data.jobId);
+											// 			}
+											// 		} catch (err) {
+											// 			console.error("Failed to start website scrape:", err);
+											// 			// Optionally show a toast, but usually we just proceed quietly
+											// 			// toast.error("Failed to initialize website scraping.");
+											// 		}
+											// 		sendConversation(data.url);
+											// 	})}
+											// >
+											// 	<TextField
+											// 		fullWidth
+											// 		size="small"
+											// 		placeholder="https://example.com"
+											// 		{...registerWebsite("url")}
+											// 		error={!!websiteErrors.url}
+											// 		helperText={websiteErrors.url?.message}
+											// 		disabled={isLoading || continueChat === 1}
+											// 		className="field"
+											// 	/>
+											// 	<div className="flex flex-col gap-2">
+											// 		<button
+											// 			type="submit"
+											// 			className="site-btn w-full flex items-center justify-center gap-2"
+											// 			disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
+											// 		>
+											// 			{isUpsertingWebsite ? (
+											// 				<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
+											// 			) : null}
+											// 			Save & Continue
+											// 		</button>
+											// 		<button
+											// 			type="button"
+											// 			className="site-btn border-btn gray v2 w-full"
+											// 			onClick={() => {
+											// 				resetWebsite();
+											// 				sendConversation("skip");
+											// 			}}
+											// 			disabled={isLoading || continueChat === 1 || isUpsertingWebsite}
+											// 		>
+											// 			Skip
+											// 		</button>
+											// 	</div>
+											// </form>
+										)}
+
+										{/* MEETING UI INJECTED HERE */}
+										{isLastItem && showMeetingUI && (
+											<>
+												<form
+													className="flex flex-col mt-4"
+													onSubmit={handleMeetingSubmit((data) => {
+														setLeadMeetingValue("url", data.url);
+														sendConversation(data.url);
+													})}
+												>
+													<span className="text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1.25">
+														Please paste your link below to continue.
+													</span>
+													<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+														<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+															Insert link
+														</span>
+														<div className="w-full flex-1">
+															<TextField
+																fullWidth
+																size="small"
+																placeholder="Put your link here"
+																{...registerMeeting("url")}
+																error={!!meetingErrors.url}
+																helperText={meetingErrors.url?.message}
+																disabled={isBusy || continueChat === 1}
+																className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
+															/>
+														</div>
+													</div>
+													{meetingErrors.url && (
+														<span className="field-error !mb-1.5 !-mt-1">
+															{meetingErrors.url.message}
+														</span>
+													)}
+													<button
+														type="submit"
+														className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+														disabled={isBusy || continueChat === 1}
+													>
+														Save & Continue
+													</button>
+
+													<div className="flex flex-wrap justify-center">
+														<button
+															type="button"
+															className={`text-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+															onClick={() => {
+																resetMeeting();
+																sendConversation("skip");
+															}}
+															disabled={isBusy || continueChat === 1}
+														>
+															Skip step
+														</button>
+													</div>
+												</form>
+												{/* <form
+												className="w-full mt-4 space-y-3"
+												onSubmit={handleMeetingSubmit((data) => {
+													setLeadMeetingValue("url", data.url);
+													sendConversation(data.url);
+												})}
+											>
+												<TextField
+													fullWidth
+													size="small"
+													placeholder="https://calendly.com/your-link"
+													{...registerMeeting("url")}
+													error={!!meetingErrors.url}
+													helperText={meetingErrors.url?.message}
+													disabled={isLoading || continueChat === 1}
+													className="field"
+												/>
+												<div className="flex flex-col gap-2">
+													<button
+														type="submit"
+														className="site-btn w-full"
+														disabled={isLoading || continueChat === 1}
+													>
+														Save & Continue
+													</button>
+													<button
+														type="button"
+														className="site-btn border-btn gray v2 w-full"
+														onClick={() => {
+															resetMeeting();
+															sendConversation("skip");
+														}}
+														disabled={isLoading || continueChat === 1}
+													>
+														Skip
+													</button>
+												</div>
+											</form> */}
+											</>
+										)}
+
+										{/* LEAD MESSAGE UI INJECTED HERE */}
+										{isLastItem && showLeadMessageUI && (
+											<form
+												className="w-full mt-4 first:mt-0 space-y-4 text-left"
+												onSubmit={handleLeadMeetingSubmit((data) => {
+													let finalMessage = `**Qualified lead:**\n${qualifiedMsg}\n\n`;
+													if (data.url && data.url.trim()) {
+														// finalMessage += `Book a meeting:${data.url}\n\n---\n\n`;
+														finalMessage += `Book a meeting:${data.url}\n\n\n`;
+													}
+													finalMessage += `**Unqualified lead:**\n${unqualifiedMsg}`;
+
+													sendConversation(finalMessage);
+												})}
+											>
+												<p>
+													Below are responses for you may use as-is. Alternatively you may
+													customize the message to match your brand voice, optimize for
+													conversion, etc.
+													<br />
+													<strong>
+														Note: All messages can be edited before or after deployment.
+													</strong>
+												</p>
+												<div className="space-y-3">
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Message sent to a Qualified Lead
+														</label>
+														<TextField
+															fullWidth
+															multiline
+															minRows={3}
+															size="small"
+															value={qualifiedMsg}
+															onChange={(e) => setQualifiedMsg(e.target.value)}
+															disabled={isBusy || continueChat === 1}
+															className="field md-multiline"
+														/>
+													</div>
+
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Meeting/Website link sent to Qualified Lead
+														</label>
+														<div className="flex flex-wrap border border-gray-300 dark:border-gray-600 rounded-lg bg-[var(--background)] mb-1.5 last:mb-0">
+															<span className="inline-flex items-center text-nowrap text-gray-600 dark:text-gray-100 text-md leading-1.5 px-4 border-r border-r-[var(--gray-300)] dark:border-r-[var(--gray-600)]">
+																Insert link
+															</span>
+															<div className="w-full flex-1">
+																<TextField
+																	fullWidth
+																	size="small"
+																	placeholder="https://calendly.com/your-link"
+																	{...registerLeadMeeting("url")}
+																	error={
+																		!!leadMeetingErrors.url &&
+																		leadMeetingLink !== ""
+																	}
+																	helperText={
+																		leadMeetingLink !== ""
+																			? leadMeetingErrors.url?.message
+																			: ""
+																	}
+																	disabled={isBusy || continueChat === 1}
+																	className="field md no-border [&_fieldset]:!border-0"
+																/>
+															</div>
+														</div>
+													</div>
+													<div>
+														<label className="block text-md leading-1.5 text-gray-900 dark:text-white font-bold mb-1">
+															Message sent to an Unqualified Lead (does not include
+															provided link)
+														</label>
+														<TextField
+															fullWidth
+															multiline
+															minRows={3}
+															size="small"
+															value={unqualifiedMsg}
+															onChange={(e) => setUnqualifiedMsg(e.target.value)}
+															disabled={isBusy || continueChat === 1}
+															className="field md-multiline"
+														/>
+													</div>
+												</div>
+												<div className="flex flex-col gap-2">
+													<button
+														type="submit"
+														className={`site-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+														disabled={
+															!qualifiedMsg.trim() ||
+															!unqualifiedMsg.trim() ||
+															isBusy ||
+															continueChat === 1 ||
+															(leadMeetingLink !== "" && !!leadMeetingErrors.url)
+														}
+													>
+														Save & Continue
+													</button>
+												</div>
+											</form>
+										)}
 									</>
 								);
 							};
@@ -1096,17 +1862,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 								<div key={originalIndex} className="space-y-4">
 									{/* MAIN MESSAGE */}
 									{turn.system_msg && (
-										<MessageShell>
-											<ReactMarkdown
-												remarkPlugins={[remarkGfm]}
-												components={{
-													a: LinkRenderer,
-												}}
-											>
-												{turn.raw_system_msg || turn.system_msg}
-											</ReactMarkdown>
-											{renderExtras(!hasMsg2 && !hasMsg3)}
-										</MessageShell>
+										<>
+											<MessageShell>
+												<ReactMarkdown
+													remarkPlugins={[remarkGfm]}
+													components={{
+														a: LocalLinkPreviewRenderer,
+													}}
+												>
+													{sanitizeMessage(turn.raw_system_msg || turn.system_msg)}
+												</ReactMarkdown>
+												{!(isLastItem && showLeadMessageUI) &&
+													renderExtras(!hasMsg2 && !hasMsg3)}
+											</MessageShell>
+											{isLastItem && showLeadMessageUI && (
+												<MessageShell>{renderExtras(!hasMsg2 && !hasMsg3)}</MessageShell>
+											)}
+										</>
 									)}
 
 									{/* MSG 2 */}
@@ -1115,10 +1887,10 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<ReactMarkdown
 												remarkPlugins={[remarkGfm]}
 												components={{
-													a: LinkRenderer,
+													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_2!}
+												{sanitizeMessage(turn.msg_2)}
 											</ReactMarkdown>
 											{renderExtras(!hasMsg3)}
 										</MessageShell>
@@ -1130,108 +1902,19 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 											<ReactMarkdown
 												remarkPlugins={[remarkGfm]}
 												components={{
-													a: LinkRenderer,
+													a: LocalLinkPreviewRenderer,
 												}}
 											>
-												{turn.msg_3!}
+												{sanitizeMessage(turn.msg_3)}
 											</ReactMarkdown>
 											{renderExtras(true)}
 										</MessageShell>
 									)}
 
-									{turn.user_msg && <UserMessage text={turn.user_msg} />}
+									{turn.user_msg && <UserMessage text={turn.user_msg} uploads={uploads} />}
 								</div>
 							);
 						})}
-
-						{showUploadUI && (
-							<>
-								<div className="chat-list justify-start pl-14">
-									<Avatar
-										src="/images/bellagent-logo-icon2.svg"
-										sx={{ width: 40, height: 40 }}
-										className="chat-avatar left-0"
-									/>
-									<span className="nm sm-view">Bellagent</span>
-									<div className="message-area max-w-[760px] w-full">
-										<div className="message-top">
-											<span className="nm ai-nm">Bellagent</span>
-										</div>
-										<div className="message-box ai">
-											{lastMsg2 ? (
-												<div className="mb-2">
-													<ReactMarkdown
-														remarkPlugins={[remarkGfm]}
-														components={{
-															a: LinkRenderer,
-														}}
-													>
-														{lastMsg2}
-													</ReactMarkdown>
-												</div>
-											) : (
-												<p>
-													<strong>
-														Please, add your documents for the knowledge hub below.
-													</strong>{" "}
-													Don’t have the files ready? Add your website and edit and add
-													documents later. You can edit this anytime, before or after
-													deployment.{" "}
-												</p>
-											)}
-											{/* UPLOAD */}
-
-											<label
-												className="upload-box v2 mt-4 first:mt-0 cursor-pointer"
-												onDragOver={handleDragOver}
-												onDrop={handleDrop}
-											>
-												<input
-													type="file"
-													multiple
-													accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
-													ref={fileInputRef}
-													onChange={handleFileSelection}
-													disabled={uploading || continueChat === 1}
-													className="upload-input"
-												/>
-
-												<div className="inner-box">
-													<span className="ico">
-														<img
-															src="/images/icons/upload-file-icon.svg"
-															alt=""
-															className="w-6"
-														/>
-													</span>
-													<span className="tl">Upload Documents</span>
-													<span className="txt-msg">
-														Drag & drop up to 5 files (max 5MB per file)
-													</span>
-												</div>
-											</label>
-
-											{uploadError && <p className="text-sm text-red-500 mt-2">{uploadError}</p>}
-
-											{renderUploads()}
-
-											<div className="flex flex-wrap gap-3 items-center mt-4">
-												<button
-													type="button"
-													className="site-btn sm w-full"
-													onClick={handleUploadAndSend}
-													disabled={
-														isLoading || uploading || !uploads.length || continueChat === 1
-													}
-												>
-													{uploading ? "Uploading..." : "Upload & continue"}
-												</button>
-											</div>
-										</div>
-									</div>
-								</div>
-							</>
-						)}
 					</div>
 					<div className="m-0" ref={messagesEndRef} />
 
@@ -1254,11 +1937,24 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							<span className="step-success">
 								Setup completed. Final responses captured for your agent’s knowledge flow.
 							</span>
-							<button type="button" className="site-btn" onClick={() => onNextStep?.(finalResult)}>
+							<button
+								type="button"
+								className={`site-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+								onClick={() => onNextStep?.(finalResult)}
+								disabled={isBusy}
+							>
 								Complete Instruct Agent Setup
 							</button>
+							<button
+								type="button"
+								className={`site-btn border-btn gray v2 w-full mt-2 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+								onClick={() => setIsRestartModalOpen(true)}
+								disabled={isBusy}
+							>
+								Restart Chat
+							</button>
 						</div>
-					) : (
+					) : isInteractiveUiActive ? null : (
 						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
 							<TextField
 								placeholder="Type your answer..."
@@ -1294,11 +1990,23 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-3 mt-3">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isLoading}>
+					<button
+						type="button"
+						className={`site-btn border-btn gray v2 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+						onClick={onBack}
+						disabled={isBusy}
+					>
 						Back
 					</button>
 				</div>
 			</DialogContent>
+
+			<RestartChatConfirmationModal
+				open={isRestartModalOpen}
+				onClose={() => setIsRestartModalOpen(false)}
+				onConfirm={handleRestartChat}
+				isLoading={isResettingKnowledgeFlow}
+			/>
 		</Dialog>
 	);
 };

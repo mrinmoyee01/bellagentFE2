@@ -213,18 +213,6 @@ const AddAiAgentWorkFlow1Page = () => {
 	};
 
 	useEffect(() => {
-		nodeStatusRef.current = nodeStatus;
-	}, [nodeStatus]);
-
-	useEffect(() => {
-		selectedChannelRef.current = selectedChannel;
-	}, [selectedChannel]);
-
-	useEffect(() => {
-		loadChannels();
-	}, []);
-
-	useEffect(() => {
 		if (!allAgentNodes?.length) return;
 
 		// marking completed modals as completed
@@ -884,6 +872,7 @@ allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_ins
 			/>
 
 			<CustomizeChatModal
+				iAiAgent={aiAgentDetail}
 				open={dialogStates?.customizeChatModal}
 				onClose={() => setDialogStates((d) => ({ ...d, customizeChatModal: false }))}
 				onSubmit={async (chatBotConfig) => {

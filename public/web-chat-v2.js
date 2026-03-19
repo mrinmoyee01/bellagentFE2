@@ -171,6 +171,11 @@
 						boxShadow: "0 8px 24px rgba(96,44,251,0.35)",
 						transition: "transform 160ms ease, box-shadow 160ms ease",
 						display: "none",
+						alignItems: "center",
+						justifyContent: "center",
+						overflow: "hidden",
+						// Ensures image fits nicely
+						padding: 0,
 					},
 				},
 				`\u{1F4AC}`
@@ -196,9 +201,51 @@
 			window.addEventListener("message", (event) => {
 				if (event.data && event.data.type === "bellagent-chat-ready") {
 					loaderContainer.style.display = "none";
-					button.style.display = "block";
+					button.style.display = "flex";
+					if (event.data.config) {
+						const { theme, iconUrl } = event.data.config;
+						if (theme && theme.botMessageBg && theme.botMessageText) {
+							button.style.backgroundColor = theme.botMessageBg;
+							button.style.color = theme.botMessageText;
+							const rgb = hexToRgb(theme.botMessageBg);
+							if (rgb) {
+								button.style.boxShadow = `0 8px 24px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`;
+							}
+						}
+						if (iconUrl) {
+							button.innerHTML = "";
+							const img = document.createElement("img");
+							img.src = iconUrl;
+							img.alt = "Chat Widget Icon";
+							if (iconUrl.includes("message-dots-circle")) {
+								img.style.width = "48px";
+								img.style.height = "48px";
+								img.style.filter = "brightness(0) invert(1)";
+							} else {
+								img.style.width = "100%";
+								img.style.height = "100%";
+								img.style.objectFit = "cover";
+								img.style.borderRadius = "50%";
+							}
+							button.appendChild(img);
+						} else {
+							button.innerHTML = "\u{1F4AC}";
+						}
+					}
 				}
 			});
+			function hexToRgb(hex) {
+				const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+				hex = hex.replace(shorthandRegex, (_, r, g, b) => r + r + g + g + b + b);
+				const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+				return result
+					? {
+							r: parseInt(result[1], 16),
+							g: parseInt(result[2], 16),
+							b: parseInt(result[3], 16),
+						}
+					: null;
+			}
 			let closingTimer = null;
 			function openPanel() {
 				if (closingTimer) {

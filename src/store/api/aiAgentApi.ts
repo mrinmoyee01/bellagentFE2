@@ -11,6 +11,13 @@ import type {
 } from "@/types/aiAgentTypes";
 import type { ApiResponse } from "@/types";
 
+export interface iCreateAgentQuestionnaireRequest {
+	agentId: string;
+	experienceLocation: string;
+	userInteractionDescription: string;
+	platformStack: string;
+}
+
 export type FlowRunPeriod = "hour" | "day" | "week";
 
 export type AgentTotals = {
@@ -171,6 +178,17 @@ export const aiAgentApi = apiSlice.injectEndpoints({
 			invalidatesTags: (_res, _err, id) => [{ type: "AiAgent" as const, id }],
 		}),
 
+		createAgentQuestionnaire: builder.mutation<void, iCreateAgentQuestionnaireRequest>({
+			query: (body) => ({
+				url: API_AI_AGENT_PATHS.AGENT_QUESTIONNAIRE.path,
+				method: API_AI_AGENT_PATHS.AGENT_QUESTIONNAIRE.method,
+				body,
+			}),
+			transformResponse: (res: ApiResponse<null>) => {
+				if (!res.success) throw new Error(res.message);
+			},
+		}),
+
 		getLogAiAgent: builder.query<iFlowRun[], string>({
 			query: (id) => ({
 				url: API_AI_AGENT_PATHS.GET_LOG(id).path,
@@ -310,4 +328,5 @@ export const {
 	useGetWeeklyFlowRunCompareQuery,
 	useGetAgentFlowRunTotalsQuery,
 	useSoftDeleteAgentsMutation,
+	useCreateAgentQuestionnaireMutation,
 } = aiAgentApi;

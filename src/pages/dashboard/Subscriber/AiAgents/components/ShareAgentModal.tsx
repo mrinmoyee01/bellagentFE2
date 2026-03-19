@@ -1,11 +1,11 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, Grid, Box, Typography, Paper, Stack } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Box } from "@mui/material";
 // import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 // import LinkIcon from "@mui/icons-material/Link";
 import { toast } from "react-toastify";
 
 import { useGetAiAgentQuery } from "@/store/api/aiAgentApi";
-import { MessageCircle, Link2, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 
 type ShareAgentModalProps = {
 	open: boolean;
@@ -78,25 +78,24 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 		}
 	};
 
-	const CodeBlock: React.FC<{ code: string; ariaLabel: string }> = ({ code, ariaLabel }) => (
-		<Paper
-			elevation={0}
+	const CodeBlock: React.FC<{ code: string; ariaLabel: string }> = ({ code }) => (
+		<Box
+			component="pre"
 			sx={{
-				// backgroundColor: (t) => t.palette.grey[100],
-				borderRadius: 2,
+				fontSize: 14,
+				lineHeight: "24px",
 				p: 2,
-				fontFamily: "source-code-pro, Menlo, Monaco, monospace",
-				fontSize: 13,
-				whiteSpace: "pre-wrap",
+				// bgcolor: "rgba(99,57,255,0.06)",
 				overflow: "auto",
-				maxHeight: 140,
+				maxHeight: 160,
+				whiteSpace: "pre-wrap",
+				marginTop: "16px",
+				textAlign: "left",
 			}}
-			className="!bg-gray-100 dark:!bg-gray-900 !m-0 dark:!text-gray-200"
-			role="region"
-			aria-label={ariaLabel}
+			className="!text-[#717680] dark:!text-gray-300 bg-[#EDECF8] dark:bg-gray-700 border border-[#D5D7DA4D]/30 rounded-[8px] shadow-[0px_1px_2px_0px_rgba(10,13,18,0.05)] w-full overflow-auto flex-1"
 		>
 			{code || (isAgentLoading ? "Loading..." : "Agent not available")}
-		</Paper>
+		</Box>
 	);
 
 	return (
@@ -114,91 +113,72 @@ export const ShareAgentModal: React.FC<ShareAgentModalProps> = ({ open, onClose,
 				},
 			}}
 		>
-			<DialogTitle className="!pb-2" id="share-agent-title-wrapper">
+			<DialogTitle className="flex flex-col" id="share-agent-title-wrapper">
 				<span id="share-agent-title">Share Your Agent</span>
+				<span className="text-md leading-5 text-gray-600 dark:text-gray-300 font-normal mt-1">
+					Add your agent to your website or share it directly.
+				</span>
 			</DialogTitle>
 
-			<DialogContent>
-				<span className="block mb-4">Add your agent to your website or share it directly.</span>
-				<Grid container spacing={3}>
-					{/* Left card: Chat Widget */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<div className="border border-gray-200 rounded-[10px] p-4 md:p-6">
-							<Box>
-								<Stack direction="row" spacing={1} alignItems="center" mb={1}>
-									<span className="w-9 h-9 rounded-full bg-brand-600 inline-flex justify-center items-center text-white">
-										<MessageCircle size={20} />
-									</span>
-									<Typography variant="subtitle1" fontWeight={600}>
-										Chat Widget
-									</Typography>
-								</Stack>
-								<Typography
-									variant="body2"
-									mb={2}
-									component="p"
-									className="!text-gray-700 dark:!text-gray-300"
-								>
-									Embed your agent as a chat widget on any landing page
-								</Typography>
-
-								<CodeBlock code={chatEmbedCode} ariaLabel="chat-widget-embed-code" />
-							</Box>
-
-							<Box mt={2}>
+			<DialogContent dividers>
+				<div className="flex flex-wrap -mx-4">
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-9 min-h-5">
+								<img
+									src="/images/icons/message-dots-circle-purple.svg"
+									alt=""
+									className="h-7 w-auto absolute top-0 left-0"
+								/>{" "}
+								Chat Widget
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Embed your agent as a chat widget on any landing page
+							</span>
+							<CodeBlock code={chatEmbedCode} ariaLabel="chat-widget-embed-code" />
+							<div className="mt-auto w-full">
 								<button
 									// variant="contained"
 									// fullWidth
 									onClick={() => copy(chatEmbedCode, "left")}
 									// startIcon={<ContentCopyIcon />}
 									aria-label="Copy chat widget code"
-									className="site-btn w-full"
+									className="site-btn w-full mt-5.5"
 								>
 									<Copy size="16" /> {copiedLeft ? "Copied" : "Copy Code"}
 								</button>
-							</Box>
+							</div>
 						</div>
-					</Grid>
-
-					{/* Right card: Share Link */}
-					<Grid size={{ xs: 12, md: 6 }}>
-						<div className="border border-gray-200 rounded-[10px] p-4 md:p-6">
-							<Box>
-								<Stack direction="row" spacing={1} alignItems="center" mb={1}>
-									<span className="w-9 h-9 rounded-full bg-brand-600 inline-flex justify-center items-center text-white">
-										<Link2 size={20} />
-									</span>
-									<Typography variant="subtitle1" fontWeight={600}>
-										Share Link
-									</Typography>
-								</Stack>
-								<Typography
-									variant="body2"
-									mb={2}
-									component="p"
-									className="!text-gray-700 dark:!text-gray-300"
-								>
-									Send a direct link to your agent’s chat
-								</Typography>
-
-								<CodeBlock code={shareLinkCode} ariaLabel="share-link-code" />
-							</Box>
-
-							<Box mt={2}>
+					</div>
+					<div className="flex flex-col w-full sm:w-1/2 px-4">
+						<div className="n-border-box !p-5.5 !items-start h-full">
+							<h3 className="text-[18px] ledaing-[26px] font-semibold relative pl-9 min-h-5">
+								<img
+									src="/images/icons/link-icon-2.svg"
+									alt=""
+									className="h-7 w-auto absolute top-0 left-0"
+								/>{" "}
+								Share Link
+							</h3>
+							<span className="text-sm leading-[18px] font-medium text-[#3C4658] dark:text-gray-200 mt-1.5 text-left">
+								Send a direct link to your agent’s chat
+							</span>
+							<CodeBlock code={shareLinkCode} ariaLabel="share-link-code" />
+							<div className="mt-auto w-full">
 								<button
 									// variant="contained"
 									// fullWidth
 									onClick={() => copy(shareLinkCode, "right")}
 									// startIcon={<ContentCopyIcon />}
 									aria-label="Copy share link code"
-									className="site-btn w-full"
+									className="site-btn w-full mt-5.5"
 								>
 									<Copy size="16" /> {copiedRight ? "Copied" : "Copy Code"}
 								</button>
-							</Box>
+							</div>
 						</div>
-					</Grid>
-				</Grid>
+					</div>
+				</div>
 			</DialogContent>
 		</Dialog>
 	);
