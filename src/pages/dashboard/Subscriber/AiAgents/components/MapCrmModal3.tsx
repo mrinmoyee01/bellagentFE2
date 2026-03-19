@@ -4,8 +4,10 @@ import { useForm, type SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-toastify";
+import { CirclePlus } from "lucide-react";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader.tsx";
+import type { ScoreHeader } from "@/store/api/aiApis";
 
 // Zod schema for HubSpot field creation
 // Zod schema for HubSpot field creation
@@ -161,9 +163,11 @@ interface HeaderItem {
 interface MapCrmModalProps {
 	open: boolean;
 	selectedCRM: string;
-	data: any[]; // Changed to accept raw API results
+	data: ScoreHeader[]; // Changed to accept raw API results
+	rowExample?: Record<string, any> | null;
 	onClose: () => void;
 	onSubmit: (syncDataSet: Record<string, string>) => void;
+	// onSubmit: (payload: { mapping: Record<string, string>; module: string }) => void;
 	selectionType: string;
 	customerToken?: string;
 	headers?: string[] | HeaderItem[];
@@ -174,10 +178,11 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	onClose,
 	onSubmit,
 	data,
+	rowExample,
 	selectedCRM,
 	selectionType,
 	customerToken,
-	headers,
+	// headers,
 }) => {
 	const [mapping, setMapping] = useState<Record<string, string>>({});
 	const [showAddFieldForm, setShowAddFieldForm] = useState(false);
@@ -185,6 +190,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 	const [fieldsInCrm, setFieldsInCrm] = useState<{ key: string; title: string; type: string }[]>([]);
 	const [isLoading, setIsLoading] = useState<boolean>(true);
 	const [saveLoading, setSaveLoading] = useState(false);
+	// const [crmModule, setCrmModule] = useState<string>("");
 
 	// State for new-option form
 	const [addLoading, setAddLoading] = useState<boolean>(false);
@@ -485,40 +491,74 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		fieldType: f.type,
 	}));
 
+	const aiFields = React.useMemo(() => {
+		if (!Array.isArray(data)) return [];
+
+		const map = new Map<string, ScoreHeader>();
+
+		data.forEach((item) => {
+			if (!item?.key) return;
+
+			if (!map.has(item.key)) {
+				map.set(item.key, {
+					key: item.key,
+					label: item.label ?? "",
+					type: item.type ?? "string",
+				});
+			}
+		});
+
+		return Array.from(map.values()).sort((a, b) => a.key.localeCompare(b.key));
+	}, [data]);
+
+	const getExampleValue = (key: string) => {
+		if (!rowExample) return "";
+
+		const lowerKey = key.toLowerCase();
+
+		return (
+			rowExample?.profile_data?.[key] ??
+			rowExample?.profile_data?.[lowerKey] ??
+			rowExample?.[key] ??
+			rowExample?.[lowerKey] ??
+			""
+		);
+	};
+
 	// incoming example fields to map
 	// Use headers if available, otherwise try to extract from keys of the first item
-	const fields = React.useMemo(() => {
-		if (headers && headers.length > 0) {
-			// Check if it's the new object structure
-			if (typeof headers[0] !== "string") {
-				const headerItems = headers as HeaderItem[];
-				return headerItems.map((h) => ({
-					key: h.key,
-					label: h.key,
-					ansType: h.type,
-					value: h.value,
-				}));
-			}
-			// Backward compatibility for string array
-			const headerStrings = headers as string[];
-			const firstRow = data?.[0] || {};
-			return headerStrings.map((key) => ({
-				key,
-				label: key,
-				ansType: "string", // Forced to string as requested
-				value: firstRow[key] || "",
-			}));
-		}
+	// const fields = React.useMemo(() => {
+	// 	if (headers && headers.length > 0) {
+	// 		// Check if it's the new object structure
+	// 		if (typeof headers[0] !== "string") {
+	// 			const headerItems = headers as HeaderItem[];
+	// 			return headerItems.map((h) => ({
+	// 				key: h.key,
+	// 				label: h.key,
+	// 				ansType: h.type,
+	// 				value: h.value,
+	// 			}));
+	// 		}
+	// 		// Backward compatibility for string array
+	// 		const headerStrings = headers as string[];
+	// 		const firstRow = data?.[0] || {};
+	// 		return headerStrings.map((key) => ({
+	// 			key,
+	// 			label: key,
+	// 			ansType: "string", // Forced to string as requested
+	// 			value: firstRow[key] || "",
+	// 		}));
+	// 	}
 
-		const resultKeys = Object.keys(data?.[0] || {});
-		const firstRow = data?.[0] || {};
-		return resultKeys.map((key) => ({
-			key,
-			label: key,
-			ansType: "string", // Forced to string as requested
-			value: firstRow[key] || "",
-		}));
-	}, [headers, data]);
+	// 	const resultKeys = Object.keys(data?.[0] || {});
+	// 	const firstRow = data?.[0] || {};
+	// 	return resultKeys.map((key) => ({
+	// 		key,
+	// 		label: key,
+	// 		ansType: "string", // Forced to string as requested
+	// 		value: firstRow[key] || "",
+	// 	}));
+	// }, [headers, data]);
 
 	const handleSelect = (fieldKey: string, value: string) => {
 		setErrorMsg("");
@@ -534,6 +574,10 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 			setSaveLoading(true); // start loader
 			const filtered = Object.fromEntries(Object.entries(mapping).filter(([, v]) => v));
 			await onSubmit(filtered);
+			// await onSubmit({
+			// 	mapping: filtered,
+			// 	module: crmModule,
+			// });
 		} finally {
 			setSaveLoading(false); // stop loader
 		}
@@ -543,10 +587,23 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 		<Dialog
 			open={open}
 			onClose={onClose}
-			PaperProps={{ sx: { width: "100%", maxWidth: "784px", borderRadius: "10px" } }}
+			PaperProps={{
+				sx: {
+					width: "100%",
+					maxWidth: "1000px",
+					borderRadius: "10px",
+				},
+			}}
 		>
-			<DialogTitle>Automate CRM</DialogTitle>
+			<DialogTitle>
+				{/* Automate CRM */}
+				Sync to CRM
+			</DialogTitle>
 			<DialogContent>
+				<span>
+					Decide where each lead detail should go. Match the qualifier’s data such as name, score, email,
+					phone, and summary to your database fields.
+				</span>
 				{isLoading ? (
 					<div className="min-h-[400px] flex items-center justify-center">
 						<SectionLazyLoader />
@@ -555,19 +612,21 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 					<>
 						{(isHubspot || isZoho || isSalesforce || isPipedrive) && (
 							<>
-								<div className="flex justify-end mb-4">
-									<button
-										type="button"
-										className="site-btn sm"
-										onClick={() => setShowAddFieldForm((prev) => !prev)}
-									>
-										{showAddFieldForm ? "Back" : "Add field option(s)"}
-									</button>
-								</div>
-
 								{showAddFieldForm && (
 									<div className="border border-[#E9EAEB] dark:border-gray-600 rounded-[10px] mt-4 p-4">
-										<h3 className="text-lg font-semibold mb-4">Add Option</h3>
+										<div className="flex items-center justify-between mb-4">
+											<h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+												Add Option
+											</h3>
+											<button
+												type="button"
+												className="site-btn sm"
+												onClick={() => setShowAddFieldForm((prev) => !prev)}
+											>
+												{/* {showAddFieldForm ? "Back" : "Add field option(s)"} */}
+												Back
+											</button>
+										</div>
 										<form onSubmit={handleSubmit(handleAddOption)} className="space-y-4">
 											{(isHubspot || isPipedrive) && (
 												<>
@@ -867,7 +926,7 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 							</>
 						)}
 
-						{!showAddFieldForm && (
+						{/* {!showAddFieldForm && (
 							<div className="block mb-6">
 								{fields.length > 0 ? (
 									fields.map(({ key, label, value, ansType }) => {
@@ -926,6 +985,166 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 									</p>
 								)}
 							</div>
+						)} */}
+
+						{!showAddFieldForm && (
+							<div className="n-border-box !items-start !text-left">
+								<div className="block w-full">
+									{/* <div className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2 mb-3.5">
+										
+										<div className="inline-flex flex-wrap w-full sm:w-1/2">
+											<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium sm:pt-3">
+												Select CRM Module
+											</span>
+										</div>
+
+										
+										<div className="inline-flex w-full sm:w-1/2">
+											<Select
+												value={crmModule}
+												onChange={(e) => setCrmModule(e.target.value)}
+												size="small"
+												displayEmpty
+												className="field c-select"
+												MenuProps={{
+													PaperProps: {
+														style: {
+															maxHeight: 200,
+														},
+													},
+												}}
+											>
+												<MenuItem value="" className="c-select-option">
+													Select a CRM Module
+												</MenuItem>
+												<MenuItem value="contact" className="c-select-option">
+													Contact
+					
+												</MenuItem>
+												<MenuItem value="company" className="c-select-option">
+													Company
+												</MenuItem>
+												
+											</Select>
+										</div>
+									</div> */}
+
+									<div className="hidden sm:flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start pb-3">
+										<div className="inline-flex flex-wrap w-full sm:w-1/2">
+											<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+												Incoming data
+											</span>
+										</div>
+										<div className="inline-flex flex-wrap w-full sm:w-1/2">
+											<span className="text-[16px] md:text-[18px] lg:text-[20px] leading-[22px] md:leading-[24px] lg:leading-[26px] text-gray-900 dark:text-white font-semibold">
+												Select where to store
+											</span>
+										</div>
+									</div>
+									{aiFields.length > 0 ? (
+										// aiFields.map(({ key, label, type }) => {
+										aiFields.map(({ key, type }) => {
+											const selectedValues = Object.values(mapping).filter(Boolean);
+
+											const fieldOptions = options.filter((opt) => {
+												// allow current selection
+												if (opt.value === mapping[key]) return true;
+
+												// prevent duplicate
+												if (selectedValues.includes(opt.value)) return false;
+
+												// strict type match
+												return opt.fieldType === type;
+											});
+
+											return (
+												<div
+													key={key}
+													className="flex flex-col sm:flex-row gap-1.5 sm:gap-4 items-start py-2"
+												>
+													{/* LEFT SIDE */}
+													<div className="inline-flex flex-wrap w-full sm:w-1/2">
+														<span className="inline-flex flex-col text-gray-700 dark:text-white text-sm font-medium sm:pt-3">
+															{key}
+														</span>
+
+														{getExampleValue(key) && (
+															<span className="block w-full text-sm text-gray-500 break-all mt-1">
+																Eg: {String(getExampleValue(key))}
+															</span>
+														)}
+
+														<span className="block w-full text-xs text-gray-400 mt-1">
+															Type: {type}
+														</span>
+													</div>
+
+													{/* RIGHT SIDE */}
+													<div className="inline-flex w-full sm:w-1/2">
+														<Select
+															value={mapping[key] || ""}
+															onChange={(e) => handleSelect(key, e.target.value)}
+															size="small"
+															displayEmpty
+															className="field c-select"
+															MenuProps={{
+																PaperProps: {
+																	style: {
+																		maxHeight: 200,
+																	},
+																},
+															}}
+														>
+															<MenuItem value="" className="c-select-option">
+																Select Field
+															</MenuItem>
+															{fieldOptions.map((opt) => (
+																<MenuItem
+																	key={opt.value}
+																	value={opt.value}
+																	className="c-select-option"
+																>
+																	{opt.label}
+																	<svg
+																		xmlns="http://www.w3.org/2000/svg"
+																		fill="none"
+																		viewBox="0 0 24 24"
+																		strokeWidth={2.5}
+																		stroke="currentColor"
+																		className="tick"
+																	>
+																		<path
+																			strokeLinecap="round"
+																			strokeLinejoin="round"
+																			d="M5 13l4 4L19 7"
+																		/>
+																	</svg>
+																</MenuItem>
+															))}
+															<MenuItem className="c-select-option !sticky bottom-0 z-1 !bg-white dark:!bg-gray-900 !p-0 !border-t !border-t-[#E9EAEB] dark:!border-t-gray-600">
+																<span
+																	className="flex items-center gap-2 text-[var(--brand-600)] dark:text-[var(--brand-500)] text-[16px] leading-[24px] font-normal px-3 py-2.5 w-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-300"
+																	onClick={() => setShowAddFieldForm((prev) => !prev)}
+																>
+																	<CirclePlus
+																		size={20}
+																		className="text-gray-400 dark:text-gray-500"
+																	/>{" "}
+																	Create New Field
+																</span>
+															</MenuItem>
+														</Select>
+													</div>
+												</div>
+											);
+										})
+									) : (
+										<p className="text-center text-gray-600 dark:text-gray-300 py-4">
+											No example fields available to map.
+										</p>
+									)}
+								</div>
+							</div>
 						)}
 					</>
 				)}
@@ -933,14 +1152,17 @@ const MapCrmModal3: React.FC<MapCrmModalProps> = ({
 				{!showAddFieldForm && (
 					<>
 						{errorMsg && <div className="text-red-500 text-sm text-center mb-2">{errorMsg}</div>}
-						<div className="flex justify-center">
+						<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end mt-4">
+							<button className="site-btn border-btn gray v2" onClick={onClose}>
+								Cancel
+							</button>
 							<button
 								type="button"
-								className="site-btn w-full max-w-72"
+								className="site-btn"
 								onClick={handleSubmitClick}
-								disabled={isLoading || fields.length === 0 || saveLoading}
+								disabled={isLoading || aiFields.length === 0 || saveLoading}
 							>
-								{saveLoading ? "Saving..." : "Submit"}
+								{saveLoading ? "Saving..." : "Apply Filter"}
 							</button>
 						</div>
 					</>
