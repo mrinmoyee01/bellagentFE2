@@ -81,6 +81,8 @@ export default function ProfilepilotStep1({
 	initialContinueChat?: number;
 	initialSubIndustries?: string[];
 	initialSubIndustriesConversationIndex?: number | null;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = id || "";
@@ -111,6 +113,7 @@ export default function ProfilepilotStep1({
 	const MAX_RESTARTS = 3;
 	const [confirmedData, setConfirmedData] = useState<{ industry: string; sub_industry: string } | null>(null);
 	const [isRestartModalOpen, setIsRestartModalOpen] = useState(false);
+	const { isLoading = false, isDisabled = false } = arguments[0];
 
 	const messagesEndRef = useRef<HTMLDivElement>(null);
 	// Ref to control auto-scrolling
@@ -120,7 +123,8 @@ export default function ProfilepilotStep1({
 	const [resetIndustryPilotFlow, { isLoading: isResettingIndustryPilotFlow }] = useIndustryPilotFlowResetMutation();
 	const [getAllNodesForAgent] = useLazyGetAllNodesForAgentQuery();
 
-	const isAnyLoading = isSubmitting || isResettingIndustryPilotFlow;
+	const isAnyLoading = isSubmitting || isResettingIndustryPilotFlow || isLoading;
+	const isAnyDisabled = isDisabled || isAnyLoading;
 
 	const hasPendingPrompt = useMemo(
 		() =>
@@ -451,133 +455,157 @@ export default function ProfilepilotStep1({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						{conversation.map((turn, index) => {
-							const isInitial =
-								index === 0 && turn.system_msg === INITIAL_CONVERSATION[0].system_msg && !turn.user_msg;
-							if (isInitial) return null;
+						{isLoading && conversation.length <= 1 ? (
+							<div className="flex justify-center py-8 w-full">
+								<span className="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin" />
+							</div>
+						) : (
+							<>
+								{conversation.map((turn, index) => {
+									const isInitial =
+										index === 0 &&
+										turn.system_msg === INITIAL_CONVERSATION[0].system_msg &&
+										!turn.user_msg;
+									if (isInitial) return null;
 
-							return (
-								<Fragment key={index}>
-									{turn.system_msg && (
-										<div
-											key={`system-${index}`}
-											className="chat-list justify-start pl-14"
-											aria-label="Assistant message"
-										>
-											<Avatar
-												src="/images/bellagent-logo-icon2.svg"
-												sx={{ width: 40, height: 40 }}
-												className="chat-avatar left-0"
-											/>
-											<span className="nm sm-view">Bellagent</span>
-											<div className="message-area max-w-[760px] w-full">
-												<div className="message-top">
-													<span className="nm ai-nm">Bellagent</span>
-												</div>
-												<div className="message-box ai">
-													<ReactMarkdown
-														remarkPlugins={[remarkGfm]}
-														components={{
-															a: LinkRenderer,
-														}}
-													>
-														{turn.system_msg}
-													</ReactMarkdown>
-													{subIndustryMeta && subIndustryMeta.turnIndex === index && (
-														<div className="mt-4 flex flex-col gap-3">
-															<FormControl component="fieldset">
-																<RadioGroup
-																	value={
-																		subIndustryMeta.locked
-																			? subIndustryMeta.selectedValue
-																			: selectedSubIndustry
-																	}
-																	onChange={(e) => {
-																		if (subIndustryMeta.locked) return;
-																		setSelectedSubIndustry(e.target.value);
-																		setUserInput(e.target.value);
-																		setErrorText("");
-																	}}
-																>
-																	{subIndustryMeta.options.map((option) => (
-																		<FormControlLabel
-																			key={option}
-																			value={option}
-																			control={
-																				<Radio
-																					color="primary"
-																					disabled={subIndustryMeta.locked}
-																				/>
-																			}
-																			label={option}
-																			className="bg-radio"
-																		/>
-																	))}
-																</RadioGroup>
-															</FormControl>
-															{subIndustryMeta.msg2 && <p>{subIndustryMeta.msg2}</p>}
+									return (
+										<Fragment key={index}>
+											{turn.system_msg && (
+												<div
+													key={`system-${index}`}
+													className="chat-list justify-start pl-14"
+													aria-label="Assistant message"
+												>
+													<Avatar
+														src="/images/bellagent-logo-icon2.svg"
+														sx={{ width: 40, height: 40 }}
+														className="chat-avatar left-0"
+													/>
+													<span className="nm sm-view">Bellagent</span>
+													<div className="message-area max-w-[760px] w-full">
+														<div className="message-top">
+															<span className="nm ai-nm">Bellagent</span>
 														</div>
-													)}
+														<div className="message-box ai">
+															<ReactMarkdown
+																remarkPlugins={[remarkGfm]}
+																components={{
+																	a: LinkRenderer,
+																}}
+															>
+																{turn.system_msg}
+															</ReactMarkdown>
+															{subIndustryMeta && subIndustryMeta.turnIndex === index && (
+																<div className="mt-4 flex flex-col gap-3">
+																	<FormControl component="fieldset">
+																		<RadioGroup
+																			value={
+																				subIndustryMeta.locked
+																					? subIndustryMeta.selectedValue
+																					: selectedSubIndustry
+																			}
+																			onChange={(e) => {
+																				if (subIndustryMeta.locked) return;
+																				setSelectedSubIndustry(e.target.value);
+																				setUserInput(e.target.value);
+																				setErrorText("");
+																			}}
+																		>
+																			{subIndustryMeta.options.map((option) => (
+																				<FormControlLabel
+																					key={option}
+																					value={option}
+																					control={
+																						<Radio
+																							color="primary"
+																							disabled={
+																								subIndustryMeta.locked
+																							}
+																						/>
+																					}
+																					label={option}
+																					className="bg-radio"
+																				/>
+																			))}
+																		</RadioGroup>
+																	</FormControl>
+																	{subIndustryMeta.msg2 && (
+																		<p>{subIndustryMeta.msg2}</p>
+																	)}
+																</div>
+															)}
+														</div>
+													</div>
 												</div>
-											</div>
-										</div>
-									)}
+											)}
 
-									{turn.user_msg && (
-										<div
-											key={`user-${index}`}
-											className="chat-list justify-end"
-											aria-label="User message"
-										>
-											<div className="message-area max-w-[620px] w-full ml-auto">
-												<div className="message-top">
-													<span className="nm">You</span>
+											{turn.user_msg && (
+												<div
+													key={`user-${index}`}
+													className="chat-list justify-end"
+													aria-label="User message"
+												>
+													<div className="message-area max-w-[620px] w-full ml-auto">
+														<div className="message-top">
+															<span className="nm">You</span>
+														</div>
+														<div className="message-box">
+															<ReactMarkdown
+																remarkPlugins={[remarkGfm]}
+																components={{
+																	a: LinkRenderer,
+																}}
+															>
+																{turn.user_msg}
+															</ReactMarkdown>
+														</div>
+													</div>
 												</div>
-												<div className="message-box">
-													<ReactMarkdown
-														remarkPlugins={[remarkGfm]}
-														components={{
-															a: LinkRenderer,
-														}}
-													>
-														{turn.user_msg}
-													</ReactMarkdown>
-												</div>
-											</div>
-										</div>
-									)}
-								</Fragment>
-							);
-						})}
+											)}
+										</Fragment>
+									);
+								})}
+								{isSubmitting && <TypingIndicator />}
+							</>
+						)}
+						<div ref={messagesEndRef} />
 					</div>
-					{isSubmitting && <TypingIndicator />}
-					<div ref={messagesEndRef} />
 
-					{showConfirmation ? (
+					{showConfirmation && (
 						<ConfirmationCheck
 							confirmedData={confirmedData}
 							restartCount={restartCount}
 							maxRestarts={MAX_RESTARTS}
 							onConfirm={handleConfirmResults}
 							onRestart={() => setIsRestartModalOpen(true)}
-							disabled={isAnyLoading}
+							disabled={isAnyDisabled}
 						/>
-					) : chatComplete ? (
+					)}
+
+					{chatComplete && !showConfirmation && (
 						<div className="flex flex-col gap-4 w-full mt-6">
 							<span className="step-success">
 								Your industry and audience are now set. Let's move on to next step
 							</span>
 							<button
 								type="button"
-								className={`site-btn ${isAnyLoading ? "opacity-60 cursor-not-allowed" : ""}`}
+								className={`site-btn ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 								onClick={onNext}
-								disabled={isAnyLoading}
+								disabled={isAnyDisabled}
 							>
-								Continue to{" "}
-								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+								{isAnyDisabled ? (
+									"Loading..."
+								) : (
+									<>
+										{"Continue to"}{" "}
+										{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+									</>
+								)}
 							</button>
 						</div>
-					) : (
+					)}
+
+					{!chatComplete && !showConfirmation && (
 						<form className="w-full relative mt-6" onSubmit={handleSubmit}>
 							<div className="relative">
 								<TextField
@@ -590,7 +618,7 @@ export default function ProfilepilotStep1({
 											void submitConversation();
 										}
 									}}
-									disabled={isSubmitting || !hasPendingPrompt}
+									disabled={isSubmitting || !hasPendingPrompt || isAnyDisabled}
 									fullWidth
 									multiline
 									minRows={3}
@@ -599,9 +627,9 @@ export default function ProfilepilotStep1({
 								/>
 								<button
 									type="submit"
-									disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt}
+									disabled={isSubmitting || !userInput.trim() || !hasPendingPrompt || isAnyDisabled}
 									className={`site-btn absolute bottom-2 right-2 flex items-center gap-2 ${
-										isSubmitting || !userInput.trim() || !hasPendingPrompt
+										isSubmitting || !userInput.trim() || !hasPendingPrompt || isAnyDisabled
 											? "opacity-60 cursor-not-allowed"
 											: ""
 									}`}

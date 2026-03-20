@@ -110,6 +110,8 @@ type DeterministConversationModalProps = {
 	customMutationFn?: any;
 	stepLabels?: string[];
 	currentStepIndex?: number;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 };
 
 type FallbackQuestion = { id: number; label: string; question: string };
@@ -278,6 +280,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 3,
+	isLoading: externalLoading = false,
+	isDisabled = false,
 }: DeterministConversationModalProps & { customMutationFn?: any }) => {
 	// Changed function body start to match existing arrow function or function declaration
 	const { id } = useParams<{ id: string }>();
@@ -366,7 +370,14 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 		pollingInterval: 3500,
 	});
 
-	const isBusy = isLoading || uploading || shouldPollDocStatus || isUpsertingWebsite || isResettingKnowledgeFlow;
+	const isBusy =
+		isLoading ||
+		uploading ||
+		shouldPollDocStatus ||
+		isUpsertingWebsite ||
+		isResettingKnowledgeFlow ||
+		externalLoading;
+	const isAnyDisabled = isDisabled || isBusy;
 
 	const handleRestartChat = async () => {
 		setIsRestartModalOpen(false);
@@ -1339,6 +1350,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyDisabled}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -1360,14 +1372,15 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 				<div className="n-border-box">
 					<div className="ai-chat-container">
-						{isInitialLoading && (
-							<div className="flex justify-center py-4">
-								<CircularProgress size={24} />
+						{(isInitialLoading || externalLoading) && conversation.length === 0 ? (
+							<div className="flex justify-center py-8 w-full">
+								<CircularProgress size={32} />
 							</div>
-						)}
-
-						{!isInitialLoading && !visibleConversationItems.length && (
-							<p className="text-sm text-gray-600">Waiting for the first response…</p>
+						) : (
+							!isInitialLoading &&
+							!visibleConversationItems.length && (
+								<p className="text-sm text-gray-600">Waiting for the first response…</p>
+							)
 						)}
 
 						{visibleConversationItems.map(({ turn, index: originalIndex }, index) => {
@@ -1410,6 +1423,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 														type="button"
 														onClick={handleCancelUpload}
 														className="w-full text-center text-red-600 font-medium text-sm hover:underline"
+														disabled={isAnyDisabled}
 													>
 														Cancel upload
 													</button>
@@ -1427,7 +1441,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																accept={ACCEPT_STRING}
 																ref={fileInputRef}
 																onChange={handleFileSelection}
-																disabled={isBusy || continueChat === 1}
+																disabled={isAnyDisabled || continueChat === 1}
 																className="upload-input"
 															/>
 															<div className="inner-box">
@@ -1450,9 +1464,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															{uploads.length > 0 && (
 																<button
 																	type="button"
-																	className={`site-btn md w-full ${isBusy && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
+																	className={`site-btn md w-full ${isAnyDisabled && !uploading ? "opacity-60 cursor-not-allowed" : ""}`}
 																	onClick={handleUploadAndSend}
-																	disabled={isBusy || continueChat === 1}
+																	disabled={isAnyDisabled || continueChat === 1}
 																>
 																	{uploading ? "Uploading..." : "Upload File"}
 																</button>
@@ -1460,9 +1474,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 
 															<button
 																type="button"
-																className={`text-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+																className={`text-btn w-full ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 																onClick={() => sendConversation("skip")}
-																disabled={isBusy || continueChat === 1}
+																disabled={isAnyDisabled || continueChat === 1}
 															>
 																Skip step
 															</button>
@@ -1507,7 +1521,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																		}
 																		className="field"
 																		placeholder="Category Label (e.g., Budget)"
-																		disabled={isBusy || continueChat === 1}
+																		disabled={isAnyDisabled || continueChat === 1}
 																	/>
 																	<textarea
 																		value={question.question}
@@ -1522,7 +1536,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																		className="field !h-[96px]"
 																		placeholder="Draft the question..."
 																		rows={2}
-																		disabled={isBusy || continueChat === 1}
+																		disabled={isAnyDisabled || continueChat === 1}
 																	/>
 																</>
 															)}
@@ -1533,9 +1547,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													<div className="flex justify-start mt-2">
 														<button
 															type="button"
-															className={`site-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+															className={`site-btn w-full ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 															onClick={handleSaveFallbackQuestions}
-															disabled={continueChat === 1 || isBusy}
+															disabled={continueChat === 1 || isAnyDisabled}
 														>
 															Save & Continue
 														</button>
@@ -1555,7 +1569,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															void sendConversation(e.target.value);
 														}
 													}}
-													disabled={isBusy || continueChat === 1}
+													disabled={isAnyDisabled || continueChat === 1}
 													defaultValue="Select"
 													value="Select"
 													className="field"
@@ -1602,7 +1616,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															{...registerWebsite("url")}
 															error={!!websiteErrors.url}
 															helperText={websiteErrors.url?.message}
-															disabled={isBusy || continueChat === 1}
+															disabled={isAnyDisabled || continueChat === 1}
 															className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 														/>
 													</div>
@@ -1614,8 +1628,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												)}
 												<button
 													type="submit"
-													className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
-													disabled={isBusy || continueChat === 1}
+													className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
+													disabled={isAnyDisabled || continueChat === 1}
 												>
 													{isUpsertingWebsite ? (
 														<span className="w-4 h-4 border-[3px] border-white border-t-transparent rounded-full animate-spin" />
@@ -1626,12 +1640,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												<div className="flex flex-wrap justify-center">
 													<button
 														type="button"
-														className={`text-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+														className={`text-btn ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 														onClick={() => {
 															resetWebsite();
 															sendConversation("skip");
 														}}
-														disabled={isBusy || continueChat === 1}
+														disabled={isAnyDisabled || continueChat === 1}
 													>
 														Skip step
 													</button>
@@ -1717,7 +1731,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																{...registerMeeting("url")}
 																error={!!meetingErrors.url}
 																helperText={meetingErrors.url?.message}
-																disabled={isBusy || continueChat === 1}
+																disabled={isAnyDisabled || continueChat === 1}
 																className="field md no-border [&_fieldset]:!border-0 [&_.MuiFormHelperText-root.Mui-error]:!hidden"
 															/>
 														</div>
@@ -1729,8 +1743,8 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													)}
 													<button
 														type="submit"
-														className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
-														disabled={isBusy || continueChat === 1}
+														className={`site-btn white-fill w-full mb-1.5 last:mb-0 ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
+														disabled={isAnyDisabled || continueChat === 1}
 													>
 														Save & Continue
 													</button>
@@ -1738,12 +1752,12 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 													<div className="flex flex-wrap justify-center">
 														<button
 															type="button"
-															className={`text-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+															className={`text-btn ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 															onClick={() => {
 																resetMeeting();
 																sendConversation("skip");
 															}}
-															disabled={isBusy || continueChat === 1}
+															disabled={isAnyDisabled || continueChat === 1}
 														>
 															Skip step
 														</button>
@@ -1826,7 +1840,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															size="small"
 															value={qualifiedMsg}
 															onChange={(e) => setQualifiedMsg(e.target.value)}
-															disabled={isBusy || continueChat === 1}
+															disabled={isAnyDisabled || continueChat === 1}
 															className="field md-multiline"
 														/>
 													</div>
@@ -1854,7 +1868,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 																			? leadMeetingErrors.url?.message
 																			: ""
 																	}
-																	disabled={isBusy || continueChat === 1}
+																	disabled={isAnyDisabled || continueChat === 1}
 																	className="field md no-border [&_fieldset]:!border-0"
 																/>
 															</div>
@@ -1872,7 +1886,7 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 															size="small"
 															value={unqualifiedMsg}
 															onChange={(e) => setUnqualifiedMsg(e.target.value)}
-															disabled={isBusy || continueChat === 1}
+															disabled={isAnyDisabled || continueChat === 1}
 															className="field md-multiline"
 														/>
 													</div>
@@ -1880,11 +1894,11 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 												<div className="flex flex-col gap-2">
 													<button
 														type="submit"
-														className={`site-btn w-full ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+														className={`site-btn w-full ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 														disabled={
 															!qualifiedMsg.trim() ||
 															!unqualifiedMsg.trim() ||
-															isBusy ||
+															isAnyDisabled ||
 															continueChat === 1 ||
 															(leadMeetingLink !== "" && !!leadMeetingErrors.url)
 														}
@@ -1979,17 +1993,17 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 							</span>
 							<button
 								type="button"
-								className={`site-btn ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+								className={`site-btn ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 								onClick={() => onNextStep?.(finalResult)}
-								disabled={isBusy}
+								disabled={isAnyDisabled}
 							>
 								Complete Instruct Agent Setup
 							</button>
 							<button
 								type="button"
-								className={`site-btn border-btn gray v2 w-full mt-2 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+								className={`site-btn border-btn gray v2 w-full mt-2 ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 								onClick={() => setIsRestartModalOpen(true)}
-								disabled={isBusy}
+								disabled={isAnyDisabled}
 							>
 								Restart Chat
 							</button>
@@ -2032,9 +2046,9 @@ export const DeterministicStep4: React.FC<DeterministConversationModalProps> = (
 				<div className="flex flex-wrap justify-end gap-3 mt-3">
 					<button
 						type="button"
-						className={`site-btn border-btn gray v2 ${isBusy ? "opacity-60 cursor-not-allowed" : ""}`}
+						className={`site-btn border-btn gray v2 ${isAnyDisabled ? "opacity-60 cursor-not-allowed" : ""}`}
 						onClick={onBack}
-						disabled={isBusy}
+						disabled={isAnyDisabled}
 					>
 						Back
 					</button>

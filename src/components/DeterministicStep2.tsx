@@ -147,6 +147,8 @@ export default function DeterministicStep2({
 	customMutationFn,
 	stepLabels = DEFAULT_STEP_LABELS,
 	currentStepIndex = 1,
+	isLoading = false,
+	isDisabled = false,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -159,6 +161,8 @@ export default function DeterministicStep2({
 	customMutationFn?: any;
 	stepLabels?: string[];
 	currentStepIndex?: number;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -175,8 +179,11 @@ export default function DeterministicStep2({
 	});
 	const [industry, setIndustry] = useState(industryFromStep1 || DEFAULT_INDUSTRY);
 	const [subIndustry, setSubIndustry] = useState(subIndustryFromStep1 || DEFAULT_SUB_INDUSTRY);
-	const [isLoading, setIsLoading] = useState(false);
+	const [isInternalLoading, setIsInternalLoading] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
+
+	const isAnyLoading = isLoading || isInternalLoading;
+	const isAnyDisabled = isDisabled || isSaving;
 
 	const [defaultMutation] = useGenerateCustomerIcpMutation();
 	const generateCustomerIcp = customMutationFn || defaultMutation;
@@ -184,7 +191,7 @@ export default function DeterministicStep2({
 	const agentId = useMemo(() => id || "", [id]);
 
 	const fetchInitialIcp = async (industryValue = industry, subIndustryValue = subIndustry) => {
-		setIsLoading(true);
+		setIsInternalLoading(true);
 		try {
 			const payload: GenerateCustomerIcpRequest = {
 				agent_id: agentId,
@@ -204,7 +211,7 @@ export default function DeterministicStep2({
 		} catch (err) {
 			toast.error(getErrorMessage(err));
 		} finally {
-			setIsLoading(false);
+			setIsInternalLoading(false);
 		}
 	};
 
@@ -337,6 +344,7 @@ export default function DeterministicStep2({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyDisabled || isAnyLoading}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -361,7 +369,7 @@ export default function DeterministicStep2({
 
 				<div className="n-border-box mt-4">
 					<div className="ai-chat-container">
-						{isLoading ? (
+						{isAnyLoading ? (
 							<div className="flex justify-center py-8 w-full">
 								<CircularProgress size={32} />
 							</div>
@@ -407,7 +415,7 @@ export default function DeterministicStep2({
 														}
 														placeholder={placeholder}
 														error={errors[key]}
-														disabled={isSaving}
+														disabled={isAnyDisabled}
 													/>
 												))}
 											</div>
@@ -422,15 +430,17 @@ export default function DeterministicStep2({
 												type="button"
 												className="site-btn w-full"
 												onClick={handleSave}
-												disabled={isSaving || isView}
+												disabled={isAnyDisabled || isView}
 											>
 												{isSaving
 													? "Saving..."
-													: `Save Profile and Continue to ${
-															(stepLabels || DEFAULT_STEP_LABELS)[
-																(currentStepIndex ?? 0) + 1
-															]?.replace(/^\d+\.\s*/, "") || "Next Step"
-														}`}
+													: isAnyLoading
+														? "Loading..."
+														: `Save Profile and Continue to ${
+																(stepLabels || DEFAULT_STEP_LABELS)[
+																	(currentStepIndex ?? 0) + 1
+																]?.replace(/^\d+\.\s*/, "") || "Next Step"
+															}`}
 											</button>
 										</div>
 									</div>
@@ -441,7 +451,12 @@ export default function DeterministicStep2({
 				</div>
 
 				<div className="flex flex-wrap justify-end gap-4 mt-4">
-					<button type="button" className="site-btn border-btn gray v2" onClick={onBack} disabled={isSaving}>
+					<button
+						type="button"
+						className="site-btn border-btn gray v2"
+						onClick={onBack}
+						disabled={isAnyDisabled}
+					>
 						Back
 					</button>
 					{isView ? (

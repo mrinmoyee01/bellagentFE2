@@ -1,5 +1,14 @@
 // src/components/ProfilepilotStep3.tsx
-import { Avatar, Dialog, DialogContent, DialogTitle, IconButton, MenuItem, TextField } from "@mui/material";
+import {
+	Avatar,
+	CircularProgress,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	IconButton,
+	MenuItem,
+	TextField,
+} from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -42,6 +51,8 @@ type DeterministicStep3Props = {
 	flowRunId: string;
 	initialQualificationData?: any;
 	initialScoringData?: any;
+	isLoading?: boolean;
+	isDisabled?: boolean;
 };
 
 type AiQualificationResponse = {
@@ -154,6 +165,8 @@ export default function ProfilepilotStep3({
 	onExamplesResolved,
 	flowRunId,
 	initialQualificationData,
+	isLoading: externalLoading = false,
+	isDisabled = false,
 }: DeterministicStep3Props) {
 	const { id } = useParams<{ id: string }>();
 	const agentId = useMemo(() => id || "", [id]);
@@ -169,6 +182,8 @@ export default function ProfilepilotStep3({
 	const [factorsLocked, setFactorsLocked] = useState(false);
 	const [finalized, setFinalized] = useState(false);
 	const [isFinishing, setIsFinishing] = useState(false);
+	const isAnyLoading = isInitialLoading || isSavingFactors || isProcessingChoice || externalLoading;
+	const isAnyDisabled = isDisabled || isAnyLoading;
 
 	const [showBottomEditor, setShowBottomEditor] = useState(false);
 	const [comparisonHeaderText, setComparisonHeaderText] = useState<string | null>(null);
@@ -766,7 +781,7 @@ export default function ProfilepilotStep3({
 										size="small"
 										fullWidth
 										className="field"
-										disabled={factorsLocked || isInitialLoading || isSavingFactors}
+										disabled={factorsLocked || isAnyLoading}
 										{...registerFactors(`factors.${index}.influence` as const)}
 										defaultValue={(field as any).influence}
 										error={Boolean(factorErrors.factors?.[index]?.influence)}
@@ -787,11 +802,11 @@ export default function ProfilepilotStep3({
 				<div className="flex gap-2 mt-4">
 					<button
 						type="button"
-						className="site-btn border-btn gray v2 w-full"
-						onClick={() => void handleSubmitFactors(handleSaveFactors)()}
-						disabled={isInitialLoading || isSavingFactors}
+						className="site-btn w-full mt-4"
+						onClick={handleSubmitFactors(handleSaveFactors)}
+						disabled={isAnyLoading}
 					>
-						{isSavingFactors ? "Saving..." : "Save & Continue"}
+						{isSavingFactors ? "Saving..." : "Save factors and generate examples"}
 					</button>
 				</div>
 			)}
@@ -860,7 +875,7 @@ export default function ProfilepilotStep3({
 				<button
 					type="button"
 					className="site-btn border-btn gray v2"
-					disabled={isProcessingChoice || finalized}
+					disabled={isProcessingChoice || finalized || isAnyDisabled}
 					onClick={() => {
 						// open editor for examples for the last comparison
 						openAdjustExamplesForLastComparison();
@@ -868,10 +883,11 @@ export default function ProfilepilotStep3({
 				>
 					Adjust qualification examples
 				</button>
+
 				<button
 					type="button"
 					className="site-btn border-btn gray v2"
-					disabled={isProcessingChoice || finalized}
+					disabled={isProcessingChoice || finalized || isAnyDisabled}
 					onClick={() => void handleSeeAnotherComparison()}
 				>
 					See another comparison
@@ -880,7 +896,7 @@ export default function ProfilepilotStep3({
 				<button
 					type="button"
 					className="site-btn border-btn gray v2"
-					disabled={isProcessingChoice || finalized}
+					disabled={isProcessingChoice || finalized || isAnyDisabled}
 					onClick={() => void submitFinal()}
 				>
 					{isProcessingChoice ? "Processing..." : "Proceed to next step"}
@@ -920,6 +936,7 @@ export default function ProfilepilotStep3({
 				<IconButton
 					aria-label="close"
 					onClick={onClose}
+					disabled={isAnyDisabled}
 					sx={{
 						position: "absolute",
 						right: 8,
@@ -947,7 +964,7 @@ export default function ProfilepilotStep3({
 								className="chat-avatar left-0"
 							/>
 							<span className="nm sm-view">Bellagent</span>
-							<div className="message-area">
+							<div className="message-area w-full">
 								<div className="message-top">
 									<span className="nm ai-nm">Bellagent</span>
 								</div>
@@ -982,18 +999,22 @@ export default function ProfilepilotStep3({
 										</>
 									)}
 									<div ref={chatContainerRef}>
-										{!isInitialLoading &&
+										{externalLoading && timeline.length === 0 ? (
+											<div className="flex justify-center py-8 w-full">
+												<CircularProgress size={32} />
+											</div>
+										) : (
+											!isInitialLoading &&
 											timeline.map((entry) => {
 												if (entry.type === "message") return renderMessage(entry as any);
 												if (entry.type === "factors") return renderFactorsTable();
 												if (entry.type === "comparison") {
-													// if this comparison is the one currently being edited -> show editable block
-													// return renderEditableComparison(entry as any);
 													return renderStaticComparison(entry as any);
 												}
 												if (entry.type === "choices") return renderChoices(entry as any);
 												return null;
-											})}
+											})
+										)}
 									</div>
 
 									{showBottomEditor && (
@@ -1015,6 +1036,7 @@ export default function ProfilepilotStep3({
 																rows={3}
 																className="field"
 																{...registerExamples(`strong.${idx}.example` as const)}
+																disabled={isAnyDisabled}
 															/>
 														</div>
 													))}
@@ -1030,6 +1052,7 @@ export default function ProfilepilotStep3({
 																rows={3}
 																className="field"
 																{...registerExamples(`poor.${idx}.example` as const)}
+																disabled={isAnyDisabled}
 															/>
 														</div>
 													))}
@@ -1040,12 +1063,10 @@ export default function ProfilepilotStep3({
 												<button
 													type="button"
 													className="site-btn border-btn gray v2 w-full"
-													disabled={isProcessingChoice}
+													disabled={isAnyDisabled}
 													onClick={async () => {
-														await saveEditedExamplesInline(); // existing logic
-														// await submitFinal();              // existing logic
+														await saveEditedExamplesInline();
 														setShowBottomEditor(false);
-														// 🔁 show choices again (chat loop)
 														appendEntry({
 															id: uniqueId("choices"),
 															type: "choices",
