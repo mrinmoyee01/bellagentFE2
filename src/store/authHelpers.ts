@@ -46,6 +46,10 @@ export const performLogout = async (
 
 		// Clear persisted auth artifacts (cookie + LS)
 		await cookieStorage.removeItem("auth");
+
+		// Trigger cross-tab logout signal before clearing other LS items
+		localStorage.setItem("bellagent_logout_event", Date.now().toString());
+
 		localStorage.removeItem("bellagent_token");
 		localStorage.removeItem("bellagent_user");
 		localStorage.removeItem("bellagent_refresh_token"); // <-- critical
