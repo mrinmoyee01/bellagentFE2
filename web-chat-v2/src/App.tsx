@@ -19,7 +19,7 @@ import { getThemeById, type ChatbotTheme } from "../../src/constants/chatbotThem
 import { LinkRenderer } from "../../src/components/LinkRenderer";
 import { LinkPreview } from "../../src/components/LinkPreview";
 import type { ReactNode } from "react";
-const defaultAvatarUrl = "/assets/icons/bot.png";
+const defaultAvatarUrl = "https://app.bellagent.ai/images/icons/message-dots-circle-2.svg";
 
 interface LocalLinkPreviewRendererProps {
 	href?: string;

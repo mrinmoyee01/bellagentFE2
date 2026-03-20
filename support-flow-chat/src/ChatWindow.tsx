@@ -85,7 +85,7 @@ export default function ChatWindow({ agentId, agentName: initialAgentName }: Cha
 	const [isLoading, setIsLoading] = useState(true);
 	const [dynamicAgentName, setDynamicAgentName] = useState<string | null>(null);
 	const [customize, setCustomize] = useState<CustomizeChatData | null>(null);
-	const [avatarUrl, setAvatarUrl] = useState("/assets/icons/bot.png");
+	const [avatarUrl, setAvatarUrl] = useState("https://app.bellagent.ai/images/icons/message-dots-circle-2.svg");
 
 	// Derived values
 	const heading = useMemo(

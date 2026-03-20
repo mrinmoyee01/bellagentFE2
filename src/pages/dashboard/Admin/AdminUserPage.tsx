@@ -44,7 +44,9 @@ const AdminUserPage = () => {
 	const [confirmStatusChangeOpen, setConfirmStatusChangeOpen] = useState(false);
 
 	const { data: users = [], isLoading, refetch } = useGetUsersQuery();
-	const { data: roles = [] } = useGetRolesQuery();
+
+	const { data: rolesData } = useGetRolesQuery();
+	const roles = rolesData?.roles ?? [];
 
 	const [createUser, { isLoading: isCreating }] = useCreateUserMutation();
 	const [updateUser, { isLoading: isUpdating }] = useUpdateUserMutation();
