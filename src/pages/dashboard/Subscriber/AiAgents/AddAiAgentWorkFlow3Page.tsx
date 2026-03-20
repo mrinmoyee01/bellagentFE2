@@ -537,12 +537,16 @@ const AddAiAgentWorkFlow3Page = () => {
 					await getAllNodes().unwrap();
 
 					const nodes = allAgentNodesRef.current;
+
 					if (!nodes || nodes.length === 0) {
 						toast.warning("Please complete previous steps before proceeding.");
 						return;
 					}
 					const isNode2Completed = nodes.some(
-						(n) => n.nodeOrder === 2 && n.nodeCatalog.key === NODE_CATELOG2
+						(n) =>
+							n.nodeOrder === 2 &&
+							n.nodeCatalog.key === NODE_CATELOG2 &&
+							Number(n.config?.nodeData?.completedNodeId) === 2
 					);
 
 					if (isNode2Completed) {
