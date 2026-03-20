@@ -301,9 +301,30 @@ const AiAgentListPage = () => {
 		try {
 			const res = await downloadProfilePilotResults(agentId).unwrap();
 
-			const headers = ["Row", ...(res?.result?.headers?.map((h: { key: string }) => h.key) || [])];
+			const apiHeaders = res?.result?.headers || [];
 
-			const rows = res?.result?.results || [];
+			// Final CSV headers (add top-level fields manually)
+			const headers = [
+				"Row",
+				"score",
+				"status",
+				"summary",
+				"ideal_customer_status",
+				...apiHeaders.map((h: { key: string }) => h.key),
+			];
+
+			const rows = (res?.result?.merged_results || []).map((item: any, index: number) => {
+				const profile = item.profile_data || {};
+
+				return {
+					Row: index + 1,
+					score: item.score ?? "",
+					status: item.status ?? "",
+					summary: item.summary ?? "",
+					ideal_customer_status: item.ideal_customer_status ?? "",
+					...profile,
+				};
+			});
 
 			const csvString = jsonToCsvDynamic(headers, rows);
 
