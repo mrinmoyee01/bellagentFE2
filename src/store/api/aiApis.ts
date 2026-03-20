@@ -77,6 +77,54 @@ export interface ProfileExtractStatusResponse {
 	totalMergedCount: number;
 }
 
+export interface ScoreProfileData {
+	Status: string;
+	Score: string;
+	Summary: string;
+	Ideal_Customer_Status: string;
+	Employees: string;
+	Title: string;
+	Name: string;
+	Company: string;
+	Email: string;
+}
+
+export interface ScoreResult {
+	profile_data: ScoreProfileData;
+	score: number;
+	status: string;
+	ideal_customer_status: string;
+	summary: string;
+}
+
+export interface ScoreHeader {
+	key: string;
+	label: string;
+	type: string;
+}
+
+export interface ScoreChunk {
+	results: ScoreResult[];
+	count: number;
+}
+
+export interface ScoreStatusResponse {
+	job_id: string;
+	nodeRunId: string;
+	flowRunId: string;
+
+	status: "processing" | "completed" | "failed";
+	progress: number;
+
+	newOffset: number;
+	hasMore: boolean;
+	headers: ScoreHeader[];
+
+	chunk: ScoreChunk;
+
+	totalMergedCount: number;
+}
+
 export const masterDataApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
 		getGoogleSheetData: builder.mutation<ExtractCompaniesResponse, ExtractCompaniesRequest>({
@@ -138,15 +186,15 @@ export const masterDataApi = apiSlice.injectEndpoints({
 		}),
 
 		checkScoreStatus: builder.mutation<
-			ProfileExtractStatusResponse,
-			{ jobId: string; agentId: string; nodeRunId: string }
+			ScoreStatusResponse,
+			{ jobId: string; agentId: string; nodeRunId: string; offset?: number }
 		>({
-			query: ({ jobId, agentId, nodeRunId }) => ({
-				url: `/ai-api/profile-pilot/score-status/${jobId}?agent_id=${agentId}&node_run_id=${nodeRunId}`,
+			query: ({ jobId, agentId, nodeRunId, offset = 0 }) => ({
+				url: `/ai-api/profile-pilot/score-status/${jobId}?agent_id=${agentId}&node_run_id=${nodeRunId}&offset=${offset}`,
 				method: "GET",
 				skipSuccessToast: true,
 			}),
-			transformResponse: (res: ApiResponse<ProfileExtractStatusResponse>) => {
+			transformResponse: (res: ApiResponse<ScoreStatusResponse>) => {
 				if (!res.success) throw new Error(res.message);
 				return res.data;
 			},

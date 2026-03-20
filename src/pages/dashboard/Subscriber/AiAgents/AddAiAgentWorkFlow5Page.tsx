@@ -207,18 +207,41 @@ const AddAiAgentWorkFlow5Page = () => {
 		},
 	});
 
-	const dummyCrmHeaders = [
-		{ key: "name", type: "string", value: "John Doe" },
-		{ key: "email", type: "string", value: "john.doe@example.com" },
-		{ key: "phone", type: "string", value: "+1 987 654 3210" },
-		// { key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
-	];
+	// const dummyCrmHeaders = [
+	// 	{ key: "name", type: "string", value: "John Doe" },
+	// 	{ key: "email", type: "string", value: "john.doe@example.com" },
+	// 	{ key: "phone", type: "string", value: "+1 987 654 3210" },
+	// 	// { key: "summary", type: "string", value: "Interested in AI automation for sales follow-up" },
+	// ];
 
-	const dummyCrmData = [
-		{
+	const dummyRowExample = {
+		profile_data: {
 			name: "John Doe",
 			email: "john.doe@example.com",
 			phone: "+1 987 654 3210",
+		},
+	};
+
+	const dummyCrmData = [
+		{
+			key: "name",
+			// value: "John Doe",
+			label: "name",
+			type: "string",
+			// summary: "Interested in AI automation for sales follow-up",
+		},
+		{
+			key: "email",
+			// value: "john.doe@example.com",
+			label: "email",
+			type: "string",
+			// summary: "Interested in AI automation for sales follow-up",
+		},
+		{
+			key: "phone",
+			// value: "+1 987 654 3210",
+			label: "phone",
+			type: "string",
 			// summary: "Interested in AI automation for sales follow-up",
 		},
 	];
@@ -1280,7 +1303,8 @@ const AddAiAgentWorkFlow5Page = () => {
 					customerToken={customerToken}
 					selectionType="Person Profile"
 					data={dummyCrmData}
-					headers={dummyCrmHeaders}
+					rowExample={dummyRowExample}
+					// headers={dummyCrmHeaders}
 					onClose={() => setModal({})}
 					onSubmit={async (mapping) => {
 						setMapping(mapping);
