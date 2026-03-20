@@ -593,8 +593,14 @@ export default function ProfilepilotStep1({
 								onClick={onNext}
 								disabled={isAnyDisabled}
 							>
-								Continue to{" "}
-								{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+								{isAnyDisabled ? (
+									"Loading..."
+								) : (
+									<>
+										{"Continue to"}{" "}
+										{stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}
+									</>
+								)}
 							</button>
 						</div>
 					)}
