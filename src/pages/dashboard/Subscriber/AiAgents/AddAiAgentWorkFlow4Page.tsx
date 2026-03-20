@@ -79,7 +79,11 @@ const AddAiAgentWorkFlow4Page = () => {
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
 	const [allIntegrationChannels, setAllIntegrationChannels] = useState<Integration[]>([]);
-	const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+	const {
+		refetch: getAllNodes,
+		data: allAgentNodes,
+		isFetching: isFetchingAllNodes,
+	} = useGetAllNodesForAgentQuery(id!, { skip: !id });
 	// const [modal, setModal] = useState<{ type?: ModalTypes; data?: any }>({});
 	const [updatedPrompt, setUpdatedPrompt] = useState("");
 	const [evaluateLead, { data: leadEvaluation, isLoading: evaluatingLead }] = useEvaluateLeadMutation();
@@ -449,6 +453,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
+				await getAllNodes();
 				setDialogStates((d) => ({ ...d, deterministicStep1: true }));
 				break;
 
@@ -457,6 +462,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
+				await getAllNodes();
 				setDialogStates((d) => ({ ...d, crm: true }));
 				break;
 
@@ -467,6 +473,7 @@ const AddAiAgentWorkFlow4Page = () => {
 					toast.warning("Please complete the previous step before proceeding.");
 					return;
 				}
+				await getAllNodes();
 				setDialogStates((d) => ({ ...d, customizeChatModal: true }));
 				break;
 
@@ -980,6 +987,8 @@ const AddAiAgentWorkFlow4Page = () => {
 					}
 					stepLabels={WORKFLOW_STEPS}
 					currentStepIndex={0}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 
@@ -1033,6 +1042,8 @@ const AddAiAgentWorkFlow4Page = () => {
 					}
 					stepLabels={WORKFLOW_STEPS}
 					currentStepIndex={1}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 
@@ -1059,6 +1070,8 @@ const AddAiAgentWorkFlow4Page = () => {
 					}
 					stepLabels={WORKFLOW_STEPS}
 					currentStepIndex={2}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 
@@ -1111,6 +1124,8 @@ const AddAiAgentWorkFlow4Page = () => {
 						allAgentNodes?.find((n) => n.nodeCatalog?.key === "inbound_lead_qualifier_ai_instruction")
 							?.config?.knowledge_flow ?? undefined
 					}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 

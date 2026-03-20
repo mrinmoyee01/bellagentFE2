@@ -222,7 +222,11 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const [createAgentNode, { isLoading: creatingAgentNode }] = useCreateAgentNodeMutation();
 	const [updateAgentNode] = useUpdateAgentNodeMutation();
-	const { refetch: getAllNodes, data: allAgentNodes } = useGetAllNodesForAgentQuery(id!, { skip: !id });
+	const {
+		refetch: getAllNodes,
+		data: allAgentNodes,
+		isFetching: isFetchingAllNodes,
+	} = useGetAllNodesForAgentQuery(id!, { skip: !id });
 
 	const [completedModals, setCompletedModals] = useState<{ [K in ModalTypes]?: boolean }>({});
 
@@ -474,13 +478,12 @@ const AddAiAgentWorkFlow3Page = () => {
 				label: "Build Your Criteria",
 				subtitle: "Define your ICP and scoring rules so we can prioritize the best-fit prospects.",
 				text: "",
-
-				onThreeDots: () => {
+				onThreeDots: async () => {
 					if (isEdit) {
 						toast.warning("Editable only at creation time");
 						return;
 					}
-
+					await getAllNodes().unwrap();
 					const node1 = allAgentNodesRef.current?.find((n) => n.nodeOrder === 1);
 
 					// 1️⃣ Node1 never created
@@ -525,11 +528,14 @@ const AddAiAgentWorkFlow3Page = () => {
 				label: "View Results",
 				subtitle: "Review scores, Ideal Customer Status, and summaries—then download the cleaned list",
 				text: "",
-				onThreeDots: () => {
+				onThreeDots: async () => {
 					if (isEdit) {
 						toast.warning("Editable only at creation time");
 						return;
 					}
+
+					await getAllNodes().unwrap();
+
 					const nodes = allAgentNodesRef.current;
 					if (!nodes || nodes.length === 0) {
 						toast.warning("Please complete previous steps before proceeding.");
@@ -1608,6 +1614,8 @@ const AddAiAgentWorkFlow3Page = () => {
 						);
 						return node?.config?.industry_flow_profile?.sub_industries_conversation_index;
 					})()}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 
@@ -1641,6 +1649,8 @@ const AddAiAgentWorkFlow3Page = () => {
 						allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config
 							?.generate_customer_icp_profile?.final_icp_data
 					}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 				/>
 			)}
 
@@ -1668,6 +1678,8 @@ const AddAiAgentWorkFlow3Page = () => {
 						}));
 					}}
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
+					isLoading={isFetchingAllNodes}
+					isDisabled={isFetchingAllNodes}
 					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
 						await getAllNodes().unwrap();
