@@ -798,7 +798,7 @@ export default function ProfilepilotStep3({
 					</tbody>
 				</table>
 			</div>
-			{!factorsLocked && (
+			{!finalized && (
 				<div className="flex gap-2 mt-4">
 					<button
 						type="button"
