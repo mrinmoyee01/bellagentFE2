@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 
 import { pagePaths } from "@/configs/pagePaths";
 
-interface Props {
-	agentInfo: any;
-}
+// interface Props {
+// 	agentInfo: any;
+// }
 
-const ProfilePilotSuccessPage = ({ agentInfo }: Props) => {
+// const ProfilePilotSuccessPage = ({ agentInfo }: Props) => {
+const ProfilePilotSuccessPage = () => {
 	const navigate = useNavigate();
-	console.log(agentInfo);
+	// console.log(agentInfo);
 	return (
 		<div className="flex flex-col items-center text-center mt-10">
 			<div className="agentCreate-steps mb-10">
