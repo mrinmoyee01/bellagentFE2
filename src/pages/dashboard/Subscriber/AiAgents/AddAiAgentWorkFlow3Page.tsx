@@ -593,24 +593,6 @@ const AddAiAgentWorkFlow3Page = () => {
 		return parts.map((p) => p[0].toUpperCase()).join("");
 	};
 
-	// const dummyProfileList = [
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Google" },
-	// 		{ key: "website", label: "Website", value: "https://google.com" },
-	// 		{ key: "location", label: "Location", value: "California" },
-	// 	],
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Microsoft" },
-	// 		{ key: "website", label: "Website", value: "https://microsoft.com" },
-	// 		{ key: "location", label: "Location", value: "Washington" },
-	// 	],
-	// 	[
-	// 		{ key: "company_name", label: "Company Name", value: "Amazon" },
-	// 		{ key: "website", label: "Website", value: "https://amazon.com" },
-	// 		{ key: "location", label: "Location", value: "Seattle" },
-	// 	],
-	// ];
-
 	function openOnly<T extends Record<string, boolean>>(
 		setter: React.Dispatch<React.SetStateAction<T>>,
 		key: keyof T
@@ -622,16 +604,6 @@ const AddAiAgentWorkFlow3Page = () => {
 			}, {} as T)
 		);
 	}
-
-	// function transformRows(rows: any[][]) {
-	// 	return rows.map((row, index) => ({
-	// 		row_id: String(index + 1),
-	// 		data: row.reduce((acc, item) => {
-	// 			acc[item.label] = item.value; // label → key
-	// 			return acc;
-	// 		}, {}),
-	// 	}));
-	// }
 
 	const convertProfilePilotData = (rows: any[], headers: ScoreHeader[]) => {
 		if (!rows?.length || !headers?.length) return [];
@@ -825,7 +797,7 @@ const AddAiAgentWorkFlow3Page = () => {
 				)}
 			</div>
 
-			{creatingAgentNode ? (
+			{creatingAgentNode || isFetchingAllNodes ? (
 				<div className="min-h-[400px] flex items-center justify-center">
 					<SectionLazyLoader />
 				</div>
