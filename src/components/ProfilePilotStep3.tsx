@@ -876,20 +876,21 @@ export default function ProfilepilotStep3({
 					type="button"
 					className="site-btn border-btn gray v2"
 					disabled={isProcessingChoice || finalized || isAnyDisabled}
-					onClick={() => void handleSeeAnotherComparison()}
-				>
-					See another comparison
-				</button>
-				<button
-					type="button"
-					className="site-btn border-btn gray v2"
-					disabled={isProcessingChoice || finalized || isAnyDisabled}
 					onClick={() => {
 						// open editor for examples for the last comparison
 						openAdjustExamplesForLastComparison();
 					}}
 				>
 					Adjust qualification examples
+				</button>
+
+				<button
+					type="button"
+					className="site-btn border-btn gray v2"
+					disabled={isProcessingChoice || finalized || isAnyDisabled}
+					onClick={() => void handleSeeAnotherComparison()}
+				>
+					See another comparison
 				</button>
 
 				<button
