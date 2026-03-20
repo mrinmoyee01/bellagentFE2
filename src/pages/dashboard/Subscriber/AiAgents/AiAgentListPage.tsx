@@ -67,6 +67,7 @@ const AiAgentListPage = () => {
 	const dropdownSortFields = ["createdAt", "name", "updatedAt"];
 
 	const [open, setOpen] = useState(showModal);
+	const [downloadingIds, setDownloadingIds] = useState<string[]>([]);
 
 	const [downloadProfilePilotResults] = useDownloadProfilePilotResultsMutation();
 
@@ -298,7 +299,11 @@ const AiAgentListPage = () => {
 	};
 
 	const handleDownload = async (agentId: string) => {
+		// HARD GUARD (prevents duplicate calls)
+		if (downloadingIds.includes(agentId)) return;
 		try {
+			setDownloadingIds((prev) => [...prev, agentId]);
+
 			const res = await downloadProfilePilotResults(agentId).unwrap();
 
 			const apiHeaders = res?.result?.headers || [];
@@ -345,6 +350,8 @@ const AiAgentListPage = () => {
 			window.URL.revokeObjectURL(url);
 		} catch (err) {
 			console.error("Download failed:", err);
+		} finally {
+			setDownloadingIds((prev) => prev.filter((id) => id !== agentId));
 		}
 	};
 
@@ -722,11 +729,16 @@ const AiAgentListPage = () => {
 																<button
 																	className="icon-btn-2"
 																	onClick={() => handleDownload(aa.id)}
+																	disabled={downloadingIds.includes(aa.id)}
 																>
-																	<img
-																		src="/images/icons/download-icon.svg"
-																		alt="Download"
-																	/>
+																	{downloadingIds.includes(aa.id) ? (
+																		<CircularProgress size={18} />
+																	) : (
+																		<img
+																			src="/images/icons/download-icon.svg"
+																			alt="Download"
+																		/>
+																	)}
 																</button>
 															</Tooltip>
 														)}
