@@ -332,8 +332,6 @@ const AddAiAgentWorkFlow3Page = () => {
 		flowRunIdRef.current = flowRunId;
 	}, [flowRunId]);
 
-	console.log(allAgentNodes, "==>334");
-
 	// Update node statuses from backend nodes (keeps node visuals in-sync)
 	useEffect(() => {
 		if (!allAgentNodes?.length) return;
