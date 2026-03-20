@@ -13,9 +13,17 @@ interface ColumnMappingModalProps {
 	tableData: ExtractedField[][];
 	headers: string[];
 	loading?: boolean;
+	onReload: () => void;
 }
 
-export default function ColumnMappingModal({ open, onClose, tableData, headers, loading }: ColumnMappingModalProps) {
+export default function ColumnMappingModal({
+	open,
+	onClose,
+	tableData,
+	headers,
+	loading,
+	onReload,
+}: ColumnMappingModalProps) {
 	const hasData = Array.isArray(tableData) && tableData.length > 0;
 	const showLoader = loading && hasData;
 
@@ -99,6 +107,15 @@ export default function ColumnMappingModal({ open, onClose, tableData, headers, 
 						</div>
 
 						<div className="flex justify-end mt-4">
+							<button
+								type="button"
+								className="site-btn border-btn gray v2"
+								onClick={onReload}
+								disabled={loading}
+							>
+								Upload / Change Source
+							</button>
+							&nbsp;&nbsp;
 							<button
 								className={`site-btn ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
 								onClick={onClose}

@@ -16,7 +16,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const getExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
 
-const supportedExtensions = ["csv", "xls", "xlsx"];
+const supportedExtensions = ["csv", "xls", "xlsx", "txt", "docx", "pdf"];
 
 const uploadSchema = z.object({
 	file: z
@@ -142,8 +142,31 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 						<label className="flex justify-center items-center p-4 min-h-32 rounded-[10px] cursor-pointer border border-gray-300 relative w-full">
 							<input
 								type="file"
-								accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-								{...register("file")}
+								// accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+								accept="
+									.csv,
+									.xls,
+									.xlsx,
+									.txt,
+									.docx,
+									.pdf,
+									text/csv,
+									text/plain,
+									application/vnd.ms-excel,
+									application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+									application/vnd.openxmlformats-officedocument.wordprocessingml.document,
+									application/pdf
+								"
+								// {...register("file")}
+								{...register("file", {
+									onChange: (e) => {
+										const files = e.target.files;
+										e.target.files = files; // force update (important)
+									},
+								})}
+								onClick={(e) => {
+									(e.target as HTMLInputElement).value = "";
+								}}
 								disabled={isSubmitting || uploading}
 								className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
 							/>
@@ -162,7 +185,7 @@ const UploadGoogleSheet: FC<ModalProps> = ({ open, onClose, onSubmit }) => {
 									or drag and drop
 								</span>
 								<span className="text-xs text-gray-500 dark:text-gray-300 mt-1">
-									Supported: CSV or Excel (max 5MB)
+									Supported: CSV, Excel, TXT, DOCX, PDF (max 5MB)
 								</span>
 							</div>
 						</label>

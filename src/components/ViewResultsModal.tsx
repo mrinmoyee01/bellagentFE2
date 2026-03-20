@@ -171,7 +171,7 @@ export default function ViewResultsModal({
 					<button
 						className="site-btn border-btn gray v2 sm:w-[150px] flex items-center justify-center gap-2"
 						onClick={onNext}
-						// disabled
+						disabled={loading}
 					>
 						Next
 						<ChevronRight size={18} />

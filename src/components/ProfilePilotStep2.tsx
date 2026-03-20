@@ -145,6 +145,7 @@ export function ProfilepilotStep2({
 	subIndustry: subIndustryFromStep1,
 	flowRunId,
 	initialIcpData,
+	isTransitionLoading,
 }: {
 	open: boolean;
 	onClose: () => void;
@@ -156,6 +157,7 @@ export function ProfilepilotStep2({
 	subIndustry?: string;
 	flowRunId: string;
 	initialIcpData?: IcpData; // Received from parent
+	isTransitionLoading?: boolean;
 }) {
 	const { id } = useParams<{ id: string }>();
 	const [introMessage, setIntroMessage] = useState("");
@@ -274,6 +276,8 @@ export function ProfilepilotStep2({
 	};
 
 	const handleSave = async () => {
+		if (isSaving) return;
+
 		const validationErrors = validateForm();
 		setErrors(validationErrors);
 		if (Object.keys(validationErrors).length > 0) return;
@@ -419,12 +423,18 @@ export function ProfilepilotStep2({
 											<button
 												type="button"
 												className="site-btn w-full mt-4"
-												onClick={handleSave}
-												disabled={isSaving}
+												onClick={() => {
+													if (isSaving) return;
+													handleSave();
+												}}
+												disabled={isSaving || isTransitionLoading}
+												style={{ pointerEvents: isSaving ? "none" : "auto" }}
 											>
 												{isSaving
 													? "Saving..."
-													: `Save Profile and Continue to ${stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
+													: isTransitionLoading
+														? "Preparing next step..."
+														: `Save Profile and Continue to ${stepLabels?.[currentStepIndex + 1]?.replace(/^\d+\.\s*/, "") || "Next Step"}`}
 											</button>
 										</div>
 									</div>
@@ -440,7 +450,7 @@ export function ProfilepilotStep2({
 							type="button"
 							className="site-btn border-btn gray v2"
 							onClick={onBack}
-							disabled={isSaving}
+							disabled={isSaving || isTransitionLoading}
 						>
 							Back
 						</button>

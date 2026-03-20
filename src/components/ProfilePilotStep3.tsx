@@ -168,6 +168,7 @@ export default function ProfilepilotStep3({
 	const [isProcessingChoice, setIsProcessingChoice] = useState(false);
 	const [factorsLocked, setFactorsLocked] = useState(false);
 	const [finalized, setFinalized] = useState(false);
+	const [isFinishing, setIsFinishing] = useState(false);
 
 	const [showBottomEditor, setShowBottomEditor] = useState(false);
 	const [comparisonHeaderText, setComparisonHeaderText] = useState<string | null>(null);
@@ -533,7 +534,9 @@ export default function ProfilepilotStep3({
 			// ⭐ SEND TO PARENT
 			onExamplesResolved?.(examples.strong, examples.poor);
 			//   onNextStep();
-			onNextStep?.({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId });
+			// onNextStep?.({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId });
+
+			// ✅ ONLY mark finalized
 			setFinalized(true);
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to proceed to the next step.");
@@ -693,38 +696,12 @@ export default function ProfilepilotStep3({
 			// update latestExamples
 			setLatestExamples(examples);
 			setUidOfEditableComparison(null);
-
-			// append assistant response message if any (aiResponse.msg)
-			// const assistantMsg = buildMessageEntry(formatMessage(aiResponse.msg));
-			// if (assistantMsg) appendEntry(assistantMsg);
-
-			// if ai provided new examples, update them too
-			// if (aiResponse.strong_qualified_lead || aiResponse.poor_fit_lead) {
-			// 	// overwrite the comparison block we just saved with AI's returned examples (append new one)
-			// 	const strongAI = aiResponse.strong_qualified_lead || [];
-			// 	const poorAI = aiResponse.poor_fit_lead || [];
-			// 	appendEntry({
-			// 		id: "comparison",
-			// 		type: "comparison",
-			// 		strong: strongAI,
-			// 		poor: poorAI,
-			// 		uid: uniqueId("cmp"),
-			// 	});
-			// 	resetExamplesForm({ strong: strongAI, poor: poorAI });
-			// 	setLatestExamples({ strong: strongAI, poor: poorAI });
-			// }
 		} catch (err: any) {
 			toast.error(err?.message || "Unable to save examples.");
 		} finally {
 			setIsProcessingChoice(false);
 		}
 	};
-
-	// const cancelInlineEdit = () => {
-	// 	// revert form to latestExamples and exit edit mode
-	// 	resetExamplesForm(latestExamples);
-	// 	setUidOfEditableComparison(null);
-	// };
 
 	// Render helpers
 	const renderMessage = (entry: Extract<TimelineEntry, { type: "message" }>) => (
@@ -875,116 +852,6 @@ export default function ProfilepilotStep3({
 			</div>
 		</Fragment>
 	);
-
-	// Editable comparison: only rendered inline for the comparison entry whose uid === uidOfEditableComparison
-	// const renderEditableComparison = (entry: Extract<TimelineEntry, { type: "comparison" }>) => {
-	// 	const isEditable = uidOfEditableComparison && (entry as any).uid === uidOfEditableComparison;
-	// 	if (!isEditable) return renderStaticComparison(entry);
-
-	// 	// When editable: show textareas wired to examples form (strongFields/poorFields)
-	// 	return (
-	// 		<Fragment key={`${(entry as any).uid}-editable`}>
-	// 			<div className="flex items-center justify-between mt-4">
-	// 				<div>
-	// 					<p className="text-base font-semibold text-gray-900 dark:text-white">
-	// 						Lead comparison — Edit examples
-	// 					</p>
-	// 					<p className="text-sm text-gray-600 dark:text-gray-200">
-	// 						Modify the examples for each factor and Save or Cancel.
-	// 					</p>
-	// 				</div>
-	// 			</div>
-
-	// 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-	// 				{/* Strong column */}
-	// 				<div className="rounded-[8px] border border-[var(--success-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-	// 					<span className="block text-sm font-bold text-[var(--success-700)] dark:text-[var(--success-500)] mb-2">
-	// 						Strong qualified lead
-	// 					</span>
-	// 					<div className="space-y-3">
-	// 						{strongFields.map((field, idx) => (
-	// 							<div key={`${(entry as any).uid}-s-edit-${field.id}`} className="flex flex-col gap-1">
-	// 								<p className="text-sm font-semibold text-gray-900 dark:text-white">
-	// 									{field.factor_name}
-	// 								</p>
-	// 								<input
-	// 									type="hidden"
-	// 									defaultValue={field.factor_name}
-	// 									{...registerExamples(`strong.${idx}.factor_name` as const)}
-	// 								/>
-	// 								<textarea
-	// 									rows={3}
-	// 									className="field"
-	// 									{...registerExamples(`strong.${idx}.example` as const)}
-	// 									defaultValue={field.example}
-	// 								/>
-	// 								{exampleErrors.strong?.[idx]?.example?.message && (
-	// 									<span className="text-sm text-red-500">
-	// 										{exampleErrors.strong?.[idx]?.example?.message}
-	// 									</span>
-	// 								)}
-	// 							</div>
-	// 						))}
-	// 					</div>
-	// 				</div>
-
-	// 				{/* Poor column */}
-	// 				<div className="rounded-[8px] border border-[var(--error-600)] bg-gray-50 dark:bg-gray-800 p-4 shadow-sm">
-	// 					<span className="block text-sm font-bold text-[var(--error-700)] dark:text-[var(--error-500)] mb-2">
-	// 						Poor-fit lead
-	// 					</span>
-	// 					<div className="space-y-3">
-	// 						{poorFields.map((field, idx) => (
-	// 							<div key={`${(entry as any).uid}-p-edit-${field.id}`} className="flex flex-col gap-1">
-	// 								<p className="text-sm font-semibold text-gray-900 dark:text-white">
-	// 									{field.factor_name}
-	// 								</p>
-	// 								<input
-	// 									type="hidden"
-	// 									defaultValue={field.factor_name}
-	// 									{...registerExamples(`poor.${idx}.factor_name` as const)}
-	// 								/>
-	// 								<textarea
-	// 									rows={3}
-	// 									className="field"
-	// 									{...registerExamples(`poor.${idx}.example` as const)}
-	// 									defaultValue={field.example}
-	// 								/>
-	// 								{exampleErrors.poor?.[idx]?.example?.message && (
-	// 									<span className="text-sm text-red-500">
-	// 										{exampleErrors.poor?.[idx]?.example?.message}
-	// 									</span>
-	// 								)}
-	// 							</div>
-	// 						))}
-	// 					</div>
-	// 				</div>
-	// 			</div>
-
-	// 			<div className="flex flex-wrap justify-end gap-2 mt-4">
-	// 				<button
-	// 					type="button"
-	// 					className="site-btn border-btn gray"
-	// 					disabled={isProcessingChoice}
-	// 					onClick={() => cancelInlineEdit()}
-	// 				>
-	// 					Cancel
-	// 				</button>
-	// 				<button
-	// 					type="button"
-	// 					className="site-btn"
-	// 					disabled={isProcessingChoice}
-	// 					onClick={async () => {
-	// 						await saveEditedExamplesInline(); // 1️⃣ save edited examples
-	// 						await submitFinal(); // 2️⃣ go to next step
-	// 					}}
-	// 				>
-	// 					{isProcessingChoice ? "Saving..." : "Save & continue"}
-	// 				</button>
-	// 			</div>
-	// 		</Fragment>
-	// 	);
-	// };
 
 	const renderChoices = (entry: Extract<TimelineEntry, { type: "choices" }>) => (
 		<Fragment key={entry.id}>
@@ -1201,7 +1068,7 @@ export default function ProfilepilotStep3({
 
 				{(finalized || onBack) && (
 					<div className={`flex ${finalized ? "justify-end gap-4" : "justify-between"} mt-4`}>
-						{onBack && (
+						{onBack && !isInitialLoading && (
 							<button type="button" className="site-btn border-btn gray v2" onClick={onBack}>
 								Back
 							</button>
@@ -1210,14 +1077,30 @@ export default function ProfilepilotStep3({
 							<button
 								type="button"
 								className="site-btn"
-								onClick={() => {
-									// onClose();      // modal close
-									onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
+								disabled={isFinishing}
+								onClick={async () => {
+									if (isFinishing) return;
+
+									setIsFinishing(true);
+									try {
+										await onNextStep({
+											flowRunId: localFlowRunId,
+											nodeRunId: localNodeRunId,
+										});
+									} finally {
+										setIsFinishing(false);
+									}
 								}}
+								// onClick={() => {
+
+								// 	onNextStep({ flowRunId: localFlowRunId, nodeRunId: localNodeRunId }); // go next step
+								// }}
 							>
-								{stepLabels?.[(currentStepIndex || 0) + 1]
-									? `Continue to ${stepLabels[(currentStepIndex || 0) + 1].replace(/^\d+\.\s*/, "")}`
-									: "Finish & Generate Scores"}
+								{isFinishing
+									? "Saving..."
+									: stepLabels?.[(currentStepIndex || 0) + 1]
+										? `Continue to ${stepLabels[(currentStepIndex || 0) + 1].replace(/^\d+\.\s*/, "")}`
+										: "Finish & Generate Scores"}
 							</button>
 						)}
 					</div>

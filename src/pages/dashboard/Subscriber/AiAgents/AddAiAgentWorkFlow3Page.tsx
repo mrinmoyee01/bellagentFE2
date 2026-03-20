@@ -264,6 +264,8 @@ const AddAiAgentWorkFlow3Page = () => {
 
 	const scorePollingRef = useRef(false);
 	// const [isScorePolling, setIsScorePolling] = useState(false);
+	const [isFstStepTransitionLoading, setIsFstStepTransitionLoading] = useState(false);
+	const [isStepTransitionLoading, setIsStepTransitionLoading] = useState(false);
 
 	const [dialogStates, setDialogStates] = useState({
 		deterministicStep1: false,
@@ -329,6 +331,8 @@ const AddAiAgentWorkFlow3Page = () => {
 	useEffect(() => {
 		flowRunIdRef.current = flowRunId;
 	}, [flowRunId]);
+
+	console.log(allAgentNodes, "==>334");
 
 	// Update node statuses from backend nodes (keeps node visuals in-sync)
 	useEffect(() => {
@@ -427,6 +431,10 @@ const AddAiAgentWorkFlow3Page = () => {
 						toast.warning("Editable only at creation time");
 						return;
 					}
+					if (isFstStepTransitionLoading) {
+						toast.info("Processing in progress. Please wait...");
+						return;
+					}
 					const node1 = allAgentNodesRef.current?.find((n) => n.nodeOrder === 1);
 
 					const isNode1Completed = node1?.config?.nodeData?.completedNodeId === 1;
@@ -437,9 +445,20 @@ const AddAiAgentWorkFlow3Page = () => {
 						return;
 					}
 
-					// 🟢 2️⃣ If extraction is completed → behave like original flow
-					if (isNode1Completed) {
-						setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
+					const hasData = node1?.config?.extractProfilesStatus?.mergedFlat;
+
+					// 🔥 convert + set data before opening modal
+					const grouped = groupFlatChunk(hasData);
+
+					setColumnMappingData(grouped);
+					columnMappingDataRef.current = grouped;
+
+					// optional: headers set
+					const headers = extractHeadersFromRows(grouped);
+					setTableHeaders(headers);
+
+					if (isNode1Completed && hasData) {
+						setModal({ type: ALL_MODAL_TYPES.COLUMN_MAPPING });
 						return;
 					}
 
@@ -979,6 +998,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.UPLOAD_GOOGLE_SHEET}
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
+						setIsFstStepTransitionLoading(true);
 						setTaskProgress(0);
 
 						// 🔥 IMPORTANT RESET
@@ -1042,6 +1062,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							// 🧠 stop everything
 							extractPollingRef.current = false;
 							setIsExtractPolling(false);
+							setIsFstStepTransitionLoading(false);
 							setTaskProgress(0);
 
 							setModal({}); // better UX
@@ -1160,6 +1181,8 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.PASTE_LINK}
 					onClose={() => setModal({})}
 					onSubmit={async (response) => {
+						setIsFstStepTransitionLoading(true);
+
 						setTaskProgress(0);
 						stopExtractPollingRef.current = false;
 						//  IMPORTANT RESET
@@ -1226,6 +1249,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							extractPollingRef.current = false;
 							setIsExtractPolling(false);
 							setTaskProgress(0);
+							setIsFstStepTransitionLoading(false);
 
 							setModal({}); // better UX
 
@@ -1343,6 +1367,7 @@ const AddAiAgentWorkFlow3Page = () => {
 					open={modal.type === ALL_MODAL_TYPES.MANNUAL_ENTRY}
 					onClose={() => setModal({})}
 					onSubmit={async (previewLeadDataList: any) => {
+						setIsFstStepTransitionLoading(true);
 						setTaskProgress(0);
 						stopExtractPollingRef.current = false;
 						// 🔥 IMPORTANT RESET
@@ -1406,6 +1431,7 @@ const AddAiAgentWorkFlow3Page = () => {
 							extractPollingRef.current = false;
 							setIsExtractPolling(false);
 							setTaskProgress(0);
+							setIsFstStepTransitionLoading(false);
 
 							setModal({}); // better UX
 
@@ -1523,6 +1549,9 @@ const AddAiAgentWorkFlow3Page = () => {
 					tableData={columnMappingData}
 					headers={tableHeaders}
 					loading={isExtractPolling}
+					onReload={() => {
+						setModal({ type: ALL_MODAL_TYPES.LOAD_PROSPECTS_SELECTION });
+					}}
 					onClose={async () => {
 						setModal({}); // close modal
 
@@ -1531,20 +1560,7 @@ const AddAiAgentWorkFlow3Page = () => {
 								resolve(true);
 								return { ...prev, COLUMN_MAPPING: true };
 							});
-							// setNodes((prev) =>
-							// 	prev.map((n) =>
-							// 		n.id === "1" ? { ...n, data: { ...n.data, status: NODE_STATUS.COMPLETED } } : n
-							// 	)
-							// );
 						});
-
-						// auto-open next node modal
-						// const nextNode = nodes.find((n) => n.id === "2");
-						// const handler = (nextNode?.data as any)?.onThreeDots;
-
-						// if (typeof handler === "function") {
-						// 	handler();
-						// }
 					}}
 				/>
 			)}
@@ -1600,6 +1616,7 @@ const AddAiAgentWorkFlow3Page = () => {
 			{dialogStates?.deterministicStep2 && (
 				<ProfilepilotStep2
 					open={dialogStates?.deterministicStep2}
+					isTransitionLoading={isStepTransitionLoading}
 					onClose={() => setDialogStates((d) => ({ ...d, deterministicStep2: false }))}
 					// onNextStep={() => openOnly(setDialogStates, "deterministicStep3")}
 					onNextStep={async (finalIcpData) => {
@@ -1607,10 +1624,14 @@ const AddAiAgentWorkFlow3Page = () => {
 							...prev,
 							icpData: finalIcpData, // ⭐ SAVE FINAL ICP DATA IN PARENT
 						}));
-						await getAllNodes().unwrap();
+						setIsStepTransitionLoading(true);
 
-						await getAllNodes().unwrap();
-						openOnly(setDialogStates, "deterministicStep3");
+						try {
+							await getAllNodes().unwrap();
+							openOnly(setDialogStates, "deterministicStep3");
+						} finally {
+							setIsStepTransitionLoading(false); // 🔥 end
+						}
 					}}
 					onBack={() => openOnly(setDialogStates, "deterministicStep1")}
 					stepLabels={WORKFLOW_STEPS}
@@ -1651,8 +1672,9 @@ const AddAiAgentWorkFlow3Page = () => {
 					initialScoringData={allAgentNodes?.find((n) => n.nodeCatalog.key === NODE_CATELOG2)?.config}
 					flowRunId={flowRunId || localStorage.getItem("template3:flowRunId") || ""}
 					onNextStep={async () => {
-						setModal({});
 						await getAllNodes().unwrap();
+						setModal({});
+
 						setTaskProgress(0);
 						setModal({ type: ALL_MODAL_TYPES.PROGRESS_LOADER });
 
