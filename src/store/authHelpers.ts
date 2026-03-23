@@ -13,6 +13,9 @@ export const performLogout = async (
 	logoutState?: { [key: string]: any }
 ) => {
 	try {
+		// 1. Trigger cross-tab logout signal immediately
+		localStorage.setItem("bellagent_logout_event", Date.now().toString());
+
 		// Sign out from Supabase (handles Google auth sessions)
 		// mark: prevent any in-flight refresh during logout
 		(window as any)._loggingOut = true;
@@ -46,6 +49,7 @@ export const performLogout = async (
 
 		// Clear persisted auth artifacts (cookie + LS)
 		await cookieStorage.removeItem("auth");
+
 		localStorage.removeItem("bellagent_token");
 		localStorage.removeItem("bellagent_user");
 		localStorage.removeItem("bellagent_refresh_token"); // <-- critical
@@ -77,6 +81,10 @@ export const performLogout = async (
 		// window.dispatchEvent(new Event("bellagent:force-logout"));
 	} catch (error) {
 		console.error("Error during logout:", error);
+
+		// Ensure cross-tab signal is sent even if something above failed
+		localStorage.setItem("bellagent_logout_event", Date.now().toString());
+
 		// Still dispatch logout even if cookie clearing fails
 		try {
 			dispatch(apiSlice.util.resetApiState());
