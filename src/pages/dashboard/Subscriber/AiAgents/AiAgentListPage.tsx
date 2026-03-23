@@ -180,7 +180,7 @@ const AiAgentListPage = () => {
 		closeModal: closeAgentLimitModal,
 		goToUpgrade: goToAgentUpgrade,
 		ensureAgentAccess,
-	} = useAgentLimitModal();
+	} = useAgentLimitModal({ autoTrigger: false });
 
 	const handleOpenShare = (id: string) => {
 		setShareAgentId(id);

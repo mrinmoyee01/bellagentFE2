@@ -68,7 +68,7 @@ const AgentPerformancePage = () => {
 		closeModal: closeAgentLimitModal,
 		goToUpgrade: goToAgentUpgrade,
 		ensureAgentAccess,
-	} = useAgentLimitModal();
+	} = useAgentLimitModal({ autoTrigger: true });
 	const {
 		data: paged,
 		isLoading,

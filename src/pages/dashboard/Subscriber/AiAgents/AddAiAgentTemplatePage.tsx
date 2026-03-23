@@ -1,20 +1,38 @@
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+// import { toast } from "react-toastify";
 import { Fragment } from "react/jsx-runtime";
+import { CalendarCheck2, UserCheck } from "lucide-react";
+import { useEffect } from "react";
 
 import SectionLazyLoader from "@/components/SectionLazyLoader";
 import { pagePaths } from "@/configs/pagePaths";
 import { useGetTemplatesQuery } from "@/store/api/templateApi";
-import { useGetAccessibleTemplatesQuery } from "@/store/api/subscriptionApi";
+import { useGetAccessibleTemplatesQuery, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
 import type { iTemplate } from "@/types/templateTypes";
+// eslint-disable-next-line import/order
 import BackButton from "@/components/ui/BackButton";
-import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
+// import { useAgentCreationAllowance } from "@/hooks/useAgentCreationAllowance";
 
-import { CalendarCheck2, UserCheck } from "lucide-react";
+import { useAgentLimitModal } from "@/hooks/useAgentLimitModal";
+import { AgentLimitModal } from "@/components/modals/AgentLimitModal";
 
 const AddAiAgentTemplatePage = () => {
 	const navigate = useNavigate();
-	const { canCreate, used, limit } = useAgentCreationAllowance();
+	// const { canCreate, used, limit } = useAgentCreationAllowance();
+
+	const { refetch, isFetching: isSubscriptionLoading } = useGetCurrentSubscriptionQuery();
+
+	useEffect(() => {
+		refetch(); // 🔥 force latest subscription data
+	}, []);
+
+	const {
+		open: agentLimitModalOpen,
+		usage: agentLimitUsage,
+		closeModal: closeAgentLimitModal,
+		goToUpgrade: goToAgentUpgrade,
+		ensureAgentAccess,
+	} = useAgentLimitModal({ autoTrigger: true });
 
 	// If templateLimit is null => unlimited access => skip fetching selected templates
 	// const isUnlimitedTemplates = subscription?.limits?.templateLimit === null;
@@ -41,16 +59,22 @@ const AddAiAgentTemplatePage = () => {
 		? (templates ?? [])
 		: (templates?.filter((t) => accessibleTemplateIds?.includes(t.id)) ?? []);
 
+	// const handleSelectTemplate = (template: iTemplate) => {
+	// 	if (!canCreate) {
+	// 		toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
+	// 		return;
+	// 	}
+	// 	navigate(pagePaths.aiAgent.initialization(template.id));
+	// };
+
 	const handleSelectTemplate = (template: iTemplate) => {
-		if (!canCreate) {
-			toast.warning(`Agent limit reached (${used}/${limit}). Please upgrade your subscription plan.`);
-			return;
-		}
-		navigate(pagePaths.aiAgent.initialization(template.id));
+		ensureAgentAccess(() => {
+			navigate(pagePaths.aiAgent.initialization(template.id));
+		});
 	};
 
 	// Combine loaders
-	if (isLoadingAll || isLoadingAccessible) {
+	if (isLoadingAll || isLoadingAccessible || isSubscriptionLoading) {
 		return (
 			<div className="min-h-[400px] flex items-center justify-center">
 				<SectionLazyLoader />
@@ -166,6 +190,14 @@ const AddAiAgentTemplatePage = () => {
 							</div>
 						</Fragment>
 					))}
+
+				<AgentLimitModal
+					open={agentLimitModalOpen}
+					used={agentLimitUsage.used}
+					limit={agentLimitUsage.limit}
+					onClose={closeAgentLimitModal}
+					onUpgrade={goToAgentUpgrade}
+				/>
 
 				{/* <div className="agent-create-colm">
 					<div className="agent-border-box coming-soon">
