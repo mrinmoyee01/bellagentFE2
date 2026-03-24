@@ -216,13 +216,22 @@ const CustomCheckout = () => {
 
 											<div className="mt-2.5">
 												<h2 className="text-[48px] font-medium">
-													{formatPrice(priceValue, currencySymbol)}
-													<span className="text-[20px] text-gray-500">
-														/{pricing.cadence === "annual" ? "year" : "month"}
-														{pricing.cadence === "quarterly" && (
-															<span className="ml-0.5">*</span>
-														)}
-													</span>
+													{plan.key === "free" ? (
+														<>
+															14 Days{" "}
+															<span className="text-[20px] text-gray-500">Trial</span>
+														</>
+													) : (
+														<>
+															{formatPrice(priceValue, currencySymbol)}
+															<span className="text-[20px] text-gray-500">
+																/{pricing.cadence === "annual" ? "year" : "month"}
+																{pricing.cadence === "quarterly" && (
+																	<span className="ml-0.5">*</span>
+																)}
+															</span>
+														</>
+													)}
 												</h2>
 											</div>
 
@@ -262,7 +271,11 @@ const CustomCheckout = () => {
 														isThisPlanLoading ? "opacity-60 cursor-not-allowed" : ""
 													}`}
 												>
-													{isThisPlanLoading ? "Processing..." : "Select Plan"}
+													{isThisPlanLoading
+														? "Processing..."
+														: plan.key === "free"
+															? "Select Free Trial"
+															: "Get Started"}
 												</button>
 											</div>
 										</div>
