@@ -10,6 +10,7 @@ import {
 	type typeBillingCadence,
 	type PlanCatalogItem,
 	type PlanPricing,
+	useFreeSubscriptionMutation,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, envConfig } from "@/configs/env";
 import { performLogout } from "@/store/authHelpers";
@@ -22,6 +23,7 @@ const CustomCheckout = () => {
 	const toastShownRef = useRef(false);
 
 	const { data: plansCatalog, isLoading: isPlansLoading } = useGetPlansCatalogQuery();
+	const [freeSubscription] = useFreeSubscriptionMutation();
 
 	const [checkoutIntent] = useCheckoutIntentMutation();
 	const [checkoutResolve] = useCheckoutResolveMutation();
@@ -59,7 +61,19 @@ const CustomCheckout = () => {
 				cancelUrl,
 			};
 
+			//  STEP 1: create intent
 			const intentRes = await checkoutIntent(intentPayload).unwrap();
+
+			// STEP 2: FREE PLAN FLOW
+			if (plan.key === "free") {
+				await freeSubscription({ intentId: intentRes.intentId }).unwrap();
+
+				// redirect directly (no stripe)
+				navigate("/dashboard");
+				return;
+			}
+
+			//  STEP 3: PAID FLOW (existing)
 			const resolveRes = await checkoutResolve({
 				intentId: intentRes.intentId,
 				successUrl,
@@ -72,6 +86,8 @@ const CustomCheckout = () => {
 		} catch {
 			// toast.error("Checkout failed. Try again.");
 			console.error("Checkout failed. Try again.");
+		} finally {
+			setSubmittingPlanKey(null);
 		}
 	};
 
