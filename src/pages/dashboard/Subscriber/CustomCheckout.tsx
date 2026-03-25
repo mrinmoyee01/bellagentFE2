@@ -31,7 +31,7 @@ const CustomCheckout = () => {
 	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
 	const [submittingPlanKey, setSubmittingPlanKey] = useState<string | null>(null);
 
-	const isTrialLoading = submittingPlanKey === "starter";
+	// const isTrialLoading = submittingPlanKey === "starter";
 
 	// Handle Payment Failure Toast
 	useEffect(() => {
