@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { pagePaths } from "@/configs/pagePaths";
@@ -17,12 +17,14 @@ type AgentUsage = {
 
 type AsyncOrSync<T> = () => Promise<T> | T;
 
-export const useAgentLimitModal = () => {
+export const useAgentLimitModal = (options?: { autoTrigger?: boolean }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { canCreate, used, limit } = useAgentCreationAllowance();
 	const [open, setOpen] = useState(false);
 	const [usage, setUsage] = useState<AgentUsage>({ used: 0, limit: 0 });
+
+	const hasShownRef = useRef(false);
 
 	const resolvedUsage = useMemo<AgentUsage>(() => {
 		return {
@@ -42,6 +44,23 @@ export const useAgentLimitModal = () => {
 		[used, limit]
 	);
 
+	const triggerModalIfNeeded = useCallback(() => {
+		if (!options?.autoTrigger) return;
+
+		if (!canCreate && !hasShownRef.current) {
+			hasShownRef.current = true;
+			showModal();
+		}
+	}, [canCreate, showModal, options?.autoTrigger]);
+
+	useEffect(() => {
+		triggerModalIfNeeded();
+	}, []);
+
+	useEffect(() => {
+		triggerModalIfNeeded();
+	}, [triggerModalIfNeeded]);
+
 	useEffect(() => {
 		const state = location.state as AgentLimitLocationState | null;
 
@@ -54,7 +73,10 @@ export const useAgentLimitModal = () => {
 		}
 	}, [location, navigate, showModal]);
 
-	const closeModal = useCallback(() => setOpen(false), []);
+	const closeModal = useCallback(() => {
+		setOpen(false);
+		hasShownRef.current = false; // 🔥 reset
+	}, []);
 
 	const goToUpgrade = useCallback(() => {
 		setOpen(false);
