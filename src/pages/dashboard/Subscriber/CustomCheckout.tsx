@@ -477,7 +477,7 @@ const CustomCheckout = () => {
 							disabled={isTrialLoading}
 							className="text-[16px] leading-[24px] text-brand-600 font-semibold hover:underline cursor-pointer"
 						>
-							Try it free for 7 days and see for yourself.
+							Try it free for 14 days and see for yourself.
 							{isTrialLoading && (
 								<span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
 							)}
