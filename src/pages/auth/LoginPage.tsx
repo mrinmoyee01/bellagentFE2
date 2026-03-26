@@ -93,7 +93,7 @@ const LoginPage = () => {
 		setValue,
 	} = useForm<typeLoginFormInputs>({
 		resolver: zodResolver(loginSchema),
-		defaultValues: { email: "", password: "", loginMethod: "password" },
+		defaultValues: { email: "", password: "", loginMethod: "magic_link" },
 	});
 
 	React.useEffect(() => {
@@ -101,7 +101,7 @@ const LoginPage = () => {
 	}, [loginMethod, setValue]);
 
 	React.useEffect(() => {
-		reset({ email: "", password: "", loginMethod: "password" });
+		reset({ email: "", password: "", loginMethod: "magic_link" });
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
