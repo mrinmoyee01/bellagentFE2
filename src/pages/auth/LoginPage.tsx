@@ -65,7 +65,7 @@ const LoginPage = () => {
 	const [pendingOverrideFlow, setPendingOverrideFlow] = React.useState<"email" | "google" | null>(null);
 	const [pendingEmailData, setPendingEmailData] = React.useState<typeLoginFormInputs | null>(null);
 	const [isOverrideLoading, setIsOverrideLoading] = React.useState(false);
-	const [loginMethod, setLoginMethod] = React.useState<"password" | "magic_link">("password");
+	const [loginMethod, setLoginMethod] = React.useState<"password" | "magic_link">("magic_link");
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
@@ -93,7 +93,7 @@ const LoginPage = () => {
 		setValue,
 	} = useForm<typeLoginFormInputs>({
 		resolver: zodResolver(loginSchema),
-		defaultValues: { email: "", password: "", loginMethod: "password" },
+		defaultValues: { email: "", password: "", loginMethod: "magic_link" },
 	});
 
 	React.useEffect(() => {
@@ -101,7 +101,7 @@ const LoginPage = () => {
 	}, [loginMethod, setValue]);
 
 	React.useEffect(() => {
-		reset({ email: "", password: "", loginMethod: "password" });
+		reset({ email: "", password: "", loginMethod: "magic_link" });
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
