@@ -65,7 +65,7 @@ const LoginPage = () => {
 	const [pendingOverrideFlow, setPendingOverrideFlow] = React.useState<"email" | "google" | null>(null);
 	const [pendingEmailData, setPendingEmailData] = React.useState<typeLoginFormInputs | null>(null);
 	const [isOverrideLoading, setIsOverrideLoading] = React.useState(false);
-	const [loginMethod, setLoginMethod] = React.useState<"password" | "magic_link">("magic_link");
+	const [loginMethod, setLoginMethod] = React.useState<"password" | "magic_link">("password");
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
