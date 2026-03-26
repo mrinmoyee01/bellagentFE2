@@ -206,94 +206,113 @@ const FreePlanView = () => {
 			)}
 
 			{/* plan list */}
-			<div className="w-full max-w-[1272px] px-4 py-6 mx-auto">
+			<div className="wh-box">
 				<div className="flex flex-col items-center justify-center space-y-3">
-					<h3 className="text-gray-900 dark:text-white text-lg font-semibold">Choose your plan</h3>
-					<div className="mt-8 flex items-center px-3.25">
-						<div className="bg-gray-50 dark:bg-gray-800 p-1.25 rounded-lg flex border border-[#E9EAEB] dark:border-gray-600">
-							{(["monthly", "annual"] as typeBillingCadence[]).map((cadence) => (
-								<button
-									key={cadence}
-									onClick={() => setBillingCadence(cadence)}
-									className={`px-6 py-2 rounded-md text-[16px] font-medium min-h-11 transition-all
-                                                ${
-													billingCadence === cadence
-														? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
-														: "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer"
-												}`}
-								>
-									{cadence === "monthly" ? "Monthly" : "Yearly"}
-								</button>
-							))}
-						</div>
+					<h3 className="text-gray-900 dark:text-white text-lg font-semibold">Choose Billing Frequency</h3>
+					<div className="flex items-center bg-gray-100 dark:bg-neutral-700 rounded-lg p-1">
+						{(["monthly", "annual"] as typeBillingCadence[]).map((cadence) => (
+							<button
+								key={cadence}
+								onClick={() => setBillingCadence(cadence)}
+								className={`px-6 py-3 text-sm font-medium rounded-md transition-all duration-200 ${
+									billingCadence === cadence
+										? "bg-white dark:bg-neutral-600 text-gray-900 dark:text-white shadow-sm scale-105"
+										: "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer"
+								}`}
+							>
+								{cadence === "monthly" ? "Monthly" : "Yearly"}
+								{/* Active dot indicator */}
+								{billingCadence === cadence && (
+									<span className="ml-2 w-2 h-2 bg-blue-500 rounded-full inline-block"></span>
+								)}
+							</button>
+						))}
 					</div>
+				</div>
+			</div>
 
-					<div className="flex flex-wrap -m-[15px] pt-8 justify-center">
-						{visiblePlans
-							.filter((plan) => hasPricingForCadence(plan, billingCadence))
-							.map((plan) => {
-								if (!hasPricingForCadence(plan, billingCadence)) return null;
+			{visiblePlans
+				.filter((plan) => hasPricingForCadence(plan, billingCadence))
+				.map((plan) => {
+					if (!hasPricingForCadence(plan, billingCadence)) return null;
 
-								const pricing = resolvePricingForUI(plan);
-								if (!pricing) return null;
+					const pricing = resolvePricingForUI(plan);
+					if (!pricing) return null;
 
-								const currencySymbol = getCurrencySymbol(pricing.currency);
-								const priceValue = parsePriceSafely(pricing.pricingText);
-								const isLoading = submittingPlanKey === plan.key;
+					const currencySymbol = getCurrencySymbol(pricing.currency);
+					const priceValue = parsePriceSafely(pricing.pricingText);
+					const isLoading = submittingPlanKey === plan.key;
 
-								return (
-									<div key={plan.key} className="w-full p-[15px] md:max-w-1/2 lg:max-w-1/3">
-										<div className="rounded-[16px] p-6 border border-gray-200 dark:border-gray-600 flex flex-col">
-											<h5 className="text-lg font-semibold">{plan.name}</h5>
+					return (
+						<div key={plan.key} className="wh-box">
+							<h3 className="text-gray-900 dark:text-white text-[18px] leading-[26px] font-semibold">
+								{plan.name}
+							</h3>
 
-											<h2 className="text-3xl mt-2">
-												{plan.key === "free" ? (
-													"Free"
-												) : (
-													<>
+							{plan.subtitle && (
+								<p className="text-gray-600 dark:text-gray-400 text-sm mt-1">{plan.subtitle}</p>
+							)}
+
+							<div className="flex flex-wrap mt-3 gap-3 pb-3 border-b-1 border-b-black/20 dark:border-b-gray-700 mb-3">
+								<div className="flex flex-col space-y-3 w-full">
+									{/* Current selected pricing with animation */}
+									<div className="flex flex-col transition-all duration-300 ease-in-out">
+										<div className="flex items-baseline gap-2 mb-1">
+											{plan.key === "free" ? (
+												"Free"
+											) : (
+												<>
+													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
 														{formatPrice(priceValue, currencySymbol)}
-														<span className="text-[20px] text-gray-500">
+														<span className="text-gray-500 text-[20px] font-normal">
 															/{pricing.cadence === "annual" ? "year" : "month"}
 															{pricing.cadence === "quarterly" && (
 																<span className="ml-0.5">*</span>
 															)}
 														</span>
-													</>
-												)}
-											</h2>
-
-											<h5 className="text-lg font-semibold flex items-center gap-2">
-												{plan.name}
-
-												{plan.key === "pro" && (
-													<span className="bg-brand-600 text-white px-2 py-1 rounded text-xs ml-auto">
-														Most Popular
 													</span>
-												)}
-											</h5>
-
-											<div className="mt-4 space-y-2">
-												{(plan.publicFeatures ?? []).map((f, i) => (
-													<p key={i} className="text-sm text-gray-600">
-														✔ {f}
-													</p>
-												))}
-											</div>
-
-											<button
-												onClick={() => handleSubscribe(plan, pricing)}
-												disabled={isLoading}
-												className="site-btn mt-6"
-											>
-												{isLoading ? "Processing..." : "Get Started"}
-											</button>
+												</>
+											)}
 										</div>
 									</div>
-								);
-							})}
-					</div>
-				</div>
-			</div>
+								</div>
+							</div>
+
+							<div
+								className={`flex flex-wrap py-1 -m-2 text-md leading-[18px] text-gray-600 dark:text-gray-200`}
+							>
+								{plan.publicFeatures?.map((feature, index) => (
+									<div key={index} className={`flex items-start gap-3 p-2 w-full`}>
+										<img
+											src={`/images/icons/check-circle-dark.svg`}
+											alt=""
+											className="h-6 w-auto"
+										/>
+										<div className="inline-flex flex-wrap">{feature}</div>
+									</div>
+								))}
+							</div>
+
+							<div
+								className={`flex items-center justify-between
+									mt-3 gap-3 pt-3 border-t-1 border-t-black/20 dark:border-t-gray-700`}
+							>
+								{pricing?.cadence === "quarterly" && (
+									<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[20px] font-semibold italic">
+										*Billed Quarterly
+									</p>
+								)}
+								<button
+									onClick={() => handleSubscribe(plan, pricing)}
+									disabled={isLoading}
+									className="site-btn mt-6"
+								>
+									{isLoading ? "Processing..." : "Get Started"}
+								</button>
+							</div>
+						</div>
+					);
+				})}
 		</div>
 	);
 };
