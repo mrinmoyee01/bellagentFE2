@@ -23,10 +23,24 @@ import { getFirstAllowedMenuPath, isPathAllowedByMenu } from "@/utils/menuAccess
 import unifiedMenuList from "@/configs/menuConfig";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
 
-const loginSchema = z.object({
-	email: z.string().min(1, "Email is required").email("Invalid email address"),
-	password: z.string().min(1, "Password is required").min(8, "Password must be at least 8 characters"),
-});
+const loginSchema = z
+	.object({
+		email: z.string().min(1, "Email is required").email("Invalid email address"),
+		password: z.string().optional(),
+		loginMethod: z.enum(["password", "magic_link"]),
+	})
+	.refine(
+		(data) => {
+			if (data.loginMethod === "password") {
+				return !!data.password && data.password.length >= 8;
+			}
+			return true;
+		},
+		{
+			message: "Password must be at least 8 characters",
+			path: ["password"],
+		}
+	);
 
 type typeLoginFormInputs = z.infer<typeof loginSchema>;
 
@@ -51,6 +65,7 @@ const LoginPage = () => {
 	const [pendingOverrideFlow, setPendingOverrideFlow] = React.useState<"email" | "google" | null>(null);
 	const [pendingEmailData, setPendingEmailData] = React.useState<typeLoginFormInputs | null>(null);
 	const [isOverrideLoading, setIsOverrideLoading] = React.useState(false);
+	const [loginMethod, setLoginMethod] = React.useState<"password" | "magic_link">("magic_link");
 
 	React.useEffect(() => {
 		if (location.state?.fromPaymentSuccess) {
@@ -75,13 +90,18 @@ const LoginPage = () => {
 		reset,
 		formState: { errors },
 		getValues,
+		setValue,
 	} = useForm<typeLoginFormInputs>({
 		resolver: zodResolver(loginSchema),
-		defaultValues: { email: "", password: "" },
+		defaultValues: { email: "", password: "", loginMethod: "password" },
 	});
 
 	React.useEffect(() => {
-		reset({ email: "", password: "" });
+		setValue("loginMethod", loginMethod);
+	}, [loginMethod, setValue]);
+
+	React.useEffect(() => {
+		reset({ email: "", password: "", loginMethod: "password" });
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
@@ -128,7 +148,16 @@ const LoginPage = () => {
 
 	const handlerOnSubmit: SubmitHandler<typeLoginFormInputs> = async (data) => {
 		try {
-			const { user, accessToken, refreshToken } = await login(data).unwrap();
+			const payload = {
+				...data,
+			};
+
+			// Remove password if magic link
+			if (data.loginMethod === "magic_link") {
+				delete payload.password;
+			}
+
+			const { user, accessToken, refreshToken } = await login(payload).unwrap();
 			if (user && accessToken) {
 				dispatch(setUser({ user, token: accessToken }));
 
@@ -304,7 +333,11 @@ const LoginPage = () => {
 		try {
 			let result;
 			if (pendingOverrideFlow === "email" && pendingEmailData) {
-				result = await login({ ...pendingEmailData, overrideSession: true }).unwrap();
+				const payload: any = { ...pendingEmailData, overrideSession: true };
+				if (payload.loginMethod === "magic_link") {
+					delete payload.password;
+				}
+				result = await login(payload).unwrap();
 			} else if (pendingOverrideFlow === "google") {
 				result = await oauthSync({ overrideSession: true }).unwrap();
 			}
@@ -488,53 +521,92 @@ const LoginPage = () => {
 							</span>
 						</div>
 						<div className="w-full">
+							{/* Login Method Toggle */}
+							<div
+								className="items-center justify-center rounded-md bg-gray-50 dark:bg-[#2F333D] grid grid-cols-2 mb-6 border border-gray-200 dark:border-[#515151] p-1"
+								style={{ outline: "none" }}
+							>
+								<button
+									type="button"
+									onClick={() => setLoginMethod("password")}
+									className={`h-8 inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold transition-all outline-none border-0 cursor-pointer ${
+										loginMethod === "password"
+											? "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm"
+											: "bg-transparent text-gray-500 dark:text-gray-400 hover:text-[var(--brand-500)]"
+									}`}
+								>
+									Use Password
+								</button>
+								<button
+									type="button"
+									onClick={() => setLoginMethod("magic_link")}
+									className={`h-8 inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-semibold transition-all outline-none border-0 cursor-pointer ${
+										loginMethod === "magic_link"
+											? "bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm"
+											: "bg-transparent text-gray-500 dark:text-gray-400 hover:text-[var(--brand-500)]"
+									}`}
+								>
+									Email Me a Login Link
+								</button>
+							</div>
+
 							<div className="mt-2" style={{ animationDuration: "0s" }}>
 								<form className="mb-4" onSubmit={handleSubmit(handlerOnSubmit)}>
+									<input type="hidden" {...register("loginMethod")} />
 									<CustomInput
 										{...register("email")}
 										label="Email"
 										errMsg={errors.email?.message}
 										required
-										autoComplete="new-email"
+										autoComplete="email"
 									/>
 
-									<CustomInput
-										{...register("password")}
-										label="Password"
-										type="password"
-										errMsg={errors.password?.message}
-										required
-										autoComplete="new-password"
-									/>
+									{loginMethod === "password" && (
+										<>
+											<CustomInput
+												{...register("password")}
+												label="Password"
+												type="password"
+												errMsg={errors.password?.message}
+												required
+												autoComplete="current-password"
+											/>
 
-									<div className="flex items-start mb-4">
-										<div className="inline-flex pr-2">
-											<label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
-												<input
-													type="checkbox"
-													className="opacity-0 absolute top-0 left-0 peer"
-												/>
-												<span
-													className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] 
-                                                
-                                                before:content-[''] before:absolute before:left-1 before:top-0.25  before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"
-												></span>
-												Remember for 30 days
-											</label>
-										</div>
-										<Link
-											to={pagePaths.auth.forgotPassword}
-											className="text-sm text-brand-700 font-semibold hover:underline ml-auto"
-										>
-											{" "}
-											Forgot password?{" "}
-										</Link>
-									</div>
+											<div className="flex items-start mb-4">
+												<div className="inline-flex pr-2">
+													<label className="relative pl-6 text-gray-700 dark:text-white text-sm font-medium">
+														<input
+															type="checkbox"
+															className="opacity-0 absolute top-0 left-0 peer"
+														/>
+														<span className="block w-4 h-4 rounded-sm border border-gray-300 absolute top-0.5 left-0 peer-checked:bg-[var(--brand-700)] before:content-[''] before:absolute before:left-1 before:top-0.25 before:w-1.5 before:h-2.5 before:rotate-45 before:transform before:border-b-3 before:border-r-3 before:border-white before:opacity-0 peer-checked:before:opacity-100"></span>
+														Remember for 30 days
+													</label>
+												</div>
+												<Link
+													to={pagePaths.auth.forgotPassword}
+													className="text-sm text-brand-700 font-semibold hover:underline ml-auto"
+												>
+													Forgot password?
+												</Link>
+											</div>
+										</>
+									)}
+
+									{loginMethod === "magic_link" && (
+										<p className="text-sm text-gray-500 mb-6 font-medium">
+											We’ll send you a secure login link to your email.
+										</p>
+									)}
 									<button type="submit" className="site-btn md w-full" disabled={isLoading}>
 										{isLoading && (
 											<div className="inline-flex mr-2 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
 										)}
-										{isLoading ? "Logging in…" : "Login"}
+										{isLoading
+											? "Processing…"
+											: loginMethod === "magic_link"
+												? "Email Me a Login Link"
+												: "Login"}
 									</button>
 									<button
 										type="button"
