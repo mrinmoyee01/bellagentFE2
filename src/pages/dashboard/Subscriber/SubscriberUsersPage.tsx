@@ -393,7 +393,7 @@ const SubscriberUsersPage: React.FC = () => {
 														</Tooltip>
 
 														{/* resend invite, visible only if the invite link is expired or accepted but not completed setup */}
-														{u.inviteStatus.isExpired ||
+														{u?.inviteStatus?.isExpired ||
 															(u.inviteStatus.state === "accepted" &&
 																u.inviteStatus.hasCompletedSetup === false && (
 																	<Tooltip placement="top" title="Resend invite">

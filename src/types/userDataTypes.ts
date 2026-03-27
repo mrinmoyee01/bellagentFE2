@@ -43,9 +43,9 @@ export interface SubUserRow {
 	role?: { id: string; slug: string; name: string } | null;
 	inviteStatus: {
 		acceptedAt: string;
-		hasCompletedSetup: false;
+		hasCompletedSetup: boolean;
 		invitedAt: string;
-		isExpired: false;
+		isExpired: boolean;
 		lastSignInAt: string;
 		linkExpiresAt: string;
 		linkSentAt: string;
