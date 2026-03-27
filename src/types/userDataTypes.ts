@@ -11,7 +11,7 @@ export interface iUsers {
 export interface iCreateUserRequest {
 	fullName: string;
 	email: string | null;
-	role: { id: string; name: string; slug: string } | null;
+	role: string | null;
 	phone?: string;
 	password?: string;
 	isActive?: boolean;
@@ -20,7 +20,7 @@ export interface iCreateUserRequest {
 export interface iUpdateUserRequest {
 	fullName: string;
 	email: string | null;
-	role: { id: string; name: string; slug: string } | null;
+	role: string | null;
 	phone?: string;
 	isActive?: boolean;
 }

@@ -79,7 +79,7 @@ const CreateOrUpdateSubUserModal: React.FC<Props> = ({ open, onClose, initial, r
 	const onSubmit = async (data: SubUserFormValues) => {
 		if (isEdit && initial) {
 			const payload: UpdateSubUserRequest & { id: string } = {
-				id: initial.profileId,
+				id: initial.profileId!,
 				fullName: data.fullName,
 				email: data.email,
 				roleId: data.roleId || undefined,

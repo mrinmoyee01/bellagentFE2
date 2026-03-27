@@ -101,7 +101,7 @@ export const userDataApi = apiSlice.injectEndpoints({
 					id: `temp-${Date.now()}`,
 					fullName: body.fullName,
 					email: body.email,
-					role: body.role,
+					role: body.role ? { id: body.role, name: "", slug: "" } : null,
 					phone: body.phone,
 					createdAt: new Date().toISOString(),
 					updatedAt: new Date().toISOString(),
@@ -147,13 +147,17 @@ export const userDataApi = apiSlice.injectEndpoints({
 			// Optimistic update
 			onQueryStarted: async ({ id, changes }, { dispatch, queryFulfilled, getState }) => {
 				const patchResults: any[] = [];
+				const normalizedChanges = {
+					...changes,
+					role: typeof changes.role === "string" ? { id: changes.role, name: "", slug: "" } : changes.role,
+				};
 
 				// Update getUsers cache
 				const usersPatches = dispatch(
 					userDataApi.util.updateQueryData("getUsers", undefined, (draft) => {
 						const user = draft.find((u) => u.id === id);
 						if (user) {
-							Object.assign(user, changes, { updatedAt: new Date().toISOString() });
+							Object.assign(user, normalizedChanges, { updatedAt: new Date().toISOString() });
 						}
 					})
 				);
@@ -162,7 +166,7 @@ export const userDataApi = apiSlice.injectEndpoints({
 				// Update individual getUser cache
 				const userPatches = dispatch(
 					userDataApi.util.updateQueryData("getUser", id, (draft) => {
-						Object.assign(draft, changes, { updatedAt: new Date().toISOString() });
+						Object.assign(draft, normalizedChanges, { updatedAt: new Date().toISOString() });
 					})
 				);
 				patchResults.push(userPatches);
