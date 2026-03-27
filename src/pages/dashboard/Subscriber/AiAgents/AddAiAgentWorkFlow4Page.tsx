@@ -801,7 +801,6 @@ const AddAiAgentWorkFlow4Page = () => {
 						return;
 					}
 
-					setDialogStates((d) => ({ ...d, crm: false }));
 					await integrationApp.integration(crmId).open({
 						onClose: async () => {
 							console.log("Integration UI closed");
@@ -842,7 +841,7 @@ const AddAiAgentWorkFlow4Page = () => {
 										setSelectedCRM(active.integration?.key || "");
 										const { token } = await generateToken({ customerId: id! }).unwrap();
 										setCustomerToken(token);
-										setDialogStates((d) => ({ ...d, mapCrmData: true }));
+										setDialogStates((d) => ({ ...d, mapCrmData: true, crm: false }));
 									} catch (err) {
 										console.error("❌ Failed to create agent node:", err);
 									}

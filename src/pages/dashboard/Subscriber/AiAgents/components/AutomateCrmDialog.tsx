@@ -31,7 +31,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 		}
 		setLoading(true);
 		try {
-			onSubmit(value);
+			await onSubmit(value);
 		} finally {
 			setLoading(false);
 		}
@@ -40,7 +40,8 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 	return (
 		<Dialog
 			open={open}
-			onClose={onClose}
+			onClose={loading ? undefined : onClose}
+			disableEscapeKeyDown={loading}
 			PaperProps={{
 				sx: {
 					width: "100%",
@@ -63,6 +64,7 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 							value={value}
 							onChange={handleChange}
 							displayEmpty
+							disabled={loading}
 							renderValue={(val) => {
 								if (!val) return "Select a database";
 								const selected = options.find((o) => o.id === val)!;
@@ -87,41 +89,37 @@ export const AutomateCrmDialog: React.FC<AutomateCrmDialogProps> = ({ open, onCl
 						</Select>
 					</div>
 				</div>
-				<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
-					{!loading && (
+				{loading ? (
+					<div className="flex justify-center items-center py-4">
+						<CircularProgress size={32} />
+					</div>
+				) : (
+					<div className="flex flex-wrap gap-4 items-center justify-center sm:justify-end">
 						<button
 							type="button"
 							className="site-btn md"
 							onClick={handleSubmit}
 							disabled={!value || loading}
 						>
-							{loading && <CircularProgress size={20} color="inherit" />}
 							Connect Database
 						</button>
-					)}
-					<button
-						type="button"
-						onClick={async () => {
-							setLoading(true);
-							try {
-								await onSubmit("no-crm");
-							} finally {
-								setLoading(false);
-							}
-						}}
-						className={`site-btn md ${loading ? "loading" : "border-btn gray v2"}`}
-						disabled={loading}
-					>
-						{loading ? (
-							<>
-								{" "}
-								<CircularProgress size={20} color="inherit" /> Wait...{" "}
-							</>
-						) : (
-							"Skip for Now"
-						)}
-					</button>
-				</div>
+						<button
+							type="button"
+							onClick={async () => {
+								setLoading(true);
+								try {
+									await onSubmit("no-crm");
+								} finally {
+									setLoading(false);
+								}
+							}}
+							className="site-btn md border-btn gray v2"
+							disabled={loading}
+						>
+							Skip for Now
+						</button>
+					</div>
+				)}
 			</DialogContent>
 		</Dialog>
 	);
