@@ -2,7 +2,7 @@ export interface iUsers {
 	id: string;
 	fullName: string;
 	email: string | null;
-	role: any;
+	role: { id: string; name: string; slug: string } | null;
 	phone?: string;
 	createdAt: string;
 	updatedAt: string;
@@ -11,7 +11,7 @@ export interface iUsers {
 export interface iCreateUserRequest {
 	fullName: string;
 	email: string | null;
-	role: any;
+	role: { id: string; name: string; slug: string } | null;
 	phone?: string;
 	password?: string;
 	isActive?: boolean;
@@ -20,37 +20,38 @@ export interface iCreateUserRequest {
 export interface iUpdateUserRequest {
 	fullName: string;
 	email: string | null;
-	role: any;
+	role: { id: string; name: string; slug: string } | null;
 	phone?: string;
 	isActive?: boolean;
 }
 
 export interface SubUserAuthLite {
 	id: string;
-	email: string | null;
-	fullName?: string;
-	phone?: string;
-	lastSignInAt?: string | null;
-	isActive?: boolean;
+	email: string;
+	fullName: string;
+	lastSignInAt: string | null;
+	isActive: boolean;
+	phone: string | null;
+	emailConfirmedAt: string | null;
 }
 
 export interface SubUserRow {
-	profileId: string;
+	profileId: string | null;
 	userId: string;
 	parentId: string;
 	createdAt: string;
 	user: SubUserAuthLite | null;
-	role?: { id: string; slug: string; name: string } | null;
+	role: { id: string; slug: string; name: string } | null;
 	inviteStatus: {
-		acceptedAt: string;
-		hasCompletedSetup: boolean;
-		invitedAt: string;
-		isExpired: boolean;
-		lastSignInAt: string;
-		linkExpiresAt: string;
-		linkSentAt: string;
 		state: string;
-	};
+		hasCompletedSetup: boolean;
+		linkSentAt: string;
+		invitedAt: string;
+		acceptedAt: string | null;
+		lastSignInAt: string | null;
+		linkExpiresAt: string;
+		isExpired: boolean;
+	} | null;
 }
 
 export interface SubUsersList {

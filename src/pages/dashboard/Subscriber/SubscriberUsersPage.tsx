@@ -73,8 +73,8 @@ const SubscriberUsersPage: React.FC = () => {
 		if (!orderBy) return rows;
 
 		return [...rows].sort((a, b) => {
-			let aValue: any;
-			let bValue: any;
+			let aValue: string | number = "";
+			let bValue: string | number = "";
 
 			switch (orderBy) {
 				case "fullName":
@@ -98,8 +98,8 @@ const SubscriberUsersPage: React.FC = () => {
 					break;
 
 				case "createdAt":
-					aValue = new Date(a.createdAt ?? 0).getTime();
-					bValue = new Date(b.createdAt ?? 0).getTime();
+					aValue = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+					bValue = b.createdAt ? new Date(b.createdAt).getTime() : 0;
 					break;
 
 				default:
@@ -362,26 +362,42 @@ const SubscriberUsersPage: React.FC = () => {
 								sortedRows.map((u) => {
 									const name = u.user?.fullName ?? "—";
 									const email = u.user?.email ?? "—";
-									const isActive = (u.user?.isActive ?? true) ? "Active" : "Inactive";
+									// More robust status logic:
+									// 1. If user object exists and is active -> Active
+									// 2. If user exists but NOT active -> Inactive
+									// 3. Fallback: If inviteStatus exists -> Pending / Invite Sent
+									const statusLabel = u.user
+										? u.user.isActive
+											? "Active"
+											: "Inactive"
+										: u.inviteStatus
+											? "Pending"
+											: "—";
+
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
 										<TableRow key={u.profileId}>
 											<TableCell className="!align-middle">{name}</TableCell>
 											<TableCell>
 												<Chip
-													label={isActive}
+													label={statusLabel}
 													size="small"
 													className="status-chip"
 													icon={
 														<span
-															className={`bg-[var(--success-500)] w-1.5 h-1.5 rounded-full`}
+															className={`${
+																statusLabel === "Active"
+																	? "bg-[var(--success-500)]"
+																	: statusLabel === "Pending"
+																		? "bg-yellow-500"
+																		: "bg-gray-400"
+															} w-1.5 h-1.5 rounded-full`}
 														></span>
 													}
 												/>
 											</TableCell>
 											<TableCell className="!align-middle">{u.role?.name ?? "—"}</TableCell>
 											<TableCell className="!align-middle">{email}</TableCell>
-											{/* <TableCell className="!align-middle">{isActive}</TableCell> */}
 											<TableCell className="!align-middle">{created}</TableCell>
 											{canManageUsers && (
 												<TableCell className="!align-middle" align="center">
@@ -393,22 +409,23 @@ const SubscriberUsersPage: React.FC = () => {
 														</Tooltip>
 
 														{/* resend invite, visible only if the invite link is expired or accepted but not completed setup */}
-														{u?.inviteStatus?.isExpired ||
-															(u.inviteStatus.state === "accepted" &&
-																u.inviteStatus.hasCompletedSetup === false && (
-																	<Tooltip placement="top" title="Resend invite">
-																		<button
-																			className="icon-btn"
-																			onClick={() => handleResendInvite(u)}
-																			disabled={isResendingInvite}
-																		>
-																			<img
-																				src="/images/icons/email-icon.svg"
-																				alt=""
-																			/>
-																		</button>
-																	</Tooltip>
-																))}
+														{u.inviteStatus &&
+															(u.inviteStatus.isExpired ||
+																(u.inviteStatus.state === "accepted" &&
+																	u.inviteStatus.hasCompletedSetup === false)) && (
+																<Tooltip placement="top" title="Resend invite">
+																	<button
+																		className="icon-btn"
+																		onClick={() => handleResendInvite(u)}
+																		disabled={isResendingInvite}
+																	>
+																		<img
+																			src="/images/icons/email-icon.svg"
+																			alt=""
+																		/>
+																	</button>
+																</Tooltip>
+															)}
 														{/* end resend invite */}
 
 														<Tooltip placement="top" title="Delete">
@@ -510,7 +527,8 @@ const SubscriberUsersPage: React.FC = () => {
 				</DialogTitle>
 				<DialogContent dividers>
 					<span className="text-gray-600 dark:text-gray-200 text-md">
-						Are you sure you want to remove <strong>{menuUser?.user?.fullName}</strong> from your team?
+						Are you sure you want to remove{" "}
+						<strong>{menuUser?.user?.fullName || "this team member"}</strong> from your team?
 					</span>
 				</DialogContent>
 				<DialogActions className="!px-6 !py-3">
