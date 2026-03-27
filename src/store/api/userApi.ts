@@ -281,6 +281,24 @@ export const userDataApi = apiSlice.injectEndpoints({
 			invalidatesTags: ["User"],
 		}),
 
+		// resend invite
+		resendInvite: builder.mutation<{ success: boolean; message: string }, { email: string }>({
+			query: (body) => ({
+				url: API_USER_DATA_PATHS.SUB_USERS.RESEND_INVITE.path,
+				method: API_USER_DATA_PATHS.SUB_USERS.RESEND_INVITE.method,
+				body,
+			}),
+			transformResponse: (res: ApiResponse<null>) => {
+				if (!res.success) throw new Error(res.message);
+				return {
+					success: res.success,
+					message: res.message,
+				};
+			},
+			invalidatesTags: ["User"],
+		}),
+		// end resend invite
+
 		getUsersWithSubscriptions: builder.query<
 			Paginated<UserWithSubscription>,
 			{ page?: number; limit?: number } | void
@@ -339,5 +357,6 @@ export const {
 	useCreateSubUserMutation,
 	useUpdateSubUserMutation,
 	useDeleteSubUserMutation,
+	useResendInviteMutation,
 	useGetUsersWithSubscriptionsQuery,
 } = userDataApi;

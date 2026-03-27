@@ -115,6 +115,7 @@ export const API_USER_DATA_PATHS = {
 		// list supports ?search=&isActive=&page=&limit=&sortBy=&sortOrder=
 		GET_ALL: { path: "/users/sub-users", method: "GET" },
 		CREATE: { path: "/users/sub-users", method: "POST" }, // body: { email, fullName, password, phone?, roleId }
+		RESEND_INVITE: { path: "/users/sub-users/resend-invite", method: "POST" },
 		// NOTE: controller supports :id for update/delete; GET_ONE optional (keep for parity)
 		GET_ONE: (id: string) => ({ path: `/users/sub-users/${id}`, method: "GET" }),
 		UPDATE: (id: string) => ({ path: `/users/sub-users/${id}`, method: "PATCH" }), // body: { fullName?, email?, metadata?, roleId? }

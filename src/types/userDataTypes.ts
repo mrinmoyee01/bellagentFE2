@@ -41,6 +41,16 @@ export interface SubUserRow {
 	createdAt: string;
 	user: SubUserAuthLite | null;
 	role?: { id: string; slug: string; name: string } | null;
+	inviteStatus: {
+		acceptedAt: string;
+		hasCompletedSetup: false;
+		invitedAt: string;
+		isExpired: false;
+		lastSignInAt: string;
+		linkExpiresAt: string;
+		linkSentAt: string;
+		state: string;
+	};
 }
 
 export interface SubUsersList {

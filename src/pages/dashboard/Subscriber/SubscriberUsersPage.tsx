@@ -29,6 +29,7 @@ import {
 	useCreateSubUserMutation,
 	useUpdateSubUserMutation,
 	useDeleteSubUserMutation,
+	useResendInviteMutation,
 } from "@/store/api/userApi";
 import type { SubUserRow, QuerySubUsers, CreateSubUserRequest, UpdateSubUserRequest } from "@/types/userDataTypes";
 import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
@@ -120,6 +121,7 @@ const SubscriberUsersPage: React.FC = () => {
 	const [createSubUser, { isLoading: isCreating }] = useCreateSubUserMutation();
 	const [updateSubUser, { isLoading: isUpdating }] = useUpdateSubUserMutation();
 	const [deleteSubUser, { isLoading: isDeleting }] = useDeleteSubUserMutation();
+	const [resendInvite, { isLoading: isResendingInvite }] = useResendInviteMutation();
 
 	// modal/menu state
 	const [showModal, setShowModal] = useState(false);
@@ -148,6 +150,20 @@ const SubscriberUsersPage: React.FC = () => {
 		setSelected(member);
 		setShowModal(true);
 	};
+
+	// resend invite handler
+	const handleResendInvite = async (member: SubUserRow): Promise<void> => {
+		const email = member.user?.email;
+		if (!email) return;
+
+		try {
+			await resendInvite({ email }).unwrap();
+			await refetch();
+		} catch (error) {
+			console.error("Failed to resend invite", error);
+		}
+	};
+	// end resend invite handler
 
 	const handleDeleteClick = (member: SubUserRow) => {
 		setConfirmDeleteOpen(true);
@@ -375,6 +391,26 @@ const SubscriberUsersPage: React.FC = () => {
 																<img src="/images/icons/edit-icon-2.svg" alt="" />
 															</button>
 														</Tooltip>
+
+														{/* resend invite, visible only if the invite link is expired or accepted but not completed setup */}
+														{u.inviteStatus.isExpired ||
+															(u.inviteStatus.state === "accepted" &&
+																u.inviteStatus.hasCompletedSetup === false && (
+																	<Tooltip placement="top" title="Resend invite">
+																		<button
+																			className="icon-btn"
+																			onClick={() => handleResendInvite(u)}
+																			disabled={isResendingInvite}
+																		>
+																			<img
+																				src="/images/icons/email-icon.svg"
+																				alt=""
+																			/>
+																		</button>
+																	</Tooltip>
+																))}
+														{/* end resend invite */}
+
 														<Tooltip placement="top" title="Delete">
 															<button
 																className="icon-btn del"
