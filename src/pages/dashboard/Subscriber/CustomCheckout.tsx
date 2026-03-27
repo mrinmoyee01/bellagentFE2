@@ -176,6 +176,14 @@ const CustomCheckout = () => {
 						))}
 					</div>
 				</div>
+				{/* Discount badge */}
+				{billingCadence === "annual" && (
+					<div className="mt-8 flex items-center px-3.25">
+						<div className="inline-flex items-center px-5 py-1.5 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#E0E7FF] text-[#4338CA] text-sm font-medium border border-[#C7D2FE]">
+							Save 30% with annual billing!
+						</div>
+					</div>
+				)}
 
 				<div className="flex flex-wrap -m-[15px] pt-11.25 justify-center">
 					{isPlansLoading &&
