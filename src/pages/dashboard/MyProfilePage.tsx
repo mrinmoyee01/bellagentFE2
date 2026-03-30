@@ -14,7 +14,7 @@ import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 
 const MyProfilePage = () => {
 	const user = useSelector((state: RootState) => state.auth.user);
-	const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
+	// const currentSubscription = useSelector((state: RootState) => state.auth.subscription);
 
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -73,15 +73,15 @@ const MyProfilePage = () => {
 		}
 	}, [searchParams]);
 
-	useEffect(() => {
-		const isFreePlan = currentSubscription?.planKey === "free";
+	// useEffect(() => {
+	// 	const isFreePlan = currentSubscription?.planKey === "free";
 
-		if (activeTab === "billing" && (isFreePlan || !canViewBillingTab)) {
-			const newParams = new URLSearchParams(searchParams);
-			newParams.set("tab", "account");
-			setSearchParams(newParams, { replace: true });
-		}
-	}, [activeTab, currentSubscription, canViewBillingTab, searchParams, setSearchParams]);
+	// 	if (activeTab === "billing" && (isFreePlan || !canViewBillingTab)) {
+	// 		const newParams = new URLSearchParams(searchParams);
+	// 		newParams.set("tab", "account");
+	// 		setSearchParams(newParams, { replace: true });
+	// 	}
+	// }, [activeTab, currentSubscription, canViewBillingTab, searchParams, setSearchParams]);
 
 	return (
 		<>
@@ -97,8 +97,8 @@ const MyProfilePage = () => {
 						.filter((type) => {
 							if (type === "plan") return canViewPlanTab;
 							if (type === "billing") {
-								const isFreePlan = currentSubscription?.planKey === "free";
-								return canViewBillingTab && !isFreePlan;
+								// const isFreePlan = currentSubscription?.planKey === "free";
+								return canViewBillingTab;
 							}
 							return true; // account always visible
 						})
@@ -124,7 +124,7 @@ const MyProfilePage = () => {
 			{activeTab === "plan" && (
 				<PlanTab openCreditModal={openCreditModal} onCreditModalConsumed={() => setOpenCreditModal(false)} />
 			)}
-			{activeTab === "billing" && canViewBillingTab && currentSubscription?.planKey !== "free" && <BillingTab />}
+			{activeTab === "billing" && canViewBillingTab && <BillingTab />}
 			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
 		</>
 	);

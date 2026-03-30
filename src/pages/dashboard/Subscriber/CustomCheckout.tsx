@@ -194,7 +194,7 @@ const CustomCheckout = () => {
 				</div>
 				{/* Discount badge */}
 				{billingCadence === "annual" && (
-					<div className="mt-8 flex items-center px-3.25">
+					<div className="mt-8 flex items-center justify-center px-3.25">
 						<div className="inline-flex items-center px-5 py-1.5 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#E0E7FF] text-[#4338CA] text-sm font-medium border border-[#C7D2FE]">
 							Save 30% with annual billing!
 						</div>
@@ -263,11 +263,16 @@ const CustomCheckout = () => {
 												</h2>
 											</div>
 
-											{/* <div className="mt-4">
-												<div className="inline-flex items-center gap-1.5 text-brand-700 text-[12px] leading-[18px] font-semibold p-0.75 pr-3 bg-brand-50 border border-[var(--brand-200)] rounded-full">
-													<span className="inline-flex items-center bg-white min-h-5.5 py-0.25 px-2.5 border border-[var(--brand-200)] rounded-full">Just for you</span> 30% discount for annual signup
+											{plan.key !== "starter" && plan.key !== "free" && (
+												<div className="mt-4">
+													<div className="inline-flex items-center gap-1.5 text-brand-700 text-[12px] leading-[18px] font-semibold p-0.75 pr-3 bg-brand-50 border border-[var(--brand-200)] rounded-full">
+														<span className="inline-flex items-center bg-white min-h-5.5 py-0.25 px-2.5 border border-[var(--brand-200)] rounded-full">
+															Just for you
+														</span>{" "}
+														30% discount for annual signup
+													</div>
 												</div>
-											</div> */}
+											)}
 
 											{/* FEATURES */}
 											<div className="flex flex-col mt-6 gap-y-4 pb-8">
