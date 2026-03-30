@@ -29,9 +29,17 @@ interface AddonSelection {
 interface PlanTabProps {
 	openCreditModal?: boolean;
 	onCreditModalConsumed?: () => void;
+
+	openSeatModal?: boolean;
+	onSeatModalConsumed?: () => void;
 }
 
-const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsumed }) => {
+const PlanTab: React.FC<PlanTabProps> = ({
+	openCreditModal,
+	onCreditModalConsumed,
+	openSeatModal,
+	onSeatModalConsumed,
+}) => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const searchParams = new URLSearchParams(location.search);
@@ -215,6 +223,13 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 			onCreditModalConsumed?.(); // 👈 consume once
 		}
 	}, [openCreditModal]);
+
+	useEffect(() => {
+		if (openSeatModal) {
+			setMoreLicenseModal(true);
+			onSeatModalConsumed?.(); // consume once
+		}
+	}, [openSeatModal]);
 
 	// If manage modal is opened and activeAddons loaded, pick matching full addon object
 	useEffect(() => {
@@ -685,7 +700,18 @@ const PlanTab: React.FC<PlanTabProps> = ({ openCreditModal, onCreditModalConsume
 
 			<AddAdditionalSeatModal
 				open={moreLicenseModal}
-				onClose={() => setMoreLicenseModal(false)}
+				onClose={() => {
+					// 1️⃣ local modal state close
+					setMoreLicenseModal(false);
+
+					// 2️⃣ router state clear (IMPORTANT)
+					if (location.state?.openSeatModal) {
+						navigate(location.pathname, {
+							replace: true,
+							state: null,
+						});
+					}
+				}}
 				isPurchasing={isPurchasing}
 				isRedirecting={isRedirecting}
 				// pricing={getAddonPricing("additional_user_seat")}

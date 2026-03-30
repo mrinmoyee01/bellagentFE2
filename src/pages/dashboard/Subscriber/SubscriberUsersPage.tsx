@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
 	Dialog,
 	DialogTitle,
@@ -36,9 +37,11 @@ import { useGetRolesQuery } from "@/store/api/rolePermissionApi";
 import SearchInput from "@/components/ui/SearchInput";
 import { PERMISSION_SLUGS, usePermissions } from "@/hooks/usePermissions";
 import { useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import { TeamSeatLimitModal } from "@/components/modals/TeamSeatLimitModal";
 
 const SubscriberUsersPage: React.FC = () => {
 	// query params (basic search/pagination – expand later if needed)
+	const navigate = useNavigate();
 	const [page, setPage] = useState(1);
 	const rowsPerPage = 10;
 	const [search, setSearch] = useState<string>("");
@@ -49,6 +52,8 @@ const SubscriberUsersPage: React.FC = () => {
 	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
 	const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
 	const total = list?.meta?.total ?? 0;
+
+	console.log(list?.data[0].inviteStatus?.hasCompletedSetup, "==>list[0].data.inviteStatus");
 
 	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
 		setPage(value);
@@ -62,6 +67,8 @@ const SubscriberUsersPage: React.FC = () => {
 
 	const [orderBy, setOrderBy] = useState<string>("status");
 	const [order, setOrder] = useState<"asc" | "desc">("desc");
+
+	const [showSeatLimitModal, setShowSeatLimitModal] = useState(false);
 
 	const handleRequestSort = (property: string) => {
 		const isAsc = orderBy === property && order === "asc";
@@ -135,6 +142,11 @@ const SubscriberUsersPage: React.FC = () => {
 
 	// Handlers
 	const handleNew = () => {
+		if (seatLimit > 0 && total >= seatLimit) {
+			setShowSeatLimitModal(true);
+			return;
+		}
+
 		setSelected(null);
 		setShowModal(true);
 	};
@@ -222,7 +234,14 @@ const SubscriberUsersPage: React.FC = () => {
 							className="w-full sm:w-64 flex-1 sm:flex-initial min-h-10"
 						/>
 						{canManageUsers && (
-							<button className="site-btn text-nowrap" onClick={handleNew}>
+							<button
+								className="site-btn text-nowrap"
+								onClick={handleNew}
+								disabled={
+									isLoading || isFetching
+									// || (seatLimit > 0 && total >= seatLimit)
+								}
+							>
 								Invite Team Member
 							</button>
 						)}
@@ -366,13 +385,7 @@ const SubscriberUsersPage: React.FC = () => {
 									// 1. If user object exists and is active -> Active
 									// 2. If user exists but NOT active -> Inactive
 									// 3. Fallback: If inviteStatus exists -> Pending / Invite Sent
-									const statusLabel = u.user
-										? u.user.isActive
-											? "Active"
-											: "Inactive"
-										: u.inviteStatus
-											? "Pending"
-											: "—";
+									const statusLabel = u.inviteStatus?.hasCompletedSetup ? "Active" : "Pending";
 
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
@@ -456,40 +469,6 @@ const SubscriberUsersPage: React.FC = () => {
 						</TableBody>
 					</Table>
 				</TableContainer>
-				{/* <div className="c-pagination-container px-4 py-3.5">
-					<button className="site-btn border-btn gray">
-						<ArrowLeft size={20} />
-						Previous
-					</button>
-					
-					<ul className="c-pagination">
-						<li>
-							<button className={`number active`}>1</button>
-						</li>
-						<li>
-							<button className={`number`}>2</button>
-						</li>
-						<li>
-							<button className={`number`}>3</button>
-						</li>
-						<li>
-							<button className={`number disabled`}>...</button>
-						</li>
-						<li>
-							<button className={`number`}>8</button>
-						</li>
-						<li>
-							<button className={`number`}>9</button>
-						</li>
-						<li>
-							<button className={`number`}>10</button>
-						</li>
-					</ul>
-					<button className="site-btn border-btn gray">
-						Next
-						<ArrowRight size={20} />
-					</button>
-				</div> */}
 
 				<Pagination
 					count={Math.ceil(total / rowsPerPage)}
@@ -554,6 +533,19 @@ const SubscriberUsersPage: React.FC = () => {
 				roles={roles}
 				loading={isCreating || isUpdating}
 				onSave={handleSave}
+			/>
+
+			<TeamSeatLimitModal
+				open={showSeatLimitModal}
+				used={total}
+				limit={seatLimit}
+				onClose={() => setShowSeatLimitModal(false)}
+				onUpgrade={() => {
+					setShowSeatLimitModal(false);
+					navigate("/dashboard/profile", {
+						state: { activeTab: "plan", openSeatModal: true },
+					});
+				}}
 			/>
 		</>
 	);

@@ -27,6 +27,7 @@ const MyProfilePage = () => {
 	// Tab state derived from URL
 	const activeTab = searchParams.get("tab")?.toLowerCase() || "account";
 	const [openCreditModal, setOpenCreditModal] = useState(false);
+	const [openSeatModal, setOpenSeatModal] = useState(false);
 
 	// const isSubscriber = user?.roleWithPermission?.slug === "subscriber";
 
@@ -57,6 +58,9 @@ const MyProfilePage = () => {
 
 		if (location.state?.openCreditModal) {
 			setOpenCreditModal(true);
+		}
+		if (location.state?.openSeatModal) {
+			setOpenSeatModal(true);
 		}
 	}, [location.state, setSearchParams, searchParams]);
 
@@ -107,7 +111,12 @@ const MyProfilePage = () => {
 			{/* Tab Content */}
 			{activeTab === "account" && user && <AccountTab key={user.fullName} user={user} />}
 			{activeTab === "plan" && (
-				<PlanTab openCreditModal={openCreditModal} onCreditModalConsumed={() => setOpenCreditModal(false)} />
+				<PlanTab
+					openCreditModal={openCreditModal}
+					onCreditModalConsumed={() => setOpenCreditModal(false)}
+					openSeatModal={openSeatModal} // ✅ add
+					onSeatModalConsumed={() => setOpenSeatModal(false)}
+				/>
 			)}
 			{activeTab === "billing" && <BillingTab />}
 			{/* {activeTab === "subscription" && <SubscriptionPage />} */}
