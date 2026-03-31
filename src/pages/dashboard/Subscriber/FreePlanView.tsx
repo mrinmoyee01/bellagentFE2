@@ -305,20 +305,6 @@ const FreePlanView = () => {
 														);
 													})()}
 										</div>
-										{/* (
-												<>
-													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
-														{formatPrice(priceValue, currencySymbol)}
-														<span className="text-gray-500 text-[20px] font-normal">
-															/{pricing.cadence === "annual" ? "year" : "month"}
-															{pricing.cadence === "quarterly" && (
-																<span className="ml-0.5">*</span>
-															)}
-														</span>
-													</span>
-												</>
-											)}
-										</div> */}
 									</div>
 								</div>
 							</div>
