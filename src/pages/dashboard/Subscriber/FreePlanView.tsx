@@ -140,6 +140,12 @@ const FreePlanView = () => {
 		}).format(value)}`;
 	};
 
+	const DISCOUNT = 0.3;
+
+	const getDiscountedPrice = (price: number) => {
+		return price - price * DISCOUNT;
+	};
+
 	return (
 		<div className="plane-c">
 			{/* Only show My Current Plan if subscription exists */}
@@ -266,9 +272,40 @@ const FreePlanView = () => {
 									{/* Current selected pricing with animation */}
 									<div className="flex flex-col transition-all duration-300 ease-in-out">
 										<div className="flex items-baseline gap-2 mb-1">
-											{plan.key === "free" ? (
-												"Free"
-											) : (
+											{plan.key === "free"
+												? "Free"
+												: (() => {
+														const discountedPrice =
+															pricing.cadence === "annual"
+																? getDiscountedPrice(priceValue)
+																: priceValue;
+
+														return (
+															<>
+																{/* ORIGINAL PRICE (cut) */}
+																{pricing.cadence === "annual" && (
+																	<span className="text-gray-400 text-[18px] line-through">
+																		{formatPrice(priceValue, currencySymbol)}
+																	</span>
+																)}
+
+																{/* MAIN PRICE */}
+																<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
+																	{formatPrice(discountedPrice, currencySymbol)}
+																</span>
+
+																{/* /year or /month */}
+																<span className="text-gray-500 text-[20px] font-normal">
+																	/{pricing.cadence === "annual" ? "year" : "month"}
+																	{pricing.cadence === "quarterly" && (
+																		<span className="ml-0.5">*</span>
+																	)}
+																</span>
+															</>
+														);
+													})()}
+										</div>
+										{/* (
 												<>
 													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
 														{formatPrice(priceValue, currencySymbol)}
@@ -281,7 +318,7 @@ const FreePlanView = () => {
 													</span>
 												</>
 											)}
-										</div>
+										</div> */}
 									</div>
 								</div>
 							</div>

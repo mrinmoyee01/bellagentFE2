@@ -151,6 +151,12 @@ const CustomCheckout = () => {
 		}).format(value)}`;
 	};
 
+	const DISCOUNT = 0.3;
+
+	const getDiscountedPrice = (price: number) => {
+		return price - price * DISCOUNT;
+	};
+
 	return (
 		<>
 			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -250,15 +256,37 @@ const CustomCheckout = () => {
 															</span>
 														</>
 													) : (
-														<>
-															{formatPrice(priceValue, currencySymbol)}
-															<span className="ml-1 text-[24px] font-normal text-gray-500">
-																/{billingCadence === "annual" ? "year" : "month"}
-																{pricing.cadence === "quarterly" && (
-																	<span className="ml-0.5">*</span>
-																)}
-															</span>
-														</>
+														(() => {
+															const discountedPrice =
+																billingCadence === "annual"
+																	? getDiscountedPrice(priceValue)
+																	: priceValue;
+
+															return (
+																<div className="flex items-baseline gap-2">
+																	{/* ORIGINAL PRICE */}
+																	{billingCadence === "annual" && (
+																		<span className="text-lg text-gray-400 line-through">
+																			{formatPrice(priceValue, currencySymbol)}
+																		</span>
+																	)}
+
+																	{/* DISCOUNTED PRICE */}
+																	<span className="text-4xl font-semibold">
+																		{formatPrice(discountedPrice, currencySymbol)}
+																	</span>
+
+																	{/* /year or /month */}
+																	<span className="text-[24px] text-gray-500">
+																		/
+																		{billingCadence === "annual" ? "year" : "month"}
+																		{pricing.cadence === "quarterly" && (
+																			<span>*</span>
+																		)}
+																	</span>
+																</div>
+															);
+														})()
 													)}
 												</h2>
 											</div>

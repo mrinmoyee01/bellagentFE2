@@ -1689,6 +1689,11 @@ const OnBoardingPlans = () => {
 												{resolvedPricing ? (
 													<span className="text-gray-900 dark:text-white text-[24px] md:text-[30px] lg:text-[36px] font-bold">
 														{(() => {
+															const DISCOUNT = 0.3;
+
+															const getDiscountedPrice = (price: number) => {
+																return price - price * DISCOUNT;
+															};
 															const currencySymbol =
 																resolvedPricing.currency?.toUpperCase() === "USD"
 																	? "$"
@@ -1696,7 +1701,27 @@ const OnBoardingPlans = () => {
 
 															const rawPrice = Number(resolvedPricing.pricingText);
 
-															return formatPrice(rawPrice, currencySymbol);
+															const discountedPrice =
+																billingCadence === "annual"
+																	? getDiscountedPrice(rawPrice)
+																	: rawPrice;
+
+															// return formatPrice(rawPrice, currencySymbol);
+															return (
+																<>
+																	{/* ORIGINAL PRICE */}
+																	{billingCadence === "annual" && (
+																		<span className="text-gray-400 text-[18px] line-through mr-2">
+																			{formatPrice(rawPrice, currencySymbol)}
+																		</span>
+																	)}
+
+																	{/* DISCOUNTED PRICE */}
+																	<span>
+																		{formatPrice(discountedPrice, currencySymbol)}
+																	</span>
+																</>
+															);
 														})()}
 
 														<span className="text-gray-500 text-[20px] font-normal">
