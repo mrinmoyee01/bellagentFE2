@@ -4,6 +4,7 @@ import { TableContainer, Table, TableHead, TableRow, TableCell, TableBody, Toolt
 import { Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSearchParams } from "react-router-dom";
+import { skipToken } from "@reduxjs/toolkit/query";
 
 import ConfigureRenewalModal from "../renewal/ConfigureRenewalModal";
 import ConfirmTurnOffModal from "../renewal/ConfirmTurnOffModal";
@@ -42,13 +43,15 @@ const BillingTab = () => {
 		refetch: refetchDefaultCard,
 	} = useGetDefaultPaymentCardQuery();
 
+	const subscription = currentSubscription?.subscription;
+	const isTrial = subscription?.planKey === "free";
+	const queryArg = isTrial ? skipToken : undefined;
+
 	const {
 		data: billingTransactions,
 		isLoading: isLoadingTransactions,
 		error: transactionsError,
-	} = useGetBillingTransactionsQuery(undefined, {
-		skip: !currentSubscription,
-	});
+	} = useGetBillingTransactionsQuery(queryArg);
 
 	const [updateCardSession, { isLoading: isUpdatingCard }] = useUpdateCardSessionMutation();
 
@@ -105,9 +108,6 @@ const BillingTab = () => {
 
 	const renewalPageSize = 5;
 	const [renewalPage, setRenewalPage] = useState(1);
-
-	const subscription = currentSubscription?.subscription;
-	const isTrial = subscription?.planKey === "free";
 
 	const renewalRows: RenewalRow[] = [];
 
