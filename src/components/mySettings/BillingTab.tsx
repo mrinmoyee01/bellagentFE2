@@ -107,7 +107,7 @@ const BillingTab = () => {
 	const [renewalPage, setRenewalPage] = useState(1);
 
 	const subscription = currentSubscription?.subscription;
-	const isTrial = subscription?.planKey === "free" && subscription.status === "active";
+	const isTrial = subscription?.planKey === "free";
 
 	const renewalRows: RenewalRow[] = [];
 
