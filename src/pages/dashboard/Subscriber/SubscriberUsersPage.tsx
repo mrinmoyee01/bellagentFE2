@@ -53,8 +53,6 @@ const SubscriberUsersPage: React.FC = () => {
 	const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
 	const total = list?.meta?.total ?? 0;
 
-	console.log(list?.data[0].inviteStatus?.hasCompletedSetup, "==>list[0].data.inviteStatus");
-
 	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
 		setPage(value);
 	};
