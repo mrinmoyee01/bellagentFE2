@@ -15,6 +15,50 @@ import { storeIntentParamsFromUrl, buildUrlWithStoredParams } from "@/utils/inte
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
+/**
+ * sanitizeFullName:
+ * - Client-side sanitizer for "full name" inputs:
+ *   - Unicode normalizes (NFKC), strips basic HTML tags, removes control chars,
+ *     removes characters not in allowed set (letters, combining marks, apostrophe,
+ *     hyphen, dot, space), collapses whitespace, trims, and limits length.
+ * - IMPORTANT: This is for client-side normalization/UX only. Server MUST also
+ *   perform validation/sanitization before persisting or using names.
+ */
+export const sanitizeFullName = (value: unknown) => {
+	// If not a string, return as-is (z.preprocess expects original type passthrough)
+	if (typeof value !== "string") return value;
+
+	// 1) Unicode normalize so visually identical characters are canonicalized.
+	let s = value.normalize("NFKC");
+
+	// 2) Remove any HTML tags (basic)
+	s = s.replace(/<[^>]*>?/gm, "");
+
+	// 3) Remove C0/C1 control characters
+	s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
+
+	// 4) Remove everything that's NOT:
+	//    - Letters (\p{L}), combining marks (\p{M}) (to allow accents),
+	//    - apostrophe ('), hyphen (-), dot (.), space
+	//    This strips digits, emojis, symbols, and other punctuation.
+	// Note: 'u' (unicode) flag required for \p escapes.
+	s = s.replace(/[^\p{L}\p{M}'\-\.\s]/gu, "");
+
+	// 5) Collapse multiple whitespace into single space and trim
+	s = s.replace(/\s+/g, " ").trim();
+
+	// 6) Prevent leading/trailing punctuation (in case something slipped through)
+	s = s.replace(/^[\p{P}\p{S}\s]+|[\p{P}\p{S}\s]+$/gu, "");
+
+	// 7) Enforce a safe maximum length for names (client-side). Server should also enforce.
+	const MAX_NAME_LENGTH = 100;
+	if (s.length > MAX_NAME_LENGTH) {
+		s = s.slice(0, MAX_NAME_LENGTH).trim();
+	}
+
+	return s;
+};
+
 /** Basic email sanitizer for client side normalization */
 export const sanitizeEmail = (value: unknown) => {
 	if (typeof value !== "string") return value;
@@ -23,7 +67,34 @@ export const sanitizeEmail = (value: unknown) => {
 
 // Zod schema with preprocessors to sanitize inputs before validation
 const registerSchema = z.object({
+	fullName: z.preprocess(
+		sanitizeFullName,
+		z
+			.string()
+			.min(2, "Full name must be at least 2 characters")
+			.max(100, "Full name must be at most 100 characters")
+			.regex(
+				/^[\p{L}\p{M}'\-\.\s]+$/u,
+				"Full name can only contain letters, spaces, apostrophes, hyphens and dots"
+			)
+			.refine((val) => !/^[\p{P}\p{S}]/u.test(val) && !/[\p{P}\p{S}]$/u.test(val), {
+				message: "Full name cannot start or end with punctuation",
+			})
+	),
 	email: z.preprocess(sanitizeEmail, z.string().min(1, "Email is required").email("Invalid email address")),
+	// For password: we intentionally do not strip tags or alter content heavily.
+	// We do a minimal preprocess (keep original) to avoid surprising the user by changing password characters.
+	password: z.preprocess(
+		(val) => (typeof val === "string" ? val : val),
+		z
+			.string()
+			.min(1, "Password is required")
+			.min(8, "Password must be at least 8 characters")
+			.regex(
+				/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/,
+				"Password must contain a lowercase letter, an uppercase letter, a number, and a special character"
+			)
+	),
 });
 type FormValues = z.infer<typeof registerSchema>;
 
@@ -43,7 +114,9 @@ const RegisterWizard: React.FC = () => {
 		mode: "onChange",
 		reValidateMode: "onChange",
 		defaultValues: {
+			fullName: "",
 			email: "",
+			password: "",
 		},
 	});
 	const {
@@ -60,7 +133,7 @@ const RegisterWizard: React.FC = () => {
 	const isSubmittingRef = React.useRef(false);
 
 	React.useEffect(() => {
-		reset({ email: "" });
+		reset({ fullName: "", email: "", password: "" });
 	}, [reset]);
 
 	// Store intentId and plan parameters in localStorage when page loads
@@ -92,7 +165,7 @@ const RegisterWizard: React.FC = () => {
 
 		try {
 			// Trigger validation for the explicit fields
-			const ok = await trigger(["email"]);
+			const ok = await trigger(["fullName", "email", "password"]);
 			if (!ok) {
 				// Release mutex before returning
 				isSubmittingRef.current = false;
@@ -102,15 +175,21 @@ const RegisterWizard: React.FC = () => {
 
 			// Get raw values from the form
 			const rawValues = getValues();
+			const rawFullName = rawValues.fullName;
 			const rawEmail = rawValues.email;
+			const rawPassword = rawValues.password;
 
 			// Even though zod resolver preprocesses for validation, ensure we send
 			// explicitly sanitized values to the backend.
+			const sanitizedFullName = sanitizeFullName(rawFullName) as string;
 			const sanitizedEmail = sanitizeEmail(rawEmail) as string;
+			const passwordToSend = rawPassword; // do not mutate password
 
 			// Call register mutation
 			await registerUser({
+				fullName: sanitizedFullName,
 				email: sanitizedEmail,
+				password: passwordToSend,
 			}).unwrap();
 
 			// Build login path with stored parameters (intentId stays in localStorage for email verification)
@@ -199,6 +278,15 @@ const RegisterWizard: React.FC = () => {
 								</div>
 
 								<div className="w-full">
+									{/* Full Name */}
+									<CustomInput
+										label="Full Name"
+										{...register("fullName")}
+										errMsg={errors.fullName?.message}
+										required
+										autoComplete="name"
+									/>
+
 									{/* Email */}
 									<CustomInput
 										{...register("email")}
@@ -209,9 +297,15 @@ const RegisterWizard: React.FC = () => {
 										autoComplete="email"
 									/>
 
-									<p className="text-sm text-gray-500 mb-6 font-medium">
-										We’ll send you a secure login link to continue.
-									</p>
+									{/* Password */}
+									<CustomInput
+										{...register("password")}
+										label="Password"
+										type="password"
+										errMsg={errors.password?.message}
+										required
+										autoComplete="new-password"
+									/>
 
 									{/* Submit button: disabled while effectiveLoading (api or local mutex). */}
 									<button

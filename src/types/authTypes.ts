@@ -96,13 +96,14 @@ export interface iUserProfile {
 
 export interface iLoginRequest {
 	email: string;
-	password?: string;
-	loginMethod: "password" | "magic_link";
+	password: string;
 	overrideSession?: boolean;
 }
 
 export interface iRegisterRequest {
 	email: string;
+	password: string;
+	fullName: string;
 }
 
 export interface iForgotPasswordRequest {
