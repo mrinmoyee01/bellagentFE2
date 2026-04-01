@@ -10,6 +10,7 @@ import {
 	type typeBillingCadence,
 	type PlanCatalogItem,
 	type PlanPricing,
+	useFreeSubscriptionMutation,
 } from "@/store/api/subscriptionApi";
 import { getDashboardBillingSuccessUrl, envConfig } from "@/configs/env";
 import { performLogout } from "@/store/authHelpers";
@@ -22,6 +23,7 @@ const CustomCheckout = () => {
 	const toastShownRef = useRef(false);
 
 	const { data: plansCatalog, isLoading: isPlansLoading } = useGetPlansCatalogQuery();
+	const [freeSubscription] = useFreeSubscriptionMutation();
 
 	const [checkoutIntent] = useCheckoutIntentMutation();
 	const [checkoutResolve] = useCheckoutResolveMutation();
@@ -29,7 +31,7 @@ const CustomCheckout = () => {
 	const [billingCadence, setBillingCadence] = useState<typeBillingCadence>("monthly");
 	const [submittingPlanKey, setSubmittingPlanKey] = useState<string | null>(null);
 
-	const isTrialLoading = submittingPlanKey === "starter";
+	// const isTrialLoading = submittingPlanKey === "starter";
 
 	// Handle Payment Failure Toast
 	useEffect(() => {
@@ -59,7 +61,19 @@ const CustomCheckout = () => {
 				cancelUrl,
 			};
 
+			//  STEP 1: create intent
 			const intentRes = await checkoutIntent(intentPayload).unwrap();
+
+			// STEP 2: FREE PLAN FLOW
+			if (plan.key === "free") {
+				await freeSubscription({ intentId: intentRes.intentId }).unwrap();
+
+				// redirect directly (no stripe)
+				navigate("/dashboard");
+				return;
+			}
+
+			//  STEP 3: PAID FLOW (existing)
 			const resolveRes = await checkoutResolve({
 				intentId: intentRes.intentId,
 				successUrl,
@@ -72,6 +86,8 @@ const CustomCheckout = () => {
 		} catch {
 			// toast.error("Checkout failed. Try again.");
 			console.error("Checkout failed. Try again.");
+		} finally {
+			setSubmittingPlanKey(null);
 		}
 	};
 
@@ -135,6 +151,12 @@ const CustomCheckout = () => {
 		}).format(value)}`;
 	};
 
+	const DISCOUNT = 0.3;
+
+	const getDiscountedPrice = (price: number) => {
+		return price - price * DISCOUNT;
+	};
+
 	return (
 		<>
 			<header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between bg-[var(--background)] px-4 border-b-1 border-b-gray-200 dark:border-b-gray-700">
@@ -153,18 +175,18 @@ const CustomCheckout = () => {
 				</div>
 			</header>
 
-			<div className="w-full max-w-[1272px] px-4 py-6 mx-auto">
-				<h2 className="text-[36px] sm:text-[42px] md:text-[48px] lg:text-[57px] leading-[44px] sm:leading-[50px] md:leading-[56px] lg:leading-[64px] font-semibold text-gray-900 dark:text-white">
+			<div className="w-full max-w-[1272px] px-4 pt-6 pb-[60px] md:pb-46 mx-auto">
+				<h2 className="text-[36px] sm:text-[42px] md:text-[48px] lg:text-[57px] leading-[44px] sm:leading-[50px] md:leading-[56px] lg:leading-[64px] font-semibold text-gray-900 dark:text-white text-center">
 					Choose your plan
 				</h2>
 
-				<div className="mt-8 flex items-center px-3.25">
-					<div className="bg-gray-50 dark:bg-gray-800 p-1.25 rounded-lg flex border border-[#E9EAEB] dark:border-gray-600">
+				<div className="mt-8 flex items-center justify-center">
+					<div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex">
 						{(["monthly", "annual"] as typeBillingCadence[]).map((cadence) => (
 							<button
 								key={cadence}
 								onClick={() => setBillingCadence(cadence)}
-								className={`px-6 py-2 rounded-md text-[16px] font-medium min-h-11 transition-all
+								className={`px-6 py-2 rounded-md text-sm font-medium transition-all duration-200 outline-0
 									${
 										billingCadence === cadence
 											? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
@@ -178,14 +200,14 @@ const CustomCheckout = () => {
 				</div>
 				{/* Discount badge */}
 				{billingCadence === "annual" && (
-					<div className="mt-8 flex items-center px-3.25">
+					<div className="mt-8 flex items-center justify-center px-3.25">
 						<div className="inline-flex items-center px-5 py-1.5 rounded-full bg-gradient-to-r from-[#EEF2FF] to-[#E0E7FF] text-[#4338CA] text-sm font-medium border border-[#C7D2FE]">
 							Save 30% with annual billing!
 						</div>
 					</div>
 				)}
 
-				<div className="flex flex-wrap -m-[15px] pt-11.25 justify-center">
+				<div className="flex flex-wrap -m-[15px] pt-[80px] justify-center">
 					{isPlansLoading &&
 						Array.from({ length: 3 }).map((_, idx) => (
 							<div key={idx} className="w-full p-[15px] md:max-w-1/2 lg:max-w-1/3">
@@ -207,13 +229,15 @@ const CustomCheckout = () => {
 								return (
 									<div
 										key={plan.key}
-										className={`w-full p-[15px] md:max-w-1/2 ${
-											billingCadence === "annual" ? "" : "lg:max-w-1/3"
-										}`}
+										// className={`w-full p-[15px] md:max-w-1/2 ${
+										// 	billingCadence === "annual" ? "" : "lg:max-w-1/3"
+										// }`}
+										className={`w-full p-[15px]
+										${plan.key === "business" && billingCadence === "monthly" ? "md:max-w-[50%]" : " md:max-w-[50%] lg:max-w-[33.33%]"}`}
 									>
 										{/* PLAN CARD */}
-										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative border border-solid border-black/8 dark:border-gray-400">
-											<h5 className="flex gap-2 font-semibold text-xl">
+										<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] border border-solid p-8 flex flex-col relative bg-white dark:bg-gray-950 border-gray-200 dark:border-gray-400">
+											<h5 className="flex gap-2 text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
 												{plan.name}{" "}
 												{plan.key === "pro" && (
 													<span className="inline-flex items-center bg-[var(--brand-600)] rounded-[10px] px-4 py-1 min-h-[34px] text-white text-[16px] sm:text-[18px] md:text-[20px] leading-[22px] sm:leading-[24px] md:leading-[26px] font-medium ml-auto">
@@ -222,17 +246,61 @@ const CustomCheckout = () => {
 												)}
 											</h5>
 
-											<div className="mt-2.5">
-												<h2 className="text-[48px] font-medium">
-													{formatPrice(priceValue, currencySymbol)}
-													<span className="text-[20px] text-gray-500">
-														/{pricing.cadence === "annual" ? "year" : "month"}
-														{pricing.cadence === "quarterly" && (
-															<span className="ml-0.5">*</span>
-														)}
-													</span>
+											<div className="mt-2 flex items-baseline">
+												<h2 className="font-normal text-4xl leading-[44px] tracking-[-2%] text-gray-900 dark:text-[#FCFCFD]">
+													{plan.key === "free" ? (
+														<>
+															14 Days{" "}
+															<span className="ml-1 text-[24px] font-normal text-gray-500">
+																Trial
+															</span>
+														</>
+													) : (
+														(() => {
+															const discountedPrice =
+																billingCadence === "annual"
+																	? getDiscountedPrice(priceValue)
+																	: priceValue;
+
+															return (
+																<div className="flex items-baseline gap-2">
+																	{/* ORIGINAL PRICE */}
+																	{billingCadence === "annual" && (
+																		<span className="text-lg text-gray-400 line-through">
+																			{formatPrice(priceValue, currencySymbol)}
+																		</span>
+																	)}
+
+																	{/* DISCOUNTED PRICE */}
+																	<span className="text-4xl font-semibold">
+																		{formatPrice(discountedPrice, currencySymbol)}
+																	</span>
+
+																	{/* /year or /month */}
+																	<span className="text-[24px] text-gray-500">
+																		/
+																		{billingCadence === "annual" ? "year" : "month"}
+																		{pricing.cadence === "quarterly" && (
+																			<span>*</span>
+																		)}
+																	</span>
+																</div>
+															);
+														})()
+													)}
 												</h2>
 											</div>
+
+											{plan.key !== "starter" && plan.key !== "free" && (
+												<div className="mt-4">
+													<div className="inline-flex items-center gap-1.5 text-brand-700 text-[12px] leading-[18px] font-semibold p-0.75 pr-3 bg-brand-50 border border-[var(--brand-200)] rounded-full">
+														<span className="inline-flex items-center bg-white min-h-5.5 py-0.25 px-2.5 border border-[var(--brand-200)] rounded-full">
+															Just for you
+														</span>{" "}
+														30% discount for annual signup
+													</div>
+												</div>
+											)}
 
 											{/* FEATURES */}
 											<div className="flex flex-col mt-6 gap-y-4 pb-8">
@@ -270,7 +338,11 @@ const CustomCheckout = () => {
 														isThisPlanLoading ? "opacity-60 cursor-not-allowed" : ""
 													}`}
 												>
-													{isThisPlanLoading ? "Processing..." : "Select Plan"}
+													{isThisPlanLoading
+														? "Processing..."
+														: plan.key === "free"
+															? "Select Free Trial"
+															: "Get Started"}
 												</button>
 											</div>
 										</div>
@@ -278,23 +350,23 @@ const CustomCheckout = () => {
 								);
 							})}
 
-					{billingCadence !== "annual" && (
-						<div className="w-full text-center py-2">
-							<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] font-medium italic">
-								*Billed Quarterly
-							</p>
-						</div>
-					)}
-
 					{/* ITEM-4 */}
-					<div className="w-full p-[15px]">
-						<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] p-8 flex flex-col relative border border-solid border-black/8 dark:border-gray-400">
-							<h5 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-xl leading-[30px]">
-								Custom Plan
-							</h5>
-							<h4 className="text-gray-900 dark:text-[#FCFCFD] font-semibold text-[24px] leading-[32px] mt-2 max-w-50">
-								Flexible Pricing Options
-							</h4>
+					<div
+						className={`w-full p-[15px] ${
+							billingCadence === "monthly"
+								? "md:max-w-[70%] lg:max-w-[50%]"
+								: "md:max-w-[70%] lg:max-w-[60%]"
+						}`}
+					>
+						<div className="h-full shadow-[0px_2px_2px_-1px_rgba(10,13,18,0.04),0px_4px_6px_-2px_rgba(10,13,18,0.03),0px_12px_16px_-4px_rgba(10,13,18,0.08)] rounded-[16px] border border-solid p-8 flex flex-col relative bg-white dark:bg-gray-950 border-gray-200 dark:border-gray-400">
+							<div className="text-center">
+								<h5 className="text-gray-900 font-semibold text-xl leading-[30px] dark:text-white">
+									Custom Plan
+								</h5>
+								<h4 className="font-normal text-base leading-6 text-gray-600 dark:text-gray-300 mt-1">
+									Flexible Pricing Options
+								</h4>
+							</div>
 							<div className="flex flex-col mt-6 gap-y-4 pb-8">
 								<div className="flex gap-x-2">
 									<div className="w-6 h-6 min-w-6 rounded-full bg-success-100 flex items-center justify-center">
@@ -412,16 +484,24 @@ const CustomCheckout = () => {
 									onClick={() => {
 										window.open(`${envConfig.PUBLIC_URL}/calendly`);
 									}}
-									className="site-btn border-btn gray w-full md2"
+									className="site-btn gray-bg w-full md2"
 								>
 									Speak with Sales
 								</button>
 							</div>
 						</div>
 					</div>
+
+					{billingCadence !== "annual" && (
+						<div className="w-full text-center pt-12">
+							<p className="text-gray-600 dark:text-gray-300 text-[16px] leading-[24px] font-medium italic">
+								*Billed Quarterly
+							</p>
+						</div>
+					)}
 				</div>
 
-				<div className="w-full text-center mt-12">
+				{/* <div className="w-full text-center mt-12">
 					<p className="text-gray-900 dark:text-[#FCFCFD] text-[14px] leading-[20px]">
 						Not sure how it’ll work for you?{" "}
 						<button
@@ -444,7 +524,7 @@ const CustomCheckout = () => {
 							)}
 						</button>
 					</p>
-				</div>
+				</div> */}
 			</div>
 
 			<footer className="overflow-hidden border-t border-t-gray-200 dark:border-t-gray-700 mt-5">

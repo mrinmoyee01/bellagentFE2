@@ -238,7 +238,15 @@ const AiAgentListPage = () => {
 		try {
 			setDeletingIds((ids) => [...ids, toDelete.id]);
 			await deleteAiAgent(toDelete.id).unwrap();
-			refetch();
+
+			// Pagination does not navigate to previous page after deleting all records on current page
+			const remainingItems = agents.length - 1;
+
+			if (remainingItems === 0 && page > 1) {
+				setPage((prev) => prev - 1);
+			} else {
+				refetch();
+			}
 		} catch (err) {
 			console.error("Delete failed", err);
 		} finally {

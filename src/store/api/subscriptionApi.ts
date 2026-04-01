@@ -448,6 +448,17 @@ export interface AddonDetails {
 	totalQuantity: number;
 }
 
+// For Free Subscription
+
+interface FreeSubscriptionRequest {
+	intentId: string;
+}
+
+interface FreeSubscriptionResponse {
+	success: boolean;
+	message: string;
+}
+
 export interface SubscriptionDetailsResponse {
 	account: {
 		id: string;
@@ -948,6 +959,22 @@ export const subscriptionApi = apiSlice.injectEndpoints({
 			},
 			invalidatesTags: ["ActiveAddons", "Subscription"],
 		}),
+
+		// For Free subscription
+
+		freeSubscription: builder.mutation<FreeSubscriptionResponse, FreeSubscriptionRequest>({
+			query: (body) => ({
+				url: "/subscriber/free-subscription",
+				method: "POST",
+				body,
+				skipSuccessToast: true,
+			}),
+			transformResponse: (res: ApiResponse<FreeSubscriptionResponse>) => {
+				if (!res.success) throw new Error(res.message);
+				return res.data;
+			},
+			invalidatesTags: ["Subscription"],
+		}),
 	}),
 	overrideExisting: false,
 });
@@ -958,6 +985,8 @@ export const {
 	useGetAdminAddonsQuery,
 	useCheckoutAddonMutation,
 	useCheckoutResolveMutation,
+	useFreeSubscriptionMutation,
+
 	useCheckoutBlankMutation,
 	useCheckoutIntentMutation,
 	useGetAddonsCatalogQuery,

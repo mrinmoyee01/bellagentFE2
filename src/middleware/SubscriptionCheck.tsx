@@ -1,12 +1,16 @@
 // SubscriptionCheck.tsx
 import { type ReactNode, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
-import { useCheckoutResolveMutation, useGetCurrentSubscriptionQuery } from "@/store/api/subscriptionApi";
+import {
+	useCheckoutResolveMutation,
+	useFreeSubscriptionMutation,
+	useGetCurrentSubscriptionQuery,
+} from "@/store/api/subscriptionApi";
 import { USER_ROLES } from "@/helpers/constants";
 import PageLoader from "@/components/PageLoader";
-import { getStoredIntentId, clearStoredIntentParams } from "@/utils/intentIdStorage";
+import { getStoredIntentId, clearStoredIntentParams, getStoredPlan } from "@/utils/intentIdStorage";
 import { getDashboardBillingSuccessUrl, envConfig } from "@/configs/env";
 import { rememberReturnTo, consumeReturnTo } from "@/utils/returnToStorage";
 import type { RootState } from "@/store/store";
@@ -25,6 +29,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	// Hooks — MUST be top-level
 	// -----------------------
 	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const user = useSelector((state: RootState) => state.auth.user);
 	const sliceToken = useSelector((state: RootState) => state.auth.token);
 	const location = useLocation();
@@ -32,6 +37,7 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 	const [checkoutResolve] = useCheckoutResolveMutation();
 	const [hasCalledCheckout, setHasCalledCheckout] = useState(false);
 	const [isResolvingCheckoutFlow, setIsResolvingCheckoutFlow] = useState(false);
+	const [freeSubscription] = useFreeSubscriptionMutation();
 
 	const roleSlug = user?.roleWithPermission?.slug;
 	const isProfileComplete = deriveProfileComplete(user);
@@ -83,12 +89,28 @@ export const SubscriptionCheck = ({ children }: { children: ReactNode }) => {
 			if (subscriptionData.subscription === null) {
 				// attempt to resolve saved intentId, fallback behaviour if none
 				const urlIntentId = searchParams.get("intentId");
+				const urlIPlanKey = searchParams.get("planKey");
 				const storedIntentId = getStoredIntentId();
+				const storedPlanKey = getStoredPlan();
 				const intentId = urlIntentId || storedIntentId;
+				const planKey = urlIPlanKey || storedPlanKey;
 
 				if (intentId) {
 					try {
 						setIsResolvingCheckoutFlow(true);
+
+						// ✅ FREE PLAN FLOW
+						if (planKey === "free") {
+							await freeSubscription({ intentId }).unwrap();
+
+							clearStoredIntentParams();
+
+							// redirect to dashboard
+							navigate("/dashboard");
+							return;
+						}
+
+						// ✅ PAID FLOW (existing)
 
 						const checkoutResponse = await checkoutResolve({
 							intentId,

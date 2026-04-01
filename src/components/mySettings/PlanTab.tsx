@@ -99,7 +99,7 @@ const PlanTab: React.FC<PlanTabProps> = ({
 	const agentsPercent = Math.min((agentsUsed / agentsLimit) * 100, 100);
 
 	const creditsUsed = Number(sub?.usage?.creditsUsed || 0);
-	const creditsLimit = Number(sub?.limits?.creditsLimit || 1);
+	const creditsLimit = Number(sub?.limits?.creditsLimit || 0);
 	const creditsPercent = Math.min((creditsUsed / creditsLimit) * 100, 100);
 
 	const seatsUsed = Number(sub?.usage?.seatsUsed || 0);
@@ -118,7 +118,6 @@ const PlanTab: React.FC<PlanTabProps> = ({
 
 	const subIdFromQuery = searchParams.get("subId");
 	const reasonFromQuery = searchParams.get("reason");
-	console.log(sub?.id, "==>currentSubscription", subIdFromQuery);
 
 	const [showTrialCancelConfirm, setShowTrialCancelConfirm] = useState(false);
 	const [trialCancelSubId, setTrialCancelSubId] = useState<string | null>(null);
@@ -521,82 +520,84 @@ const PlanTab: React.FC<PlanTabProps> = ({
 				</div>
 
 				{/* RIGHT — Add-ons Card */}
-				<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
-					<h4 className="text-lg font-semibold text-gray-900 dark:text-white">Add-ons</h4>
+				{currentPlanKey !== "free" && (
+					<div className="wh-box border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col p-6">
+						<h4 className="text-lg font-semibold text-gray-900 dark:text-white">Add-ons</h4>
 
-					<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
-						Change how you pay for your plan.
-					</p>
+						<p className="text-sm text-gray-600 dark:text-gray-400 mt-0.75">
+							Change how you pay for your plan.
+						</p>
 
-					<div className="mt-6 space-y-4">
-						{/* Add-on 1 */}
-						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
-								<img
-									src="/images/icons/inbound-icon.svg"
-									alt=""
-									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
-								/>
-							</span>
-							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
-								Keep running without interruptions
-							</p>
-							{canManagePlansBtn && (
-								<button
-									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-									onClick={() => setShowCreditModal(true)}
-								>
-									Buy More Credits
-								</button>
-							)}
-						</div>
-
-						<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
-							<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
-								<img
-									src="/images/icons/expand-icon.svg"
-									alt=""
-									className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
-								/>
-							</span>
-							<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
-								Scale as you grow
-							</p>
-							{canManagePlansBtn && (
-								<button
-									className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-									onClick={() => setShowAgentModal(true)}
-								>
-									Add More Agents
-								</button>
-							)}
-						</div>
-
-						{(currentPlanKey === "business" || currentPlanKey === "custom") && (
+						<div className="mt-6 space-y-4">
+							{/* Add-on 1 */}
 							<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
 								<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
 									<img
-										src="/images/icons/user-plus-icon.svg"
+										src="/images/icons/inbound-icon.svg"
 										alt=""
 										className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
 									/>
 								</span>
 								<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
-									Add seats for your growing team
+									Keep running without interruptions
 								</p>
-
 								{canManagePlansBtn && (
 									<button
 										className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
-										onClick={() => setMoreLicenseModal(true)}
+										onClick={() => setShowCreditModal(true)}
 									>
-										Buy More Licenses
+										Buy More Credits
 									</button>
 								)}
 							</div>
-						)}
+
+							<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
+								<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+									<img
+										src="/images/icons/expand-icon.svg"
+										alt=""
+										className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
+									/>
+								</span>
+								<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
+									Scale as you grow
+								</p>
+								{canManagePlansBtn && (
+									<button
+										className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
+										onClick={() => setShowAgentModal(true)}
+									>
+										Add More Agents
+									</button>
+								)}
+							</div>
+
+							{(currentPlanKey === "business" || currentPlanKey === "custom") && (
+								<div className="flex flex-wrap flex-col sm:flex-row items-start sm:items-center gap-x-4 pl-11 relative min-h-8">
+									<span className="bg-gray-100 dark:bg-gray-800 w-8 h-8 rounded-full inline-flex justify-center items-center absolute top-1 left-0">
+										<img
+											src="/images/icons/user-plus-icon.svg"
+											alt=""
+											className="h-4 w-auto filter grayscale dark:filter dark:brightness-0 dark:invert dark:opacity-90"
+										/>
+									</span>
+									<p className="flex items-center min-h-10 text-sm font-medium text-gray-700 dark:text-white w-full sm:max-w-[calc(100%-180px)] lg:max-w-full xl:max-w-[calc(100%-180px)]">
+										Add seats for your growing team
+									</p>
+
+									{canManagePlansBtn && (
+										<button
+											className="site-btn border-btn gray v2 sm:ml-auto lg:ml-0 xl:ml-auto min-w-40.5"
+											onClick={() => setMoreLicenseModal(true)}
+										>
+											Buy More Licenses
+										</button>
+									)}
+								</div>
+							)}
+						</div>
 					</div>
-				</div>
+				)}
 
 				{/* Additional Agent Add-on */}
 				{additionalAgentAddon && (

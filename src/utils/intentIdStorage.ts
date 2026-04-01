@@ -66,7 +66,7 @@ export const buildUrlWithStoredParams = (baseUrl: string): string => {
 		params.set("intentId", intentId);
 	}
 	if (plan) {
-		params.set("plan", plan);
+		params.set("planKey", plan);
 	}
 
 	return params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
@@ -89,6 +89,6 @@ export const clearStoredIntentParams = (): void => {
  */
 export const storeIntentParamsFromUrl = (searchParams: URLSearchParams): void => {
 	const intentId = searchParams.get("intentId");
-	const plan = searchParams.get("plan");
+	const plan = searchParams.get("planKey");
 	storeIntentParams(intentId, plan);
 };
