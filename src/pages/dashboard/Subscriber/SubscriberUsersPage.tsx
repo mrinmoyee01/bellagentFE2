@@ -52,6 +52,7 @@ const SubscriberUsersPage: React.FC = () => {
 	const { data: list, isLoading, isFetching, refetch } = useGetSubUsersQuery(query);
 	const rows = list?.data ?? []; // IMPORTANT: SubUsersList has `data`, not `items`
 	const total = list?.meta?.total ?? 0;
+	const originalCount = list?.meta.originalCount ?? 0;
 
 	const handlePageChange = (_: React.ChangeEvent<unknown>, value: number) => {
 		setPage(value);
@@ -140,7 +141,7 @@ const SubscriberUsersPage: React.FC = () => {
 
 	// Handlers
 	const handleNew = () => {
-		if (seatLimit > 0 && total >= seatLimit) {
+		if (seatLimit > 0 && originalCount >= seatLimit) {
 			setShowSeatLimitModal(true);
 			return;
 		}
@@ -376,7 +377,7 @@ const SubscriberUsersPage: React.FC = () => {
 									</TableCell>
 								</TableRow>
 							) : (
-								sortedRows.map((u) => {
+								sortedRows.map((u, index) => {
 									const name = u.user?.fullName ?? "—";
 									const email = u.user?.email ?? "—";
 									// More robust status logic:
@@ -387,7 +388,7 @@ const SubscriberUsersPage: React.FC = () => {
 
 									const created = u.createdAt ? new Date(u.createdAt).toLocaleString() : "—";
 									return (
-										<TableRow key={u.profileId}>
+										<TableRow key={u.profileId ?? index}>
 											<TableCell className="!align-middle">{name}</TableCell>
 											<TableCell>
 												<Chip
@@ -439,7 +440,8 @@ const SubscriberUsersPage: React.FC = () => {
 															)}
 														{/* end resend invite */}
 
-														<Tooltip placement="top" title="Delete">
+														{u.profileId && (
+															<Tooltip placement="top" title="Delete">
 															<button
 																className="icon-btn del"
 																onClick={() => handleDeleteClick(u)}
@@ -447,6 +449,7 @@ const SubscriberUsersPage: React.FC = () => {
 																<img src="/images/icons/delete-icon-3.svg" alt="" />
 															</button>
 														</Tooltip>
+														)}
 													</div>
 													{/* <button
 														className="flex justify-center items-center ml-auto w-8 h-8 min-w-8 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer outline-none"
@@ -535,7 +538,7 @@ const SubscriberUsersPage: React.FC = () => {
 
 			<TeamSeatLimitModal
 				open={showSeatLimitModal}
-				used={total}
+				used={originalCount}
 				limit={seatLimit}
 				onClose={() => setShowSeatLimitModal(false)}
 				onUpgrade={() => {

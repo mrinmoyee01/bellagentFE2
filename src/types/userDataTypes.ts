@@ -56,7 +56,7 @@ export interface SubUserRow {
 
 export interface SubUsersList {
 	data: SubUserRow[];
-	meta: { page: number; limit: number; total: number };
+	meta: { page: number; limit: number; originalCount:number; total: number };
 }
 
 export interface QuerySubUsers {
